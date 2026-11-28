@@ -152,6 +152,55 @@ Object.assign(T.en, {
   magiSimilar: 'Careful: a record already has this name', magiCall: 'Call', magiMail: 'Send an e-mail', magiGo: 'Directions', magiNoPhone: 'No phone number on the record', magiNoGps: 'No GPS position on the record',
   magiStage: 'New stage', magiWhen: 'When', magiWhat: 'Subject', magiMicLang: 'Spoken language',
 });
+// abonnements, messages, panneau Magiscom
+Object.assign(T.fr, {
+  subT: 'Abonnement', subUntil: 'Valable jusqu’au {d}', subNoEnd: 'Sans date de fin', subEndedOn: 'Terminé le {d}', subLeft: 'Votre abonnement se termine dans {n} jour(s). Pensez à le renouveler pour ne pas perdre l’accès.', subRenew: 'Renouveler',
+  subEnded: 'Abonnement terminé', subSuspended: 'Espace suspendu', subEndedP: 'Votre abonnement est terminé. Vos données sont gardées : entrez un nouveau code d’abonnement pour rouvrir votre espace.', subSuspendedP: 'Votre espace est suspendu. Contactez Magiscom pour le réactiver. Vos données sont gardées.',
+  subCode: 'Code d’abonnement', subRedeem: 'Activer le code', subRedeemed: 'Abonnement activé jusqu’au {d}', subAskAdmin: 'Demandez au responsable de votre espace d’entrer le nouveau code.', subCheck: 'Vérifier à nouveau', subContact: 'Écrire à Magiscom', subFeatures: 'Options incluses', subUsers: '{n} utilisateur(s) maximum',
+  fBase: 'Clients, agenda, carte, import / export, enregistrements', fIa: 'IA : transcription, rapports, résumés', fMagi: 'Robot Magi', fPipeline: 'Pipeline des affaires', featureOff: 'Cette option ne fait pas partie de votre abonnement. Contactez Magiscom pour l’ajouter.',
+  signupLink: 'Créer mon espace avec un code d’abonnement', signupT: 'Créer mon espace', signupP: 'Entrez le code reçu de Magiscom, puis choisissez votre identifiant et votre mot de passe.', signupBack: 'J’ai déjà un compte',
+  msgT: 'Messages', msgMagiscom: 'Magiscom', msgPh: 'Écrire un message…', msgEmpty: 'Aucun message pour le moment. Écrivez ou envoyez un message vocal.', msgVoice: 'Message vocal', msgRecording: 'Enregistrement…', msgStopSend: 'Envoyer', msgNeedNet: 'Les messages ont besoin d’internet.', msgNone: 'Aucune conversation.', msgSent: 'Envoyé',
+  plT: 'Abonnés', plSpaces: 'Espaces', plCodes: 'Codes d’abonnement', plNewCode: 'Générer des codes', plNewSpace: 'Créer un espace', plActive: 'Actifs', plSoon: 'Finissent dans 30 j', plEnded: 'Terminés ou suspendus', plUnread: 'Messages non lus',
+  plMain: 'Espace principal', plOwner: 'Responsable', plMonths: 'Durée (mois)', plMaxUsers: 'Utilisateurs maximum', plPrice: 'Prix convenu', plLabel: 'Pour qui (note)', plCount: 'Nombre de codes',
+  plCodesT: 'Codes créés', plCodesP: 'Copiez ces codes maintenant : ils ne seront plus affichés. Chaque code s’utilise une seule fois.', plCodeMsg: 'Votre code d’abonnement Magiscom CRM : {c}\nOuvrez {u} puis « Créer mon espace avec un code d’abonnement ».',
+  plAdd: '+{n} mois', plSuspend: 'Suspendre', plReactivate: 'Réactiver', plNotes: 'Remarques', plUsersOf: 'Personnes de l’espace', plResetPw: 'Nouveau mot de passe', plResetQ: 'Créer un nouveau mot de passe pour {n} ? L’ancien ne marchera plus.', plPwIs: 'Nouveau mot de passe de {n} :',
+  plUsed: 'Utilisé · {n}', plRevoked: 'Annulé', plFree: 'Disponible', plRevoke: 'Annuler', plRevokeQ: 'Annuler ce code ? Il ne pourra plus être utilisé.',
+  plCreatedT: 'Espace créé', plCreatedP: 'Envoyez ces informations à la personne. Le code de secours lui permet de retrouver son mot de passe.', plRecovery: 'Code de secours', plMustChange: 'Lui demander de changer le mot de passe à la 1re connexion', plGenPw: 'Générer',
+  plStEnded: 'Terminé', plStSuspended: 'Suspendu', plStActive: 'Actif', plAi: 'IA aujourd’hui : {n}', plFiches: '{n} fiche(s)', plUsersN: '{n}/{m} utilisateur(s)', plEnds: 'Fin : {d} ({n} j)', plEditT: 'Modifier l’espace', plSpaceName: 'Nom de l’espace (société)', plPerson: 'Nom de la personne', plNoCodes: 'Aucun code pour le moment.', plSearch: 'Rechercher un espace, une personne…',
+  shareRec: 'Envoyer', shareRecHelp: 'Envoyer l’enregistrement (WhatsApp, e-mail…)', voiceClient: 'Message vocal', voiceClientT: 'Message vocal pour {n}', voiceReady: 'Message prêt ({d}). Choisissez WhatsApp ou une autre application pour l’envoyer.', voiceDl: 'Fichier enregistré sur l’appareil : joignez-le dans la conversation WhatsApp qui s’ouvre.', voiceStart: 'Commencer',
+});
+Object.assign(T.ar, {
+  subT: 'الاشتراك', subUntil: 'صالح إلى غاية {d}', subNoEnd: 'بدون تاريخ نهاية', subEndedOn: 'انتهى بتاريخ {d}', subLeft: 'اشتراكك سينتهي بعد {n} يوم. جدده باش ما يتسدش عليك الحساب.', subRenew: 'تجديد',
+  subEnded: 'انتهى الاشتراك', subSuspended: 'الحساب موقوف', subEndedP: 'انتهى اشتراكك. معلوماتك محفوظة: دخل كود اشتراك جديد باش تعاود تفتح الحساب.', subSuspendedP: 'حسابك موقوف. تواصل مع Magiscom باش يتفعل من جديد. معلوماتك محفوظة.',
+  subCode: 'كود الاشتراك', subRedeem: 'تفعيل الكود', subRedeemed: 'تم تفعيل الاشتراك إلى غاية {d}', subAskAdmin: 'طلب من المسؤول على الحساب يدخل الكود الجديد.', subCheck: 'تحقق من جديد', subContact: 'راسل Magiscom', subFeatures: 'الخيارات المتضمنة', subUsers: '{n} مستخدم كحد أقصى',
+  fBase: 'الزبناء، الأجندة، الخريطة، الاستيراد والتصدير، التسجيلات', fIa: 'الذكاء الاصطناعي: تحويل الصوت لنص، تقارير، ملخصات', fMagi: 'الروبوت ماجي', fPipeline: 'الصفقات', featureOff: 'هذا الخيار ماشي داخل فاشتراكك. تواصل مع Magiscom باش يتزاد.',
+  signupLink: 'إنشاء حسابي بكود اشتراك', signupT: 'إنشاء حسابي', signupP: 'دخل الكود اللي وصلك من Magiscom، ومن بعد اختار المعرف وكلمة السر.', signupBack: 'عندي حساب من قبل',
+  msgT: 'الرسائل', msgMagiscom: 'Magiscom', msgPh: 'اكتب رسالة…', msgEmpty: 'ما كاين حتى رسالة دابا. اكتب أو صيفط رسالة صوتية.', msgVoice: 'رسالة صوتية', msgRecording: 'جاري التسجيل…', msgStopSend: 'إرسال', msgNeedNet: 'الرسائل خاصها الإنترنت.', msgNone: 'ما كاين حتى محادثة.', msgSent: 'تم الإرسال',
+  plT: 'المشتركين', plSpaces: 'الحسابات', plCodes: 'أكواد الاشتراك', plNewCode: 'إنشاء أكواد', plNewSpace: 'إنشاء حساب', plActive: 'نشيطين', plSoon: 'كيساليو فـ30 يوم', plEnded: 'منتهيين أو موقوفين', plUnread: 'رسائل ما تقراوش',
+  plMain: 'الحساب الرئيسي', plOwner: 'المسؤول', plMonths: 'المدة (بالشهر)', plMaxUsers: 'عدد المستخدمين الأقصى', plPrice: 'الثمن المتفق عليه', plLabel: 'لمن (ملاحظة)', plCount: 'عدد الأكواد',
+  plCodesT: 'الأكواد الجديدة', plCodesP: 'نسخ هاد الأكواد دابا: ما غاديش يبانو من بعد. كل كود كيتستعمل مرة وحدة.', plCodeMsg: 'كود الاشتراك ديالك فـ Magiscom CRM: {c}\nحل {u} واضغط على «إنشاء حسابي بكود اشتراك».',
+  plAdd: '+{n} شهر', plSuspend: 'إيقاف', plReactivate: 'إعادة التفعيل', plNotes: 'ملاحظات', plUsersOf: 'الأشخاص فالحساب', plResetPw: 'كلمة سر جديدة', plResetQ: 'نصاوب كلمة سر جديدة لـ {n}؟ القديمة ما غاتبقاش خدامة.', plPwIs: 'كلمة السر الجديدة ديال {n}:',
+  plUsed: 'مستعمل · {n}', plRevoked: 'ملغى', plFree: 'متاح', plRevoke: 'إلغاء', plRevokeQ: 'نلغيو هاد الكود؟ ما غايبقاش يتستعمل.',
+  plCreatedT: 'تم إنشاء الحساب', plCreatedP: 'صيفط هاد المعلومات للشخص. كود الإنقاذ كيخليه يرجع كلمة السر إلا نساها.', plRecovery: 'كود الإنقاذ', plMustChange: 'نطلبو منو يبدل كلمة السر فأول دخول', plGenPw: 'توليد',
+  plStEnded: 'منتهي', plStSuspended: 'موقوف', plStActive: 'نشيط', plAi: 'الذكاء الاصطناعي اليوم: {n}', plFiches: '{n} ملف', plUsersN: '{n}/{m} مستخدم', plEnds: 'النهاية: {d} ({n} يوم)', plEditT: 'تعديل الحساب', plSpaceName: 'اسم الحساب (الشركة)', plPerson: 'اسم الشخص', plNoCodes: 'ما كاين حتى كود دابا.', plSearch: 'البحث عن حساب أو شخص…',
+  shareRec: 'إرسال', shareRecHelp: 'إرسال التسجيل (واتساب، بريد…)', voiceClient: 'رسالة صوتية', voiceClientT: 'رسالة صوتية لـ {n}', voiceReady: 'الرسالة واجدة ({d}). اختار واتساب ولا تطبيق آخر باش تصيفطها.', voiceDl: 'تحفظ الملف فالجهاز: زيدو فمحادثة واتساب اللي غادي تتحل.', voiceStart: 'بدا',
+});
+Object.assign(T.en, {
+  subT: 'Subscription', subUntil: 'Valid until {d}', subNoEnd: 'No end date', subEndedOn: 'Ended on {d}', subLeft: 'Your subscription ends in {n} day(s). Renew it to keep access.', subRenew: 'Renew',
+  subEnded: 'Subscription ended', subSuspended: 'Space suspended', subEndedP: 'Your subscription has ended. Your data is kept: enter a new subscription code to reopen your space.', subSuspendedP: 'Your space is suspended. Contact Magiscom to reactivate it. Your data is kept.',
+  subCode: 'Subscription code', subRedeem: 'Activate code', subRedeemed: 'Subscription active until {d}', subAskAdmin: 'Ask the manager of your space to enter the new code.', subCheck: 'Check again', subContact: 'Write to Magiscom', subFeatures: 'Included options', subUsers: 'Up to {n} user(s)',
+  fBase: 'Clients, agenda, map, import / export, recordings', fIa: 'AI: transcription, reports, summaries', fMagi: 'Magi robot', fPipeline: 'Deal pipeline', featureOff: 'This option is not part of your subscription. Contact Magiscom to add it.',
+  signupLink: 'Create my space with a subscription code', signupT: 'Create my space', signupP: 'Enter the code you received from Magiscom, then choose your login and password.', signupBack: 'I already have an account',
+  msgT: 'Messages', msgMagiscom: 'Magiscom', msgPh: 'Write a message…', msgEmpty: 'No messages yet. Write or send a voice message.', msgVoice: 'Voice message', msgRecording: 'Recording…', msgStopSend: 'Send', msgNeedNet: 'Messages need internet.', msgNone: 'No conversations.', msgSent: 'Sent',
+  plT: 'Subscribers', plSpaces: 'Spaces', plCodes: 'Subscription codes', plNewCode: 'Generate codes', plNewSpace: 'Create a space', plActive: 'Active', plSoon: 'Ending within 30 d', plEnded: 'Ended or suspended', plUnread: 'Unread messages',
+  plMain: 'Main space', plOwner: 'Manager', plMonths: 'Length (months)', plMaxUsers: 'Maximum users', plPrice: 'Agreed price', plLabel: 'For whom (note)', plCount: 'Number of codes',
+  plCodesT: 'New codes', plCodesP: 'Copy these codes now: they will not be shown again. Each code works once.', plCodeMsg: 'Your Magiscom CRM subscription code: {c}\nOpen {u} then “Create my space with a subscription code”.',
+  plAdd: '+{n} months', plSuspend: 'Suspend', plReactivate: 'Reactivate', plNotes: 'Notes', plUsersOf: 'People in this space', plResetPw: 'New password', plResetQ: 'Create a new password for {n}? The old one will stop working.', plPwIs: 'New password for {n}:',
+  plUsed: 'Used · {n}', plRevoked: 'Cancelled', plFree: 'Available', plRevoke: 'Cancel', plRevokeQ: 'Cancel this code? It can no longer be used.',
+  plCreatedT: 'Space created', plCreatedP: 'Send this information to the person. The recovery code lets them get back their password.', plRecovery: 'Recovery code', plMustChange: 'Ask them to change the password at first sign-in', plGenPw: 'Generate',
+  plStEnded: 'Ended', plStSuspended: 'Suspended', plStActive: 'Active', plAi: 'AI today: {n}', plFiches: '{n} record(s)', plUsersN: '{n}/{m} user(s)', plEnds: 'Ends: {d} ({n} d)', plEditT: 'Edit space', plSpaceName: 'Space name (company)', plPerson: 'Person’s name', plNoCodes: 'No codes yet.', plSearch: 'Search a space or a person…',
+  shareRec: 'Send', shareRecHelp: 'Send the recording (WhatsApp, e-mail…)', voiceClient: 'Voice message', voiceClientT: 'Voice message for {n}', voiceReady: 'Message ready ({d}). Choose WhatsApp or another app to send it.', voiceDl: 'File saved on the device: attach it in the WhatsApp chat that opens.', voiceStart: 'Start',
+});
 const THEMES = [['indigo', 'Indigo', '#4F2FD0', '#F3F2FA'], ['majorelle', 'Majorelle', '#2443C7', '#F2B705'], ['menthe', 'Menthe', '#0B7A5E', '#EFF6F2'], ['ocean', 'Océan', '#0A6C8F', '#EEF5F8'], ['nuit', 'Nuit', '#8E7BFF', '#100E19']];
 function myTheme() { try { return localStorage.getItem('crm-theme') || ''; } catch (e) { return ''; } }
 function applyTheme(settings) {
@@ -282,12 +331,19 @@ async function api(method, path, body, headers = {}) {
   if (r.status === 401 && !path.startsWith('/api/auth')) { S.user = null; showLogin(); throw new ApiError(401, 'Non connecté'); }
   const ct = r.headers.get('content-type') || '';
   const data = ct.includes('json') ? await r.json() : r;
+  if (r.status === 402 && data && data.code === 'expired' && S.user) {
+    // abonnement terminé ou espace suspendu : écran de renouvellement
+    const was = S.tenant && S.tenant.blocked;
+    S.tenant = { ...(S.tenant || {}), blocked: true, status: /suspendu/i.test(data.error || '') ? 'suspended' : (S.tenant && S.tenant.status) || 'active' };
+    DB.put('meta', S.tenant, 'tenant').catch(() => {});
+    if (!was && !S.recording && !location.hash.startsWith('#/messages')) setTimeout(showBlocked, 0);
+  }
   if (!r.ok) throw new ApiError(r.status, (data && data.error) || r.statusText);
   return data;
 }
 
 // =================================================================== état + synchronisation
-const S = { user: null, settings: { company: 'Magiscom Tech' }, users: new Map(), syncing: false, lastSync: 0, pending: 0, failed: [], online: navigator.onLine, lastError: '' };
+const S = { user: null, settings: { company: 'Magiscom Tech' }, users: new Map(), syncing: false, lastSync: 0, pending: 0, failed: [], online: navigator.onLine, lastError: '', tenant: null, unread: 0 };
 const admin = () => S.user && S.user.role === 'admin';
 const canExport = () => S.user && S.user.perms && S.user.perms.export;
 const userName = (id) => (S.users.get(id) || {}).name || '—';
@@ -358,7 +414,7 @@ async function syncNow(force) {
         changed = true;
       } catch (e) {
         if (e.status === 0) throw e;                        // plus de réseau : on réessaiera
-        if (e.status === 401) throw e;
+        if (e.status === 401 || e.status === 402) throw e;
         if (e.status >= 500 || e.status === 429 || e.status === 408) { op.tries++; await DB.put('outbox', op); throw e; }
         op.failed = e.message; await DB.put('outbox', op);   // refus définitif : affiché dans « Moi »
       }
@@ -374,6 +430,7 @@ async function syncNow(force) {
     await DB.putMany('users', d.users);
     S.users = new Map(d.users.map((u) => [u.id, u]));
     S.user = d.me; S.settings = d.settings;
+    await setTenant(d.tenant, d.unread);
     await DB.put('meta', S.user, 'me');
     await DB.put('meta', S.settings, 'settings');
     await DB.put('meta', Math.max(0, d.now - 10000), 'since');
@@ -382,10 +439,11 @@ async function syncNow(force) {
     changed = changed || d.clients.length || d.visits.length || d.files.length || (d.deals && d.deals.length) || (d.gone && d.gone.length);
     S.online = true;
   } catch (e) {
-    if (e.status === 0) S.online = false; else if (e.status !== 401) S.lastError = e.message;
+    if (e.status === 0) S.online = false; else if (e.status !== 401 && e.status !== 402) S.lastError = e.message;
   } finally {
     S.syncing = false;
     await refreshPending();
+    paintBadges();
     if (changed && !S.recording && !document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select')) render();
   }
 }
@@ -541,6 +599,7 @@ async function showLogin() {
       if (prev && prev.id !== d.user.id) await DB.wipe();   // autre personne sur ce téléphone
       S.user = d.user; if (d.settings) S.settings = d.settings;
       await DB.put('meta', S.user, 'me');
+      S.tenant = null; await setTenant(d.tenant, 0);
       start();
       if (d.recovery_code) showRecovery(d.recovery_code);
     } catch (x) { err.textContent = x.status === 0 ? t('offline') : x.message; btn.disabled = false; }
@@ -548,7 +607,8 @@ async function showLogin() {
     setup ? [h('h2', { style: 'margin:0' }, t('setupT')), h('p', { class: 'muted', style: 'margin:0' }, t('setupP')), st.setup_code ? field('code', t('setupCode'), 'text', 'off') : null, field('company', t('company'), 'text', 'organization'), field('name', t('yourName'), 'text', 'name')] : null,
     field('login', t('login'), 'text', 'username'), field('password', t('password'), 'password', setup ? 'new-password' : 'current-password'), err,
     h('button', { class: 'btn primary block', type: 'submit' }, setup ? t('create') : t('signIn')),
-    !setup && !st.demo ? h('button', { type: 'button', class: 'btn ghost block small', onclick: () => forgotModal(f.login.value) }, t('forgot')) : null);
+    !setup && !st.demo ? h('button', { type: 'button', class: 'btn ghost block small', onclick: () => forgotModal(f.login.value) }, t('forgot')) : null,
+    !setup && !st.demo ? h('button', { type: 'button', class: 'btn block small signup-link', onclick: showSignup }, ic('plus', 18), t('signupLink')) : null);
   if (setup) f.company.value = 'Magiscom Tech';
   const demoBox = st.demo && !setup ? h('div', { class: 'demo-box stack' }, h('b', {}, t('demoT')), h('span', { class: 'small' }, t('demoP')),
     ...st.demo.accounts.map((a) => h('button', { type: 'button', class: 'btn ' + (a.role === 'admin' ? 'primary' : 'green') + ' block', onclick: () => { f.login.value = a.login; f.password.value = a.password; form.requestSubmit(); } },
@@ -565,7 +625,10 @@ function nav() {
   const items = admin()
     ? [['#/dashboard', 'chart', 'dashboard'], ['#/clients', 'users', 'clients'], ['#/pipeline', 'pipe', 'pipeline'], ['#/agenda', 'cal', 'agenda'], ['#/map', 'map', 'map'], ['#/team', 'me', 'team'], ['#/export', 'xls', 'export'], ['#/journal', 'log', 'journal'], ['#/settings', 'gear', 'settings']]
     : [['#/clients', 'users', 'clients'], ['#/pipeline', 'pipe', 'pipeline'], ['#/agenda', 'cal', 'agenda'], ['#/map', 'map', 'map'], ['#/export', 'xls', 'export']];
-  return items;
+  const out = items.filter(([href]) => href !== '#/pipeline' || feat('pipeline'));
+  out.push(['#/messages', 'send', 'msgT']);
+  if (isPlatform()) out.unshift(['#/platform', 'boxok', 'plT']);
+  return out;
 }
 function layout(title, body, opts = {}) {
   applyTheme(S.settings);
@@ -576,18 +639,18 @@ function layout(title, body, opts = {}) {
   const side = h('nav', { class: 'side', 'aria-label': 'Menu' },
     h('div', { class: 'brand' }, h('img', { src: '/logo.png', alt: '' }), h('div', {}, h('b', {}, 'Magiscom CRM'), h('small', {}, S.settings.company))),
     h('button', { class: 'cap', onclick: quickCapture }, ic('mic', 20), t('capture')),
-    h('button', { class: 'magi-side', onclick: openMagi }, robotIcon(), t('magi')),
-    ...nav().map(([href, icn, k]) => h('a', { href, class: cur.startsWith(href) ? 'on' : null }, ic(icn, 20), t(k))),
+    feat('magi') ? h('button', { class: 'magi-side', onclick: openMagi }, robotIcon(), t('magi')) : null,
+    ...nav().map(([href, icn, k]) => h('a', { href, class: cur.startsWith(href) ? 'on' : null }, ic(icn, 20), t(k), href === '#/messages' ? h('span', { class: 'nbadge', 'data-badge': 'msg', hidden: !S.unread }, S.unread || '') : null)),
     h('div', { class: 'grow' }),
-    h('a', { href: '#/me', class: cur.startsWith('#/me') ? 'on' : null }, ic('me', 20), S.user.name));
+    h('a', { href: '#/me', class: cur.startsWith('#/me') ? 'on' : null }, ic('me', 20), S.user.name, h('span', { class: 'rdot', 'data-badge': 'me', hidden: !alertDot() })));
   const tabs = admin()
     ? [['#/dashboard', 'chart', 'dashboard'], ['#/clients', 'users', 'clients'], ['cap', 'mic', 'capture'], ['#/agenda', 'cal', 'agenda'], ['#/me', 'me', 'me']]
-    : [['#/clients', 'users', 'clients'], ['#/agenda', 'cal', 'agenda'], ['cap', 'mic', 'capture'], ['#/pipeline', 'pipe', 'pipeline'], ['#/me', 'me', 'me']];
+    : [['#/clients', 'users', 'clients'], ['#/agenda', 'cal', 'agenda'], ['cap', 'mic', 'capture'], feat('pipeline') ? ['#/pipeline', 'pipe', 'pipeline'] : ['#/map', 'map', 'map'], ['#/me', 'me', 'me']];
   const bottom = h('nav', { class: 'tabs-bottom', 'aria-label': 'Menu' }, ...tabs.map(([href, icn, k]) => href === 'cap'
     ? h('button', { class: 'cap', onclick: quickCapture, 'aria-label': t('captureT') }, h('span', {}, ic('mic', 26)), t(k))
-    : h('a', { href, class: cur.startsWith(href) ? 'on' : null }, ic(icn), t(k))));
-  const fab = h('button', { class: 'magi-fab', 'aria-label': t('magi'), title: t('magi'), onclick: openMagi }, robotIcon());
-  app().replaceChildren(h('div', { class: 'shell' }, side, h('div', { class: 'main' }, top, h('main', { class: 'content' }, body)), bottom, fab));
+    : h('a', { href, class: cur.startsWith(href) ? 'on' : null }, h('span', { class: 'ti' }, ic(icn), href === '#/me' ? h('span', { class: 'rdot', 'data-badge': 'me', hidden: !alertDot() }) : null), t(k))));
+  const fab = feat('magi') ? h('button', { class: 'magi-fab', 'aria-label': t('magi'), title: t('magi'), onclick: openMagi }, robotIcon()) : null;
+  app().replaceChildren(h('div', { class: 'shell' }, side, h('div', { class: 'main' }, top, h('main', { class: 'content' }, subBanner(), body)), bottom, fab));
   paintSync();
 }
 const go = (hash) => { location.hash = hash; };
@@ -687,11 +750,12 @@ async function viewClient(id) {
       c.lat != null ? act(gdir(c), 'route', t('route'), { target: '_blank', rel: 'noopener' }) : act(c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([c.name, c.address, c.city].filter(Boolean).join(', '))}` : null, 'route', t('route'), c.address ? { target: '_blank', rel: 'noopener' } : { disabled: true, style: 'opacity:.4' }),
       editable ? act('#/client/' + id + '/edit', 'edit', t('edit')) : act(null, 'edit', t('edit'), { disabled: true, style: 'opacity:.4' })),
     geoBox, geoBtn,
-    h('button', { class: 'btn brief block', onclick: () => briefModal(c) }, ic('spark', 20), t('brief')));
+    h('button', { class: 'btn block', onclick: () => voiceToClient(c) }, ic('mic', 20), t('voiceClient')),
+    feat('ia') ? h('button', { class: 'btn brief block', onclick: () => briefModal(c) }, ic('spark', 20), t('brief')) : null);
 
   const tabBody = h('div', {});
   const tabs = h('div', { class: 'tabbar', role: 'tablist' });
-  const TABS = [['infos', t('infos')], ['visits', `${t('activity')} (${vs.length})`], ['deals', `${t('deals')} (${ds.length})`], ['docs', `${t('documents')} (${fs.length})`]];
+  const TABS = [['infos', t('infos')], ['visits', `${t('activity')} (${vs.length})`], feat('pipeline') ? ['deals', `${t('deals')} (${ds.length})`] : null, ['docs', `${t('documents')} (${fs.length})`]].filter(Boolean);
   function showTab(k) {
     clientTab = k;
     tabs.replaceChildren(...TABS.map(([key, label]) => h('button', { role: 'tab', class: key === k ? 'on' : null, 'aria-selected': key === k ? 'true' : 'false', onclick: () => showTab(key) }, label)));
@@ -914,7 +978,7 @@ async function viewVisitForm(id, params) {
     h('label', { class: 'f' }, t('demands'), ta('demands', t('demandsPh'))),
     h('div', { class: 'grid2' }, h('label', { class: 'f' }, t('nextStep'), (f.next_step = h('input', { class: 'input', value: v.next_step || '', disabled: !mine }))), h('label', { class: 'f' }, t('nextDate'), f.next_date)),
     v.lat != null ? h('p', { class: 'small muted', style: 'margin:0' }, '📍 ' + t('checkIn') + ' · ' + t('by', { u: userName(v.user_id) })) : null,
-    !isNew && v.status === 'done' ? h('button', { type: 'button', class: 'btn brief', onclick: () => followupModal(v) }, ic('send', 18), t('followup')) : null,
+    !isNew && v.status === 'done' && feat('ia') ? h('button', { type: 'button', class: 'btn brief', onclick: () => followupModal(v) }, ic('send', 18), t('followup')) : null,
     mine ? h('div', { class: 'row' }, h('button', { class: 'btn primary grow', type: 'submit' }, ic('check', 20), t('save')), h('button', { type: 'button', class: 'btn ghost', onclick: () => history.back() }, t('cancel'))) : null,
     admin() && !isNew ? h('button', { type: 'button', class: 'btn danger', onclick: async () => {
       if (!(await confirmBox(t('deleteQ'), t('delete'), true))) return;
@@ -994,6 +1058,7 @@ async function askAi(v) {
   await queue({ type: 'ai', id: v.id, body: { lang } });
 }
 function aiBadge(v) {
+  if (!feat('ia') && v.ai_status !== 'done' && !v.transcript) return null;
   if (v.ai_status === 'pending') return h('div', { class: 'ai-st' }, h('span', { class: 'spinner' }), S.pending ? t('aiWaitNet') : t('aiPending'));
   if (v.ai_status === 'error') return h('div', { class: 'ai-st err' }, '⚠ ' + t('aiError', { e: v.ai_error || '' }));
   if (v.ai_status !== 'done' && !v.transcript) return h('div', { class: 'ai-st' }, t('aiNone'));
@@ -1189,6 +1254,7 @@ async function magiDay() {
   return t('magiToday', { x: parts.length ? parts.join(', ') : t('magiFree') });
 }
 function openMagi() {
+  if (!needFeat('magi')) return;
   if (magi.panel && document.body.contains(magi.panel)) return;
   const log = h('div', { class: 'magi-log', 'aria-live': 'polite' });
   const input = h('textarea', { class: 'input', rows: 1, placeholder: t('magiPh'), 'aria-label': t('magiPh'), onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }, oninput: () => { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; } });
@@ -1491,8 +1557,8 @@ async function voiceNote(c) {
   m.addEventListener('click', (e) => { if (r && e.target === m) e.stopImmediatePropagation(); }, true);
   const create = () => saveVisit(vid, { client_id: c.id, kind: 'vocal', status: 'done', date: Date.now(), lang: spoken.value || null }, true);
   const finish = async (duration) => {
-    await saveVisit(vid, { ai_status: 'pending', duration }, false);
-    await queue({ type: 'ai', id: vid, body: { lang } });
+    if (feat('ia')) { await saveVisit(vid, { ai_status: 'pending', duration }, false); await queue({ type: 'ai', id: vid, body: { lang } }); }
+    else await saveVisit(vid, { duration }, false);
     m.remove();
     toast(navigator.onLine ? t('saved') : t('savedOffline'));
     clientTab = 'visits';
@@ -1565,8 +1631,8 @@ async function viewMeeting(clientId) {
       const d = r.elapsed();
       await r.stop();
       S.recording = null; window.onbeforeunload = null;
-      await saveVisit(vid, { ai_status: 'pending', duration: d }, false);
-      await queue({ type: 'ai', id: vid, body: { lang } });
+      if (feat('ia')) { await saveVisit(vid, { ai_status: 'pending', duration: d }, false); await queue({ type: 'ai', id: vid, body: { lang } }); }
+      else await saveVisit(vid, { duration: d }, false);
       toast(t('meetSaved'), 4000);
       location.replace('#/visit/' + vid);
     };
@@ -1587,14 +1653,15 @@ async function viewAiActivity(v, c, mine) {
   audios.forEach((f, i) => {
     const a = h('audio', { controls: true, preload: 'none', style: 'width:100%' });
     if (f.local) DB.get('blobs', f.id).then((b) => { if (b) a.src = URL.createObjectURL(b); }); else a.src = BASE + '/api/files/' + f.id;
-    players.append(h('div', { class: 'stack', style: 'gap:4px' }, h('span', { class: 'small muted' }, audios.length > 1 ? t('part', { n: i + 1 }) : t('audio')), a));
+    players.append(h('div', { class: 'stack', style: 'gap:4px' }, h('div', { class: 'row' }, h('span', { class: 'small muted grow' }, audios.length > 1 ? t('part', { n: i + 1 }) : t('audio')),
+      h('button', { class: 'btn sm', title: t('shareRecHelp'), onclick: () => shareFileRec(f, c) }, ic('wa', 16), t('shareRec'))), a));
   });
   const busy = v.ai_status === 'pending';
   const head = h('section', { class: 'card pad stack' },
     h('div', { class: 'item', style: 'border:0;padding:0' }, h('span', { class: 'av' }, initials(c.name)), h('a', { class: 'grow', href: '#/client/' + c.id, style: 'color:inherit;text-decoration:none' }, h('div', { class: 't' }, c.name), h('div', { class: 's' }, [fdt(v.date), userName(v.user_id), v.duration ? fdur(v.duration) : null].filter(Boolean).join(' · ')))),
     aiBadge(v),
-    mine && !busy && audios.length ? h('button', { class: 'btn', onclick: async () => { await askAi(v); render(); } }, ic('sync', 18), v.ai_status === 'done' || v.transcript ? (v.kind === 'reunion' ? t('aiRegen') : t('aiRetry')) : v.ai_status === 'error' ? t('aiRetry') : t('aiAnalyze')) : null,
-    v.ai_status === 'done' || v.transcript ? h('button', { class: 'btn brief', onclick: () => followupModal(v) }, ic('send', 18), t('followup')) : null,
+    mine && !busy && audios.length && feat('ia') ? h('button', { class: 'btn', onclick: async () => { await askAi(v); render(); } }, ic('sync', 18), v.ai_status === 'done' || v.transcript ? (v.kind === 'reunion' ? t('aiRegen') : t('aiRetry')) : v.ai_status === 'error' ? t('aiRetry') : t('aiAnalyze')) : null,
+    (v.ai_status === 'done' || v.transcript) && feat('ia') ? h('button', { class: 'btn brief', onclick: () => followupModal(v) }, ic('send', 18), t('followup')) : null,
     audios.length ? [h('h2', { class: 'sec', style: 'margin:6px 0 0' }, t('recordings')), players] : null);
   const blocks = [head];
   if (v.kind === 'vocal') {
@@ -1738,7 +1805,7 @@ async function viewDashboard() {
     h('div', { class: 'pbars' }, ...STAGES.map((k) => { const x = pl.get(k) || { n: 0, amount: 0 }; return h('div', { class: 'pb s-' + k }, h('span', {}, t(k)), h('b', { class: 'tnum' }, x.n), h('small', { class: 'tnum' }, money(x.amount))); })),
     h('div', { class: 'small muted' }, t('weighted') + ' : ' + money(openAmt)));
   layout(t('dashboard'), [
-    pipeBox,
+    feat('pipeline') ? pipeBox : null,
     h('div', { class: 'kpis' }, kpi(T0.clients, t('kpiClients')), kpi(T0.prospects, t('kpiProspects')), kpi(T0.visits_7, t('kpiVisits7')), kpi(T0.planned, t('kpiPlanned')),
       kpi(T0.visits_30, t('kpiVisits30')), kpi(`${T0.located}/${T0.clients + T0.prospects}`, t('kpiLocated')), kpi(T0.files, t('kpiFiles'), fsize(T0.storage)), kpi(T0.new_30, t('kpiNew'))),
     d.ai_usage ? h('div', { class: 'card pad ai-use' }, robotIcon(), h('div', { class: 'grow' }, h('b', {}, t('aiToday')), h('div', { class: 'small' }, t('aiTodayD', { a: d.ai_usage.assistant || 0, s: d.ai_usage.stt || 0, l: d.ai_usage.llm || 0 })),
@@ -2090,9 +2157,12 @@ async function viewMe() {
   }));
   paintThemes();
   layout(t('me'), h('div', { class: 'stack' },
+    subscriptionCard(),
     h('section', { class: 'card pad stack' }, h('b', {}, t('theme')), h('span', { class: 'small muted', style: 'margin-top:-8px' }, t('themeHelp')), themeBox),
     S.user.must_change ? h('div', { class: 'card pad', style: 'background:var(--orange-s);border-color:transparent' }, t('mustChange')) : null,
     h('section', { class: 'card pad' }, h('div', { class: 'item', style: 'border:0;padding:0' }, h('span', { class: 'av' }, initials(S.user.name)), h('div', { class: 'grow' }, h('div', { class: 't' }, S.user.name), h('div', { class: 's', dir: 'ltr', style: 'text-align:start' }, S.user.login), h('div', { class: 's' }, userTitle(S.user) + ' · ' + S.settings.company)))),
+    isPlatform() ? h('a', { class: 'btn block primary', href: '#/platform' }, ic('boxok', 20), t('plT')) : null,
+    h('a', { class: 'btn block', href: '#/messages' }, ic('send', 20), isPlatform() ? t('msgT') : t('msgT') + ' · ' + t('msgMagiscom'), h('span', { class: 'nbadge', 'data-badge': 'msg', hidden: !S.unread }, S.unread || '')),
     h('a', { class: 'btn block', href: '#/export' }, ic('xls', 20), t('export') + ' / ' + t('importShort')),
     h('section', { class: 'card pad stack' }, h('div', { class: 'row' }, h('span', { id: 'sync2', class: 'grow small muted' }, t('lastSync', { d: lastSync ? fdt(lastSync) : '—' }) + (S.pending ? ' · ' + t('toSend', { n: S.pending }) : '')), h('button', { class: 'btn sm', onclick: async () => { await syncNow(true); viewMe(); } }, ic('sync', 18), t('syncNow')))),
     failed,
@@ -2106,9 +2176,398 @@ async function viewMe() {
     h('button', { class: 'btn danger', onclick: async () => {
       if (S.pending && !(await confirmBox(t('toSend', { n: S.pending }) + ' — ' + t('logout') + ' ?', t('logout'), true))) return;
       try { await api('POST', '/api/auth/logout', {}); } catch (e) {}
-      await DB.wipe(); try { await caches.delete('crm-files-v1'); } catch (e) {} S.user = null; showLogin();
+      await DB.wipe(); try { await caches.delete('crm-files-v1'); } catch (e) {} S.user = null; S.tenant = null; S.unread = 0; showLogin();
     } }, t('logout')),
     h('p', { class: 'small muted', style: 'text-align:center' }, 'Magiscom CRM · ' + S.settings.company)));
+}
+
+// =================================================================== abonnement, messages, panneau Magiscom
+const feat = (k) => !S.tenant || !S.tenant.features || !!S.tenant.features[k];
+const isPlatform = () => !!(S.user && S.user.perms && S.user.perms.platform);
+const subWarn = () => !!(S.tenant && !S.tenant.main && !S.tenant.blocked && S.tenant.days_left != null && S.tenant.days_left <= 30);
+const alertDot = () => subWarn() || S.unread > 0;
+async function setTenant(tn, unread) {
+  if (tn) { S.tenant = tn; try { await DB.put('meta', tn, 'tenant'); } catch (e) {} }
+  if (unread != null) S.unread = unread;
+}
+function needFeat(k) { if (feat(k)) return true; toast(t('featureOff'), 4500); return false; }
+const FEAT_KEYS = [['ia', 'fIa'], ['magi', 'fMagi'], ['pipeline', 'fPipeline']];
+function featChips(f) {
+  return h('div', { class: 'fchips' }, h('span', { class: 'fchip on' }, t('fBase')), ...FEAT_KEYS.map(([k, l]) => h('span', { class: 'fchip' + (f && f[k] ? ' on' : ' off') }, (f && f[k] ? '✓ ' : '✕ ') + t(l))));
+}
+async function doLogout() {
+  try { await api('POST', '/api/auth/logout', {}); } catch (e) {}
+  await DB.wipe(); try { await caches.delete('crm-files-v1'); } catch (e) {}
+  S.user = null; S.tenant = null; S.unread = 0; showLogin();
+}
+// rafraîchit l'état de l'abonnement (autorisé même quand l'espace est bloqué)
+async function refreshTenant() {
+  const d = await api('GET', '/api/me');
+  S.user = d.user; if (d.settings) S.settings = d.settings;
+  await DB.put('meta', S.user, 'me');
+  await setTenant(d.tenant, d.unread);
+  return d.tenant;
+}
+function redeemForm(after) {
+  const code = h('input', { class: 'input', dir: 'ltr', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'MAGI-XXXX-XXXX-XXXX', style: 'letter-spacing:.04em' });
+  const err = h('p', { class: 'small', role: 'alert', style: 'color:var(--red);margin:0;min-height:1.2em' });
+  return h('form', { class: 'stack', onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const b = e.target.querySelector('button'); b.disabled = true;
+    try { const d = await api('POST', '/api/licence/redeem', { code: code.value }); await setTenant(d.tenant); toast(t('subRedeemed', { d: fdate(d.tenant.expires_at) }), 4500); after && after(); }
+    catch (x) { err.textContent = x.status === 0 ? t('offline') : x.message; b.disabled = false; }
+  } }, h('label', { class: 'f' }, t('subCode'), code), err, h('button', { class: 'btn primary', type: 'submit' }, ic('check', 20), t('subRedeem')));
+}
+// écran affiché quand l'abonnement est terminé ou l'espace suspendu
+let blockedFetch = 0;
+function showBlocked() {
+  if (navigator.onLine && Date.now() - blockedFetch > 30000) {
+    blockedFetch = Date.now();
+    refreshTenant().then((x) => { if (!x.blocked) start(); else if (!location.hash.startsWith('#/messages')) showBlocked(); }).catch(() => {});
+  }
+  const tn = S.tenant || {};
+  const susp = tn.status === 'suspended';
+  const checkBtn = h('button', { class: 'btn block', onclick: async (e) => {
+    e.target.disabled = true;
+    try { const x = await refreshTenant(); if (!x.blocked) { start(); return; } toast(susp ? t('subSuspended') : t('subEnded')); } catch (er) { toast(er.status === 0 ? t('offline') : er.message); }
+    e.target.disabled = false;
+  } }, ic('sync', 18), t('subCheck'));
+  app().replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card stack' },
+    h('div', { class: 'brand' }, h('img', { src: '/logo.png', alt: '' }), h('div', { class: 'grow' }, h('b', { style: 'font-size:19px;display:block' }, 'Magiscom CRM'), h('span', { class: 'muted small' }, (S.settings && S.settings.company) || tn.name || ''))),
+    h('div', { class: 'blocked-head' }, h('span', { class: 'rdot big' }), h('h2', { style: 'margin:0' }, susp ? t('subSuspended') : t('subEnded'))),
+    h('p', { class: 'muted', style: 'margin:0' }, susp ? t('subSuspendedP') : t('subEndedP')),
+    !susp && tn.expires_at && tn.expires_at < Date.now() ? h('p', { class: 'small muted', style: 'margin:0' }, t('subEndedOn', { d: fdate(tn.expires_at) })) : null,
+    !susp ? (admin() ? redeemForm(() => start()) : h('div', { class: 'tipbox small' }, t('subAskAdmin'))) : null,
+    h('a', { class: 'btn green block', href: '#/messages' }, ic('send', 18), t('subContact')),
+    checkBtn,
+    h('button', { class: 'btn ghost block small', onclick: doLogout }, t('logout')))));
+}
+// carte « Abonnement » dans l'écran Moi
+function subscriptionCard() {
+  const tn = S.tenant;
+  if (!tn || tn.main) return null;
+  const warn = subWarn();
+  return h('section', { class: 'card pad stack' + (warn ? ' sub-warn-card' : '') },
+    h('div', { class: 'row' }, warn ? h('span', { class: 'rdot' }) : null, h('b', { class: 'grow' }, t('subT')), h('span', { class: 'badge ' + (warn ? 'b-cancelled' : 'b-client') }, tn.expires_at ? t('subUntil', { d: fdate(tn.expires_at) }) : t('subNoEnd'))),
+    warn ? h('p', { class: 'small', style: 'margin:0;color:var(--red);font-weight:600' }, t('subLeft', { n: Math.max(0, tn.days_left) })) : null,
+    h('span', { class: 'small muted' }, t('subFeatures')), featChips(tn.features),
+    h('span', { class: 'small muted' }, t('subUsers', { n: tn.max_users })),
+    admin() ? h('details', { open: warn }, h('summary', { class: 'small', style: 'cursor:pointer;font-weight:700' }, t('subRenew')), redeemForm(() => viewMe())) : null);
+}
+function subBanner() {
+  if (!subWarn()) return null;
+  let hid = ''; try { hid = localStorage.getItem('crm-subwarn') || ''; } catch (e) {}
+  const today = new Date().toISOString().slice(0, 10);
+  if (hid === today && S.tenant.days_left > 7) return null;
+  const el = h('div', { class: 'sub-banner', role: 'status' }, h('span', { class: 'rdot' }), h('a', { class: 'grow', href: '#/me' }, t('subLeft', { n: Math.max(0, S.tenant.days_left) })),
+    h('button', { class: 'x', 'aria-label': t('close'), onclick: () => { try { localStorage.setItem('crm-subwarn', today); } catch (e) {} el.remove(); } }, '×'));
+  return el;
+}
+
+// --- inscription avec un code d'abonnement
+function showSignup() {
+  const f = {};
+  const err = h('p', { class: 'small', style: 'color:var(--red);margin:0;min-height:1.2em', role: 'alert' });
+  const field = (k, label, type = 'text', ac, req = true, extra = {}) => h('label', { class: 'f' }, label, (f[k] = h('input', { class: 'input', type, autocomplete: ac, required: req, dir: ['password', 'tel', 'email'].includes(type) || k === 'login' || k === 'code' ? 'ltr' : null, ...extra })));
+  const form = h('form', { class: 'stack', onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      const d = await api('POST', '/api/signup', { code: f.code.value, company: f.company.value, name: f.name.value, phone: f.phone.value, login: f.login.value, password: f.password.value });
+      await DB.wipe();
+      S.user = d.user; if (d.settings) S.settings = d.settings;
+      await DB.put('meta', S.user, 'me'); await setTenant(d.tenant, 0);
+      start();
+      if (d.recovery_code) showRecovery(d.recovery_code);
+    } catch (x) { err.textContent = x.status === 0 ? t('offline') : x.message; btn.disabled = false; }
+  } },
+    h('h2', { style: 'margin:0' }, t('signupT')), h('p', { class: 'muted', style: 'margin:0' }, t('signupP')),
+    field('code', t('subCode'), 'text', 'off', true, { autocapitalize: 'characters', placeholder: 'MAGI-XXXX-XXXX-XXXX' }),
+    field('company', t('company'), 'text', 'organization', false), field('name', t('yourName'), 'text', 'name'), field('phone', t('phone'), 'tel', 'tel', false),
+    field('login', t('login'), 'text', 'username'), field('password', t('password') + ' (8+)', 'password', 'new-password', true, { minlength: 8 }), err,
+    h('button', { class: 'btn primary block', type: 'submit' }, t('signupT')),
+    h('button', { type: 'button', class: 'btn ghost block small', onclick: () => showLogin() }, t('signupBack')));
+  app().replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card' },
+    h('div', { class: 'brand' }, h('img', { src: '/logo.png', alt: '' }), h('div', { class: 'grow' }, h('b', { style: 'font-size:19px;display:block' }, 'Magiscom CRM'), h('span', { class: 'muted small' }, 'Magiscom Tech'))), form)));
+  setTimeout(() => f.code.focus(), 50);
+}
+
+// --- enregistrer un message vocal court (renvoie { blob, duration } ou null)
+function recordVoice(title, sub, maxS = 600) {
+  return new Promise((res) => {
+    let r = null, iv = 0, over = false;
+    const time = h('div', { class: 'rec-time big tnum' }, '0:00');
+    const lv = levelBar();
+    const sendBtn = h('button', { class: 'btn primary block', disabled: true, onclick: () => end(true) }, ic('send', 20), t('msgStopSend'));
+    const m = modal(h('h3', {}, title), sub ? h('p', { class: 'muted small', style: 'margin:0' }, sub) : null,
+      h('div', { class: 'row rec-row' }, h('span', { class: 'recdot' }), h('b', {}, t('msgRecording'))), time, lv.el, sendBtn,
+      h('button', { class: 'btn ghost block', onclick: () => end(false) }, t('cancel')));
+    m.addEventListener('click', (e) => { if (e.target === m) e.stopImmediatePropagation(); }, true);
+    const parts = [];
+    const end = async (keep) => {
+      if (over) return; over = true; clearInterval(iv);
+      const d = r ? r.elapsed() : 0;
+      try { if (r) await r.stop(); } catch (e) {}
+      m.remove();
+      res(keep && parts.length ? { blob: new Blob(parts, { type: parts[0].type }), duration: d } : null);
+    };
+    startRecorder({ chunkMs: 3600000, onChunk: async (b) => { parts.push(b); }, onLevel: (x) => lv.set(x) })
+      .then((x) => { r = x; sendBtn.disabled = false; iv = setInterval(() => { const s = r.elapsed(); time.textContent = fdur(s); if (s >= maxS) end(true); }, 400); })
+      .catch((e) => { toast(e.message || t('recUnsupported'), 4500); over = true; m.remove(); res(null); });
+  });
+}
+// envoyer un fichier audio par WhatsApp / e-mail… (feuille de partage du téléphone, sinon téléchargement)
+async function shareAudioBlob(blob, name, phone) {
+  const file = new File([blob], name, { type: (blob.type || 'audio/webm').split(';')[0] });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(file);
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast(t('voiceDl'), 6000);
+  if (phone) window.open(waHref(phone), '_blank', 'noopener');
+}
+async function shareFileRec(f, c) {
+  try {
+    let blob = f.local ? await DB.get('blobs', f.id) : null;
+    if (!blob) { const r = await fetch(BASE + '/api/files/' + f.id, { credentials: 'same-origin' }); if (!r.ok) throw new Error(r.statusText); blob = await r.blob(); }
+    await shareAudioBlob(blob, f.name || ('enregistrement.' + extFor(blob.type)), c && c.phone);
+  } catch (e) { toast(navigator.onLine ? t('error', { e: e.message }) : t('offline')); }
+}
+// message vocal pour un client : enregistrer puis envoyer par WhatsApp
+async function voiceToClient(c) {
+  const rec = await recordVoice(t('voiceClientT', { n: c.name }), c.phone || null, 300);
+  if (!rec) return;
+  const name = `message-${(c.name || 'client').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 30)}-${new Date().toISOString().slice(0, 10)}.${extFor(rec.blob.type)}`;
+  const url = URL.createObjectURL(rec.blob);
+  const m = modal(h('h3', {}, t('voiceClientT', { n: c.name })), h('audio', { controls: true, src: url, style: 'width:100%' }),
+    h('p', { class: 'small muted', style: 'margin:0' }, t('voiceReady', { d: fdur(rec.duration) })),
+    h('button', { class: 'btn green block', onclick: async () => { await shareAudioBlob(rec.blob, name, c.phone); } }, ic('wa', 20), t('shareRec')),
+    h('button', { class: 'btn ghost block', onclick: () => { URL.revokeObjectURL(url); m.remove(); } }, t('close')));
+}
+
+// --- messages avec Magiscom (abonné) / avec les abonnés (plateforme)
+let msgTimer = 0;
+async function viewMessages(params) {
+  clearInterval(msgTimer);
+  const who = isPlatform() ? params.get('u') : null;
+  const title = t('msgT');
+  if (!navigator.onLine) return layout(title, h('div', { class: 'empty' }, t('msgNeedNet')), { back: isPlatform() && who ? '#/messages' : null });
+  if (isPlatform() && !who) return viewThreads();
+  let d;
+  try { d = await api('GET', '/api/messages' + (who ? '?user=' + encodeURIComponent(who) : '')); }
+  catch (e) { return layout(title, h('div', { class: 'empty' }, e.message)); }
+  const other = d.with || {};
+  const list = h('div', { class: 'msgs', role: 'log', 'aria-live': 'polite' });
+  const paint = (msgs) => {
+    list.replaceChildren(...(msgs.length ? msgs.map((x) => h('div', { class: 'msg ' + (x.mine ? 'me' : 'them') },
+      x.audio ? h('audio', { controls: true, preload: 'none', src: BASE + '/api/messages/' + x.id + '/audio' }) : h('div', { class: 'body' }, x.body),
+      h('small', {}, fdt(x.created_at) + (x.audio && x.duration ? ' · ' + fdur(x.duration) : '')))) : [h('div', { class: 'empty' }, t('msgEmpty'))]));
+    list.scrollTop = list.scrollHeight;
+  };
+  paint(d.messages);
+  const input = h('textarea', { class: 'input', rows: 1, placeholder: t('msgPh'), 'aria-label': t('msgPh'), onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(); } } });
+  const reload = async () => { try { const x = await api('GET', '/api/messages' + (who ? '?user=' + encodeURIComponent(who) : '')); paint(x.messages); } catch (e) {} };
+  const sendText = async () => {
+    const body = input.value.trim(); if (!body) return;
+    input.disabled = true;
+    try { await api('POST', '/api/messages', who ? { to: who, body } : { body }); input.value = ''; await reload(); } catch (e) { toast(e.status === 0 ? t('offline') : e.message); }
+    input.disabled = false; input.focus();
+  };
+  const sendVoice = async () => {
+    const rec = await recordVoice(t('msgVoice'), other.name || t('msgMagiscom'));
+    if (!rec) return;
+    const mime = (rec.blob.type || 'audio/webm').split(';')[0];
+    try { await api('POST', '/api/messages', rec.blob, { 'Content-Type': mime, 'X-Duration': String(rec.duration), ...(who ? { 'X-To': who } : {}) }); toast(t('msgSent')); await reload(); }
+    catch (e) { toast(e.status === 0 ? t('offline') : e.message); }
+  };
+  const callBtn = other.phone ? h('a', { class: 'btn sm icon-btn', href: telHref(other.phone), 'aria-label': t('call'), title: t('call') }, ic('phone', 20)) : null;
+  const waBtn = other.phone ? h('a', { class: 'btn sm icon-btn', href: waHref(other.phone), target: '_blank', rel: 'noopener', 'aria-label': t('whatsapp'), title: t('whatsapp') }, ic('wa', 20)) : null;
+  const head = h('section', { class: 'card pad' }, h('div', { class: 'item', style: 'border:0;padding:0' },
+    h('span', { class: 'av' }, initials(other.name || 'M')), h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 't' }, other.name || t('msgMagiscom')), other.phone ? h('div', { class: 's', dir: 'ltr', style: 'text-align:start' }, other.phone) : null),
+    callBtn, waBtn));
+  const composer = h('div', { class: 'composer' }, input,
+    h('button', { class: 'btn', 'aria-label': t('msgVoice'), title: t('msgVoice'), onclick: sendVoice }, ic('mic', 20)),
+    h('button', { class: 'btn primary', 'aria-label': t('magiSend'), onclick: sendText }, ic('send', 20)));
+  layout(isPlatform() ? (other.name || title) : title, h('div', { class: 'stack chat' }, head, list, composer), { back: isPlatform() ? '#/messages' : null });
+  S.unread = 0; paintBadges();
+  const here = location.hash;
+  msgTimer = setInterval(() => { if (location.hash !== here || document.hidden) { if (location.hash !== here) clearInterval(msgTimer); return; } reload(); }, 15000);
+}
+async function viewThreads() {
+  let d;
+  try { d = await api('GET', '/api/messages'); } catch (e) { return layout(t('msgT'), h('div', { class: 'empty' }, e.message)); }
+  const q = h('input', { class: 'input', type: 'search', placeholder: t('searchShort'), 'aria-label': t('searchShort') });
+  const list = h('div', { class: 'list' });
+  const paint = () => {
+    const s = q.value.trim().toLowerCase();
+    const rows = d.threads.filter((x) => !s || [x.name, x.login, x.tenant_name, x.phone].join(' ').toLowerCase().includes(s));
+    list.replaceChildren(...(rows.length ? rows.map((x) => h('a', { class: 'item', href: '#/messages?u=' + encodeURIComponent(x.id) },
+      h('span', { class: 'av' }, initials(x.name)),
+      h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 't' }, x.name), h('div', { class: 's' }, [x.tenant_name, x.last_body || (x.last_at ? '🎤' : '')].filter(Boolean).join(' · '))),
+      x.last_at ? h('span', { class: 'small muted' }, ago(x.last_at)) : null,
+      x.unread ? h('span', { class: 'nbadge' }, x.unread) : null)) : [h('div', { class: 'empty' }, t('msgNone'))]));
+  };
+  q.oninput = paint; paint();
+  layout(t('msgT'), h('div', { class: 'stack' }, q, list));
+}
+
+// --- panneau Magiscom : espaces, codes, contact
+const PL_MONTHS = [1, 3, 6, 12, 24];
+function offerFields(o = {}) {
+  const f = {};
+  const box = h('div', { class: 'stack' },
+    h('span', { class: 'small muted' }, t('subFeatures')),
+    h('div', { class: 'fchips' }, h('span', { class: 'fchip on' }, t('fBase')),
+      ...FEAT_KEYS.map(([k, l]) => { f[k] = h('input', { type: 'checkbox', checked: o.features ? !!o.features[k] : true }); return h('label', { class: 'check' }, f[k], t(l)); })),
+    h('div', { class: 'grid2' },
+      o.noMonths ? null : h('label', { class: 'f' }, t('plMonths'), (f.months = h('select', { class: 'input' }, ...PL_MONTHS.map((n) => { const x = h('option', { value: n }, String(n)); if (n === (o.months || 12)) x.selected = true; return x; })))),
+      h('label', { class: 'f' }, t('plMaxUsers'), (f.max_users = h('input', { class: 'input', type: 'number', min: 1, max: 500, value: o.max_users || 1 })))),
+    h('label', { class: 'f' }, t('plPrice'), (f.price_note = h('input', { class: 'input', value: o.price_note || '', placeholder: '1200 MAD / an' }))));
+  const read = () => ({ features: Object.fromEntries(FEAT_KEYS.map(([k]) => [k, f[k].checked ? 1 : 0])), months: f.months ? Number(f.months.value) : undefined, max_users: Number(f.max_users.value) || 1, price_note: f.price_note.value.trim() || null });
+  return { box, read };
+}
+const plStatus = (x) => (x.main ? 'active' : x.status === 'suspended' ? 'suspended' : x.expires_at && x.expires_at < Date.now() ? 'ended' : 'active');
+const plStatusBadge = (x) => { const s = plStatus(x); return h('span', { class: 'badge ' + (s === 'active' ? (x.days_left != null && x.days_left <= 30 ? 'b-planned' : 'b-client') : 'b-cancelled') }, t(s === 'active' ? 'plStActive' : s === 'ended' ? 'plStEnded' : 'plStSuspended')); };
+function genPw() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; const r = crypto.getRandomValues(new Uint8Array(10)); return Array.from(r, (x) => a[x % a.length]).join(''); }
+function copyText(s) { try { navigator.clipboard.writeText(s).then(() => toast(t('copied')), () => {}); } catch (e) {} }
+
+async function viewPlatform() {
+  if (!isPlatform()) return go('#/');
+  if (!navigator.onLine) return layout(t('plT'), h('div', { class: 'empty' }, t('msgNeedNet')));
+  let d;
+  try { d = await api('GET', '/api/platform/overview'); } catch (e) { return layout(t('plT'), h('div', { class: 'empty' }, e.message)); }
+  const subs = d.tenants.filter((x) => !x.main);
+  const kpi = (v, l, cls) => h('div', { class: 'card kpi' + (cls ? ' ' + cls : '') }, h('div', { class: 'v tnum' }, v), h('div', { class: 'l' }, l));
+  const nUnread = d.tenants.reduce((a, x) => a + (x.unread || 0), 0);
+  const q = h('input', { class: 'input', type: 'search', placeholder: t('plSearch'), 'aria-label': t('plSearch') });
+  let filter = '';
+  const chips = h('div', { class: 'chips' });
+  const list = h('div', { class: 'list' });
+  const paint = () => {
+    chips.replaceChildren(...[['', t('plSpaces')], ['active', t('plActive')], ['soon', t('plSoon')], ['ended', t('plEnded')]].map(([k, l]) => h('button', { class: 'chip' + (filter === k ? ' on' : ''), onclick: () => { filter = k; paint(); } }, l)));
+    const s = q.value.trim().toLowerCase();
+    const rows = d.tenants.filter((x) => (!s || [x.name, x.owner && x.owner.name, x.owner && x.owner.login, x.phone, x.email, x.price_note].join(' ').toLowerCase().includes(s))
+      && (!filter || (filter === 'active' && plStatus(x) === 'active') || (filter === 'soon' && !x.main && plStatus(x) === 'active' && x.days_left != null && x.days_left <= 30) || (filter === 'ended' && plStatus(x) !== 'active')));
+    list.replaceChildren(...(rows.length ? rows.map((x) => h('button', { class: 'item tn', onclick: () => (x.main ? go('#/team') : tenantModal(x)) },
+      h('span', { class: 'av' }, initials(x.name)),
+      h('div', { class: 'grow', style: 'min-width:0' },
+        h('div', { class: 'row', style: 'gap:6px;flex-wrap:nowrap' }, h('span', { class: 't' }, x.name), plStatusBadge(x)),
+        h('div', { class: 's' }, x.main ? t('plMain') : [x.owner && x.owner.name, x.expires_at ? t('plEnds', { d: fdate(x.expires_at), n: x.days_left }) : t('subNoEnd')].filter(Boolean).join(' · ')),
+        h('div', { class: 's' }, [x.main ? null : t('plUsersN', { n: x.active_users || 0, m: x.max_users }), t('plFiches', { n: x.clients }), x.ai_today ? t('plAi', { n: x.ai_today }) : null, x.price_note].filter(Boolean).join(' · ')),
+        x.main ? null : h('div', { class: 'fmini' }, ...FEAT_KEYS.map(([k, l]) => h('span', { class: x.features[k] ? 'on' : 'off' }, t(l))))),
+      x.unread ? h('span', { class: 'nbadge', title: t('plUnread') }, x.unread) : null)) : [h('div', { class: 'empty' }, t('noneSearch'))]));
+  };
+  q.oninput = paint; paint();
+  const codes = h('div', { class: 'list' }, ...(d.licences.length ? d.licences.map((l) => h('div', { class: 'item' },
+    h('span', { class: 'av', style: 'font-size:11.5px;letter-spacing:.02em', dir: 'ltr' }, l.hint),
+    h('div', { class: 'grow', style: 'min-width:0' },
+      h('div', { class: 't' }, [l.label, `${l.months} ${lang === 'ar' ? 'شهر' : lang === 'en' ? 'mo' : 'mois'}`, t('plUsersN', { n: '', m: l.max_users }).replace(/^\//, '')].filter(Boolean).join(' · ')),
+      h('div', { class: 's' }, [l.used_at ? t('plUsed', { n: l.tenant_name || '' }) : l.revoked_at ? t('plRevoked') : t('plFree'), FEAT_KEYS.filter(([k]) => l.features[k]).map(([, n]) => t(n)).join(', '), l.price_note, fdate(l.created_at)].filter(Boolean).join(' · '))),
+    !l.used_at && !l.revoked_at ? h('button', { class: 'btn sm danger', onclick: async () => { if (!(await confirmBox(t('plRevokeQ'), t('plRevoke'), true))) return; try { await api('POST', `/api/platform/licences/${l.id}/revoke`, {}); viewPlatform(); } catch (e) { toast(e.message); } } }, t('plRevoke')) : null))
+    : [h('div', { class: 'empty' }, t('plNoCodes'))]));
+  layout(t('plT'), h('div', { class: 'stack' },
+    h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { class: 'btn primary', onclick: codesModal }, ic('plus', 20), t('plNewCode')), h('button', { class: 'btn', onclick: newSpaceModal }, ic('users', 20), t('plNewSpace')),
+      h('a', { class: 'btn', href: '#/messages' }, ic('send', 20), t('msgT'), S.unread ? h('span', { class: 'nbadge' }, S.unread) : null),
+      h('button', { class: 'btn', 'aria-label': t('syncNow'), title: t('syncNow'), onclick: () => viewPlatform() }, ic('sync', 20))),
+    h('div', { class: 'kpis' }, kpi(subs.filter((x) => plStatus(x) === 'active').length, t('plActive')), kpi(subs.filter((x) => plStatus(x) === 'active' && x.days_left != null && x.days_left <= 30).length, t('plSoon'), 'warn'),
+      kpi(subs.filter((x) => plStatus(x) !== 'active').length, t('plEnded')), kpi(nUnread, t('plUnread'))),
+    h('h2', { class: 'sec' }, t('plSpaces')), q, chips, list,
+    h('h2', { class: 'sec' }, t('plCodes')), codes));
+}
+function codesModal() {
+  const of = offerFields({});
+  const label = h('input', { class: 'input', placeholder: 'Mouloud / Société X' });
+  const count = h('input', { class: 'input', type: 'number', min: 1, max: 50, value: 1 });
+  const err = h('p', { class: 'small', role: 'alert', style: 'color:var(--red);margin:0' });
+  const m = modal(h('h3', {}, t('plNewCode')), of.box, h('div', { class: 'grid2' }, h('label', { class: 'f' }, t('plLabel'), label), h('label', { class: 'f' }, t('plCount'), count)), err,
+    h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'btn ghost', onclick: () => m.remove() }, t('cancel')),
+      h('button', { class: 'btn primary', onclick: async (e) => {
+        err.textContent = ''; e.target.disabled = true;
+        try {
+          const r = await api('POST', '/api/platform/licences', { ...of.read(), label: label.value.trim() || null, count: Number(count.value) || 1 });
+          m.remove(); showCodes(r.codes); viewPlatform();
+        } catch (x) { err.textContent = x.message; e.target.disabled = false; }
+      } }, ic('check', 20), t('plNewCode'))));
+}
+function showCodes(codes) {
+  const site = location.origin + '/';
+  const all = codes.join('\n');
+  const m = modal(h('h3', {}, t('plCodesT')), h('p', { class: 'small muted', style: 'margin:0' }, t('plCodesP')),
+    ...codes.map((c) => h('div', { class: 'row' }, h('div', { class: 'pw grow', dir: 'ltr', style: 'font-size:17px' }, c),
+      h('button', { class: 'btn sm', onclick: () => copyText(c) }, t('copy')),
+      h('a', { class: 'btn sm green', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(t('plCodeMsg', { c, u: site })) }, ic('wa', 16)))),
+    codes.length > 1 ? h('button', { class: 'btn block', onclick: () => copyText(all) }, t('copy') + ' (' + codes.length + ')') : null,
+    h('button', { class: 'btn primary block', onclick: () => m.remove() }, 'OK'));
+  m.addEventListener('click', (e) => { if (e.target === m) e.stopImmediatePropagation(); }, true);
+}
+function newSpaceModal() {
+  const of = offerFields({});
+  const f = {};
+  const inp = (k, type = 'text', extra = {}) => (f[k] = h('input', { class: 'input', type, dir: ['login', 'password', 'phone', 'email'].includes(k) ? 'ltr' : null, ...extra }));
+  inp('password', 'text', { value: genPw(), autocomplete: 'off' });
+  const must = h('input', { type: 'checkbox', checked: true });
+  const err = h('p', { class: 'small', role: 'alert', style: 'color:var(--red);margin:0' });
+  const m = modal(h('h3', {}, t('plNewSpace')),
+    h('label', { class: 'f' }, t('plSpaceName'), inp('company')), h('label', { class: 'f' }, t('plPerson'), inp('name')),
+    h('div', { class: 'grid2' }, h('label', { class: 'f' }, t('phone'), inp('phone', 'tel')), h('label', { class: 'f' }, t('email'), inp('email', 'email'))),
+    h('div', { class: 'grid2' }, h('label', { class: 'f' }, t('login'), inp('login', 'text', { autocapitalize: 'none', autocomplete: 'off' })),
+      h('label', { class: 'f' }, t('password'), h('div', { class: 'row' }, f.password, h('button', { type: 'button', class: 'btn sm', onclick: () => { f.password.value = genPw(); } }, t('plGenPw'))))),
+    h('label', { class: 'check' }, must, t('plMustChange')),
+    of.box, h('label', { class: 'f' }, t('plNotes'), (f.notes = h('textarea', { class: 'input', rows: 2 }))), err,
+    h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'btn ghost', onclick: () => m.remove() }, t('cancel')),
+      h('button', { class: 'btn primary', onclick: async (e) => {
+        err.textContent = ''; e.target.disabled = true;
+        const body = { company: f.company.value.trim(), name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), login: f.login.value.trim(), password: f.password.value, must_change: must.checked, notes: f.notes.value.trim(), ...of.read() };
+        try {
+          const r = await api('POST', '/api/platform/tenants', body);
+          m.remove();
+          const txt = `Magiscom CRM\n${location.origin}/\n${t('login')} : ${body.login.toLowerCase()}\n${t('password')} : ${body.password}\n${t('plRecovery')} : ${r.recovery_code}`;
+          const k = modal(h('h3', {}, t('plCreatedT')), h('p', { class: 'small muted', style: 'margin:0' }, t('plCreatedP')), h('pre', { class: 'pw', dir: 'ltr', style: 'font-size:14px;text-align:start;white-space:pre-wrap' }, txt),
+            h('div', { class: 'row' }, h('button', { class: 'btn grow', onclick: () => copyText(txt) }, t('copy')),
+              h('a', { class: 'btn green grow', target: '_blank', rel: 'noopener', href: (body.phone ? waHref(body.phone) : 'https://wa.me/') + '?text=' + encodeURIComponent(txt) }, ic('wa', 18), t('whatsapp'))),
+            h('button', { class: 'btn primary block', onclick: () => k.remove() }, 'OK'));
+          k.addEventListener('click', (ev) => { if (ev.target === k) ev.stopImmediatePropagation(); }, true);
+          viewPlatform();
+        } catch (x) { err.textContent = x.message; e.target.disabled = false; }
+      } }, ic('check', 20), t('create'))));
+  setTimeout(() => f.company.focus(), 50);
+}
+async function tenantModal(x) {
+  const of = offerFields({ ...x, noMonths: true });
+  const f = {};
+  const inp = (k, type = 'text') => (f[k] = h('input', { class: 'input', type, value: x[k] || '', dir: ['phone', 'email'].includes(k) ? 'ltr' : null }));
+  const err = h('p', { class: 'small', role: 'alert', style: 'color:var(--red);margin:0' });
+  const patch = async (body, msg) => { try { await api('PATCH', '/api/platform/tenants/' + x.id, body); toast(msg || t('saved')); m.remove(); viewPlatform(); } catch (e) { err.textContent = e.message; } };
+  const users = h('div', { class: 'list' }, h('p', { class: 'small muted' }, t('loading')));
+  const m = modal(h('div', { class: 'row' }, h('h3', { class: 'grow', style: 'margin:0' }, x.name), plStatusBadge(x)),
+    h('div', { class: 'small muted' }, x.expires_at ? t('plEnds', { d: fdate(x.expires_at), n: x.days_left }) : t('subNoEnd')),
+    h('div', { class: 'row', style: 'flex-wrap:wrap' }, ...[1, 3, 12].map((n) => h('button', { class: 'btn sm', onclick: () => patch({ add_months: n, status: 'active' }) }, t('plAdd', { n }))),
+      x.status === 'suspended' ? h('button', { class: 'btn sm green', onclick: () => patch({ status: 'active' }) }, t('plReactivate')) : h('button', { class: 'btn sm danger', onclick: async () => { if (await confirmBox(t('plSuspend') + ' « ' + x.name + ' » ?', t('plSuspend'), true)) patch({ status: 'suspended' }); } }, t('plSuspend'))),
+    h('h4', { style: 'margin:6px 0 0' }, t('plUsersOf')), users,
+    h('details', {}, h('summary', { style: 'cursor:pointer;font-weight:700' }, t('plEditT')), h('div', { class: 'stack', style: 'margin-top:10px' },
+      h('label', { class: 'f' }, t('plSpaceName'), inp('name')), h('div', { class: 'grid2' }, h('label', { class: 'f' }, t('phone'), inp('phone', 'tel')), h('label', { class: 'f' }, t('email'), inp('email', 'email'))),
+      of.box, h('label', { class: 'f' }, t('plNotes'), (f.notes = h('textarea', { class: 'input', rows: 2 }, x.notes || ''))),
+      h('button', { class: 'btn primary', onclick: () => { const o = of.read(); delete o.months; patch({ ...o, name: f.name.value, phone: f.phone.value, email: f.email.value, notes: f.notes.value }); } }, ic('check', 20), t('save')))),
+    err, h('button', { class: 'btn ghost block', onclick: () => m.remove() }, t('close')));
+  try {
+    const r = await api('GET', `/api/platform/tenants/${x.id}/users`);
+    users.replaceChildren(...r.users.map((u) => h('div', { class: 'item' }, h('span', { class: 'av' }, initials(u.name)),
+      h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 't' }, u.name + (u.active ? '' : ' (—)')), h('div', { class: 's', dir: 'ltr', style: 'text-align:start' }, [u.login, u.phone].filter(Boolean).join(' · ')), h('div', { class: 's' }, (u.role === 'admin' ? t('admin') : t('commercial')) + ' · ' + ago(u.last_seen))),
+      u.phone ? h('a', { class: 'btn sm', href: telHref(u.phone), 'aria-label': t('call'), title: t('call') }, ic('phone', 16)) : null,
+      h('a', { class: 'btn sm', href: '#/messages?u=' + encodeURIComponent(u.id), onclick: () => m.remove(), 'aria-label': t('msgT'), title: t('msgT') }, ic('send', 16)),
+      h('button', { class: 'btn sm', title: t('plResetPw'), onclick: async () => {
+        if (!(await confirmBox(t('plResetQ', { n: u.name }), t('plResetPw')))) return;
+        try { const p = await api('POST', `/api/platform/users/${u.id}/password`, {}); const k = modal(h('p', { style: 'margin:0' }, t('plPwIs', { n: u.name })), h('div', { class: 'pw', dir: 'ltr' }, p.password), h('button', { class: 'btn primary', onclick: () => k.remove() }, 'OK')); }
+        catch (e) { toast(e.message); }
+      } }, '🔑'))));
+  } catch (e) { users.replaceChildren(h('p', { class: 'small muted' }, e.message)); }
+}
+// pastilles (messages non lus, fin d'abonnement) sans redessiner l'écran
+function paintBadges() {
+  document.querySelectorAll('[data-badge=msg]').forEach((e) => { e.textContent = S.unread || ''; e.hidden = !S.unread; });
+  document.querySelectorAll('[data-badge=me]').forEach((e) => { e.hidden = !alertDot(); });
 }
 
 // =================================================================== routeur
@@ -2119,7 +2578,9 @@ async function render() {
   const params = new URLSearchParams(qs || '');
   const seg = (path || '/').split('/').filter(Boolean);
   if (mapObj && seg[0] !== 'map') { try { mapObj.remove(); } catch (e) {} mapObj = null; }
+  if (S.tenant && S.tenant.blocked && seg[0] !== 'messages') return showBlocked();
   if (S.user.must_change && seg[0] !== 'me') return go('#/me');
+  if (seg[0] !== 'messages') clearInterval(msgTimer);
   if (S.recording) { if (seg[0] !== 'meeting') location.hash = S.recording; return; }   // une réunion s'enregistre : on reste sur l'écran
   try {
     if (!seg.length) return go(admin() ? '#/dashboard' : '#/clients');
@@ -2129,7 +2590,9 @@ async function render() {
       case 'client': return seg[2] === 'edit' ? viewClientForm(seg[1]) : viewClient(seg[1]);
       case 'visit': return viewVisitForm(seg[1] === 'new' ? null : seg[1], params);
       case 'meeting': return viewMeeting(params.get('client'));
-      case 'pipeline': return viewPipeline();
+      case 'pipeline': return feat('pipeline') ? viewPipeline() : go('#/clients');
+      case 'messages': return viewMessages(params);
+      case 'platform': return isPlatform() ? viewPlatform() : go('#/');
       case 'agenda': return viewAgenda();
       case 'map': return viewMap();
       case 'me': return viewMe();
@@ -2164,18 +2627,22 @@ async function boot() {
   const me = await DB.get('meta', 'me').catch(() => null);
   const st = await DB.get('meta', 'settings').catch(() => null);
   if (st) S.settings = st;
+  const tn = await DB.get('meta', 'tenant').catch(() => null);
+  if (tn) S.tenant = tn;
   if (me) {
     // déjà connecté sur ce téléphone : on ouvre tout de suite, même sans réseau
     S.user = me;
     const users = await DB.all('users');
     S.users = new Map(users.map((u) => [u.id, u]));
     S.lastSync = (await DB.get('meta', 'lastSync')) || 0;
+    if (S.tenant && S.tenant.blocked && navigator.onLine) { try { await refreshTenant(); } catch (e) {} }
     return start();
   }
   try {
     const d = await api('GET', '/api/me');
     S.user = d.user; S.settings = d.settings;
     await DB.put('meta', S.user, 'me');
+    await setTenant(d.tenant, d.unread);
     start();
   } catch (e) { if (e.status !== 401) showLogin(); }
 }

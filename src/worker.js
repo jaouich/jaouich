@@ -54,18 +54,32 @@ async function route(req, env, ctx, url = new URL(req.url)) {
   if (p === "/api/auth/login" && m === "POST") return login(req, env);
   if (p === "/api/auth/logout" && m === "POST") return logout(req, env);
   if (p === "/api/auth/recover" && m === "POST") return recoverAdmin(req, env);
+  if (p === "/api/signup" && m === "POST") return signup(req, env);
 
   const me = await currentUser(req, env);
   if (!me) return json({ error: "Non connecté" }, 401);
   me.p = perms(me);
+  me.tenant = me.tenant_id || "main";
+  me.t = await loadTenant(env, me.tenant);
+  env = { ...env, TENANT: me.tenant };
+  // abonnement terminé ou suspendu : on ne garde que le compte, le renouvellement et les messages avec Magiscom
+  if (me.t.blocked && !(p === "/api/me" || p === "/api/me/password" || p === "/api/licence/redeem" || p.startsWith("/api/messages"))) return json({ error: me.t.status === "suspended" ? "Votre espace est suspendu. Contactez Magiscom." : "Votre abonnement est terminé. Entrez un nouveau code d'abonnement ou contactez Magiscom.", code: "expired" }, 402);
+  // options de l'abonnement
+  const needF = (f) => { if (!me.t.f[f]) fail(403, "Cette option ne fait pas partie de votre abonnement. Contactez Magiscom pour l'ajouter.", "feature"); };
+  if (p === "/api/ai/assistant" || p === "/api/ai/listen") needF("magi");
+  if (/^\/api\/ai\/(brief|followup|process)\//.test(p)) needF("ia");
+  if (p.startsWith("/api/deals/") || p === "/api/export/deals.xlsx") needF("pipeline");
+  if (me.p.platform || p.startsWith("/api/platform/")) { const r0 = await platformRoute(p, m, req, env, me); if (r0) return r0; }
+  if (p.startsWith("/api/messages")) { const r0 = await messagesRoute(p, m, req, url, env, me); if (r0) return r0; }
+  if (p === "/api/licence/redeem" && m === "POST") return redeemLicence(req, env, me);
   ctx.waitUntil?.(touch(env, me));
   const ip = req.headers.get("CF-Connecting-IP") || "";
   const log = (action, entity, id, detail) => audit(env, me.id, action, entity, id, detail, ip);
 
-  if (p === "/api/me" && m === "GET") return json({ user: pubUser(me), settings: await getSettings(env) });
+  if (p === "/api/me" && m === "GET") return json({ user: pubUser(me), settings: await getSettings(env), tenant: pubTenant(me.t), unread: await unreadCount(env, me) });
   if (p === "/api/me/password" && m === "POST") return changePassword(req, env, me);
   if (p === "/api/settings/recovery" && m === "POST") return newRecoveryCode(req, env, me, log);
-  if (p === "/api/settings/recovery" && m === "GET") return json({ exists: !!(await env.DB.prepare("SELECT 1 FROM settings WHERE k = 'recovery_hash'").first()) });
+  if (p === "/api/settings/recovery" && m === "GET") return json({ exists: !!(await env.DB.prepare("SELECT 1 FROM settings WHERE k = ?").bind(sk(env, "recovery_hash")).first()) });
   if (p === "/api/sync" && m === "GET") return sync(url, env, me);
   if (p === "/api/clients/reassign" && m === "POST") return reassign(req, env, me, log);
   if (p === "/api/clients/import" && m === "POST") return importClients(req, env, me, log);
@@ -166,9 +180,9 @@ function perms(u) {
   let p = {};
   try { p = JSON.parse(u.perms || "{}"); } catch {}
   const admin = u.role === "admin";
-  return { admin, all: admin || p.scope === "all", edit_all: admin || !!p.edit_all, export: admin || !!p.export };
+  return { admin, all: admin || p.scope === "all", edit_all: admin || !!p.edit_all, export: admin || !!p.export, platform: !!u.platform };
 }
-const pubUser = (u) => ({ id: u.id, login: u.login, name: u.name, phone: u.phone, role: u.role, title: u.title || null, active: !!u.active, perms: perms(u), must_change: !!u.must_change, last_seen: u.last_seen, created_at: u.created_at });
+const pubUser = (u) => ({ id: u.id, login: u.login, name: u.name, phone: u.phone, role: u.role, title: u.title || null, tenant_id: u.tenant_id || "main", active: !!u.active, perms: perms(u), must_change: !!u.must_change, last_seen: u.last_seen, created_at: u.created_at });
 async function audit(env, userId, action, entity, entityId, detail, ip) {
   try {
     await env.DB.prepare("INSERT INTO audit (at,user_id,action,entity,entity_id,detail,ip) VALUES (?,?,?,?,?,?,?)")
@@ -179,12 +193,250 @@ async function touch(env, me) {
   if (me.last_seen && now() - me.last_seen < 300000) return;
   await env.DB.prepare("UPDATE users SET last_seen = ? WHERE id = ?").bind(now(), me.id).run();
 }
+// réglages : chaque espace a les siens (clé « <espace>:<nom> » ; l'espace principal garde les noms simples)
+const sk = (env, k) => (env.TENANT && env.TENANT !== "main" ? env.TENANT + ":" + k : k);
 async function getSettings(env) {
-  const { results } = await env.DB.prepare("SELECT k, v FROM settings WHERE k IN ('company','client_prefix','prospect_prefix','theme')").all();
+  const names = ["company", "client_prefix", "prospect_prefix", "theme"];
+  const { results } = await env.DB.prepare(`SELECT k, v FROM settings WHERE k IN (${names.map(() => "?").join(",")})`).bind(...names.map((k) => sk(env, k))).all();
   const s = { company: "Magiscom Tech", client_prefix: "CL", prospect_prefix: "PR" };
-  for (const r of results) s[r.k] = r.v;
+  for (const r of results) s[r.k.includes(":") ? r.k.split(":").pop() : r.k] = r.v;
   if (env.IS_DEMO) s.demo = true;
   return s;
+}
+
+// ================================================================== abonnements (espaces), codes, panneau de Magiscom, messages
+const FEATURES = ["ia", "magi", "pipeline"];   // options vendues à la carte ; le reste (fiches, agenda, documents, import/export, enregistrements, messages) est inclus
+const DAY = 86400000;
+const readFeatures = (v) => { let o = {}; try { o = typeof v === "string" ? JSON.parse(v || "{}") : v || {}; } catch {} return Object.fromEntries(FEATURES.map((k) => [k, o[k] ? 1 : 0])); };
+async function loadTenant(env, id) {
+  const r = await env.DB.prepare("SELECT * FROM tenants WHERE id = ?").bind(id).first();
+  const main = id === "main";
+  const t = r || { id, name: main ? "Magiscom Tech" : "?", status: main ? "active" : "missing", features: "{}", max_users: 100000, expires_at: null };
+  const f = main ? Object.fromEntries(FEATURES.map((k) => [k, 1])) : readFeatures(t.features);
+  const left = t.expires_at ? Math.ceil((t.expires_at - now()) / DAY) : null;
+  return { ...t, main, f, max_users: main ? 100000 : t.max_users, days_left: left, blocked: !main && (!r || t.status !== "active" || (t.expires_at != null && t.expires_at < now())) };
+}
+const pubTenant = (t) => ({ id: t.id, name: t.name, status: t.status, features: t.f, max_users: t.max_users, expires_at: t.expires_at, days_left: t.days_left, blocked: t.blocked, main: t.main });
+const addMonths = (from, months) => { const d = new Date(from); d.setUTCMonth(d.getUTCMonth() + months); return d.getTime(); };
+
+// codes d'abonnement : aléatoires (≈ 60 bits), stockés hachés, à usage unique
+function licenceCode() {
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const c = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => a[x % a.length]).join("");
+  return `MAGI-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}`;
+}
+const normLicence = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^MAGI/, "");
+const licenceHash = (code) => sha256("magiscom-licence:" + normLicence(code));
+async function findLicence(env, code) {
+  if (normLicence(code).length !== 12) return null;
+  const l = await env.DB.prepare("SELECT * FROM licences WHERE code_hash = ?").bind(await licenceHash(code)).first();
+  return l && !l.used_at && !l.revoked_at ? l : null;
+}
+async function redeemLicence(req, env, me) {
+  if (me.t.main) fail(400, "L'espace principal n'a pas besoin d'abonnement");
+  if (!me.p.admin) fail(403, "Seul l'administrateur de l'espace peut entrer un code");
+  if (await tooMany(env, "lic:" + me.id, 10)) fail(429, "Trop de tentatives. Réessayez dans 15 minutes.");
+  const b = await readJson(req);
+  const l = await findLicence(env, b.code);
+  if (!l) { await noteFailure(env, "lic:" + me.id); fail(400, "Code d'abonnement invalide ou déjà utilisé"); }
+  const base = Math.max(now(), me.t.expires_at || 0);
+  const exp = addMonths(base, l.months);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE tenants SET status = 'active', features = ?, max_users = ?, expires_at = ?, price_note = COALESCE(?, price_note), updated_at = ? WHERE id = ?").bind(l.features, l.max_users, exp, l.price_note, now(), me.tenant),
+    env.DB.prepare("UPDATE licences SET used_at = ?, used_tenant = ? WHERE id = ? AND used_at IS NULL").bind(now(), me.tenant, l.id),
+  ]);
+  await audit(env, me.id, "licence.redeem", "tenant", me.tenant, `…${l.hint} · ${l.months} mois`, req.headers.get("CF-Connecting-IP"));
+  return json({ tenant: pubTenant(await loadTenant(env, me.tenant)) });
+}
+// inscription d'un nouvel abonné avec son code
+async function signup(req, env) {
+  if (env.IS_DEMO) fail(403, "Non disponible dans la démonstration");
+  const ip = req.headers.get("CF-Connecting-IP") || "local";
+  if ((await tooMany(env, "su:" + ip, 10)) || (await tooMany(env, "su:all", 60))) fail(429, "Trop de tentatives. Réessayez dans 15 minutes.");
+  const b = await readJson(req);
+  const l = await findLicence(env, b.code);
+  if (!l) { await noteFailure(env, "su:" + ip); await noteFailure(env, "su:all"); fail(400, "Code d'abonnement invalide ou déjà utilisé"); }
+  const login = normLogin(b.login), name = str(b.name, 80), company = str(b.company, 120) || name;
+  if (login.length < 3) fail(400, "Identifiant trop court (3 caractères minimum)");
+  if (name.length < 2) fail(400, "Indiquez votre nom");
+  checkPasswordRules(b.password);
+  if (await env.DB.prepare("SELECT 1 FROM users WHERE login = ?").bind(login).first()) fail(409, "Cet identifiant existe déjà, choisissez-en un autre");
+  const tid = uid(), id = uid(), t = now();
+  const { hash, salt } = await hashPassword(b.password);
+  const envT = { ...env, TENANT: tid };
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO tenants (id,name,status,features,max_users,expires_at,price_note,phone,email,created_at,updated_at) VALUES (?,?,'active',?,?,?,?,?,?,?,?)").bind(tid, company, l.features, l.max_users, addMonths(t, l.months), l.price_note, opt(b.phone, 30), opt(b.email, 160), t, t),
+    env.DB.prepare("INSERT INTO users (id,login,name,phone,role,perms,active,password_hash,password_salt,created_at,tenant_id) VALUES (?,?,?,?,'admin','{}',1,?,?,?,?)").bind(id, login, name, opt(b.phone, 30), hash, salt, t, tid),
+    env.DB.prepare("INSERT INTO settings (k,v) VALUES (?, ?)").bind(sk(envT, "company"), company),
+    env.DB.prepare("UPDATE licences SET used_at = ?, used_tenant = ? WHERE id = ? AND used_at IS NULL").bind(t, tid, l.id),
+  ]);
+  await audit(env, id, "signup", "tenant", tid, `${company} · …${l.hint}`, ip);
+  const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+  const recovery_code = await storeRecovery(envT);
+  return json({ user: pubUser(u), settings: await getSettings(envT), tenant: pubTenant(await loadTenant(env, tid)), recovery_code }, 201, { "Set-Cookie": await createSession(env, id) });
+}
+
+// ---------- panneau de la plateforme (réservé aux comptes « plateforme »)
+async function platformRoute(p, m, req, env, me) {
+  if (!p.startsWith("/api/platform/")) return null;
+  if (!me.p.platform) fail(403, "Réservé à Magiscom");
+  const log = (action, entity, id, detail) => audit(env, me.id, action, entity, id, detail, req.headers.get("CF-Connecting-IP"));
+  let r;
+  if (p === "/api/platform/overview" && m === "GET") return platformOverview(env);
+  if (p === "/api/platform/tenants" && m === "POST") return platformCreateTenant(req, env, log);
+  if ((r = p.match(/^\/api\/platform\/tenants\/([0-9a-zA-Z-]{4,40})$/)) && m === "PATCH") return platformUpdateTenant(r[1], req, env, log);
+  if ((r = p.match(/^\/api\/platform\/tenants\/([0-9a-zA-Z-]{4,40})\/users$/)) && m === "GET") return json({ users: (await env.DB.prepare("SELECT * FROM users WHERE tenant_id = ? ORDER BY role, name").bind(r[1]).all()).results.map(pubUser) });
+  if (p === "/api/platform/licences" && m === "POST") return platformLicences(req, env, me, log);
+  if ((r = p.match(/^\/api\/platform\/licences\/([0-9a-zA-Z-]{8,40})\/revoke$/)) && m === "POST") {
+    await env.DB.prepare("UPDATE licences SET revoked_at = ? WHERE id = ? AND used_at IS NULL").bind(now(), r[1]).run();
+    await log("licence.revoke", "licence", r[1], null);
+    return json({ ok: true });
+  }
+  if ((r = p.match(/^\/api\/platform\/users\/([0-9a-zA-Z-]{8,40})\/password$/)) && m === "POST") {
+    const u = await env.DB.prepare("SELECT id, name, tenant_id FROM users WHERE id = ?").bind(r[1]).first();
+    if (!u) fail(404, "Utilisateur introuvable");
+    const pw = tempPassword();
+    const { hash, salt } = await hashPassword(pw);
+    await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash = ?, password_salt = ?, must_change = 1 WHERE id = ?").bind(hash, salt, u.id), env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id)]);
+    await log("platform.password", "user", u.id, u.name);
+    return json({ password: pw });
+  }
+  return null;
+}
+async function platformOverview(env) {
+  const t = now();
+  const { results: tenants } = await env.DB.prepare("SELECT * FROM tenants ORDER BY created_at DESC").all();
+  if (!tenants.find((x) => x.id === "main")) tenants.push({ id: "main", name: (await getSettings({ ...env, TENANT: "main" })).company, status: "active", features: "{}", max_users: 0, expires_at: null, created_at: 0 });
+  const counts = Object.fromEntries((await env.DB.prepare(`SELECT tenant_id,
+      COUNT(*) AS users, SUM(active) AS active_users, MAX(last_seen) AS last_seen FROM users GROUP BY tenant_id`).all()).results.map((r) => [r.tenant_id, r]));
+  const cl = Object.fromEntries((await env.DB.prepare("SELECT tenant_id, COUNT(*) AS n FROM clients WHERE deleted_at IS NULL GROUP BY tenant_id").all()).results.map((r) => [r.tenant_id, r.n]));
+  const owners = Object.fromEntries((await env.DB.prepare("SELECT tenant_id, name, login, phone FROM users WHERE role = 'admin' AND active = 1 ORDER BY created_at").all()).results.reverse().map((r) => [r.tenant_id, r]));
+  const unread = Object.fromEntries((await env.DB.prepare("SELECT tenant_id, COUNT(*) AS n FROM messages WHERE from_platform = 0 AND read_at IS NULL GROUP BY tenant_id").all()).results.map((r) => [r.tenant_id, r.n]));
+  const usage = {};
+  for (const r of (await env.DB.prepare("SELECT k, v FROM settings WHERE k = 'ai_usage' OR k LIKE '%:ai_usage'").all()).results) {
+    try { const u = JSON.parse(r.v); const today = u.d === new Date().toISOString().slice(0, 10); usage[r.k.includes(":") ? r.k.split(":")[0] : "main"] = { today: today ? (u.assistant || 0) + (u.stt || 0) + (u.llm || 0) : 0 }; } catch {}
+  }
+  const { results: licences } = await env.DB.prepare("SELECT l.id, l.hint, l.label, l.features, l.months, l.max_users, l.price_note, l.created_at, l.used_at, l.used_tenant, l.revoked_at, t.name AS tenant_name FROM licences l LEFT JOIN tenants t ON t.id = l.used_tenant ORDER BY l.created_at DESC LIMIT 300").all();
+  return json({
+    now: t,
+    tenants: tenants.map((x) => { const tt = { ...x, main: x.id === "main" }; const left = x.expires_at ? Math.ceil((x.expires_at - t) / DAY) : null; return { id: x.id, name: x.name, status: x.status, main: tt.main, features: tt.main ? Object.fromEntries(FEATURES.map((k) => [k, 1])) : readFeatures(x.features), max_users: x.max_users, expires_at: x.expires_at, days_left: left, price_note: x.price_note, notes: x.notes, phone: x.phone, email: x.email, created_at: x.created_at, users: counts[x.id] ? counts[x.id].users : 0, active_users: counts[x.id] ? counts[x.id].active_users : 0, last_seen: counts[x.id] ? counts[x.id].last_seen : null, clients: cl[x.id] || 0, owner: owners[x.id] || null, unread: unread[x.id] || 0, ai_today: usage[x.id] ? usage[x.id].today : 0 }; }),
+    licences: licences.map((l) => ({ ...l, features: readFeatures(l.features) })),
+  });
+}
+const readOffer = (b) => ({ features: JSON.stringify(readFeatures(b.features)), months: Math.max(1, Math.min(60, Math.round(Number(b.months) || 12))), max_users: Math.max(1, Math.min(500, Math.round(Number(b.max_users) || 1))), price_note: opt(b.price_note, 200) });
+async function platformCreateTenant(req, env, log) {
+  const b = await readJson(req);
+  const o = readOffer(b);
+  const login = normLogin(b.login), name = str(b.name, 80), company = str(b.company, 120) || name;
+  if (login.length < 3) fail(400, "Identifiant trop court");
+  if (name.length < 2) fail(400, "Indiquez le nom de la personne");
+  checkPasswordRules(b.password);
+  if (await env.DB.prepare("SELECT 1 FROM users WHERE login = ?").bind(login).first()) fail(409, "Cet identifiant existe déjà");
+  const tid = uid(), id = uid(), t = now();
+  const { hash, salt } = await hashPassword(b.password);
+  const envT = { ...env, TENANT: tid };
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO tenants (id,name,status,features,max_users,expires_at,price_note,phone,email,notes,created_at,updated_at) VALUES (?,?,'active',?,?,?,?,?,?,?,?,?)").bind(tid, company, o.features, o.max_users, addMonths(t, o.months), o.price_note, opt(b.phone, 30), opt(b.email, 160), opt(b.notes, 1000), t, t),
+    env.DB.prepare("INSERT INTO users (id,login,name,phone,role,perms,active,password_hash,password_salt,must_change,created_at,tenant_id) VALUES (?,?,?,?,'admin','{}',1,?,?,?,?,?)").bind(id, login, name, opt(b.phone, 30), hash, salt, b.must_change ? 1 : 0, t, tid),
+    env.DB.prepare("INSERT INTO settings (k,v) VALUES (?, ?)").bind(sk(envT, "company"), company),
+  ]);
+  const recovery_code = await storeRecovery(envT);
+  await log("tenant.create", "tenant", tid, `${company} · ${login} · ${o.months} mois`);
+  return json({ tenant_id: tid, recovery_code }, 201);
+}
+async function platformUpdateTenant(id, req, env, log) {
+  if (id === "main") fail(400, "L'espace principal ne se modifie pas ici");
+  const t0 = await env.DB.prepare("SELECT * FROM tenants WHERE id = ?").bind(id).first();
+  if (!t0) fail(404, "Espace introuvable");
+  const b = await readJson(req);
+  const f = {};
+  if (b.status !== undefined) f.status = b.status === "suspended" ? "suspended" : "active";
+  if (b.features !== undefined) f.features = JSON.stringify(readFeatures(b.features));
+  if (b.max_users !== undefined) f.max_users = Math.max(1, Math.min(500, Math.round(Number(b.max_users) || 1)));
+  for (const k of ["price_note", "notes", "phone", "email", "name"]) if (b[k] !== undefined) f[k] = k === "name" ? str(b[k], 120) || t0.name : opt(b[k], k === "notes" ? 1000 : 200);
+  if (b.add_months) f.expires_at = addMonths(Math.max(now(), t0.expires_at || 0), Math.max(-60, Math.min(60, Math.round(Number(b.add_months)))));
+  if (b.expires_at !== undefined) f.expires_at = b.expires_at ? tstamp(b.expires_at) : null;
+  const keys = Object.keys(f);
+  if (keys.length) await env.DB.prepare(`UPDATE tenants SET ${keys.map((k) => k + " = ?").join(", ")}, updated_at = ? WHERE id = ?`).bind(...Object.values(f), now(), id).run();
+  await log("tenant.update", "tenant", id, keys.join(", "));
+  return json({ ok: true });
+}
+async function platformLicences(req, env, me, log) {
+  const b = await readJson(req);
+  const o = readOffer(b);
+  const n = Math.max(1, Math.min(50, Math.round(Number(b.count) || 1)));
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const code = licenceCode();
+    await env.DB.prepare("INSERT INTO licences (id,code_hash,hint,label,features,months,max_users,price_note,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .bind(uid(), await licenceHash(code), code.slice(-4), opt(b.label, 120), o.features, o.months, o.max_users, o.price_note, me.id, now()).run();
+    out.push(code);
+  }
+  await log("licence.create", "licence", null, `${n} code(s) · ${o.months} mois · ${o.max_users} utilisateur(s)`);
+  return json({ codes: out }, 201);
+}
+
+// ---------- messages entre un abonné et Magiscom (texte ou vocal)
+async function unreadCount(env, me) {
+  const r = me.p.platform
+    ? await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE from_platform = 0 AND read_at IS NULL").first()
+    : await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE user_id = ? AND from_platform = 1 AND read_at IS NULL").bind(me.id).first();
+  return r ? r.n : 0;
+}
+async function supportContact(env) {
+  const s = await env.DB.prepare("SELECT v FROM settings WHERE k = 'support_phone'").first();
+  const u = await env.DB.prepare("SELECT name, phone FROM users WHERE platform = 1 AND active = 1 ORDER BY created_at LIMIT 1").first();
+  return { name: "Magiscom", phone: (s && s.v) || (u && u.phone) || "0613220933" };
+}
+async function messagesRoute(p, m, req, url, env, me) {
+  let r;
+  const pubMsg = (x) => ({ id: x.id, user_id: x.user_id, from_platform: !!x.from_platform, mine: x.sender_id === me.id, body: x.body, audio: !!x.r2_key, mime: x.mime, duration: x.duration, created_at: x.created_at, read_at: x.read_at });
+  if (p === "/api/messages" && m === "GET") {
+    const who = me.p.platform ? url.searchParams.get("user") : me.id;
+    if (!who) {
+      // liste des personnes (abonnés), la plus récente conversation d'abord
+      const { results } = await env.DB.prepare(`SELECT u.id, u.name, u.login, u.phone, u.role, u.tenant_id, t.name AS tenant_name,
+          (SELECT MAX(created_at) FROM messages WHERE user_id = u.id) AS last_at,
+          (SELECT body FROM messages WHERE user_id = u.id ORDER BY created_at DESC LIMIT 1) AS last_body,
+          (SELECT COUNT(*) FROM messages WHERE user_id = u.id AND from_platform = 0 AND read_at IS NULL) AS unread
+        FROM users u LEFT JOIN tenants t ON t.id = u.tenant_id WHERE u.platform = 0 AND u.active = 1 ORDER BY last_at IS NULL, last_at DESC, u.name LIMIT 1000`).all();
+      return json({ threads: results.map((x) => ({ ...x, tenant_name: x.tenant_name || (x.tenant_id === "main" ? "Magiscom Tech" : "") })) });
+    }
+    const target = await env.DB.prepare("SELECT id, name, phone, tenant_id FROM users WHERE id = ?").bind(who).first();
+    if (!target) fail(404, "Personne introuvable");
+    const { results } = await env.DB.prepare("SELECT * FROM messages WHERE user_id = ? ORDER BY created_at DESC LIMIT 200").bind(who).all();
+    await env.DB.prepare(`UPDATE messages SET read_at = ? WHERE user_id = ? AND from_platform = ? AND read_at IS NULL`).bind(now(), who, me.p.platform ? 0 : 1).run();
+    return json({ messages: results.reverse().map(pubMsg), with: me.p.platform ? { id: target.id, name: target.name, phone: target.phone } : await supportContact(env) });
+  }
+  if (p === "/api/messages" && m === "POST") {
+    const ct = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    const to = me.p.platform ? str(ct.startsWith("audio/") ? req.headers.get("X-To") : (await req.clone().json().catch(() => ({}))).to, 40) : me.id;
+    const target = await env.DB.prepare("SELECT id, tenant_id, platform FROM users WHERE id = ? AND active = 1").bind(to || "").first();
+    if (!target || target.platform) fail(400, "Destinataire introuvable");
+    const id = uid(), t = now();
+    if (ct.startsWith("audio/")) {
+      const size = Number(req.headers.get("Content-Length") || 0);
+      if (!size || size > 25 * MB) fail(413, "Message vocal trop long (25 Mo maximum)");
+      const key = `m/${target.id}/${id}`;
+      const obj = await env.MEDIA.put(key, req.body, { httpMetadata: { contentType: ct } });
+      if (!obj) fail(400, "Envoi interrompu");
+      await env.DB.prepare("INSERT INTO messages (id,tenant_id,user_id,sender_id,from_platform,r2_key,mime,size,duration,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id, target.tenant_id, target.id, me.id, me.p.platform ? 1 : 0, key, ct, obj.size, num(Number(req.headers.get("X-Duration")), 0, 7200), t).run();
+    } else {
+      const b = await readJson(req);
+      const body = str(b.body, 4000);
+      if (!body) fail(400, "Message vide");
+      await env.DB.prepare("INSERT INTO messages (id,tenant_id,user_id,sender_id,from_platform,body,created_at) VALUES (?,?,?,?,?,?,?)").bind(id, target.tenant_id, target.id, me.id, me.p.platform ? 1 : 0, body, t).run();
+    }
+    return json({ message: pubMsg(await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(id).first()) }, 201);
+  }
+  if ((r = p.match(/^\/api\/messages\/([0-9a-zA-Z-]{8,40})\/audio$/)) && m === "GET") {
+    const x = await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(r[1]).first();
+    if (!x || !x.r2_key || !(me.p.platform || x.user_id === me.id)) fail(404, "Introuvable");
+    const obj = await env.MEDIA.get(x.r2_key);
+    if (!obj) fail(404, "Fichier manquant");
+    return new Response(obj.body, { headers: { "Content-Type": x.mime, "Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox; default-src 'none'" } });
+  }
+  return null;
 }
 
 // ------------------------------------------------------------------ comptes
@@ -212,8 +464,8 @@ async function setup(req, env) {
   const id = uid();
   await env.DB.batch([
     env.DB.prepare("DELETE FROM settings WHERE k = 'setup_code'"),
-    env.DB.prepare("INSERT INTO users (id,login,name,phone,role,perms,active,password_hash,password_salt,created_at) VALUES (?,?,?,?, 'admin','{}',1,?,?,?)")
-      .bind(id, login, name, opt(b.phone, 30), hash, salt, now()),
+    env.DB.prepare("INSERT INTO users (id,login,name,phone,role,perms,active,password_hash,password_salt,created_at,platform) VALUES (?,?,?,?, 'admin','{}',1,?,?,?,?)")
+      .bind(id, login, name, opt(b.phone, 30), hash, salt, now(), env.IS_DEMO ? 0 : 1),
     env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES ('company', ?)").bind(str(b.company, 120) || "Magiscom Tech"),
   ]);
   await audit(env, id, "setup", "user", id, null, req.headers.get("CF-Connecting-IP"));
@@ -252,7 +504,8 @@ async function login(req, env) {
   if (!u.active) fail(403, "Compte désactivé. Contactez votre responsable.");
   await env.DB.prepare("DELETE FROM login_attempts WHERE key = ?").bind("l:" + login).run();
   await audit(env, u.id, "login", "user", u.id, null, ip);
-  return json({ user: pubUser(u), settings: await getSettings(env) }, 200, { "Set-Cookie": await createSession(env, u.id) });
+  const tid = u.tenant_id || "main";
+  return json({ user: pubUser(u), settings: await getSettings({ ...env, TENANT: tid }), tenant: pubTenant(await loadTenant(env, tid)) }, 200, { "Set-Cookie": await createSession(env, u.id) });
 }
 async function logout(req, env) {
   const token = readCookie(req, cookieName(env));
@@ -279,7 +532,7 @@ function recoveryCode() {
 const normRecovery = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function storeRecovery(env) {
   const code = recoveryCode();
-  await env.DB.prepare("INSERT INTO settings (k, v) VALUES ('recovery_hash', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(await sha256("magiscom-recovery:" + normRecovery(code))).run();
+  await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(sk(env, "recovery_hash"), await sha256("magiscom-recovery:" + normRecovery(code))).run();
   return code;
 }
 async function newRecoveryCode(req, env, me, log) {
@@ -299,8 +552,9 @@ async function recoverAdmin(req, env) {
   const ip = req.headers.get("CF-Connecting-IP") || "local";
   if ((await tooMany(env, "r:" + ip, 8)) || (await tooMany(env, "r:all", 30))) fail(429, "Trop de tentatives. Réessayez dans 15 minutes.");
   const login = normLogin(b.login);
-  const row = await env.DB.prepare("SELECT v FROM settings WHERE k = 'recovery_hash'").first();
   const u = await env.DB.prepare("SELECT * FROM users WHERE login = ? AND role = 'admin' AND active = 1").bind(login).first();
+  if (u) env = { ...env, TENANT: u.tenant_id || "main" };
+  const row = u ? await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind(sk(env, "recovery_hash")).first() : null;
   const ok = row && u && safeEqual(await sha256("magiscom-recovery:" + normRecovery(b.code)), row.v);
   if (!ok) { await noteFailure(env, "r:" + ip); await noteFailure(env, "r:all"); fail(400, "Identifiant de direction ou code de secours incorrect"); }
   checkPasswordRules(b.password);
@@ -318,7 +572,7 @@ async function recoverAdmin(req, env) {
 const needAdmin = (me) => { if (!me.p.admin) fail(403, "Réservé à l'administrateur"); };
 async function listUsers(env, me) {
   // tout le monde voit les noms (pour afficher qui a fait quoi) ; détails pour l'admin
-  const { results } = await env.DB.prepare("SELECT * FROM users ORDER BY active DESC, name").all();
+  const { results } = await env.DB.prepare("SELECT * FROM users WHERE tenant_id = ? ORDER BY active DESC, name").bind(me.tenant).all();
   return json({ users: results.map((u) => (me.p.admin ? pubUser(u) : { id: u.id, name: u.name, role: u.role, title: u.title || null, active: !!u.active })) });
 }
 function readPerms(b) {
@@ -341,15 +595,17 @@ async function createUser(req, env, me, log) {
   checkPasswordRules(pw);
   const { hash, salt } = await hashPassword(pw);
   const id = uid();
-  await env.DB.prepare("INSERT INTO users (id,login,name,phone,role,title,perms,active,password_hash,password_salt,must_change,created_at) VALUES (?,?,?,?,?,?,?,1,?,?,1,?)")
-    .bind(id, login, name, opt(b.phone, 30), role, opt(b.title, 60), readPerms(b), hash, salt, now()).run();
+  const nu = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE tenant_id = ? AND active = 1").bind(me.tenant).first();
+  if (nu.n >= me.t.max_users) fail(403, `Votre abonnement permet ${me.t.max_users} utilisateur(s). Contactez Magiscom pour en ajouter.`, "max_users");
+  await env.DB.prepare("INSERT INTO users (id,login,name,phone,role,title,perms,active,password_hash,password_salt,must_change,created_at,tenant_id) VALUES (?,?,?,?,?,?,?,1,?,?,1,?,?)")
+    .bind(id, login, name, opt(b.phone, 30), role, opt(b.title, 60), readPerms(b), hash, salt, now(), me.tenant).run();
   await log("user.create", "user", id, `${name} (${role})`);
   const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
   return json({ user: pubUser(u), password: pw }, 201);
 }
 async function updateUser(id, req, env, me, log) {
   needAdmin(me);
-  const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+  const u = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND tenant_id = ?").bind(id, me.tenant).first();
   if (!u) fail(404, "Utilisateur introuvable");
   const b = await readJson(req);
   if (demoLocked(env, id) && ((b.active !== undefined && !b.active) || (b.login !== undefined && normLogin(b.login) !== u.login) || (b.role !== undefined && b.role !== u.role))) fail(403, "Ce compte de démonstration ne peut pas être désactivé ni renommé");
@@ -367,9 +623,10 @@ async function updateUser(id, req, env, me, log) {
   if (b.active !== undefined) f.active = b.active ? 1 : 0;
   if (id === me.id && (f.role !== "admin" || !f.active)) fail(400, "Vous ne pouvez pas retirer vos propres droits d'administrateur");
   if (u.role === "admin" && (f.role !== "admin" || !f.active)) {
-    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND active = 1").first();
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND active = 1 AND tenant_id = ?").bind(me.tenant).first();
     if (n.n <= 1) fail(400, "Il doit rester au moins un administrateur actif");
   }
+  if (f.active && !u.active) { const nu = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE tenant_id = ? AND active = 1").bind(me.tenant).first(); if (nu.n >= me.t.max_users) fail(403, `Votre abonnement permet ${me.t.max_users} utilisateur(s).`, "max_users"); }
   const stmts = [env.DB.prepare("UPDATE users SET name=?, phone=?, role=?, title=?, perms=?, active=?, login=? WHERE id=?").bind(f.name, f.phone, f.role, f.title, f.perms, f.active, f.login, id)];
   if (!f.active) stmts.push(env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id));
   await env.DB.batch(stmts);
@@ -378,7 +635,7 @@ async function updateUser(id, req, env, me, log) {
 }
 async function resetPassword(id, env, me, log) {
   needAdmin(me);
-  const u = await env.DB.prepare("SELECT id, name FROM users WHERE id = ?").bind(id).first();
+  const u = await env.DB.prepare("SELECT id, name FROM users WHERE id = ? AND tenant_id = ?").bind(id, me.tenant).first();
   if (!u) fail(404, "Utilisateur introuvable");
   if (demoLocked(env, id)) fail(403, "Non disponible pour ce compte de démonstration");
   const pw = tempPassword();
@@ -394,17 +651,18 @@ async function saveSettings(req, env, me, log) {
   needAdmin(me);
   const b = await readJson(req);
   const stmts = [];
-  if (b.company !== undefined) stmts.push(env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES ('company', ?)").bind(str(b.company, 120) || "Magiscom Tech"));
+  if (b.company !== undefined) stmts.push(env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES (?, ?)").bind(sk(env, "company"), str(b.company, 120) || "Magiscom Tech"));
+  if (b.company !== undefined && me.tenant !== "main" && str(b.company, 120)) stmts.push(env.DB.prepare("UPDATE tenants SET name = ?, updated_at = ? WHERE id = ?").bind(str(b.company, 120), now(), me.tenant));
   for (const k of ["client_prefix", "prospect_prefix"]) {
     if (b[k] !== undefined) {
       const v = str(b[k], 6).toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (!v) fail(400, "Préfixe invalide");
-      stmts.push(env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES (?, ?)").bind(k, v));
+      stmts.push(env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES (?, ?)").bind(sk(env, k), v));
     }
   }
   if (b.theme !== undefined) {
     if (!["indigo", "majorelle", "menthe", "ocean", "nuit"].includes(b.theme)) fail(400, "Thème inconnu");
-    stmts.push(env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES ('theme', ?)").bind(b.theme));
+    stmts.push(env.DB.prepare("INSERT OR REPLACE INTO settings (k,v) VALUES (?, ?)").bind(sk(env, "theme"), b.theme));
   }
   if (stmts.length) await env.DB.batch(stmts);
   await log("settings.update", "settings", null, null);
@@ -412,7 +670,7 @@ async function saveSettings(req, env, me, log) {
 }
 
 // ------------------------------------------------------------------ droits sur les clients
-function canSee(me, c) { return me.p.all || c.owner_id === me.id || c.created_by === me.id; }
+function canSee(me, c) { return (c.tenant_id || "main") === me.tenant && (me.p.all || c.owner_id === me.id || c.created_by === me.id); }
 function canEdit(me, c) { return me.p.edit_all || c.owner_id === me.id || (c.created_by === me.id && !c.owner_id); }
 async function loadClient(env, id, me, edit) {
   const c = await env.DB.prepare("SELECT * FROM clients WHERE id = ? AND deleted_at IS NULL").bind(id).first();
@@ -421,7 +679,7 @@ async function loadClient(env, id, me, edit) {
   return c;
 }
 function scopeSql(me, alias = "c") {
-  return me.p.all ? { sql: "1=1", args: [] } : { sql: `(${alias}.owner_id = ? OR ${alias}.created_by = ?)`, args: [me.id, me.id] };
+  return me.p.all ? { sql: `${alias}.tenant_id = ?`, args: [me.tenant] } : { sql: `(${alias}.tenant_id = ? AND (${alias}.owner_id = ? OR ${alias}.created_by = ?))`, args: [me.tenant, me.id, me.id] };
 }
 
 // ------------------------------------------------------------------ synchronisation (téléphone hors ligne)
@@ -433,24 +691,24 @@ async function sync(url, env, me) {
   // si le client n'est plus visible (réattribué), le téléphone doit l'oublier
   let gone = [];
   if (since && !me.p.all) {
-    gone = (await env.DB.prepare("SELECT id FROM clients WHERE updated_at > ? AND NOT (owner_id = ? OR created_by = ?)").bind(since, me.id, me.id).all()).results.map((r) => r.id);
+    gone = (await env.DB.prepare("SELECT id FROM clients WHERE tenant_id = ? AND updated_at > ? AND NOT (owner_id = ? OR created_by = ?)").bind(me.tenant, since, me.id, me.id).all()).results.map((r) => r.id);
   }
   const visits = (await env.DB.prepare(`SELECT v.* FROM visits v JOIN clients c ON c.id = v.client_id WHERE ${sc.sql} AND v.updated_at > ? ORDER BY v.updated_at LIMIT 20000`).bind(...sc.args, since).all()).results;
   const files = (await env.DB.prepare(`SELECT f.id, f.client_id, f.visit_id, f.user_id, f.name, f.mime, f.size, f.category, f.note, f.seq, f.transcript, f.created_at, f.updated_at, f.deleted_at FROM files f JOIN clients c ON c.id = f.client_id WHERE ${sc.sql} AND f.updated_at > ? ORDER BY f.updated_at LIMIT 20000`).bind(...sc.args, since).all()).results;
   const deals = (await env.DB.prepare(`SELECT d.* FROM deals d JOIN clients c ON c.id = d.client_id WHERE ${sc.sql} AND d.updated_at > ? ORDER BY d.updated_at LIMIT 20000`).bind(...sc.args, since).all()).results;
-  const users = (await env.DB.prepare("SELECT id, name, role, active FROM users").all()).results.map((u) => ({ ...u, active: !!u.active }));
-  return json({ now: t, full: !since, clients, gone, visits, files, deals, users, me: pubUser(me), settings: await getSettings(env) });
+  const users = (await env.DB.prepare("SELECT id, name, role, title, active FROM users WHERE tenant_id = ?").bind(me.tenant).all()).results.map((u) => ({ ...u, active: !!u.active }));
+  return json({ now: t, full: !since, clients, gone, visits, files, deals, users, me: pubUser(me), settings: await getSettings(env), tenant: pubTenant(me.t), unread: await unreadCount(env, me) });
 }
 
 // ------------------------------------------------------------------ clients
 async function nextCode(env, kind) {
   const s = await getSettings(env);
   const prefix = kind === "client" ? s.client_prefix : s.prospect_prefix;
-  const key = "seq_" + prefix;
+  const key = sk(env, "seq_" + prefix);
   const r = await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1 RETURNING v").bind(key).first();
   let n = Number(r.v);
   let code = `${prefix}-${String(n).padStart(5, "0")}`;
-  while (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ?").bind(code).first()) {
+  while (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ? AND tenant_id = ?").bind(code, env.TENANT || "main").first()) {
     n++; code = `${prefix}-${String(n).padStart(5, "0")}`;
     await env.DB.prepare("UPDATE settings SET v = ? WHERE k = ?").bind(String(n), key).run();
   }
@@ -461,6 +719,7 @@ async function putClient(id, req, env, me, log) {
   if (!/^[0-9a-zA-Z-]{8,40}$/.test(id)) fail(400, "Identifiant invalide");
   const b = await readJson(req);
   const old = await env.DB.prepare("SELECT * FROM clients WHERE id = ?").bind(id).first();
+  if (old && (old.tenant_id || "main") !== me.tenant) fail(404, "Client introuvable");
   const t = now();
   const f = {};
   for (const [k, max] of Object.entries(CLIENT_FIELDS)) if (b[k] !== undefined) f[k] = k === "name" ? str(b[k], max) : opt(b[k], max);
@@ -482,13 +741,13 @@ async function putClient(id, req, env, me, log) {
   if (!old) {
     if (!f.name || f.name.length < 2) fail(400, "Indiquez le nom du client");
     f.kind = f.kind || "prospect";
-    if (code && (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ?").bind(code).first())) code = null;   // créé hors ligne : code déjà pris -> nouveau code
+    if (code && (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ? AND tenant_id = ?").bind(code, me.tenant).first())) code = null;   // créé hors ligne : code déjà pris -> nouveau code
     if (!code) code = await nextCode(env, f.kind);
     let owner = me.id;
     if (me.p.admin && b.owner_id) owner = await activeUserId(env, b.owner_id);
     const created = tstamp(b.created_at) && b.created_at < t ? b.created_at : t;
-    const cols = ["id", "code", "owner_id", "created_by", "created_at", "updated_at", ...Object.keys(f)];
-    const vals = [id, code, owner, me.id, created, t, ...Object.values(f)];
+    const cols = ["id", "tenant_id", "code", "owner_id", "created_by", "created_at", "updated_at", ...Object.keys(f)];
+    const vals = [id, me.tenant, code, owner, me.id, created, t, ...Object.values(f)];
     await env.DB.prepare(`INSERT INTO clients (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...vals).run();
     await log("client.create", "client", id, `${code} ${f.name}`);
   } else {
@@ -497,7 +756,7 @@ async function putClient(id, req, env, me, log) {
     if (!canEdit(me, old)) fail(403, "Ce client est suivi par un autre commercial");
     if (f.name !== undefined && f.name.length < 2) fail(400, "Indiquez le nom du client");
     if (code && code !== old.code) {
-      if (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ? AND id <> ?").bind(code, id).first()) fail(409, "Ce code est déjà utilisé");
+      if (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ? AND id <> ? AND tenant_id = ?").bind(code, id, me.tenant).first()) fail(409, "Ce code est déjà utilisé");
       f.code = code;
     }
     if (b.owner_id !== undefined && me.p.admin && b.owner_id !== old.owner_id) f.owner_id = b.owner_id ? await activeUserId(env, b.owner_id) : null;
@@ -511,7 +770,7 @@ async function putClient(id, req, env, me, log) {
   return json({ client: await env.DB.prepare("SELECT * FROM clients WHERE id = ?").bind(id).first() }, old ? 200 : 201);
 }
 async function activeUserId(env, id) {
-  const u = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND active = 1").bind(String(id)).first();
+  const u = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND active = 1 AND tenant_id = ?").bind(String(id), env.TENANT || "main").first();
   if (!u) fail(400, "Commercial introuvable ou désactivé");
   return u.id;
 }
@@ -533,7 +792,7 @@ async function setGeo(id, req, env, me, log) {
 }
 async function deleteClient(id, env, me, log) {
   needAdmin(me);
-  const c = await env.DB.prepare("SELECT * FROM clients WHERE id = ? AND deleted_at IS NULL").bind(id).first();
+  const c = await env.DB.prepare("SELECT * FROM clients WHERE id = ? AND deleted_at IS NULL AND tenant_id = ?").bind(id, me.tenant).first();
   if (!c) fail(404, "Client introuvable");
   const t = now();
   // suppression « douce » : rien n'est effacé, la fiche est masquée et reste récupérable
@@ -549,11 +808,11 @@ async function reassign(req, env, me, log) {
   let n = 0;
   if (Array.isArray(b.ids) && b.ids.length) {
     for (const id of b.ids.slice(0, 2000)) {
-      const r = await env.DB.prepare("UPDATE clients SET owner_id = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL").bind(to, t, String(id)).run();
+      const r = await env.DB.prepare("UPDATE clients SET owner_id = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL AND tenant_id = ?").bind(to, t, String(id), me.tenant).run();
       n += r.meta.changes;
     }
   } else if (b.from) {
-    const r = await env.DB.prepare("UPDATE clients SET owner_id = ?, updated_at = ? WHERE owner_id = ? AND deleted_at IS NULL").bind(to, t, String(b.from)).run();
+    const r = await env.DB.prepare("UPDATE clients SET owner_id = ?, updated_at = ? WHERE owner_id = ? AND deleted_at IS NULL AND tenant_id = ?").bind(to, t, String(b.from), me.tenant).run();
     n = r.meta.changes;
   } else fail(400, "Choisissez les clients à transférer");
   await log("client.reassign", "user", to, `${n} client(s)` + (b.from ? ` depuis ${b.from}` : ""));
@@ -601,6 +860,9 @@ async function putVisit(id, req, env, me, log) {
 }
 async function deleteVisit(id, env, me, log) {
   needAdmin(me);
+  const vv = await env.DB.prepare("SELECT client_id FROM visits WHERE id = ?").bind(id).first();
+  if (!vv) fail(404, "Visite introuvable");
+  await loadClient(env, vv.client_id, me);
   const t = now();
   const r = await env.DB.prepare("UPDATE visits SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL").bind(t, t, id).run();
   if (!r.meta.changes) fail(404, "Visite introuvable");
@@ -625,7 +887,7 @@ function catFor(mime, wanted) {
 async function uploadFile(id, req, env, me, log) {
   if (!/^[0-9a-zA-Z-]{8,40}$/.test(id)) fail(400, "Identifiant invalide");
   const existing = await env.DB.prepare("SELECT * FROM files WHERE id = ?").bind(id).first();
-  if (existing) return json({ file: existing });   // déjà reçu (renvoi après coupure)
+  if (existing) { await loadClient(env, existing.client_id, me); return json({ file: existing }); }   // déjà reçu (renvoi après coupure)
   const clientId = str(req.headers.get("X-Client-Id"), 40);
   await loadClient(env, clientId, me);
   const visitId = str(req.headers.get("X-Visit-Id"), 40) || null;
@@ -650,7 +912,7 @@ async function uploadFile(id, req, env, me, log) {
   let file = await env.DB.prepare("SELECT * FROM files WHERE id = ?").bind(id).first();
   // morceau d'une note vocale ou d'une réunion : transcrit tout de suite (le rapport final sera plus rapide)
   const mode = req.headers.get("X-Transcribe");
-  if (category === "audio" && (mode === "vocal" || mode === "reunion") && env.AI) {
+  if (category === "audio" && (mode === "vocal" || mode === "reunion") && env.AI && me.t && me.t.f.ia) {
     try { file = await transcribeFile(env, file, mode, str(req.headers.get("X-Lang"), 5)); } catch (e) { console.error("transcription", e); }
     if (file.visit_id) await refreshVocal(env, file.visit_id);
   }
@@ -713,8 +975,8 @@ async function mpAbort(id, env, me) {
   return json({ ok: true });
 }
 async function getFile(id, req, url, env, me) {
-  const f = await env.DB.prepare("SELECT f.*, c.owner_id, c.created_by AS c_created_by FROM files f JOIN clients c ON c.id = f.client_id WHERE f.id = ? AND f.deleted_at IS NULL").bind(id).first();
-  if (!f || !canSee(me, { owner_id: f.owner_id, created_by: f.c_created_by })) return json({ error: "Introuvable" }, 404);
+  const f = await env.DB.prepare("SELECT f.*, c.owner_id, c.created_by AS c_created_by, c.tenant_id AS c_tenant FROM files f JOIN clients c ON c.id = f.client_id WHERE f.id = ? AND f.deleted_at IS NULL").bind(id).first();
+  if (!f || !canSee(me, { owner_id: f.owner_id, created_by: f.c_created_by, tenant_id: f.c_tenant })) return json({ error: "Introuvable" }, 404);
   const size = f.size;
   let range = null;
   const mm = (req.headers.get("Range") || "").match(/^bytes=(\d*)-(\d*)$/);
@@ -746,6 +1008,7 @@ async function deleteFile(id, env, me, log) {
   needAdmin(me);
   const f = await env.DB.prepare("SELECT * FROM files WHERE id = ? AND deleted_at IS NULL").bind(id).first();
   if (!f) fail(404, "Fichier introuvable");
+  await loadClient(env, f.client_id, me);
   const t = now();
   // le fichier reste dans le stockage 30 jours (corbeille), puis le nettoyage nocturne le supprime
   await env.DB.prepare("UPDATE files SET deleted_at = ?, updated_at = ? WHERE id = ?").bind(t, t, id).run();
@@ -768,16 +1031,17 @@ async function stats(url, env, me) {
   needAdmin(me);
   const day = 86400000, t = now();
   const one = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
+  const T = me.tenant;
   const totals = await one(`SELECT
-    (SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL AND kind='client') AS clients,
-    (SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL AND kind='prospect') AS prospects,
-    (SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL AND lat IS NOT NULL) AS located,
-    (SELECT COUNT(*) FROM visits WHERE deleted_at IS NULL AND status='done' AND date > ?) AS visits_7,
-    (SELECT COUNT(*) FROM visits WHERE deleted_at IS NULL AND status='done' AND date > ?) AS visits_30,
-    (SELECT COUNT(*) FROM visits WHERE deleted_at IS NULL AND status='planned' AND date > ?) AS planned,
-    (SELECT COUNT(*) FROM files WHERE deleted_at IS NULL) AS files,
-    (SELECT COALESCE(SUM(size),0) FROM files WHERE deleted_at IS NULL) AS storage,
-    (SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL AND created_at > ?) AS new_30`, t - 7 * day, t - 30 * day, t, t - 30 * day);
+    (SELECT COUNT(*) FROM clients WHERE tenant_id = ? AND deleted_at IS NULL AND kind='client') AS clients,
+    (SELECT COUNT(*) FROM clients WHERE tenant_id = ? AND deleted_at IS NULL AND kind='prospect') AS prospects,
+    (SELECT COUNT(*) FROM clients WHERE tenant_id = ? AND deleted_at IS NULL AND lat IS NOT NULL) AS located,
+    (SELECT COUNT(*) FROM visits v JOIN clients c ON c.id = v.client_id WHERE c.tenant_id = ? AND v.deleted_at IS NULL AND v.status='done' AND v.date > ?) AS visits_7,
+    (SELECT COUNT(*) FROM visits v JOIN clients c ON c.id = v.client_id WHERE c.tenant_id = ? AND v.deleted_at IS NULL AND v.status='done' AND v.date > ?) AS visits_30,
+    (SELECT COUNT(*) FROM visits v JOIN clients c ON c.id = v.client_id WHERE c.tenant_id = ? AND v.deleted_at IS NULL AND v.status='planned' AND v.date > ?) AS planned,
+    (SELECT COUNT(*) FROM files f JOIN clients c ON c.id = f.client_id WHERE c.tenant_id = ? AND f.deleted_at IS NULL) AS files,
+    (SELECT COALESCE(SUM(f.size),0) FROM files f JOIN clients c ON c.id = f.client_id WHERE c.tenant_id = ? AND f.deleted_at IS NULL) AS storage,
+    (SELECT COUNT(*) FROM clients WHERE tenant_id = ? AND deleted_at IS NULL AND created_at > ?) AS new_30`, T, T, T, T, t - 7 * day, T, t - 30 * day, T, t, T, T, T, t - 30 * day);
   const { results: per } = await env.DB.prepare(`SELECT u.id, u.name, u.role, u.active, u.last_seen,
       (SELECT COUNT(*) FROM clients c WHERE c.owner_id = u.id AND c.deleted_at IS NULL) AS clients,
       (SELECT COUNT(*) FROM clients c WHERE c.owner_id = u.id AND c.deleted_at IS NULL AND c.kind='prospect') AS prospects,
@@ -785,12 +1049,12 @@ async function stats(url, env, me) {
       (SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id AND v.deleted_at IS NULL AND v.status='done' AND v.date > ?) AS visits_30,
       (SELECT MAX(v.date) FROM visits v WHERE v.user_id = u.id AND v.deleted_at IS NULL AND v.status='done') AS last_visit,
       (SELECT COUNT(*) FROM files f WHERE f.user_id = u.id AND f.deleted_at IS NULL) AS files
-    FROM users u ORDER BY u.active DESC, visits_30 DESC, u.name`).bind(t - 7 * day, t - 30 * day).all();
-  const { results: daily } = await env.DB.prepare(`SELECT CAST((date - ?) / ? AS INTEGER) AS d, COUNT(*) AS n FROM visits
-    WHERE deleted_at IS NULL AND status='done' AND date > ? GROUP BY d`).bind(t - 30 * day, day, t - 30 * day).all();
-  const { results: cities } = await env.DB.prepare("SELECT COALESCE(city,'—') AS city, COUNT(*) AS n FROM clients WHERE deleted_at IS NULL GROUP BY COALESCE(city,'—') ORDER BY n DESC LIMIT 8").all();
-  const { results: pipeline } = await env.DB.prepare("SELECT stage, COUNT(*) AS n, COALESCE(SUM(amount),0) AS amount FROM deals WHERE deleted_at IS NULL AND (stage NOT IN ('gagne','perdu') OR closed_at > ?) GROUP BY stage").bind(t - 30 * day).all();
-  let ai_usage = null; try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'ai_usage'").first(); ai_usage = r ? JSON.parse(r.v) : null; } catch {}
+    FROM users u WHERE u.tenant_id = ? ORDER BY u.active DESC, visits_30 DESC, u.name`).bind(t - 7 * day, t - 30 * day, T).all();
+  const { results: daily } = await env.DB.prepare(`SELECT CAST((v.date - ?) / ? AS INTEGER) AS d, COUNT(*) AS n FROM visits v JOIN clients c ON c.id = v.client_id
+    WHERE c.tenant_id = ? AND v.deleted_at IS NULL AND v.status='done' AND v.date > ? GROUP BY d`).bind(t - 30 * day, day, T, t - 30 * day).all();
+  const { results: cities } = await env.DB.prepare("SELECT COALESCE(city,'—') AS city, COUNT(*) AS n FROM clients WHERE tenant_id = ? AND deleted_at IS NULL GROUP BY COALESCE(city,'—') ORDER BY n DESC LIMIT 8").bind(T).all();
+  const { results: pipeline } = await env.DB.prepare("SELECT d.stage, COUNT(*) AS n, COALESCE(SUM(d.amount),0) AS amount FROM deals d JOIN clients c ON c.id = d.client_id WHERE c.tenant_id = ? AND d.deleted_at IS NULL AND (d.stage NOT IN ('gagne','perdu') OR d.closed_at > ?) GROUP BY d.stage").bind(T, t - 30 * day).all();
+  let ai_usage = null; try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind(sk(env, "ai_usage")).first(); ai_usage = r ? JSON.parse(r.v) : null; } catch {}
   if (ai_usage && ai_usage.d !== new Date().toISOString().slice(0, 10)) ai_usage = { d: new Date().toISOString().slice(0, 10), assistant: 0, stt: 0, llm: 0, prev: { d: ai_usage.d, assistant: ai_usage.assistant || 0, stt: ai_usage.stt || 0, llm: ai_usage.llm || 0 } };
   return json({ totals, per_user: per.map((u) => ({ ...u, active: !!u.active })), daily, cities, pipeline, ai_usage });
 }
@@ -798,14 +1062,14 @@ async function listAudit(url, env, me) {
   needAdmin(me);
   const before = Number(url.searchParams.get("before")) || now() + 1;
   const user = url.searchParams.get("user");
-  const q = user ? "SELECT * FROM audit WHERE at < ? AND user_id = ? ORDER BY at DESC LIMIT 100" : "SELECT * FROM audit WHERE at < ? ORDER BY at DESC LIMIT 100";
-  const { results } = await env.DB.prepare(q).bind(...(user ? [before, user] : [before])).all();
+  const q = `SELECT a.* FROM audit a JOIN users u ON u.id = a.user_id WHERE u.tenant_id = ? AND a.at < ?${user ? " AND a.user_id = ?" : ""} ORDER BY a.at DESC LIMIT 100`;
+  const { results } = await env.DB.prepare(q).bind(...(user ? [me.tenant, before, user] : [me.tenant, before])).all();
   return json({ entries: results });
 }
 
 // ------------------------------------------------------------------ export Excel (.xlsx)
 // sans le droit « exporter », chacun peut quand même exporter SON portefeuille (fiches dont il est responsable)
-const exportScope = (me, alias = "c") => (me.p.export ? scopeSql(me, alias) : { sql: `${alias}.owner_id = ?`, args: [me.id] });
+const exportScope = (me, alias = "c") => (me.p.export ? scopeSql(me, alias) : { sql: `(${alias}.tenant_id = ? AND ${alias}.owner_id = ?)`, args: [me.tenant, me.id] });
 const fmtDate = (ms) => (ms ? new Date(ms).toISOString().replace("T", " ").slice(0, 16) : "");
 async function exportClients(url, env, me, log) {
   const sc = exportScope(me);
@@ -934,7 +1198,7 @@ async function resetDemo(env) {
   } while (cursor);
   const mps = (await env.DB.prepare("SELECT r2_key, upload_id FROM uploads_mp").all()).results;
   for (const u of mps) { try { await env.MEDIA.resumeMultipartUpload(u.r2_key, u.upload_id).abort(); } catch {} }
-  await env.DB.batch(["users", "sessions", "login_attempts", "settings", "clients", "visits", "files", "uploads_mp", "audit", "deals"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  await env.DB.batch(["users", "sessions", "login_attempts", "settings", "clients", "visits", "files", "uploads_mp", "audit", "deals", "messages", "tenants", "licences"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
   await seedDemo(env);
 }
 
@@ -1109,11 +1373,11 @@ function aiFailMsg(e) {
 async function aiCount(env, kind) {
   try {
     const d = new Date().toISOString().slice(0, 10);
-    const row = await env.DB.prepare("SELECT v FROM settings WHERE k = 'ai_usage'").first();
+    const row = await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind(sk(env, "ai_usage")).first();
     let u = {}; try { u = JSON.parse(row ? row.v : "{}"); } catch {}
     if (u.d !== d) u = { d, assistant: 0, stt: 0, llm: 0, prev: u.d ? { d: u.d, assistant: u.assistant || 0, stt: u.stt || 0, llm: u.llm || 0 } : null };
     u[kind] = (u[kind] || 0) + 1;
-    await env.DB.prepare("INSERT INTO settings (k, v) VALUES ('ai_usage', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(u)).run();
+    await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(sk(env, "ai_usage"), JSON.stringify(u)).run();
   } catch (e) {}
 }
 const AUDIO_AI_MAX = 24 * MB;
@@ -1302,6 +1566,7 @@ async function putDeal(id, req, env, me, log) {
 async function deleteDeal(id, env, me, log) {
   const d = await env.DB.prepare("SELECT * FROM deals WHERE id = ? AND deleted_at IS NULL").bind(id).first();
   if (!d) fail(404, "Affaire introuvable");
+  await loadClient(env, d.client_id, me);
   if (!(me.p.admin || d.user_id === me.id)) fail(403, "Seul l'auteur ou la direction peut supprimer cette affaire");
   const t = now();
   await env.DB.prepare("UPDATE deals SET deleted_at = ?, updated_at = ? WHERE id = ?").bind(t, t, id).run();
@@ -1343,7 +1608,7 @@ async function importClients(req, env, me, log) {
   const normName = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
   const byName = new Map();
   const remember = (c) => { const k = normName(c.name); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(c); };
-  for (const c of (await env.DB.prepare("SELECT id, name, notes, contact, company, phone, phone2, email, website, city, address, sector, ice FROM clients WHERE owner_id = ? AND deleted_at IS NULL").bind(target).all()).results) remember(c);
+  for (const c of (await env.DB.prepare("SELECT id, name, notes, contact, company, phone, phone2, email, website, city, address, sector, ice FROM clients WHERE owner_id = ? AND deleted_at IS NULL AND tenant_id = ?").bind(target, me.tenant).all()).results) remember(c);
   // même nom mais autre ville, autre téléphone, autre e-mail ou autre adresse = une autre fiche (agences, hôtels d'une chaîne…)
   const digits = (x) => String(x || "").replace(/\D/g, "");
   const conflict = (a, b) => ["city", "address"].some((k) => a[k] && b[k] && normName(a[k]) !== normName(b[k])) || ["phone", "phone2"].some((k) => digits(a[k]) && digits(b[k]) && digits(a[k]) !== digits(b[k])) || (a.email && b.email && a.email.toLowerCase() !== b.email.toLowerCase());
@@ -1361,7 +1626,7 @@ async function importClients(req, env, me, log) {
       const kind = /^(client|clients|زبون|customer)$/.test(rk) ? "client" : /^(prospect|prospects|زبون محتمل|lead)$/.test(rk) ? "prospect" : b.kind === "client" ? "client" : "prospect";
       let code = r.code ? String(r.code).trim().toUpperCase().replace(/\s+/g, "").slice(0, 30) : null;
       if (code && !/^[A-Z0-9][A-Z0-9_.\-\/]{0,29}$/.test(code)) code = null;
-      const ex = code ? await env.DB.prepare("SELECT id, owner_id, created_by FROM clients WHERE code = ? AND deleted_at IS NULL").bind(code).first() : null;
+      const ex = code ? await env.DB.prepare("SELECT id, owner_id, created_by FROM clients WHERE code = ? AND deleted_at IS NULL AND tenant_id = ?").bind(code, me.tenant).first() : null;
       if (ex) {
         const canEdit = me.p.admin || ex.owner_id === me.id || (!ex.owner_id && ex.created_by === me.id) || (me.p.edit_all && me.p.all);
         if (!canEdit) { errors.push({ line: i + 1, error: `Code ${code} déjà utilisé par une fiche que vous ne pouvez pas modifier` }); continue; }
@@ -1386,10 +1651,10 @@ async function importClients(req, env, me, log) {
         updated++;
         continue;
       }
-      if (!code || (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ?").bind(code).first())) code = await nextCode(env, kind);
+      if (!code || (await env.DB.prepare("SELECT 1 FROM clients WHERE code = ? AND tenant_id = ?").bind(code, me.tenant).first())) code = await nextCode(env, kind);
       const id = crypto.randomUUID();
-      const cols = ["id", "code", "kind", "owner_id", "created_by", "created_at", "updated_at", ...Object.keys(f)];
-      await env.DB.prepare(`INSERT INTO clients (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(id, code, kind, owner || me.id, me.id, t, t, ...Object.values(f)).run();
+      const cols = ["id", "tenant_id", "code", "kind", "owner_id", "created_by", "created_at", "updated_at", ...Object.keys(f)];
+      await env.DB.prepare(`INSERT INTO clients (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(id, me.tenant, code, kind, owner || me.id, me.id, t, t, ...Object.values(f)).run();
       remember({ id, ...f });
       created++;
     } catch (e) { errors.push({ line: i + 1, error: e.message || "Erreur" }); }
@@ -1503,7 +1768,7 @@ async function assistantContext(env, me, query, tz, focusId) {
     shown = ranked.slice(0, 140).map((x) => x.c);
   }
   const focus = focusId ? clients.find((c) => c.id === focusId) : null;
-  const users = (await env.DB.prepare("SELECT id, name, role FROM users WHERE active = 1").all()).results;
+  const users = (await env.DB.prepare("SELECT id, name, role FROM users WHERE active = 1 AND tenant_id = ?").bind(me.tenant).all()).results;
   const uname = new Map(users.map((u) => [u.id, u.name]));
   const fmtD = (ms) => (ms ? dayStr(ms, tz).slice(0, 10) : "-");
   const refs = new Map();   // références courtes « C12 » / « D3 » : bien plus fiables à recopier pour le modèle qu'un identifiant long
@@ -1531,7 +1796,7 @@ async function assistantContext(env, me, query, tz, focusId) {
       (SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id AND v.deleted_at IS NULL AND v.status = 'done' AND v.date > ?) AS n7,
       (SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id AND v.deleted_at IS NULL AND v.status = 'done' AND v.date > ?) AS n30,
       (SELECT COUNT(*) FROM deals d WHERE d.user_id = u.id AND d.deleted_at IS NULL AND d.stage = 'gagne' AND d.closed_at > ?) AS won30
-    FROM users u WHERE u.active = 1`).bind(t - 7 * 86400000, t - 30 * 86400000, t - 30 * 86400000).all()).results.map((u) => `${u.name} (${u.role === "admin" ? "direction" : "commercial"}) : ${u.nc} fiches, ${u.n7} activités faites sur 7 jours, ${u.n30} sur 30 jours, ${u.won30} affaires gagnées sur 30 jours, vu ${u.last_seen ? dayStr(u.last_seen, tz).slice(0, 10) : "jamais"}`).join("\n") : "";
+    FROM users u WHERE u.active = 1 AND u.tenant_id = ?`).bind(t - 7 * 86400000, t - 30 * 86400000, t - 30 * 86400000, me.tenant).all()).results.map((u) => `${u.name} (${u.role === "admin" ? "direction" : "commercial"}) : ${u.nc} fiches, ${u.n7} activités faites sur 7 jours, ${u.n30} sur 30 jours, ${u.won30} affaires gagnées sur 30 jours, vu ${u.last_seen ? dayStr(u.last_seen, tz).slice(0, 10) : "jamais"}`).join("\n") : "";
   // fiche ouverte à l'écran : tous les détails
   let focusTxt = "";
   if (focus) {

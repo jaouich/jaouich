@@ -439,3 +439,43 @@ table.t th{text-transform:none;letter-spacing:0;font-size:12.5px}
 .imp-row small{display:block;color:var(--muted,#6A6390);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .imp-row .input{min-height:38px;font-size:14px;padding-block:6px}
 .imp-map > div.imp-wrap{max-height:320px;overflow:auto}
+
+/* ---- abonnements, messages, panneau Magiscom */
+.nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;line-height:1;margin-inline-start:auto}
+.nbadge[hidden],.rdot[hidden]{display:none}
+.rdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 3px var(--red-s)}
+.rdot.big{width:14px;height:14px}
+.side a .rdot{margin-inline-start:auto}
+.tabs-bottom .ti{position:relative;display:inline-flex}
+.tabs-bottom .ti .rdot{position:absolute;top:-2px;inset-inline-end:-6px;width:9px;height:9px;box-shadow:0 0 0 2px var(--card)}
+.sub-banner{display:flex;align-items:center;gap:10px;background:var(--red-s);color:var(--red);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-weight:600;font-size:14px}
+.sub-banner a{color:inherit;text-decoration:none}
+.sub-banner .x{font-size:20px;line-height:1;color:inherit;padding:0 4px}
+.sub-warn-card{border-color:var(--red)}
+.blocked-head{display:flex;align-items:center;gap:10px}
+.signup-link{margin-top:6px;border-style:dashed}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.fchip.on{background:var(--green-s);color:var(--green)}
+.fchip.off{text-decoration:line-through;opacity:.75}
+.fchips .check{font-size:13.5px;padding:4px 10px;border:1px solid var(--line);border-radius:99px}
+.fmini{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.fmini span{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px}
+.fmini .on{background:var(--green-s);color:var(--green)}
+.fmini .off{background:var(--soft);color:var(--muted);text-decoration:line-through}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.item.tn{cursor:pointer;align-items:flex-start}
+.kpi.warn .v{color:var(--orange)}
+.chat{max-width:760px}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 330px);min-height:220px;overflow-y:auto;padding:4px 2px}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);align-self:flex-start}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-color:transparent}
+.msg .body{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg small{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.msg audio{width:240px;max-width:100%;display:block}
+.composer{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:0;background:var(--bg);padding:6px 0}
+.composer textarea{flex:1;resize:none;min-height:44px;max-height:120px}
+@media (max-width:900px){.msgs{max-height:calc(100vh - 380px)}}
+.icon-btn{width:42px;padding:0;justify-content:center;flex:none}
+.chat,.chat .card,.msgs{min-width:0;max-width:100%}
+.composer .btn{flex:none}

@@ -19,6 +19,7 @@ await pa.fill("form input >> nth=2", "admin");
 await pa.fill("form input >> nth=3", "adminpass123");
 await pa.click("button[type=submit]");
 await pa.waitForSelector("text=Tableau de bord >> nth=0");
+if (await pa.locator(".sheet button:has-text('OK')").count()) await pa.click(".sheet button:has-text('OK')"); // recovery modal
 await pa.waitForTimeout(800);
 await shot(pa, "01-dashboard-vide");
 await pa.click("a[href='#/team']");

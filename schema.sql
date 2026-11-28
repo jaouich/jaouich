@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
   phone TEXT,
   role TEXT NOT NULL DEFAULT 'commercial', -- admin | commercial
   title TEXT,                              -- fonction affichée (libre) : « Directrice commerciale », « Chef d'équipe »…
+  tenant_id TEXT NOT NULL DEFAULT 'main',  -- espace (abonné) ; 'main' = Magiscom Tech
+  platform INTEGER NOT NULL DEFAULT 0,     -- 1 = gère la plateforme (abonnements, codes, messages)
   perms TEXT NOT NULL DEFAULT '{}',        -- {"scope":"own|all","export":0|1,"edit_all":0|1}
   active INTEGER NOT NULL DEFAULT 1,
   password_hash TEXT NOT NULL,
@@ -25,7 +27,8 @@ CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 
 CREATE TABLE IF NOT EXISTS clients (
   id TEXT PRIMARY KEY,
-  code TEXT NOT NULL UNIQUE,
+  tenant_id TEXT NOT NULL DEFAULT 'main',
+  code TEXT NOT NULL,
   name TEXT NOT NULL,
   kind TEXT NOT NULL DEFAULT 'prospect',   -- client | prospect
   contact TEXT, phone TEXT, phone2 TEXT, email TEXT,
@@ -38,6 +41,8 @@ CREATE TABLE IF NOT EXISTS clients (
   updated_at INTEGER NOT NULL,
   deleted_at INTEGER
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_code ON clients(tenant_id, code);
+CREATE INDEX IF NOT EXISTS idx_clients_tenant ON clients(tenant_id, updated_at);
 CREATE INDEX IF NOT EXISTS idx_clients_owner ON clients(owner_id);
 CREATE INDEX IF NOT EXISTS idx_clients_upd ON clients(updated_at);
 
@@ -121,3 +126,42 @@ CREATE TABLE IF NOT EXISTS deals (
 );
 CREATE INDEX IF NOT EXISTS idx_deals_client ON deals(client_id);
 CREATE INDEX IF NOT EXISTS idx_deals_upd ON deals(updated_at);
+
+-- Abonnements : chaque abonné a son espace, isolé des autres
+CREATE TABLE IF NOT EXISTS tenants (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',    -- active | suspended
+  features TEXT NOT NULL DEFAULT '{}',      -- options achetées : {"ia":1,"magi":1,"pipeline":1}
+  max_users INTEGER NOT NULL DEFAULT 1,
+  expires_at INTEGER,                       -- vide = sans fin
+  price_note TEXT, notes TEXT, phone TEXT, email TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+-- Codes d'abonnement (stockés hachés, à usage unique)
+CREATE TABLE IF NOT EXISTS licences (
+  id TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL UNIQUE,
+  hint TEXT NOT NULL,                       -- 4 derniers caractères, pour s'y retrouver
+  label TEXT,
+  features TEXT NOT NULL DEFAULT '{}',
+  months INTEGER NOT NULL DEFAULT 12,
+  max_users INTEGER NOT NULL DEFAULT 1,
+  price_note TEXT,
+  created_by TEXT, created_at INTEGER NOT NULL,
+  used_at INTEGER, used_tenant TEXT, revoked_at INTEGER
+);
+-- Messages entre un abonné et Magiscom (texte ou vocal)
+CREATE TABLE IF NOT EXISTS messages (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,                    -- l'abonné : un fil par personne
+  sender_id TEXT NOT NULL,
+  from_platform INTEGER NOT NULL DEFAULT 0,
+  body TEXT,
+  r2_key TEXT, mime TEXT, size INTEGER, duration INTEGER,
+  created_at INTEGER NOT NULL,
+  read_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_messages_user ON messages(user_id, created_at);

@@ -1,5 +1,5 @@
 // Magiscom CRM : fonctionnement hors ligne (application + photos déjà vues)
-const SHELL = "crm-shell-v2", FILES = "crm-files-v1";
+const SHELL = "crm-shell-v3", FILES = "crm-files-v1";
 const SHELL_URLS = ["/", "/app.js", "/app.css", "/manifest.webmanifest", "/icon-192.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css", "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => Promise.all(SHELL_URLS.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });

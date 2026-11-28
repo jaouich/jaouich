@@ -839,6 +839,16 @@
     CATS: ["shop", "food", "services", "apps", "education", "travel", "other"], NAME: 40, DESC: 160 };
   // Games still in the works: each one opens when the game reaches this many players
   // Weekly ranking: 100 winners. share = part of the Pi prize pool (adds up to 100%), dates = in-game prize.
+  // 🃏 Card board: place collectible cards on a board; each earns dates and board points per hour by rarity and level.
+  // Two cards of the same design and level merge into one of the next level (the other copy is burned). Board dates are bonus dates (never counted for ranking or level).
+  const BOARD = {
+    MAXLV: 5, MULT: 2.5, CAP_H: 12, START_SLOTS: 6, MAX_SLOTS: 12,
+    DATES: { common: 40, rare: 120, epic: 400, legendary: 1400, mythic: 5000, box: 200, car: 800 }, // per hour at level 1
+    PTS: { common: 1, rare: 3, epic: 8, legendary: 20, mythic: 60, box: 5, car: 12 }, // weekly ranking points per hour at level 1
+    slots(accountLevel) { return Math.min(this.MAX_SLOTS, this.START_SLOTS + Math.floor((accountLevel || 1) / 5)); },
+    rate(r, lv) { return Math.round((this.DATES[r] || 0) * Math.pow(this.MULT, (lv || 1) - 1)); },
+    pts(r, lv) { return (this.PTS[r] || 0) * (lv || 1) * (lv || 1); },
+  };
   // Referral race: weekly ranking of invited friends who really played (2 days). Top 50 win in-game prizes. At most CAP counted per week.
   const REFRACE = {
     N: 50, CAP: 200,
@@ -873,6 +883,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { GARAGE, LUXE, CARS, REFRACE, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { GARAGE, LUXE, CARS, REFRACE, BOARD, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

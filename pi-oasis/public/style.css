@@ -1746,3 +1746,15 @@ main { overflow-x: hidden; }
 .cp-wrow { display: flex; gap: 6px; } .cp-wrow input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); color: #fff; font: inherit; font-size: .72rem; }
 .ct-row.me { background: rgba(255,216,107,.18); border-radius: 10px; }
 .cp-h { margin: 16px 0 4px; font-size: .95rem; }
+.hub-board { background: radial-gradient(120% 140% at 0% 0%, #7b4fd1 0%, #46267f 60%, #1d0e3d 100%); color: #fff; box-shadow: 0 5px 0 #120726; }
+.bd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.bd-slot { position: relative; aspect-ratio: 1; border-radius: 14px; border: 2px dashed rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; font: inherit; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.bd-slot.lock { opacity: .35; cursor: default; font-size: 1.1rem; } .bd-plus { font-size: 1.4rem; opacity: .5; }
+.bd-slot.has, .bd-mini { border-style: solid; background: linear-gradient(160deg, rgba(255,216,107,.28), rgba(255,255,255,.08)); }
+.bd-slot i, .bd-mini i { font-style: normal; font-size: 28px; line-height: 1.1; } .bd-slot b, .bd-mini b { font-size: .52rem; color: #ffd86b; letter-spacing: -1px; } .bd-slot small, .bd-mini small { font-size: .62rem; opacity: .85; }
+.bd-slot.r-rare, .bd-mini.r-rare { box-shadow: inset 0 0 0 2px #4aa8ff; } .bd-slot.r-epic, .bd-mini.r-epic { box-shadow: inset 0 0 0 2px #b46bff; } .bd-slot.r-legendary, .bd-mini.r-legendary, .bd-slot.r-car, .bd-mini.r-car { box-shadow: inset 0 0 0 2px #ffb300; } .bd-slot.r-mythic, .bd-mini.r-mythic { box-shadow: inset 0 0 0 2px #ff4d6d; }
+.bd-slot.sel, .bd-mini.sel { outline: 3px solid #ffd86b; transform: scale(1.04); }
+.bd-act { display: flex; flex-direction: column; gap: 6px; padding: 10px; margin: 10px 0; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.15); } .bd-act small { opacity: .85; }
+.bd-btns { display: flex; gap: 8px; flex-wrap: wrap; } .bd-btns .btn { flex: 1 1 40%; }
+.bd-minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .bd-mini { aspect-ratio: 1; border-radius: 12px; border: 2px solid rgba(255,255,255,.2); color: #fff; font: inherit; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.bd-shop { margin: 10px 0; text-align: center; }

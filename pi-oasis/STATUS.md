@@ -176,3 +176,8 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 - Weekly ranking of invited friends who really played (`ref_rewards.paid = 1`), at most 200 counted per inviter per week (`L.REFRACE`). `GET /api/ref/race`: top 50 with prizes, my rank, who is just ahead and how many invites I need to pass them, all-time hall of fame (top 20).
 - Cron `grantRefWeek` (table `ref_week_paid`, once per week): rank 1 100,000 dates + 1,000 JRY ... rank 50 5,000 dates + 50 JRY; notification `refweek`. In-game prizes only.
 - UI: "Referrals" tab in Competitions, button "Referral race" in the Invite screen. Tests: refrace suite (11).
+
+## Phase H4: Card board
+- New hub tile "Card board" (`public/board.js`, routes `/api/board*`). Collectible cards (Kombat cards, Black Boxes, collector cars) are placed on a board: 6 slots at the start, +1 per 5 account levels, max 12. Each card earns dates/h and ranking points/h by rarity (`L.BOARD`), x2.5 per card level (max level 5); income is stored up to 12 h and paid by `/api/board/collect` (bonus dates: never counted for level or the dates ranking; only one parallel collect is paid).
+- Merge: two cards of the same design and level (not on sale) become one of the next level; the card with the lower number stays, the other goes to owner `burned` (its number stays counted in the supply). If only the burned card was placed, the merged card takes its slot.
+- A card put on sale, swap, gift or burned (Black Box) leaves the board (`offBoard`). `nft_items.lvl`, tables `board_slots`, `board_state`, `board_weeks`, `board_week_paid`; cron `grantBoardWeek` pays the weekly top 100 like the Castle/Horse merge. Tab "Card board" in Competitions. Tests: board suite (30).

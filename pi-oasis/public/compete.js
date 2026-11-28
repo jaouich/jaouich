@@ -34,6 +34,10 @@
       return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.sp), prize: "", zone: r.zone })), ends: d.ends, me: d.rank ? t("cp.me", { r: d.rank, v: fmtN(d.sp) }) : "", note: t("cp.league.d") };
     } },
   };
+  TABS.board = { label: "cp.t.board", async load() {
+    const d = await Pi.board();
+    return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.pts), prize: pz(r.prize) })), ends: d.ends, me: d.me.rank ? t("cp.me", { r: d.me.rank, v: fmtN(d.me.pts) }) : "", note: t("bd.rank.d") };
+  } };
   TABS.refs = { label: "cp.t.refs", async load() {
     const d = await Pi.refRace(), me = d.me;
     return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.n), prize: pz(r.prize) })), ends: d.ends, note: t("cp.refs.d", { n: L.REFRACE.N, c: d.cap }),

@@ -185,6 +185,10 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS league_results ( season INTEGER NOT NULL, uid TEXT NOT NULL, div_from INTEGER, div_to INTEGER, sp INTEGER, rank INTEGER, size INTEGER, outcome TEXT, dates INTEGER, jry INTEGER, PRIMARY KEY (season, uid) )",
   "CREATE TABLE IF NOT EXISTS season_paid ( season INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
+  "CREATE TABLE IF NOT EXISTS board_slots ( uid TEXT NOT NULL, slot INTEGER NOT NULL, item_id INTEGER NOT NULL UNIQUE, PRIMARY KEY (uid, slot) )",
+  "CREATE TABLE IF NOT EXISTS board_state ( uid TEXT PRIMARY KEY, at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS board_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
+  "CREATE TABLE IF NOT EXISTS board_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS ref_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS bbox_counter ( tier INTEGER PRIMARY KEY, n INTEGER NOT NULL )",
@@ -309,6 +313,7 @@ const ALTERS = [
   "ALTER TABLE users ADD COLUMN net TEXT",
   "ALTER TABLE users ADD COLUMN jry_wallet TEXT",
   "ALTER TABLE users ADD COLUMN pay_wallet TEXT",
+  "ALTER TABLE nft_items ADD COLUMN lvl INTEGER NOT NULL DEFAULT 1",
   "ALTER TABLE users ADD COLUMN jry_bal REAL",
   "ALTER TABLE users ADD COLUMN jry_at INTEGER",
   "ALTER TABLE nft_credits ADD COLUMN src TEXT",
@@ -700,7 +705,7 @@ async function carryFromTestnet(env, me, now, mine) {
 
 // A game state remembers the version it was read at (not saved in the JSON): saveState only writes if nobody saved in between
 // Heavy public rankings are computed at most once a minute per Worker instance (BOARD_TTL_MS=0 in tests)
-const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
+const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_board", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
 const MEMO = new Map();
 async function memo(env, key, fn) {
   const ttl = env.BOARD_TTL_MS != null ? Number(env.BOARD_TTL_MS) : 60000, hit = MEMO.get(key);
@@ -1028,6 +1033,58 @@ const routes = {
     };
   },
 
+  // ---------- Card board: place cards, collect, merge ----------
+  "GET /api/board": async (req, env) => { const u = await auth(req, env); return await boardView(env, u, Date.now()); },
+  "POST /api/board/collect": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    const got = await boardCollect(env, u.uid, now);
+    return { ...got, board: await boardView(env, u, now), state: await stateFor(env, u, now, tierOf(u, now, await isPartner(env, u.username))), now };
+  },
+  "POST /api/board/place": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now();
+    const it = await one(env, "SELECT * FROM nft_items WHERE id = ? AND owner = ?", Number(body.item) || 0, u.uid);
+    if (!it || !KL.nftById(it.kind)) bad("k.nftNotYours");
+    if (it.price != null || it.swap_want) bad("bd.listed");
+    const got = await boardCollect(env, u.uid, now);
+    const st = await loadState(env, u.uid, now), slots = BD.slots(L.LV.level(st.xp || 0));
+    const used = new Set((await boardItems(env, u.uid)).map((x) => x.slot));
+    if ((await one(env, "SELECT 1 AS x FROM board_slots WHERE item_id = ?", it.id))) bad("bd.placed");
+    let slot = Number.isInteger(body.slot) ? body.slot : -1;
+    if (slot < 0 || slot >= slots || used.has(slot)) { slot = -1; for (let i = 0; i < slots; i++) if (!used.has(i)) { slot = i; break; } }
+    if (slot < 0) bad("bd.full");
+    const r = await run(env, "INSERT OR IGNORE INTO board_slots (uid, slot, item_id) VALUES (?, ?, ?)", u.uid, slot, it.id);
+    if (!r.meta.changes) bad("bd.full");
+    return { ...got, board: await boardView(env, u, now), now };
+  },
+  "POST /api/board/remove": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now();
+    const got = await boardCollect(env, u.uid, now);
+    const r = await run(env, "DELETE FROM board_slots WHERE uid = ? AND item_id = ?", u.uid, Number(body.item) || 0);
+    if (!r.meta.changes) bad("bd.notPlaced");
+    return { ...got, board: await boardView(env, u, now), state: await stateFor(env, u, now, tierOf(u, now, await isPartner(env, u.username))), now };
+  },
+  // Two cards of the same design and level become one of the next level; the card with the lower number stays, the other is burned (its number stays counted in the supply)
+  "POST /api/board/merge": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now();
+    const ia = Number(body.a) || 0, ib = Number(body.b) || 0;
+    if (!ia || !ib || ia === ib) bad("badAction");
+    const A = await one(env, "SELECT * FROM nft_items WHERE id = ? AND owner = ?", ia, u.uid), Bq = await one(env, "SELECT * FROM nft_items WHERE id = ? AND owner = ?", ib, u.uid);
+    if (!A || !Bq) bad("k.nftNotYours");
+    if (A.kind !== Bq.kind || A.lvl !== Bq.lvl) bad("bd.noMatch");
+    if (A.lvl >= BD.MAXLV) bad("bd.maxLv");
+    if (A.price != null || A.swap_want || Bq.price != null || Bq.swap_want) bad("bd.listed");
+    const keep = A.edition < Bq.edition ? A : Bq, gone = keep === A ? Bq : A;
+    const got = await boardCollect(env, u.uid, now);
+    const b1 = await run(env, "UPDATE nft_items SET owner = 'burned', price = NULL, swap_want = NULL WHERE id = ? AND owner = ? AND lvl = ? AND price IS NULL AND swap_want IS NULL", gone.id, u.uid, gone.lvl);
+    if (!b1.meta.changes) bad("k.nftGone");
+    const b2 = await run(env, "UPDATE nft_items SET lvl = lvl + 1 WHERE id = ? AND owner = ? AND lvl = ?", keep.id, u.uid, keep.lvl);
+    if (!b2.meta.changes) { await run(env, "UPDATE nft_items SET owner = ? WHERE id = ?", u.uid, gone.id); bad("k.nftGone"); }
+    // keep the board place: if only the burned card was placed, the merged card takes its slot
+    const keepSlot = await one(env, "SELECT 1 AS x FROM board_slots WHERE item_id = ?", keep.id);
+    if (keepSlot) await run(env, "DELETE FROM board_slots WHERE item_id = ?", gone.id);
+    else await run(env, "UPDATE board_slots SET item_id = ? WHERE item_id = ?", keep.id, gone.id);
+    return { ...got, kept: { id: keep.id, kind: keep.kind, edition: keep.edition, lvl: keep.lvl + 1 }, board: await boardView(env, u, now), now };
+  },
   // ---------- Referral race: who brought the most friends who really played this week ----------
   "GET /api/ref/race": async (req, env) => {
     const u = await auth(req, env), now = Date.now(), wid = L.weekId(now), R = L.REFRACE;
@@ -1207,6 +1264,7 @@ const routes = {
     const tier = Number(it.kind.slice(3)), B = L.BBOX.of(tier);
     const r = await run(env, "DELETE FROM nft_items WHERE id = ? AND owner = ?", it.id, u.uid);
     if (!r.meta.changes) bad("k.nftGone");
+    await offBoard(env, it.id);
     const dates = Math.floor(B.dates * L.BBOX.BURN);
     await run(env, "INSERT OR IGNORE INTO bbox_burns (item_id, uid, tier, edition, dates, at) VALUES (?, ?, ?, ?, ?, ?)", it.id, u.uid, tier, it.edition, dates, now);
     await creditPoints(env, u.uid, "dates", dates, now, "burn");
@@ -1603,6 +1661,7 @@ const routes = {
       if (!KL.nftById(String(body.want))) bad("badAction");
       const r = await run(env, "UPDATE nft_items SET price = NULL, cur = 'coins', swap_want = ? WHERE id = ? AND owner = ? AND kind != ?", String(body.want), id, u.uid, String(body.want));
       if (!r.meta.changes) bad("k.nftNotYours");
+      await offBoard(env, id);
       return { ok: true };
     }
     const price = body.price == null ? null : Math.floor(Number(body.price));
@@ -1610,6 +1669,7 @@ const routes = {
     if (price != null && !(price >= 1 && price <= (cur === "jry" ? 1e8 : 1e12))) bad("k.nftPrice");
     const r = await run(env, "UPDATE nft_items SET price = ?, cur = ?, swap_want = NULL WHERE id = ? AND owner = ?", price, cur, id, u.uid);
     if (!r.meta.changes) bad("k.nftNotYours");
+    if (price != null) await offBoard(env, id); // a card for sale leaves the board
     return { ok: true };
   },
 
@@ -1661,6 +1721,7 @@ const routes = {
     // both copies change hands only if neither moved in the meantime
     const a = await run(env, "UPDATE nft_items SET owner = ?, price = NULL, swap_want = NULL, cur = 'coins' WHERE id = ? AND owner = ? AND swap_want = ?", u.uid, targetId, other, target.swap_want);
     if (!a.meta.changes) bad("k.nftGone");
+    await offBoard(env, giveId);
     const b = await run(env, "UPDATE nft_items SET owner = ?, price = NULL, swap_want = NULL, cur = 'coins' WHERE id = ? AND owner = ?", other, giveId, u.uid);
     if (!b.meta.changes) { await run(env, "UPDATE nft_items SET owner = ? WHERE id = ?", other, targetId); bad("k.nftGone"); }
     await env.DB.batch([
@@ -1706,6 +1767,7 @@ const routes = {
       if (!it) bad("k.nftNotYours");
       const r = await run(env, "UPDATE nft_items SET owner = ?, price = NULL, swap_want = NULL, cur = 'coins' WHERE id = ? AND owner = ?", to.uid, itemId, u.uid);
       if (!r.meta.changes) bad("k.nftGone");
+      await offBoard(env, itemId);
       await run(env, "INSERT INTO nft_moves (item_id, from_uid, to_uid, price, at) VALUES (?, ?, ?, 0, ?)", itemId, u.uid, to.uid, now);
       n = 1;
     } else if (what === "coins" || what === "dates" || what === "jry") {
@@ -3618,6 +3680,7 @@ const NOTE = {
   elected: { go: "rank", en: ["🏛️ You were elected to Parliament", "You hold seat {seat} this month. Open the Court to see the Parliament."], ar: ["🏛️ تم انتخابك في البرلمان", "لديك المقعد رقم {seat} هذا الشهر. افتح البلاط لترى البرلمان."], fr: ["🏛️ Tu as été élu au Parlement", "Tu occupes le siège {seat} ce mois-ci. Ouvre la Cour pour voir le Parlement."] },
   kweek: { go: "kombat", en: ["⚔️ Kombat tournament: #{p}", "Open Jerry Kombat to collect your prize."], ar: ["⚔️ بطولة كومبات: المركز {p}", "افتح جيري كومبات لتستلم جائزتك."], fr: ["⚔️ Tournoi Kombat : {p}e", "Ouvre Jerry Kombat pour récupérer ton prix."] },
   season: { go: "season", en: ["🏆 League season over", "Your result is ready: +{d} dates, +{j} JRY points."], ar: ["🏆 انتهى موسم الدوري", "نتيجتك جاهزة: +{d} تمرة و+{j} نقطة JRY."], fr: ["🏆 Saison de ligue terminée", "Ton résultat est prêt : +{d} dattes, +{j} points JRY."] },
+  bweek: { go: "board", en: ["🃏 Card board: #{p}", "+{d} dates for your place this week."], ar: ["🃏 لوحة البطاقات: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🃏 Plateau de cartes : {p}e", "+{d} dattes pour ta place cette semaine."] },
   refweek: { go: "compete", en: ["🏆 Referral race: #{p}", "+{d} dates for the friends you brought this week."], ar: ["🏆 سباق الإحالة: المركز {p}", "+{d} تمرة على الأصدقاء الذين أحضرتهم هذا الأسبوع."], fr: ["🏆 Course au parrainage : {p}e", "+{d} dattes pour les amis amenés cette semaine."] },
   cweek: { go: "castle", en: ["🏰 Jerry Castle: #{p}", "+{d} dates for your place this week."], ar: ["🏰 قلعة جيري: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🏰 Château de Jerry : {p}e", "+{d} dattes pour ta place cette semaine."] },
   mweek: { go: "merge", en: ["🐎 Horse Merge: #{p}", "+{d} dates for your place this week."], ar: ["🐎 دمج الخيل: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🐎 Fusion de chevaux : {p}e", "+{d} dattes pour ta place cette semaine."] },
@@ -3779,6 +3842,58 @@ async function achView(env, u) {
   const x = { streak: sr && sr.last >= today - 1 ? sr.n : 0, house: !!(await one(env, "SELECT 1 AS x FROM house_members WHERE uid = ?", u.uid)), supporter: (await paidOf(env, u.uid)) > 0 };
   const f = L.achFacts(s, x), got = new Set((await all(env, "SELECT id FROM ach WHERE uid = ?", u.uid)).map((r) => r.id));
   return { list: L.ACH.map((a) => ({ id: a.id, e: a.e, jry: a.jry, done: !!a.t(f), claimed: got.has(a.id) })) };
+}
+// ---------- Card board ----------
+const BD = L.BOARD;
+const boardItems = (env, uid) => all(env, "SELECT s.slot, i.id, i.kind, i.edition, i.lvl FROM board_slots s JOIN nft_items i ON i.id = s.item_id WHERE s.uid = ? AND i.owner = ? ORDER BY s.slot", uid, uid);
+function boardRates(items) {
+  let d = 0, p = 0;
+  for (const it of items) { const c = KL.nftById(it.kind); if (c) { d += BD.rate(c.r, it.lvl); p += BD.pts(c.r, it.lvl); } }
+  return { d, p };
+}
+// Pay what the board earned since the last collection (max CAP_H hours) as bonus dates + weekly board points. Only one parallel request is paid.
+async function boardCollect(env, uid, now) {
+  const row = await one(env, "SELECT at FROM board_state WHERE uid = ?", uid);
+  if (!row) { await run(env, "INSERT OR IGNORE INTO board_state (uid, at) VALUES (?, ?)", uid, now); return { dates: 0, pts: 0 }; }
+  const { d, p } = boardRates(await boardItems(env, uid));
+  const hours = Math.min(BD.CAP_H, Math.max(0, (now - row.at) / 3600e3));
+  const dates = Math.floor(hours * d), pts = Math.floor(hours * p);
+  const r = await run(env, "UPDATE board_state SET at = ? WHERE uid = ? AND at = ?", now, uid, row.at);
+  if (!r.meta.changes) return { dates: 0, pts: 0 };
+  if (dates > 0) await creditPoints(env, uid, "dates", dates, now, "board");
+  if (pts > 0) await run(env, "INSERT INTO board_weeks (week_id, uid, pts, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(week_id, uid) DO UPDATE SET pts = pts + excluded.pts, updated_at = excluded.updated_at", L.weekId(now), uid, pts, now);
+  return { dates, pts };
+}
+// A card that is sold, swapped, gifted or burned leaves the board
+const offBoard = (env, itemId) => run(env, "DELETE FROM board_slots WHERE item_id = ?", itemId);
+async function boardView(env, u, now) {
+  const wid = L.weekId(now), st = await loadState(env, u.uid, now), lv = L.LV.level(st.xp || 0), slots = BD.slots(lv);
+  const placed = await boardItems(env, u.uid);
+  const placedIds = new Set(placed.map((x) => x.id));
+  const all_ = await all(env, "SELECT id, kind, edition, lvl, price, swap_want FROM nft_items WHERE owner = ? ORDER BY kind, edition", u.uid);
+  const cards = all_.filter((x) => !placedIds.has(x.id)).map((x) => ({ id: x.id, kind: x.kind, edition: x.edition, lvl: x.lvl, listed: x.price != null || !!x.swap_want }));
+  const row = await one(env, "SELECT at FROM board_state WHERE uid = ?", u.uid);
+  const { d, p } = boardRates(placed);
+  const hours = row ? Math.min(BD.CAP_H, Math.max(0, (now - row.at) / 3600e3)) : 0;
+  const top = await memo(env, "boardtop" + wid, () => all(env, "SELECT u.username, w.pts FROM board_weeks w JOIN users u ON u.uid = w.uid WHERE w.week_id = ? ORDER BY w.pts DESC, w.updated_at ASC LIMIT 100", wid));
+  const mine = await one(env, "SELECT pts, updated_at FROM board_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
+  const rank = mine ? 1 + (await one(env, "SELECT COUNT(*) AS n FROM board_weeks WHERE week_id = ? AND (pts > ? OR (pts = ? AND updated_at < ?))", wid, mine.pts, mine.pts, mine.updated_at)).n : 0;
+  return { slots, level: lv, placed: placed.map((x) => ({ slot: x.slot, id: x.id, kind: x.kind, edition: x.edition, lvl: x.lvl })), cards, perHour: d, ptsPerHour: p, pending: Math.floor(hours * d), pendingPts: Math.floor(hours * p),
+    top: top.map((r, i) => ({ rank: i + 1, username: r.username, pts: r.pts, prize: L.MG.weekPrize(i + 1) })), me: { rank, pts: mine ? mine.pts : 0 }, ends: wid + 7 * DAY, now };
+}
+async function grantBoardWeek(env) {
+  await ensureSchema(env);
+  const now = Date.now(), last = L.weekId(now - 7 * DAY);
+  const g = await run(env, "INSERT OR IGNORE INTO board_week_paid (week_id, at) VALUES (?, ?)", last, now);
+  if (!g.meta.changes) return 0;
+  const top = await all(env, "SELECT uid FROM board_weeks WHERE week_id = ? AND pts > 0 ORDER BY pts DESC, updated_at ASC LIMIT 100", last);
+  for (let i = 0; i < top.length; i++) {
+    const w = L.MG.weekPrize(i + 1);
+    if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "boardweek");
+    if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "boardweek");
+  }
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "bweek", ref: last, vars: { p: i + 1, d: L.MG.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  return top.length;
 }
 // Invited friends who really played, per inviter, in one week (capped per inviter); the earlier last invite wins a tie
 function refBoard(env, wid, limit) {
@@ -4547,6 +4662,7 @@ export default {
         .then(() => grantMergeWeek(env))
         .then(() => grantCastleWeek(env))
         .then(() => grantRefWeek(env))
+        .then(() => grantBoardWeek(env))
         .then(() => grantSeasonPrizes(env))
         .then(() => grantArenaWeek(env))
         .then(() => arenaSweep(env))

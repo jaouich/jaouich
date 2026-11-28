@@ -44,4 +44,25 @@ ok((await jry(uA)) - ja0 === R.weekPrize(1).jry, "and their JRY points");
 const a1 = await dates(uA); await fetch(B + "/__test/cron");
 ok((await dates(uA)) === a1, "prizes are paid once per week");
 ok((await sql("SELECT COUNT(*) AS n FROM ref_week_paid"))[0].n === 1, "the week is marked paid");
+
+// players invited before the activity log: they count once they have real progress and the account is a day old
+await exec(`DELETE FROM ref_rewards; DELETE FROM activity;`);
+const Ct = (await post("/api/auth", { accessToken: "tokC" })).session;
+await get("/api/me", au(Ct));
+await exec(`UPDATE users SET referrer = '${uA}', created_at = ${now - 3 * DAY} WHERE uid = '${uC}'; DELETE FROM activity; UPDATE state SET json = json_set(json, '$.xp', 500) WHERE uid = '${uC}'`);
+const datesOf = async (u) => Number((await sql(`SELECT json_extract(json,'$.dates') AS d FROM state WHERE uid='${u}'`))[0].d);
+const aBefore = await datesOf(uA);
+await get("/api/me", au(Ct));
+ok((await sql(`SELECT paid FROM ref_rewards WHERE invitee='${uC}'`))[0]?.paid === 1, "an old invitee with real progress and no activity rows now counts");
+ok((await datesOf(uA)) > aBefore, "and the inviter gets the invite reward once");
+await get("/api/me", au(Ct));
+ok((await sql(`SELECT COUNT(*) AS n FROM ref_rewards WHERE invitee='${uC}'`))[0].n === 1, "only once per invitee");
+await exec(`DELETE FROM ref_rewards; UPDATE users SET created_at = ${now} WHERE uid = '${uC}'`);
+await get("/api/me", au(Ct));
+ok((await sql(`SELECT COUNT(*) AS n FROM ref_rewards WHERE invitee='${uC}'`))[0].n === 0, "a brand-new account with progress but under a day old doesn't count yet");
+await exec(`DELETE FROM ref_rewards; INSERT INTO ref_rewards (invitee, inviter, at, paid) VALUES ('z1','${uA}',1,1),('z2','${uA}',2,1),('z3','${uB}',3,1)`);
+let rr = await get("/api/ref/race", au(A));
+ok(rr.allTime.n === 2 && rr.allTime.rank === 1, "all-time count and rank are returned", rr.allTime);
+rr = await get("/api/ref/race", au(Bt));
+ok(rr.allTime.n === 1 && rr.allTime.rank === 2, "bob is second all-time", rr.allTime);
 console.log(`== ${pass} passed, ${fail} failed`);

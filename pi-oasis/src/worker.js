@@ -551,7 +551,11 @@ async function applyMult(env, u, m, now) {
 async function refMilestone(env, u, now) {
   if (!u.referrer) return;
   if (await one(env, "SELECT 1 AS x FROM ref_rewards WHERE invitee = ?", u.uid)) return;
-  if ((await one(env, "SELECT COUNT(*) AS n FROM activity WHERE uid = ?", u.uid)).n < 2) return;
+  // A friend counts once they have really played: 2 different days, or (players from before the activity log) real progress after a day
+  if ((await one(env, "SELECT COUNT(*) AS n FROM activity WHERE uid = ?", u.uid)).n < 2) {
+    const sx = await one(env, "SELECT json_extract(json, '$.xp') AS xp FROM state WHERE uid = ?", u.uid);
+    if (!(sx && Number(sx.xp) > 0 && now - u.created_at >= DAY)) return;
+  }
   const inv = await one(env, "SELECT uid, net FROM users WHERE uid = ?", u.referrer);
   if (!inv) return;
   const today = (await one(env, "SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter = ? AND paid = 1 AND at > ?", inv.uid, now - DAY)).n;
@@ -1097,7 +1101,9 @@ const routes = {
     if (!mine) { const c = await one(env, "SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter = ? AND paid = 1 AND at >= ? AND at < ?", u.uid, wid, wid + 7 * DAY); mine = { n: Math.min(c.n, R.CAP) }; rank = 0; }
     const ahead = rank > 1 ? board[rank - 2] : (rank === 0 && board.length ? board[Math.min(board.length, R.N) - 1] : null);
     const hall = await memo(env, "refhall", () => all(env, "SELECT u.username, COUNT(*) AS n FROM ref_rewards r JOIN users u ON u.uid = r.inviter WHERE r.paid = 1 GROUP BY r.inviter ORDER BY n DESC, MIN(r.at) ASC LIMIT 20"));
-    return { top: top.map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: R.weekPrize(i + 1) })), me: { rank, n: mine.n }, ahead: ahead ? { username: ahead.username, n: ahead.n, need: Math.max(1, ahead.n - mine.n + 1) } : null,
+    const myAll = (await one(env, "SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter = ? AND paid = 1", u.uid)).n;
+    const allRank = myAll ? 1 + (await one(env, "SELECT COUNT(*) AS n FROM (SELECT inviter FROM ref_rewards WHERE paid = 1 GROUP BY inviter HAVING COUNT(*) > ?)", myAll)).n : 0;
+    return { allTime: { rank: allRank, n: myAll }, top: top.map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: R.weekPrize(i + 1) })), me: { rank, n: mine.n }, ahead: ahead ? { username: ahead.username, n: ahead.n, need: Math.max(1, ahead.n - mine.n + 1) } : null,
       hall: hall.map((r, i) => ({ rank: i + 1, username: r.username, n: r.n })), ends: wid + 7 * DAY, cap: R.CAP, now };
   },
   // ---------- Referrals ----------

@@ -188,3 +188,8 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 - `L.CRYPTO.USD_PER_PI = 1` is the rate used to price cards in USD and to convert a support amount into "Pi worth"; the owner can change it in public/logic.js. Nothing is verified on-chain automatically (manual check).
 - Open risks (told to the owner): Pi's rules about accepting other crypto in a Pi app are not verified (it may block Mainnet listing: kill switch = remove the Support tile or empty `L.CRYPTO.NETS`); legal/tax/consumer-law questions for taking crypto in exchange for in-game items; wrong-network sends lose funds (warning shown); wallets shown to players come only from the app code, never from user input.
 - Tests: crypto suite (23).
+
+## Phase H5: old inviters + Facebook share
+- Finding: 7 players had invited 33, but `ref_rewards` was empty because `refMilestone` only counted invitees with 2 `activity` rows (the log is new). Fixed going forward: an invitee also counts with real progress (state xp > 0) and an account at least one day old.
+- One-time backfill run on production D1 on 2026-11-28 (SQL kept in `migrations/backfill-referrals.sql`): 24 invitees counted (edigrab 11, Aanitsirc81 5, jaouich 3, Arnelathea 2, addahpreciouzah01 1, Rhof 1, Joana916 1) with `at` = run time, so they are in this week's race and the hall of fame; each inviter got the one-time invite reward (3,000 dates + 5 JRY per counted invitee). 9 invitees did not qualify (no activity and no progress, or same network).
+- Referral tab: all-time count and rank (`allTime`), "Share on Facebook" (sharer link with the player's ?ref link), "Copy the post" (ready ad text in en/ar/fr, no profit or price promises). Tests: refrace suite 17.

@@ -87,6 +87,10 @@
       metadata: { type: "vip_month", tier: tier.id },
     });
   }
+  // Partner card: bought once, kept for good
+  function buyPartner() {
+    return pay({ amount: window.OasisLogic.PARTNER_PI, memo: "Pi Oasis – Partner card", metadata: { type: "partner" } });
+  }
   // Date shop: 5000 dates per 1 Pi
   function buyDates(packId) {
     const pack = window.OasisLogic.PACKS.find((x) => x.id === packId);
@@ -326,10 +330,13 @@
     buySpins,
     setPayOpen: (v) => { payOpen = v !== false; },
     buyMk,
+    buyPartner,
     buyMult,
     buyVipc,
     buyCar,
     cars: () => api("/api/cars"),
+    crypto: () => api("/api/crypto"),
+    cryptoClaim: (b) => api("/api/crypto/claim", b),
     board: () => api("/api/board"),
     boardPlace: (item, slot) => api("/api/board/place", { item, slot }),
     boardRemove: (item) => api("/api/board/remove", { item }),

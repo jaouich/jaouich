@@ -189,6 +189,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS board_state ( uid TEXT PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS board_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   "CREATE TABLE IF NOT EXISTS board_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS crypto_claims ( id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, net TEXT NOT NULL, txid TEXT NOT NULL UNIQUE, usd REAL NOT NULL, kind TEXT NOT NULL, tier INTEGER, status TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL, decided_at INTEGER )",
   "CREATE TABLE IF NOT EXISTS ref_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS bbox_counter ( tier INTEGER PRIMARY KEY, n INTEGER NOT NULL )",
@@ -705,7 +706,7 @@ async function carryFromTestnet(env, me, now, mine) {
 
 // A game state remembers the version it was read at (not saved in the JSON): saveState only writes if nobody saved in between
 // Heavy public rankings are computed at most once a minute per Worker instance (BOARD_TTL_MS=0 in tests)
-const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_board", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
+const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_board", "open_support", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
 const MEMO = new Map();
 async function memo(env, key, fn) {
   const ttl = env.BOARD_TTL_MS != null ? Number(env.BOARD_TTL_MS) : 60000, hit = MEMO.get(key);
@@ -933,6 +934,7 @@ const routes = {
     if (item.mult) { const cur = multOf(u, nowT); if (cur && item.mult.f < cur.f) bad("multLower"); }
     if (item.house) await houseGuard(env, u, item.house);
     if (item.car) await carGuard(env, item.car);
+    if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
     if (item.jry) {
       if (!isTestnet(env)) bad("badPayment");
@@ -3395,6 +3397,68 @@ const routes = {
     return { ok: true };
   },
 
+  // ---------- Crypto support: players send crypto to the project wallets, tell us the transaction, the owner checks it and the rewards follow ----------
+  "GET /api/crypto": async (req, env) => {
+    const u = await auth(req, env);
+    const mine = await all(env, "SELECT id, net, kind, tier, usd, status, created_at FROM crypto_claims WHERE uid = ? ORDER BY id DESC LIMIT 20", u.uid);
+    return { mine, usdPerPi: L.CRYPTO.USD_PER_PI };
+  },
+  "POST /api/crypto/claim": async (req, env, body) => {
+    const u = await auth(req, env), C = L.CRYPTO, now = Date.now();
+    const net = String(body.net), kind = String(body.kind || "support"), tier = Number(body.tier) || null;
+    if (!C.NETS.some((x) => x.id === net)) bad("badAction");
+    const txid = String(body.txid || "").trim();
+    if (!C.txOk(net, txid)) bad("cr.badTx");
+    const usd = Math.round(Number(body.usd) * 100) / 100;
+    if (!(usd >= C.MIN_USD && usd <= C.MAX_USD)) bad("cr.badUsd");
+    if (!["support", "bbox", "car", "partner"].includes(kind)) bad("badAction");
+    if (kind !== "support") {
+      const pi = kind === "partner" ? L.PARTNER_PI : kind === "bbox" ? (L.BBOX.of(tier) ? tier : 0) : (L.CARS.of(tier) ? L.CARS.of(tier).price : 0);
+      if (!pi) bad("badAction");
+      const need = pi * C.USD_PER_PI;
+      if (usd < need - 0.01) bad("cr.tooLow", { n: need });
+    }
+    if ((await one(env, "SELECT COUNT(*) AS n FROM crypto_claims WHERE uid = ? AND status = 'pending'", u.uid)).n >= C.MAX_PENDING) bad("cr.tooMany");
+    const r = await run(env, "INSERT OR IGNORE INTO crypto_claims (uid, net, txid, usd, kind, tier, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)", u.uid, net, txid.toLowerCase(), usd, kind, kind === "bbox" || kind === "car" ? tier : null, now);
+    if (!r.meta.changes) bad("cr.dupTx");
+    return { ok: true, mine: await all(env, "SELECT id, net, kind, tier, usd, status, created_at FROM crypto_claims WHERE uid = ? ORDER BY id DESC LIMIT 20", u.uid) };
+  },
+  // Owner: claims waiting for a check on the blockchain (look the transaction up in the explorer: right address, network and amount), then approve or reject
+  "GET /api/admin/crypto": async (req, env) => {
+    admin(req, env);
+    const rows = await all(env, "SELECT c.*, u.username FROM crypto_claims c LEFT JOIN users u ON u.uid = c.uid ORDER BY (c.status = 'pending') DESC, c.id DESC LIMIT 100");
+    return { claims: rows.map((c) => ({ id: c.id, username: c.username, net: c.net, txid: c.txid, usd: c.usd, kind: c.kind, tier: c.tier, status: c.status, at: c.created_at,
+      explorer: c.net === "btc" ? "https://mempool.space/tx/" + c.txid : (c.net === "bsc" ? "https://bscscan.com/tx/" : "https://etherscan.io/tx/") + c.txid })), address: { evm: L.CRYPTO.EVM, btc: L.CRYPTO.BTC } };
+  },
+  "POST /api/admin/crypto/decide": async (req, env, body) => {
+    admin(req, env);
+    const c = await one(env, "SELECT * FROM crypto_claims WHERE id = ?", Number(body.id) || 0), now = Date.now();
+    if (!c || c.status !== "pending") bad("badAction");
+    const u = await one(env, "SELECT * FROM users WHERE uid = ?", c.uid);
+    if (!u) bad("badAction");
+    if (!body.approve) {
+      await run(env, "UPDATE crypto_claims SET status = 'rejected', note = ?, decided_at = ? WHERE id = ? AND status = 'pending'", String(body.note || "").slice(0, 200) || null, now, c.id);
+      await notify(env, [{ uid: c.uid, kind: "cryptono", ref: c.id, vars: {} }]).catch(() => {});
+      return { ok: true, status: "rejected" };
+    }
+    const usd = body.usd != null ? Number(body.usd) : c.usd, fake = (type, md, amount) => checkPayment({ metadata: { type, ...md }, amount, user_uid: u.uid, direction: "user_to_app" }, u.uid);
+    let item;
+    if (c.kind === "support") {
+      const n = Math.floor(usd / L.CRYPTO.USD_PER_PI);
+      if (!(n >= L.SUPPORT_FREE.MIN)) bad("cr.badUsd");
+      item = { price: n, supFree: n };
+    } else if (c.kind === "partner") item = (await isPartner(env, u.username)) ? null : { price: L.PARTNER_PI, partner: true };
+    else if (c.kind === "bbox") item = fake("bbox", { tier: c.tier }, c.tier);
+    else if (c.kind === "car") { item = fake("car", { tier: c.tier }, L.CARS.of(c.tier).price); await carGuard(env, item.car); }
+    else bad("badAction");
+    const won = await run(env, "UPDATE crypto_claims SET status = 'approved', decided_at = ? WHERE id = ? AND status = 'pending'", now, c.id);
+    if (!won.meta.changes) bad("badAction");
+    try { if (item) await grantItem(env, u, item, "crypto-" + c.id, now, true); }
+    catch (e) { await run(env, "UPDATE crypto_claims SET status = 'grant_failed', note = ? WHERE id = ?", String(e.message || e).slice(0, 200), c.id).catch(() => {}); await logError(env, "crypto grant #" + c.id, 0, String(e.message || e)).catch(() => {}); throw e; }
+    await notify(env, [{ uid: c.uid, kind: "cryptook", ref: c.id, vars: {} }]).catch(() => {});
+    return { ok: true, status: "approved", granted: item };
+  },
+
   // Run the payouts now instead of waiting for the hourly run
   "POST /api/admin/run-payouts": async (req, env) => {
     admin(req, env);
@@ -3437,6 +3501,10 @@ function checkPaymentInner(p, uid) {
   if (p.metadata?.type === "spins") {
     if (Number(p.amount) !== L.WHEEL.PRICE) bad("badPayment");
     return { price: L.WHEEL.PRICE, spins: L.WHEEL.SPINS };
+  }
+  if (p.metadata?.type === "partner") {
+    if (Number(p.amount) !== L.PARTNER_PI) bad("badPayment");
+    return { price: L.PARTNER_PI, partner: true };
   }
   if (p.metadata?.type === "mk") {
     // Points market: the price is checked against the offer when approving
@@ -3596,6 +3664,7 @@ async function grantItem(env, u, item, id, now, internal) {
       stmts.push(env.DB.prepare("INSERT INTO jry_ledger (uid, delta, kind, ref, at) VALUES (?, ?, 'bought', ?, ?)").bind(u.uid, item.jryPts.jry, id, now));
     }
     if (item.coins) stmts.push(env.DB.prepare("INSERT INTO nft_credits (uid, amount, at, src) VALUES (?, ?, ?, 'shop')").bind(u.uid, item.coins.coins, now));
+    if (item.partner) stmts.push(env.DB.prepare("INSERT OR IGNORE INTO partners (username, granted_by, granted_at) VALUES (?, 'paid', ?)").bind(u.username, now));
     if (item.tier) stmts.push(await applyMembership(env, u, item.tier, now));
     if (item.mult) stmts.push(await applyMult(env, u, item.mult, now));
     if (item.vipc) stmts.push(env.DB.prepare("UPDATE users SET vipc_until = ? WHERE uid = ?").bind(Math.max(now, u.vipc_until || 0) + VC.VIPC.DAYS * DAY, u.uid));
@@ -3681,6 +3750,8 @@ const NOTE = {
   kweek: { go: "kombat", en: ["⚔️ Kombat tournament: #{p}", "Open Jerry Kombat to collect your prize."], ar: ["⚔️ بطولة كومبات: المركز {p}", "افتح جيري كومبات لتستلم جائزتك."], fr: ["⚔️ Tournoi Kombat : {p}e", "Ouvre Jerry Kombat pour récupérer ton prix."] },
   season: { go: "season", en: ["🏆 League season over", "Your result is ready: +{d} dates, +{j} JRY points."], ar: ["🏆 انتهى موسم الدوري", "نتيجتك جاهزة: +{d} تمرة و+{j} نقطة JRY."], fr: ["🏆 Saison de ligue terminée", "Ton résultat est prêt : +{d} dattes, +{j} points JRY."] },
   bweek: { go: "board", en: ["🃏 Card board: #{p}", "+{d} dates for your place this week."], ar: ["🃏 لوحة البطاقات: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🃏 Plateau de cartes : {p}e", "+{d} dattes pour ta place cette semaine."] },
+  cryptook: { go: "support", en: ["💛 Thank you for your support", "Your crypto support was checked. Your rewards are in the game."], ar: ["💛 شكرًا لدعمك", "تم التحقق من دعمك بالعملات الرقمية. مكافآتك أصبحت في اللعبة."], fr: ["💛 Merci pour ton soutien", "Ton soutien en crypto a été vérifié. Tes récompenses sont dans le jeu."] },
+  cryptono: { go: "support", en: ["Crypto support not confirmed", "We could not confirm your transaction. Check the details and send it again."], ar: ["لم يتم تأكيد دعمك", "تعذّر تأكيد معاملتك. تحقق من التفاصيل وأرسلها مرة أخرى."], fr: ["Soutien crypto non confirmé", "Nous n'avons pas pu confirmer ta transaction. Vérifie les détails et renvoie-la."] },
   refweek: { go: "compete", en: ["🏆 Referral race: #{p}", "+{d} dates for the friends you brought this week."], ar: ["🏆 سباق الإحالة: المركز {p}", "+{d} تمرة على الأصدقاء الذين أحضرتهم هذا الأسبوع."], fr: ["🏆 Course au parrainage : {p}e", "+{d} dattes pour les amis amenés cette semaine."] },
   cweek: { go: "castle", en: ["🏰 Jerry Castle: #{p}", "+{d} dates for your place this week."], ar: ["🏰 قلعة جيري: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🏰 Château de Jerry : {p}e", "+{d} dattes pour ta place cette semaine."] },
   mweek: { go: "merge", en: ["🐎 Horse Merge: #{p}", "+{d} dates for your place this week."], ar: ["🐎 دمج الخيل: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🐎 Fusion de chevaux : {p}e", "+{d} dattes pour ta place cette semaine."] },

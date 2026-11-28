@@ -326,10 +326,10 @@
       if (p.id === "partner") {
         return `<div class="tier t4 ${tier === 4 ? "current" : ""}">
           <div class="head"><span class="ic">💎</span><div><span class="sub">Jerry Development</span><h3>${esc(tierName(4))}</h3></div>
-            <div class="price">★<small>${t("partner.tag")}</small></div></div>
+            <div class="price">${L.PARTNER_PI}<small>Pi · ${t("partner.tag")}</small></div></div>
           <p class="hint" style="padding-top:10px">${t("partner.desc")}</p>
           ${perkList(4)}
-          <div class="foot"><div class="lock">${tier === 4 ? t("partner.active") : "🔒 " + t("partner.locked")}</div></div>
+          <div class="foot">${tier === 4 ? `<div class="lock">${t("partner.active")}</div>` : `<button class="btn gold" data-buy="partner">${t("partner.buy", { n: L.PARTNER_PI })}</button>`}</div>
         </div>`;
       }
       let foot;
@@ -378,7 +378,7 @@
     if (!b) return;
     b.disabled = true;
     try {
-      const res = await Pi.buyVip(b.dataset.buy);
+      const res = b.dataset.buy === "partner" ? await Pi.buyPartner() : await Pi.buyVip(b.dataset.buy);
       account = res.account;
       toast(t("t.memberOk", { tier: tierName(myTier()) }));
       burst();

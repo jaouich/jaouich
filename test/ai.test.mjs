@@ -143,6 +143,17 @@ r = await admin.req("GET", "/api/sync");
 const imp = r.data.clients.find((c) => c.code === "CLI001");
 ok(imp && imp.kind === "client" && imp.website === "https://import-un.ma/" && imp.phone === "0522 11 22 33", "import : fiche complétée");
 ok(r.data.clients.find((c) => c.name === "Sans Code SARL").email == null, "import : e-mail invalide ignoré");
+// morceau audio envoyé APRÈS l'analyse d'une note vocale : le texte de la note se met à jour
+{
+  const vid2 = uuid();
+  await admin.req("PUT", "/api/visits/" + vid2, { client_id: cid, kind: "vocal", status: "done", date: Date.now(), ai_status: "pending", lang: "fr" });
+  await admin.req("PUT", "/api/files/" + uuid(), new TextEncoder().encode(" "), { "Content-Type": "audio/webm", "X-Client-Id": cid, "X-Visit-Id": vid2, "X-File-Name": "a.webm", "X-Category": "audio", "X-Seq": "1" });
+  r = await admin.req("POST", "/api/ai/process/" + vid2, { lang: "fr" });
+  ok(r.data.visit.ai_error && !r.data.visit.transcript, "note sans parole : message " + JSON.stringify(r.data.visit && r.data.visit.ai_error));
+  r = await admin.req("PUT", "/api/files/" + uuid(), new TextEncoder().encode("Le client veut 20 cartons livrés lundi"), { "Content-Type": "audio/webm", "X-Client-Id": cid, "X-Visit-Id": vid2, "X-File-Name": "b.webm", "X-Category": "audio", "X-Seq": "2", "X-Transcribe": "vocal", "X-Lang": "fr" });
+  const vv = env.DB.db.prepare("SELECT transcript, ai_error FROM visits WHERE id = ?").get(vid2);
+  ok(r.status === 201 && /20 cartons/.test(vv.transcript || "") && !vv.ai_error, "morceau tardif : texte de la note mis à jour " + JSON.stringify(vv));
+}
 // un commercial importe dans son propre portefeuille, sans toucher aux fiches des autres
 const kme = (await k.req("GET", "/api/me")).data.user;
 const others = (await admin.req("GET", "/api/users")).data.users.filter((u) => u.id !== kme.id);

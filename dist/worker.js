@@ -652,6 +652,7 @@ async function uploadFile(id, req, env, me, log) {
   const mode = req.headers.get("X-Transcribe");
   if (category === "audio" && (mode === "vocal" || mode === "reunion") && env.AI) {
     try { file = await transcribeFile(env, file, mode, str(req.headers.get("X-Lang"), 5)); } catch (e) { console.error("transcription", e); }
+    if (file.visit_id) await refreshVocal(env, file.visit_id);
   }
   return json({ file }, 201);
 }
@@ -1193,6 +1194,16 @@ Champs attendus :
 - prochaine_date : la date du prochain rendez-vous ou de la relance au format AAAA-MM-JJ si elle a été fixée, sinon une chaîne vide.
 N'invente rien : si un champ n'a pas d'information, mets une chaîne vide. Aujourd'hui nous sommes le ${isoDay(now())}.`;
   return llmJson(env, system, transcript.slice(0, 60000), schema, 2000);
+}
+// un morceau audio arrive après l'analyse d'une note vocale (envoi tardif, ajout d'un fichier) : on remet le texte à jour
+async function refreshVocal(env, visitId) {
+  try {
+    const v = await env.DB.prepare("SELECT id, kind, ai_status FROM visits WHERE id = ? AND deleted_at IS NULL").bind(visitId).first();
+    if (!v || v.kind !== "vocal" || v.ai_status !== "done") return;
+    const { results } = await env.DB.prepare("SELECT transcript FROM files WHERE visit_id = ? AND category = 'audio' AND deleted_at IS NULL ORDER BY COALESCE(seq, 0), created_at").bind(visitId).all();
+    const plain = results.map((f) => f.transcript || "").filter(Boolean).join("\n").trim();
+    if (plain) await env.DB.prepare("UPDATE visits SET transcript = ?, ai_error = NULL, updated_at = ? WHERE id = ?").bind(plain, now(), visitId).run();
+  } catch (e) { console.error("refreshVocal", e); }
 }
 async function aiProcess(id, req, env, me, log) {
   const b = await readJson(req);

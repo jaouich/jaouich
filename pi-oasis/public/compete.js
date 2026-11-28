@@ -34,6 +34,12 @@
       return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.sp), prize: "", zone: r.zone })), ends: d.ends, me: d.rank ? t("cp.me", { r: d.rank, v: fmtN(d.sp) }) : "", note: t("cp.league.d") };
     } },
   };
+  TABS.refs = { label: "cp.t.refs", async load() {
+    const d = await Pi.refRace(), me = d.me;
+    return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.n), prize: pz(r.prize) })), ends: d.ends, note: t("cp.refs.d", { n: L.REFRACE.N, c: d.cap }),
+      me: me.rank ? t("cp.me", { r: me.rank, v: fmtN(me.n) }) + (d.ahead ? " · " + t("cp.refs.ahead", { u: d.ahead.username, n: d.ahead.need }) : "") : (d.ahead ? t("cp.refs.start", { n: me.n, u: d.ahead.username }) : t("cp.refs.none")),
+      extra: d.hall.length ? `<h3 class="cp-h">${t("cp.refs.hall")}</h3>` + d.hall.slice(0, 10).map((r) => `<div class="ct-row"><i>${r.rank}</i><span><b>${esc(r.username)}</b></span><em dir="ltr">${fmtN(r.n)}</em></div>`).join("") : "", share: true };
+  } };
   if (window.__competeTabs) Object.assign(TABS, window.__competeTabs); // later systems (referral race, card board) add their tab here
 
   function walletCard() {
@@ -50,7 +56,7 @@
     const rows = d ? (d.rows.length ? d.rows.map((r, i) => `<div class="ct-row ${r.name === (G.account && G.account.username) ? "me" : ""}"><i>${i + 1}</i><span><b>${esc(r.name)}</b>${r.prize ? `<small>🎁 ${r.prize}</small>` : ""}</span><em dir="ltr">${r.val}</em></div>`).join("") : `<p class="jm-note">${t("ct.empty")}</p>`) : `<p class="jm-note">${loading ? "…" : t("cp.err")}</p>`;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-cp="close">‹ ${t("ct.back")}</button><b>🏆 ${t("cp.title")}</b><span></span></header>
       <div class="ct-tabs cp-tabs">${tabs}</div>
-      <div class="jm-body">${d && d.note ? `<p class="jm-note">${d.note}</p>` : ""}${d && d.ends ? `<p class="cp-ends">⏳ ${t("cp.ends", { d: left(d.ends) })}</p>` : ""}${d && d.me ? `<p class="cp-me">${d.me}</p>` : ""}${d && d.wallet ? walletCard() : ""}${rows}
+      <div class="jm-body">${d && d.note ? `<p class="jm-note">${d.note}</p>` : ""}${d && d.ends ? `<p class="cp-ends">⏳ ${t("cp.ends", { d: left(d.ends) })}</p>` : ""}${d && d.me ? `<p class="cp-me">${d.me}</p>` : ""}${d && d.wallet ? walletCard() : ""}${d && d.share ? `<button class="btn small gold" data-cp="share">${t("cp.refs.share")}</button>` : ""}${rows}${d && d.extra ? d.extra : ""}
       <p class="jm-note">${t("cp.foot")}</p></div>`;
     const nb = el.querySelector(".jm-body"); if (nb && top) nb.scrollTop = top;
   }
@@ -60,11 +66,13 @@
     loading = false; draw();
   }
   document.addEventListener("click", async (e) => {
+    if (e.target.closest("#refRaceOpen")) { tab = "refs"; $("compete").classList.remove("hidden"); draw(); return load(tab); }
     if (e.target.closest("#competeOpen")) { $("compete").classList.remove("hidden"); draw(); return load(tab); }
     const b = e.target.closest("#compete [data-cp]"); if (!b) return;
     const a = b.dataset.cp;
     if (a === "close") return $("compete").classList.add("hidden");
     if (a === "tab") { tab = b.dataset.t; return load(tab); }
+    if (a === "share") { const b2 = $("shareRef"); $("compete").classList.add("hidden"); return b2 && b2.click(); }
     if (a === "wallet") {
       try { const r = await Pi.wallet(($("cpAddr").value || "").trim()); G.setAccount(r.account); G.toast(t("cp.wallet.saved")); } catch (x) { G.toast(x.message); }
       draw();

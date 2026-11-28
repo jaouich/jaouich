@@ -185,6 +185,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS league_results ( season INTEGER NOT NULL, uid TEXT NOT NULL, div_from INTEGER, div_to INTEGER, sp INTEGER, rank INTEGER, size INTEGER, outcome TEXT, dates INTEGER, jry INTEGER, PRIMARY KEY (season, uid) )",
   "CREATE TABLE IF NOT EXISTS season_paid ( season INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
+  "CREATE TABLE IF NOT EXISTS ref_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS bbox_counter ( tier INTEGER PRIMARY KEY, n INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS bbox_opens ( pay_id TEXT PRIMARY KEY, uid TEXT NOT NULL, tier INTEGER NOT NULL, edition INTEGER NOT NULL, item_id INTEGER, at INTEGER NOT NULL )",
@@ -192,6 +193,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS activity ( uid TEXT NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (uid, day) )",
   "CREATE TABLE IF NOT EXISTS usage_events ( uid TEXT NOT NULL, name TEXT NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (uid, name, day) )",
   "CREATE TABLE IF NOT EXISTS ref_rewards ( invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, at INTEGER NOT NULL, paid INTEGER NOT NULL DEFAULT 0 )",
+  "CREATE INDEX IF NOT EXISTS ref_rewards_inv ON ref_rewards(inviter, at)",
   "CREATE TABLE IF NOT EXISTS car_counter ( tier INTEGER PRIMARY KEY, n INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS car_opens ( pay_id TEXT PRIMARY KEY, uid TEXT NOT NULL, tier INTEGER NOT NULL, edition INTEGER NOT NULL, item_id INTEGER, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_day ( uid TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, day) )",
@@ -1026,6 +1028,19 @@ const routes = {
     };
   },
 
+  // ---------- Referral race: who brought the most friends who really played this week ----------
+  "GET /api/ref/race": async (req, env) => {
+    const u = await auth(req, env), now = Date.now(), wid = L.weekId(now), R = L.REFRACE;
+    const board = await memo(env, "refrace" + wid, () => refBoard(env, wid, 100));
+    const top = board.slice(0, R.N);
+    const idx = board.findIndex((r) => r.uid === u.uid);
+    let mine = idx >= 0 ? board[idx] : null, rank = idx + 1;
+    if (!mine) { const c = await one(env, "SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter = ? AND paid = 1 AND at >= ? AND at < ?", u.uid, wid, wid + 7 * DAY); mine = { n: Math.min(c.n, R.CAP) }; rank = 0; }
+    const ahead = rank > 1 ? board[rank - 2] : (rank === 0 && board.length ? board[Math.min(board.length, R.N) - 1] : null);
+    const hall = await memo(env, "refhall", () => all(env, "SELECT u.username, COUNT(*) AS n FROM ref_rewards r JOIN users u ON u.uid = r.inviter WHERE r.paid = 1 GROUP BY r.inviter ORDER BY n DESC, MIN(r.at) ASC LIMIT 20"));
+    return { top: top.map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: R.weekPrize(i + 1) })), me: { rank, n: mine.n }, ahead: ahead ? { username: ahead.username, n: ahead.n, need: Math.max(1, ahead.n - mine.n + 1) } : null,
+      hall: hall.map((r, i) => ({ rank: i + 1, username: r.username, n: r.n })), ends: wid + 7 * DAY, cap: R.CAP, now };
+  },
   // ---------- Referrals ----------
   // A new player types the username of who invited them (in case the link lost ?ref=)
   "POST /api/referral/set-inviter": async (req, env, body) => {
@@ -3603,6 +3618,7 @@ const NOTE = {
   elected: { go: "rank", en: ["🏛️ You were elected to Parliament", "You hold seat {seat} this month. Open the Court to see the Parliament."], ar: ["🏛️ تم انتخابك في البرلمان", "لديك المقعد رقم {seat} هذا الشهر. افتح البلاط لترى البرلمان."], fr: ["🏛️ Tu as été élu au Parlement", "Tu occupes le siège {seat} ce mois-ci. Ouvre la Cour pour voir le Parlement."] },
   kweek: { go: "kombat", en: ["⚔️ Kombat tournament: #{p}", "Open Jerry Kombat to collect your prize."], ar: ["⚔️ بطولة كومبات: المركز {p}", "افتح جيري كومبات لتستلم جائزتك."], fr: ["⚔️ Tournoi Kombat : {p}e", "Ouvre Jerry Kombat pour récupérer ton prix."] },
   season: { go: "season", en: ["🏆 League season over", "Your result is ready: +{d} dates, +{j} JRY points."], ar: ["🏆 انتهى موسم الدوري", "نتيجتك جاهزة: +{d} تمرة و+{j} نقطة JRY."], fr: ["🏆 Saison de ligue terminée", "Ton résultat est prêt : +{d} dattes, +{j} points JRY."] },
+  refweek: { go: "compete", en: ["🏆 Referral race: #{p}", "+{d} dates for the friends you brought this week."], ar: ["🏆 سباق الإحالة: المركز {p}", "+{d} تمرة على الأصدقاء الذين أحضرتهم هذا الأسبوع."], fr: ["🏆 Course au parrainage : {p}e", "+{d} dattes pour les amis amenés cette semaine."] },
   cweek: { go: "castle", en: ["🏰 Jerry Castle: #{p}", "+{d} dates for your place this week."], ar: ["🏰 قلعة جيري: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🏰 Château de Jerry : {p}e", "+{d} dattes pour ta place cette semaine."] },
   mweek: { go: "merge", en: ["🐎 Horse Merge: #{p}", "+{d} dates for your place this week."], ar: ["🐎 دمج الخيل: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🐎 Fusion de chevaux : {p}e", "+{d} dattes pour ta place cette semaine."] },
   dweek: { go: "derby", en: ["🏁 Camel Derby: #{p}", "+{d} dates for your place this week."], ar: ["🏁 سباق الجمال: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🏁 Course de chameaux : {p}e", "+{d} dattes pour ta place cette semaine."] },
@@ -3763,6 +3779,25 @@ async function achView(env, u) {
   const x = { streak: sr && sr.last >= today - 1 ? sr.n : 0, house: !!(await one(env, "SELECT 1 AS x FROM house_members WHERE uid = ?", u.uid)), supporter: (await paidOf(env, u.uid)) > 0 };
   const f = L.achFacts(s, x), got = new Set((await all(env, "SELECT id FROM ach WHERE uid = ?", u.uid)).map((r) => r.id));
   return { list: L.ACH.map((a) => ({ id: a.id, e: a.e, jry: a.jry, done: !!a.t(f), claimed: got.has(a.id) })) };
+}
+// Invited friends who really played, per inviter, in one week (capped per inviter); the earlier last invite wins a tie
+function refBoard(env, wid, limit) {
+  return all(env, `SELECT r.inviter AS uid, u.username, MIN(COUNT(*), ?) AS n FROM ref_rewards r JOIN users u ON u.uid = r.inviter
+    WHERE r.paid = 1 AND r.at >= ? AND r.at < ? GROUP BY r.inviter ORDER BY n DESC, MAX(r.at) ASC LIMIT ?`, L.REFRACE.CAP, wid, wid + 7 * DAY, limit);
+}
+async function grantRefWeek(env) {
+  await ensureSchema(env);
+  const now = Date.now(), last = L.weekId(now - 7 * DAY);
+  const g = await run(env, "INSERT OR IGNORE INTO ref_week_paid (week_id, at) VALUES (?, ?)", last, now);
+  if (!g.meta.changes) return 0;
+  const top = await refBoard(env, last, L.REFRACE.N);
+  for (let i = 0; i < top.length; i++) {
+    const w = L.REFRACE.weekPrize(i + 1);
+    if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "refweek");
+    if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "refweek");
+  }
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "refweek", ref: last, vars: { p: i + 1, d: L.REFRACE.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  return top.length;
 }
 async function grantCastleWeek(env) {
   await ensureSchema(env);
@@ -4511,6 +4546,7 @@ export default {
         .then(() => grantDerbyWeek(env))
         .then(() => grantMergeWeek(env))
         .then(() => grantCastleWeek(env))
+        .then(() => grantRefWeek(env))
         .then(() => grantSeasonPrizes(env))
         .then(() => grantArenaWeek(env))
         .then(() => arenaSweep(env))

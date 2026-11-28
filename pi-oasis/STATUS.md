@@ -171,3 +171,8 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 
 ## Phase H2: Competitions page
 - New hub tile "Competitions" (`#compete`, `public/compete.js`): tabs Dates, Kombat, Horse merge, Castle, League with the weekly ranking, my rank, countdown and the prizes per rank; the Dates tab has the Pi wallet card (saves the address via `/api/wallet`). Other systems add a tab with `window.__competeTabs` (used by the referral race and the card board). Data comes from the existing ranking routes.
+
+## Phase H3: Referral race
+- Weekly ranking of invited friends who really played (`ref_rewards.paid = 1`), at most 200 counted per inviter per week (`L.REFRACE`). `GET /api/ref/race`: top 50 with prizes, my rank, who is just ahead and how many invites I need to pass them, all-time hall of fame (top 20).
+- Cron `grantRefWeek` (table `ref_week_paid`, once per week): rank 1 100,000 dates + 1,000 JRY ... rank 50 5,000 dates + 50 JRY; notification `refweek`. In-game prizes only.
+- UI: "Referrals" tab in Competitions, button "Referral race" in the Invite screen. Tests: refrace suite (11).

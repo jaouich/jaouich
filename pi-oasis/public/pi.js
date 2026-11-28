@@ -330,6 +330,7 @@
     buyVipc,
     buyCar,
     cars: () => api("/api/cars"),
+    refRace: () => api("/api/ref/race"),
     wallet: (address) => api("/api/wallet", { address }),
     carMk: () => api("/api/carmarket"),
     carList: (car, price, cur) => api("/api/carmarket/list", { car, price, cur }),

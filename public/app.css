@@ -479,3 +479,11 @@ table.t th{text-transform:none;letter-spacing:0;font-size:12.5px}
 .icon-btn{width:42px;padding:0;justify-content:center;flex:none}
 .chat,.chat .card,.msgs{min-width:0;max-width:100%}
 .composer .btn{flex:none}
+.menu-grid{display:none}
+@media (max-width:900px){
+  .menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .menu-grid a,.menu-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:88px;padding:12px 6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);color:var(--fg);text-decoration:none;font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+  .menu-grid svg{color:var(--blue)}
+  .menu-grid .nbadge{position:absolute;top:8px;inset-inline-end:8px;margin:0}
+  .menu-grid button svg{width:28px;height:28px}
+}

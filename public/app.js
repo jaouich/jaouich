@@ -154,7 +154,7 @@ Object.assign(T.en, {
 });
 // abonnements, messages, panneau Magiscom
 Object.assign(T.fr, {
-  subT: 'Abonnement', subUntil: 'Valable jusqu’au {d}', subNoEnd: 'Sans date de fin', subEndedOn: 'Terminé le {d}', subLeft: 'Votre abonnement se termine dans {n} jour(s). Pensez à le renouveler pour ne pas perdre l’accès.', subRenew: 'Renouveler',
+  subT: 'Abonnement', subUntil: 'Valable jusqu’au {d}', subNoEnd: 'Sans date de fin', menuTab: 'Menu', subEndedOn: 'Terminé le {d}', subLeft: 'Votre abonnement se termine dans {n} jour(s). Pensez à le renouveler pour ne pas perdre l’accès.', subRenew: 'Renouveler',
   subEnded: 'Abonnement terminé', subSuspended: 'Espace suspendu', subEndedP: 'Votre abonnement est terminé. Vos données sont gardées : entrez un nouveau code d’abonnement pour rouvrir votre espace.', subSuspendedP: 'Votre espace est suspendu. Contactez Magiscom pour le réactiver. Vos données sont gardées.',
   subCode: 'Code d’abonnement', subRedeem: 'Activer le code', subRedeemed: 'Abonnement activé jusqu’au {d}', subAskAdmin: 'Demandez au responsable de votre espace d’entrer le nouveau code.', subCheck: 'Vérifier à nouveau', subContact: 'Écrire à Magiscom', subFeatures: 'Options incluses', subUsers: '{n} utilisateur(s) maximum',
   fBase: 'Clients, agenda, carte, import / export, enregistrements', fIa: 'IA : transcription, rapports, résumés', fMagi: 'Robot Magi', fPipeline: 'Pipeline des affaires', featureOff: 'Cette option ne fait pas partie de votre abonnement. Contactez Magiscom pour l’ajouter.',
@@ -170,7 +170,7 @@ Object.assign(T.fr, {
   shareRec: 'Envoyer', shareRecHelp: 'Envoyer l’enregistrement (WhatsApp, e-mail…)', voiceClient: 'Message vocal', voiceClientT: 'Message vocal pour {n}', voiceReady: 'Message prêt ({d}). Choisissez WhatsApp ou une autre application pour l’envoyer.', voiceDl: 'Fichier enregistré sur l’appareil : joignez-le dans la conversation WhatsApp qui s’ouvre.', voiceStart: 'Commencer',
 });
 Object.assign(T.ar, {
-  subT: 'الاشتراك', subUntil: 'صالح إلى غاية {d}', subNoEnd: 'بدون تاريخ نهاية', subEndedOn: 'انتهى بتاريخ {d}', subLeft: 'اشتراكك سينتهي بعد {n} يوم. جدده باش ما يتسدش عليك الحساب.', subRenew: 'تجديد',
+  subT: 'الاشتراك', subUntil: 'صالح إلى غاية {d}', subNoEnd: 'بدون تاريخ نهاية', menuTab: 'القائمة', subEndedOn: 'انتهى بتاريخ {d}', subLeft: 'اشتراكك سينتهي بعد {n} يوم. جدده باش ما يتسدش عليك الحساب.', subRenew: 'تجديد',
   subEnded: 'انتهى الاشتراك', subSuspended: 'الحساب موقوف', subEndedP: 'انتهى اشتراكك. معلوماتك محفوظة: دخل كود اشتراك جديد باش تعاود تفتح الحساب.', subSuspendedP: 'حسابك موقوف. تواصل مع Magiscom باش يتفعل من جديد. معلوماتك محفوظة.',
   subCode: 'كود الاشتراك', subRedeem: 'تفعيل الكود', subRedeemed: 'تم تفعيل الاشتراك إلى غاية {d}', subAskAdmin: 'طلب من المسؤول على الحساب يدخل الكود الجديد.', subCheck: 'تحقق من جديد', subContact: 'راسل Magiscom', subFeatures: 'الخيارات المتضمنة', subUsers: '{n} مستخدم كحد أقصى',
   fBase: 'الزبناء، الأجندة، الخريطة، الاستيراد والتصدير، التسجيلات', fIa: 'الذكاء الاصطناعي: تحويل الصوت لنص، تقارير، ملخصات', fMagi: 'الروبوت ماجي', fPipeline: 'الصفقات', featureOff: 'هذا الخيار ماشي داخل فاشتراكك. تواصل مع Magiscom باش يتزاد.',
@@ -186,7 +186,7 @@ Object.assign(T.ar, {
   shareRec: 'إرسال', shareRecHelp: 'إرسال التسجيل (واتساب، بريد…)', voiceClient: 'رسالة صوتية', voiceClientT: 'رسالة صوتية لـ {n}', voiceReady: 'الرسالة واجدة ({d}). اختار واتساب ولا تطبيق آخر باش تصيفطها.', voiceDl: 'تحفظ الملف فالجهاز: زيدو فمحادثة واتساب اللي غادي تتحل.', voiceStart: 'بدا',
 });
 Object.assign(T.en, {
-  subT: 'Subscription', subUntil: 'Valid until {d}', subNoEnd: 'No end date', subEndedOn: 'Ended on {d}', subLeft: 'Your subscription ends in {n} day(s). Renew it to keep access.', subRenew: 'Renew',
+  subT: 'Subscription', subUntil: 'Valid until {d}', subNoEnd: 'No end date', menuTab: 'Menu', subEndedOn: 'Ended on {d}', subLeft: 'Your subscription ends in {n} day(s). Renew it to keep access.', subRenew: 'Renew',
   subEnded: 'Subscription ended', subSuspended: 'Space suspended', subEndedP: 'Your subscription has ended. Your data is kept: enter a new subscription code to reopen your space.', subSuspendedP: 'Your space is suspended. Contact Magiscom to reactivate it. Your data is kept.',
   subCode: 'Subscription code', subRedeem: 'Activate code', subRedeemed: 'Subscription active until {d}', subAskAdmin: 'Ask the manager of your space to enter the new code.', subCheck: 'Check again', subContact: 'Write to Magiscom', subFeatures: 'Included options', subUsers: 'Up to {n} user(s)',
   fBase: 'Clients, agenda, map, import / export, recordings', fIa: 'AI: transcription, reports, summaries', fMagi: 'Magi robot', fPipeline: 'Deal pipeline', featureOff: 'This option is not part of your subscription. Contact Magiscom to add it.',
@@ -644,8 +644,8 @@ function layout(title, body, opts = {}) {
     h('div', { class: 'grow' }),
     h('a', { href: '#/me', class: cur.startsWith('#/me') ? 'on' : null }, ic('me', 20), S.user.name, h('span', { class: 'rdot', 'data-badge': 'me', hidden: !alertDot() })));
   const tabs = admin()
-    ? [['#/dashboard', 'chart', 'dashboard'], ['#/clients', 'users', 'clients'], ['cap', 'mic', 'capture'], ['#/agenda', 'cal', 'agenda'], ['#/me', 'me', 'me']]
-    : [['#/clients', 'users', 'clients'], ['#/agenda', 'cal', 'agenda'], ['cap', 'mic', 'capture'], feat('pipeline') ? ['#/pipeline', 'pipe', 'pipeline'] : ['#/map', 'map', 'map'], ['#/me', 'me', 'me']];
+    ? [['#/dashboard', 'chart', 'dashboard'], ['#/clients', 'users', 'clients'], ['cap', 'mic', 'capture'], ['#/agenda', 'cal', 'agenda'], ['#/me', 'list', 'menuTab']]
+    : [['#/clients', 'users', 'clients'], ['#/agenda', 'cal', 'agenda'], ['cap', 'mic', 'capture'], feat('pipeline') ? ['#/pipeline', 'pipe', 'pipeline'] : ['#/map', 'map', 'map'], ['#/me', 'list', 'menuTab']];
   const bottom = h('nav', { class: 'tabs-bottom', 'aria-label': 'Menu' }, ...tabs.map(([href, icn, k]) => href === 'cap'
     ? h('button', { class: 'cap', onclick: quickCapture, 'aria-label': t('captureT') }, h('span', {}, ic('mic', 26)), t(k))
     : h('a', { href, class: cur.startsWith(href) ? 'on' : null }, h('span', { class: 'ti' }, ic(icn), href === '#/me' ? h('span', { class: 'rdot', 'data-badge': 'me', hidden: !alertDot() }) : null), t(k))));
@@ -2156,7 +2156,11 @@ async function viewMe() {
       h('i', {}, h('span', { style: 'background:' + (a || th[2]) }), h('span', { style: 'background:' + (b || th[3]) })), l);
   }));
   paintThemes();
+  const menuGrid = h('nav', { class: 'menu-grid', 'aria-label': t('menuTab') },
+    feat('magi') ? h('button', { onclick: openMagi }, robotIcon(), h('span', {}, t('magi'))) : null,
+    ...nav().map(([href, icn, k]) => h('a', { href }, ic(icn, 24), h('span', {}, t(k)), href === '#/messages' ? h('span', { class: 'nbadge', 'data-badge': 'msg', hidden: !S.unread }, S.unread || '') : null)));
   layout(t('me'), h('div', { class: 'stack' },
+    menuGrid,
     subscriptionCard(),
     h('section', { class: 'card pad stack' }, h('b', {}, t('theme')), h('span', { class: 'small muted', style: 'margin-top:-8px' }, t('themeHelp')), themeBox),
     S.user.must_change ? h('div', { class: 'card pad', style: 'background:var(--orange-s);border-color:transparent' }, t('mustChange')) : null,

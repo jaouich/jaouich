@@ -698,7 +698,7 @@ async function carryFromTestnet(env, me, now, mine) {
 
 // A game state remembers the version it was read at (not saved in the JSON): saveState only writes if nobody saved in between
 // Heavy public rankings are computed at most once a minute per Worker instance (BOARD_TTL_MS=0 in tests)
-const USAGE_EVENTS = ["share_click", "open_garage", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
+const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
 const MEMO = new Map();
 async function memo(env, key, fn) {
   const ttl = env.BOARD_TTL_MS != null ? Number(env.BOARD_TTL_MS) : 60000, hit = MEMO.get(key);

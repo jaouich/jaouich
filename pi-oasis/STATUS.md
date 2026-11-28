@@ -168,3 +168,6 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 ## Phase H1: Pi wallet for weekly prizes
 - `users.pay_wallet`; `POST /api/wallet {address}` (Pi public address G..., checksum checked, "" removes it); `account.payWallet`.
 - Owner: `GET /api/admin/pi-winners` (x-admin-token) lists unpaid weekly prize payouts with each winner's saved address and flags winners with no address; `POST /api/admin/pi-winners/paid {id, txid?}` ticks one as sent by hand. Tests: wallet suite (13).
+
+## Phase H2: Competitions page
+- New hub tile "Competitions" (`#compete`, `public/compete.js`): tabs Dates, Kombat, Horse merge, Castle, League with the weekly ranking, my rank, countdown and the prizes per rank; the Dates tab has the Pi wallet card (saves the address via `/api/wallet`). Other systems add a tab with `window.__competeTabs` (used by the referral race and the card board). Data comes from the existing ranking routes.

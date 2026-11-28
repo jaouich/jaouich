@@ -306,6 +306,7 @@ const ALTERS = [
   "ALTER TABLE users ADD COLUMN mult_until INTEGER",
   "ALTER TABLE users ADD COLUMN net TEXT",
   "ALTER TABLE users ADD COLUMN jry_wallet TEXT",
+  "ALTER TABLE users ADD COLUMN pay_wallet TEXT",
   "ALTER TABLE users ADD COLUMN jry_bal REAL",
   "ALTER TABLE users ADD COLUMN jry_at INTEGER",
   "ALTER TABLE nft_credits ADD COLUMN src TEXT",
@@ -622,6 +623,7 @@ async function account(env, u) {
     referralCount: c.n,
     activeRefs: await activeRefs(env, u.uid),
     jryWallet: u.jry_wallet || null,
+    payWallet: u.pay_wallet || null,
     partnerReq: tier === PARTNER ? "approved" : ((await one(env, "SELECT status FROM partner_requests WHERE uid = ?", u.uid)) || {}).status || null,
     jryHeld: held,
     jryPts: Number(u.jry_pts) || 0,
@@ -1405,6 +1407,15 @@ const routes = {
     const status = await jryStatusOf(env, a);
     await run(env, "UPDATE users SET jry_bal = ?, jry_at = ? WHERE uid = ?", Number(status.balance) || 0, Date.now(), u.uid);
     return { account: await account(env, await one(env, "SELECT * FROM users WHERE uid = ?", u.uid)), trust: status.trust, balance: status.balance };
+  },
+
+  // The Pi wallet address (public key only) where a player wants weekly Pi prizes. The owner sends them by hand while the app's outgoing wallet is not approved.
+  "POST /api/wallet": async (req, env, body) => {
+    const u = await auth(req, env);
+    const a = String(body.address || "").trim().toUpperCase();
+    if (a) { try { decodeStrKey(a, "G"); } catch { bad("k.badWallet"); } }
+    await run(env, "UPDATE users SET pay_wallet = ? WHERE uid = ?", a || null, u.uid);
+    return { account: await account(env, await one(env, "SELECT * FROM users WHERE uid = ?", u.uid)) };
   },
 
   // ---------- Partner membership requests (Jerry Development community) ----------
@@ -3290,6 +3301,21 @@ const routes = {
       withdrawals: await all(env, "SELECT * FROM withdrawals ORDER BY created_at DESC LIMIT 50"),
       weeks: await all(env, "SELECT * FROM weeks ORDER BY id DESC LIMIT 8"),
     };
+  },
+
+  // Owner: Pi prizes still to send by hand (with the winner's saved address), and a way to tick them as sent
+  "GET /api/admin/pi-winners": async (req, env) => {
+    admin(req, env);
+    const rows = await all(env, `SELECT p.id, p.kind, p.ref, p.amount, p.status, p.created_at, u.username, u.pay_wallet AS address FROM payouts p LEFT JOIN users u ON u.uid = p.uid
+      WHERE p.kind = 'prize' AND p.status IN ('new', 'created', 'failed') ORDER BY p.ref DESC, p.amount DESC, p.created_at ASC LIMIT 300`);
+    return { winners: rows.map((r) => ({ id: r.id, week: r.ref, username: r.username, address: r.address || null, pi: Number(r.amount), status: r.status, hasAddress: !!r.address })),
+      total: round(rows.reduce((n, r) => n + Number(r.amount), 0)), missingAddress: rows.filter((r) => !r.address).length };
+  },
+  "POST /api/admin/pi-winners/paid": async (req, env, body) => {
+    admin(req, env);
+    const r = await run(env, "UPDATE payouts SET status = 'completed', txid = COALESCE(?, 'manual'), updated_at = ? WHERE id = ? AND kind = 'prize' AND status IN ('new', 'created', 'failed')", body.txid ? String(body.txid).slice(0, 80) : null, Date.now(), String(body.id || ""));
+    if (!r.meta.changes) bad("badAction");
+    return { ok: true };
   },
 
   // Run the payouts now instead of waiting for the hourly run

@@ -164,3 +164,7 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 - Mechanics: a listed car stays in the seller's garage flagged `garage.sale` (can't be upgraded or listed twice) until sold; the offer lives in `mk_offers` (kind 'car', columns car/lvl/cur). Dates/coins/JRY: `/api/carmarket/buy` (buyer pays, the car moves with its level, seller credited 90%). Pi: the usual Pi payment type `mk`; `mkReserve` blocks a buyer who already owns that car; `mkSettle` moves the car or refunds the Pi. Seller can take a car back any time (`/api/carmarket/cancel`).
 - Owner decision recorded: Pi sales between players are ON. Risk (told to the owner): Pi's rules on selling items for Pi between users are not verified. Kill switch: `/api/carmarket/list` can be limited to non-Pi currencies by removing "pi" from `LUXE.CURS` in public/logic.js.
 - Tests: garage suite 62 checks (list, buy with each currency, tax, cancel, Pi payment, wrong amount, not in the points market).
+
+## Phase H1: Pi wallet for weekly prizes
+- `users.pay_wallet`; `POST /api/wallet {address}` (Pi public address G..., checksum checked, "" removes it); `account.payWallet`.
+- Owner: `GET /api/admin/pi-winners` (x-admin-token) lists unpaid weekly prize payouts with each winner's saved address and flags winners with no address; `POST /api/admin/pi-winners/paid {id, txid?}` ticks one as sent by hand. Tests: wallet suite (13).

@@ -2424,7 +2424,7 @@ function offerFields(o = {}) {
     h('div', { class: 'grid2' },
       o.noMonths ? null : h('label', { class: 'f' }, t('plMonths'), (f.months = h('select', { class: 'input' }, ...PL_MONTHS.map((n) => { const x = h('option', { value: n }, String(n)); if (n === (o.months || 12)) x.selected = true; return x; })))),
       h('label', { class: 'f' }, t('plMaxUsers'), (f.max_users = h('input', { class: 'input', type: 'number', min: 1, max: 500, value: o.max_users || 1 })))),
-    h('label', { class: 'f' }, t('plPrice'), (f.price_note = h('input', { class: 'input', value: o.price_note || '', placeholder: '1200 MAD / an' }))));
+    h('label', { class: 'f' }, t('plPrice'), (f.price_note = h('input', { class: 'input', value: o.price_note || '' }))));
   const read = () => ({ features: Object.fromEntries(FEAT_KEYS.map(([k]) => [k, f[k].checked ? 1 : 0])), months: f.months ? Number(f.months.value) : undefined, max_users: Number(f.max_users.value) || 1, price_note: f.price_note.value.trim() || null });
   return { box, read };
 }
@@ -2478,7 +2478,7 @@ async function viewPlatform() {
 }
 function codesModal() {
   const of = offerFields({});
-  const label = h('input', { class: 'input', placeholder: 'Mouloud / Société X' });
+  const label = h('input', { class: 'input' });
   const count = h('input', { class: 'input', type: 'number', min: 1, max: 50, value: 1 });
   const err = h('p', { class: 'small', role: 'alert', style: 'color:var(--red);margin:0' });
   const m = modal(h('h3', {}, t('plNewCode')), of.box, h('div', { class: 'grid2' }, h('label', { class: 'f' }, t('plLabel'), label), h('label', { class: 'f' }, t('plCount'), count)), err,

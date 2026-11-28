@@ -25,6 +25,7 @@
     const cells = g.grid.map((l, i) => `<button type="button" class="mg-cell ${l ? "has" : ""} ${i === sel ? "sel" : ""}" data-mg="cell" data-i="${i}">${l ? `<i>${MG.icon(l)}</i><b>${l}</b>` : ""}</button>`).join("");
     const pend = (info && info.pending) || [];
     const sumJ = pend.reduce((a, p) => a + p.jry, 0);
+    const keep = el.querySelector(".jm-body"), top = keep ? keep.scrollTop : 0; // a redraw must not throw the player back to the top
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-mg="close">‹ ${t("ct.back")}</button><b>🐎 ${t("mg.title")}</b><span></span></header>
       <div class="jm-body"><p class="jm-note">${t("mg.d")}</p>
       <div class="mg-stats"><span>🌴 <b dir="ltr">${fmtN(Math.floor(G.S.dates))}</b></span><span>⏱️ <b dir="ltr">+${fmtN(hr)}/h</b></span><span>🏆 ${t("mg.best", { n: g.best })}</span></div>
@@ -37,6 +38,7 @@
       ${pend.length ? `<button class="btn gold" data-mg="claim">🎁 ${t("mg.claim", { n: pend.length, j: fmtN(sumJ) })}</button>` : `<p class="jm-note">${t("mg.ms")}</p>`}
       <h4>🏆 ${t("mg.top")}</h4>${info ? `<p class="jm-note">${info.me.rank ? t("mg.me", { r: info.me.rank, p: fmtN(info.me.pts) }) : t("mg.me0")}</p>` + (info.top.length ? info.top.slice(0, 30).map((x) => `<div class="ct-row"><i>${x.rank}</i><span><b>${esc(x.username)}</b><small>${x.prize.dates ? "+" + fmtN(x.prize.dates) + " 🌴" : ""}${x.prize.jry ? " · +" + x.prize.jry + " JRY" : ""}</small></span><em dir="ltr">${fmtN(x.pts)}</em></div>`).join("") : `<p class="jm-note">${t("ct.empty")}</p>`) : `<p class="jm-note">${G.account ? "…" : t("t.loginFirst")}</p>`}
       <p class="jm-note">${t("lv.jry")}</p></div>`;
+    const nb = el.querySelector(".jm-body"); if (nb && top) nb.scrollTop = top;
   }
   document.addEventListener("click", async (e) => {
     if (e.target.closest("#mergeOpen")) { $("merge").classList.remove("hidden"); sel = -1; draw(); return loadInfo(); }

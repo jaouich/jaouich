@@ -1845,7 +1845,7 @@ const IMPORT_COLS = {
   kind: ['type', 'statut', 'typeclient', 'typedefiche', 'clientprospect'],
   name: ['nom', 'name', 'raisonsociale', 'raisonsocial', 'client', 'intitule', 'nomclient', 'denomination', 'ctintitule', 'tiers', 'prospect', 'nomduprospect', 'nomprospect', 'nomcomplet', 'nomprenom', 'nometprenom', 'prenomnom', 'etablissement', 'enseigne', 'nomhotel', 'hotel', 'nomdelentreprise', 'nomentreprise', 'nomdelasociete', 'nomsociete', 'nomcommercial', 'customer', 'companyname', 'الاسم', 'الشركة'],
   company: ['societe', 'entreprise', 'company', 'groupe', 'organisation'],
-  contact: ['contact', 'interlocuteur', 'personneacontacter', 'responsable', 'nomcontact', 'contactprincipal', 'gerant', 'directeur', 'drh', 'responsablerh', 'decideur', 'fonction'],
+  contact: ['contact', 'pic', 'personneencharge', 'personneincharge', 'interlocuteur', 'personneacontacter', 'responsable', 'nomcontact', 'contactprincipal', 'gerant', 'directeur', 'drh', 'responsablerh', 'decideur', 'fonction'],
   phone: ['gsm', 'mobile', 'portable', 'telephonemobile', 'tel2', 'cell', 'whatsapp', 'gsm1', 'mobile1', 'numerogsm', 'numerodetelephone', 'numtel', 'ntel', 'notel', 'numerotelephone', 'tele', 'telephone1', 'tel1', 'الهاتف'],
   phone2: ['telephone', 'tel', 'fixe', 'telephonefixe', 'phone', 'ctelephone'],
   email: ['email', 'mail', 'courriel', 'adresseemail', 'emailcontact', 'adressemail', 'mails', 'emails', 'email1', 'البريد'],
@@ -1854,7 +1854,7 @@ const IMPORT_COLS = {
   address: ['adresse', 'address', 'rue', 'ctadresse', 'adresse1', 'adressecomplete', 'العنوان'],
   sector: ['secteur', 'activite', 'secteurdactivite', 'secteuractivite', 'categorie', 'famille'],
   ice: ['ice', 'identifiantcommun'],
-  notes: ['remarques', 'notes', 'commentaire', 'commentaires', 'observation'],
+  notes: ['remarques', 'remarque', 'notes', 'note', 'commentaire', 'commentaires', 'observation', 'observations', 'besoin', 'besoins'],
 };
 const colKey = (hd) => { const n = String(hd || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0600-\u06ff]/g, ''); for (const [k, al] of Object.entries(IMPORT_COLS)) if (al.includes(n)) return k; return null; };
 function parseCsv(text) {

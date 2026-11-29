@@ -342,6 +342,8 @@
     boardRemove: (item) => api("/api/board/remove", { item }),
     boardCollect: () => api("/api/board/collect", {}),
     boardMerge: (a, b) => api("/api/board/merge", { a, b }),
+    fireside: () => api("/api/fireside"),
+    firesideSubmit: (url) => api("/api/fireside/submit", { url }),
     refRace: () => api("/api/ref/race"),
     wallet: (address) => api("/api/wallet", { address }),
     carMk: () => api("/api/carmarket"),

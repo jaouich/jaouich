@@ -191,6 +191,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS board_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS crypto_claims ( id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, net TEXT NOT NULL, txid TEXT NOT NULL UNIQUE, usd REAL NOT NULL, kind TEXT NOT NULL, tier INTEGER, status TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL, decided_at INTEGER )",
   "CREATE TABLE IF NOT EXISTS fireside_posts ( id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, url TEXT NOT NULL UNIQUE, status TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL, decided_at INTEGER )",
+  "CREATE TABLE IF NOT EXISTS fireside_strikes ( uid TEXT PRIMARY KEY, strikes INTEGER NOT NULL DEFAULT 0, barred_until INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS fireside_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS ref_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS castle_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
@@ -316,6 +317,7 @@ const ALTERS = [
   "ALTER TABLE users ADD COLUMN net TEXT",
   "ALTER TABLE users ADD COLUMN jry_wallet TEXT",
   "ALTER TABLE users ADD COLUMN pay_wallet TEXT",
+  "ALTER TABLE fireside_posts ADD COLUMN flag INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE nft_items ADD COLUMN lvl INTEGER NOT NULL DEFAULT 1",
   "ALTER TABLE users ADD COLUMN jry_bal REAL",
   "ALTER TABLE users ADD COLUMN jry_at INTEGER",
@@ -1093,41 +1095,63 @@ const routes = {
     else await run(env, "UPDATE board_slots SET item_id = ? WHERE item_id = ?", keep.id, gone.id);
     return { ...got, kept: { id: keep.id, kind: keep.kind, edition: keep.edition, lvl: keep.lvl + 1 }, board: await boardView(env, u, now), now };
   },
-  // ---------- Pi Fireside: post about the game, submit the post link, the owner reviews; approved posts pay once and feed a weekly ranking ----------
+  // ---------- Pi Fireside: daily mission, up to 3 posts a day on the channel; each valid new link pays at once, some are checked by the owner afterwards ----------
   "GET /api/fireside": async (req, env) => {
     const u = await auth(req, env), now = Date.now(), wid = L.weekId(now), FS = L.FIRESIDE;
     const mine = await all(env, "SELECT id, url, status, created_at FROM fireside_posts WHERE uid = ? ORDER BY id DESC LIMIT 20", u.uid);
     const board = await memo(env, "fsboard" + wid, () => fsBoard(env, wid, 100));
     const idx = board.findIndex((r) => r.uid === u.uid);
-    return { mine, top: board.slice(0, FS.N).map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: FS.weekPrize(i + 1) })), me: { rank: idx + 1, n: idx >= 0 ? board[idx].n : 0 }, ends: wid + 7 * DAY, now };
+    const today = (await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE uid = ? AND created_at >= ?", u.uid, Math.floor(now / DAY) * DAY)).n;
+    const st = await one(env, "SELECT barred_until FROM fireside_strikes WHERE uid = ?", u.uid);
+    return { mine, today: { n: today, max: FS.PER_DAY }, barred: !!(st && st.barred_until > now), top: board.slice(0, FS.N).map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: FS.weekPrize(i + 1) })), me: { rank: idx + 1, n: idx >= 0 ? board[idx].n : 0 }, ends: wid + 7 * DAY, now };
   },
   "POST /api/fireside/submit": async (req, env, body) => {
-    const u = await auth(req, env), now = Date.now(), FS = L.FIRESIDE;
+    const u = await auth(req, env), now = Date.now(), FS = L.FIRESIDE, dayStart = Math.floor(now / DAY) * DAY;
     const url = String(body.url || "").trim();
     if (!FS.urlOk(url)) bad("fs.badUrl");
-    if ((await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE uid = ? AND created_at > ?", u.uid, now - DAY)).n >= 1) bad("fs.daily");
-    if ((await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE uid = ? AND status = 'pending'", u.uid)).n >= FS.MAX_PENDING) bad("fs.pending");
-    const r = await run(env, "INSERT OR IGNORE INTO fireside_posts (uid, url, status, created_at) VALUES (?, ?, 'pending', ?)", u.uid, url, now);
+    if ((await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE uid = ? AND created_at >= ?", u.uid, dayStart)).n >= FS.PER_DAY) bad("fs.daily");
+    const st = (await one(env, "SELECT strikes, barred_until FROM fireside_strikes WHERE uid = ?", u.uid)) || { strikes: 0, barred_until: 0 };
+    // instant payment unless the player is barred or the whole app already paid the daily cap
+    const paidToday = (await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE status = 'paid' AND created_at >= ?", dayStart)).n;
+    const instant = !(st.barred_until > now) && paidToday < FS.DAILY_CAP;
+    if (!instant && (await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE uid = ? AND status = 'pending'", u.uid)).n >= FS.MAX_PENDING) bad("fs.pending");
+    const flag = instant && (st.strikes > 0 || secureRandom() < (env.FS_REVIEW_RATE != null ? Number(env.FS_REVIEW_RATE) : FS.REVIEW_RATE)) ? 1 : 0;
+    const r = await run(env, "INSERT OR IGNORE INTO fireside_posts (uid, url, status, flag, created_at, decided_at) VALUES (?, ?, ?, ?, ?, ?)", u.uid, url.toLowerCase(), instant ? "paid" : "pending", flag, now, instant ? now : null);
     if (!r.meta.changes) bad("fs.dup");
-    return { ok: true, mine: await all(env, "SELECT id, url, status, created_at FROM fireside_posts WHERE uid = ? ORDER BY id DESC LIMIT 20", u.uid) };
+    if (instant) { await creditPoints(env, u.uid, "dates", FS.DATES, now, "fireside"); await creditPoints(env, u.uid, "coins", FS.COINS, now, "fireside"); }
+    return { ok: true, paid: instant, dates: instant ? FS.DATES : 0, coins: instant ? FS.COINS : 0, mine: await all(env, "SELECT id, url, status, created_at FROM fireside_posts WHERE uid = ? ORDER BY id DESC LIMIT 20", u.uid) };
   },
   "GET /api/admin/fireside": async (req, env) => {
     admin(req, env);
-    const rows = await all(env, "SELECT f.id, f.url, f.status, f.created_at, f.note, u.username FROM fireside_posts f LEFT JOIN users u ON u.uid = f.uid ORDER BY (f.status = 'pending') DESC, f.id DESC LIMIT 100");
-    return { posts: rows };
+    const rows = await all(env, "SELECT f.id, f.url, f.status, f.flag, f.created_at, f.note, u.username FROM fireside_posts f LEFT JOIN users u ON u.uid = f.uid ORDER BY (f.status = 'pending') DESC, f.flag DESC, f.id DESC LIMIT 100");
+    return { posts: rows, toCheck: rows.filter((r) => r.status === "pending" || (r.status === "paid" && r.flag)).length };
   },
+  // pending post: approve / reject (approval pays). paid post flagged for review: ok = true keeps it, ok = false marks it fake (claws back, strike, 2 strikes = manual only for 30 days)
   "POST /api/admin/fireside/decide": async (req, env, body) => {
     admin(req, env);
     const f = await one(env, "SELECT * FROM fireside_posts WHERE id = ?", Number(body.id) || 0), now = Date.now(), FS = L.FIRESIDE;
-    if (!f || f.status !== "pending") bad("badAction");
-    const won = await run(env, "UPDATE fireside_posts SET status = ?, note = ?, decided_at = ? WHERE id = ? AND status = 'pending'", body.approve ? "approved" : "rejected", String(body.note || "").slice(0, 200) || null, now, f.id);
-    if (!won.meta.changes) bad("badAction");
-    if (body.approve) {
-      await creditPoints(env, f.uid, "dates", FS.DATES, now, "fireside");
-      await giveReward(env, f.uid, "jry", FS.JRY, now, "fireside");
+    if (!f) bad("badAction");
+    if (f.status === "pending") {
+      const approve = body.approve === true || body.ok === true;
+      const won = await run(env, "UPDATE fireside_posts SET status = ?, note = ?, decided_at = ? WHERE id = ? AND status = 'pending'", approve ? "approved" : "rejected", String(body.note || "").slice(0, 200) || null, now, f.id);
+      if (!won.meta.changes) bad("badAction");
+      if (approve) { await creditPoints(env, f.uid, "dates", FS.DATES, now, "fireside"); await creditPoints(env, f.uid, "coins", FS.COINS, now, "fireside"); }
+      await notify(env, [{ uid: f.uid, kind: approve ? "fsok" : "fsno", ref: f.id, vars: { d: FS.DATES.toLocaleString("en-US"), c: FS.COINS.toLocaleString("en-US") } }]).catch(() => {});
+      return { ok: true, status: approve ? "approved" : "rejected" };
     }
-    await notify(env, [{ uid: f.uid, kind: body.approve ? "fsok" : "fsno", ref: f.id, vars: { d: FS.DATES.toLocaleString("en-US"), j: FS.JRY } }]).catch(() => {});
-    return { ok: true, status: body.approve ? "approved" : "rejected" };
+    if (f.status !== "paid") bad("badAction");
+    if (body.ok !== false) { await run(env, "UPDATE fireside_posts SET flag = 0 WHERE id = ?", f.id); return { ok: true, status: "paid" }; }
+    const won = await run(env, "UPDATE fireside_posts SET status = 'fake', flag = 0, note = ? WHERE id = ? AND status = 'paid'", String(body.note || "").slice(0, 200) || null, f.id);
+    if (!won.meta.changes) bad("badAction");
+    // take back what is still there (never below zero)
+    await run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.dates', MAX(0, json_extract(json, '$.dates') - ?)) WHERE uid = ?", FS.DATES, f.uid);
+    const cr = await run(env, "DELETE FROM nft_credits WHERE id = (SELECT id FROM nft_credits WHERE uid = ? AND src = 'fireside' AND amount = ? LIMIT 1)", f.uid, FS.COINS);
+    if (!cr.meta.changes) await run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.kombat.coins', MAX(0, json_extract(json, '$.kombat.coins') - ?)) WHERE uid = ? AND json_extract(json, '$.kombat.coins') IS NOT NULL", FS.COINS, f.uid);
+    await run(env, "INSERT INTO fireside_strikes (uid, strikes, barred_until) VALUES (?, 1, 0) ON CONFLICT(uid) DO UPDATE SET strikes = strikes + 1", f.uid);
+    const s2 = await one(env, "SELECT strikes FROM fireside_strikes WHERE uid = ?", f.uid);
+    if (s2.strikes >= FS.STRIKES_MAX) await run(env, "UPDATE fireside_strikes SET barred_until = ? WHERE uid = ?", now + FS.BAR_DAYS * DAY, f.uid);
+    await notify(env, [{ uid: f.uid, kind: "fsno", ref: f.id, vars: {} }]).catch(() => {});
+    return { ok: true, status: "fake", strikes: s2.strikes };
   },
 
   // ---------- Referral race: who brought the most friends who really played this week ----------
@@ -3797,8 +3821,8 @@ const NOTE = {
   bweek: { go: "board", en: ["🃏 Card board: #{p}", "+{d} dates for your place this week."], ar: ["🃏 لوحة البطاقات: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🃏 Plateau de cartes : {p}e", "+{d} dattes pour ta place cette semaine."] },
   cryptook: { go: "support", en: ["💛 Thank you for your support", "Your crypto support was checked. Your rewards are in the game."], ar: ["💛 شكرًا لدعمك", "تم التحقق من دعمك بالعملات الرقمية. مكافآتك أصبحت في اللعبة."], fr: ["💛 Merci pour ton soutien", "Ton soutien en crypto a été vérifié. Tes récompenses sont dans le jeu."] },
   cryptono: { go: "support", en: ["Crypto support not confirmed", "We could not confirm your transaction. Check the details and send it again."], ar: ["لم يتم تأكيد دعمك", "تعذّر تأكيد معاملتك. تحقق من التفاصيل وأرسلها مرة أخرى."], fr: ["Soutien crypto non confirmé", "Nous n'avons pas pu confirmer ta transaction. Vérifie les détails et renvoie-la."] },
-  fsok: { go: "compete", en: ["🔥 Fireside post approved", "+{d} dates and +{j} JRY for sharing the game."], ar: ["🔥 تمت الموافقة على منشور Fireside", "+{d} تمرة و+{j} JRY لمشاركتك اللعبة."], fr: ["🔥 Publication Fireside approuvée", "+{d} dattes et +{j} JRY pour avoir partagé le jeu."] },
-  fsno: { go: "compete", en: ["Fireside post not approved", "We could not approve your link. Post about the game and send the link of your post."], ar: ["لم تتم الموافقة على منشور Fireside", "تعذّرت الموافقة على رابطك. انشر عن اللعبة وأرسل رابط منشورك."], fr: ["Publication Fireside non approuvée", "Nous n'avons pas pu approuver ton lien. Publie sur le jeu et envoie le lien de ta publication."] },
+  fsok: { go: "compete", en: ["🔥 Fireside post approved", "+{d} dates and +{c} Kombat coins for sharing the game."], ar: ["🔥 تمت الموافقة على منشور Fireside", "+{d} تمرة و+{c} عملة كومبات لمشاركتك اللعبة."], fr: ["🔥 Publication Fireside approuvée", "+{d} dattes et +{c} pièces Kombat pour avoir partagé le jeu."] },
+  fsno: { go: "compete", en: ["Fireside post not valid", "We could not accept your Fireside post. Post about the game and send the link of your own post."], ar: ["منشور Fireside غير صالح", "تعذّر قبول منشورك في Fireside. انشر عن اللعبة وأرسل رابط منشورك."], fr: ["Publication Fireside non valide", "Nous n'avons pas pu accepter ta publication Fireside. Publie sur le jeu et envoie le lien de ta publication."] },
   fsweek: { go: "compete", en: ["🔥 Fireside race: #{p}", "+{d} dates for your place this week."], ar: ["🔥 سباق Fireside: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🔥 Course Fireside : {p}e", "+{d} dattes pour ta place cette semaine."] },
   refweek: { go: "compete", en: ["🏆 Referral race: #{p}", "+{d} dates for the friends you brought this week."], ar: ["🏆 سباق الإحالة: المركز {p}", "+{d} تمرة على الأصدقاء الذين أحضرتهم هذا الأسبوع."], fr: ["🏆 Course au parrainage : {p}e", "+{d} dattes pour les amis amenés cette semaine."] },
   cweek: { go: "castle", en: ["🏰 Jerry Castle: #{p}", "+{d} dates for your place this week."], ar: ["🏰 قلعة جيري: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🏰 Château de Jerry : {p}e", "+{d} dattes pour ta place cette semaine."] },
@@ -4017,7 +4041,7 @@ async function grantBoardWeek(env) {
 // Approved Fireside posts per player in a week (max WEEK_CAP counted), by the week they were approved
 function fsBoard(env, wid, limit) {
   return all(env, `SELECT f.uid, u.username, MIN(COUNT(*), ?) AS n FROM fireside_posts f JOIN users u ON u.uid = f.uid
-    WHERE f.status = 'approved' AND f.decided_at >= ? AND f.decided_at < ? GROUP BY f.uid ORDER BY n DESC, MAX(f.decided_at) ASC LIMIT ?`, L.FIRESIDE.WEEK_CAP, wid, wid + 7 * DAY, limit);
+    WHERE f.status IN ('paid', 'approved') AND f.decided_at >= ? AND f.decided_at < ? GROUP BY f.uid ORDER BY n DESC, MAX(f.decided_at) ASC LIMIT ?`, L.FIRESIDE.WEEK_CAP, wid, wid + 7 * DAY, limit);
 }
 async function grantFiresideWeek(env) {
   await ensureSchema(env);

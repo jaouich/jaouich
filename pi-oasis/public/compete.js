@@ -38,13 +38,13 @@
     const d = await Pi.board();
     return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.pts), prize: pz(r.prize) })), ends: d.ends, me: d.me.rank ? t("cp.me", { r: d.me.rank, v: fmtN(d.me.pts) }) : "", note: t("bd.rank.d") };
   } };
-  let fsMine = [];
+  let fsMine = [], fsToday = 0;
   if (!window.OASIS_CONFIG || !window.OASIS_CONFIG.FEATURES || window.OASIS_CONFIG.FEATURES.fireside !== false) TABS.fire = { label: "cp.t.fire", async load() {
-    const d = await Pi.fireside(); fsMine = d.mine;
-    const FS = L.FIRESIDE, st = { pending: "sp.st.pending", approved: "sp.st.approved", rejected: "sp.st.rejected" };
-    const mineHtml = d.mine.length ? `<h3 class="cp-h">${t("cp.fire.mine")}</h3>` + d.mine.map((x) => `<div class="ct-row"><i>#${x.id}</i><span><small dir="ltr">${esc(x.url.slice(0, 60))}</small></span><em>${t(st[x.status] || "sp.st.pending")}</em></div>`).join("") : "";
-    return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.n), prize: pz(r.prize) })), ends: d.ends, note: t("cp.fire.d", { d: fmtN(FS.DATES), j: FS.JRY, n: FS.N }),
-      me: d.me.rank ? t("cp.me", { r: d.me.rank, v: d.me.n }) : "", fire: true, extra: mineHtml };
+    const d = await Pi.fireside(); fsMine = d.mine; fsToday = d.today.n;
+    const FS = L.FIRESIDE, st = { paid: "cp.fire.st.paid", approved: "cp.fire.st.paid", pending: "sp.st.pending", fake: "cp.fire.st.fake", rejected: "cp.fire.st.fake" };
+    const mineHtml = d.mine.length ? `<h3 class="cp-h">${t("cp.fire.mine")}</h3>` + d.mine.map((x) => `<div class="ct-row"><i>#${x.id}</i><span><small dir="ltr">${esc(x.url.replace("https://", "").slice(0, 44))}</small></span><em>${t(st[x.status] || "sp.st.pending")}</em></div>`).join("") : "";
+    return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.n), prize: pz(r.prize) })), ends: d.ends, note: t("cp.fire.d", { d: fmtN(FS.DATES), c: fmtN(FS.COINS), ch: FS.CHANNEL, m: FS.PER_DAY, n: FS.N }),
+      me: t("cp.fire.today", { n: d.today.n, m: d.today.max }) + (d.me.rank ? " · " + t("cp.me", { r: d.me.rank, v: d.me.n }) : "") + (d.barred ? " · " + t("cp.fire.barred") : ""), fire: true, extra: mineHtml };
   } };
   TABS.refs = { label: "cp.t.refs", async load() {
     const d = await Pi.refRace(), me = d.me;
@@ -68,7 +68,7 @@
     const rows = d ? (d.rows.length ? d.rows.map((r, i) => `<div class="ct-row ${r.name === (G.account && G.account.username) ? "me" : ""}"><i>${i + 1}</i><span><b>${esc(r.name)}</b>${r.prize ? `<small>🎁 ${r.prize}</small>` : ""}</span><em dir="ltr">${r.val}</em></div>`).join("") : `<p class="jm-note">${t("ct.empty")}</p>`) : `<p class="jm-note">${loading ? "…" : t("cp.err")}</p>`;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-cp="close">‹ ${t("ct.back")}</button><b>🏆 ${t("cp.title")}</b><span></span></header>
       <div class="ct-tabs cp-tabs">${tabs}</div>
-      <div class="jm-body">${d && d.note ? `<p class="jm-note">${d.note}</p>` : ""}${d && d.ends ? `<p class="cp-ends">⏳ ${t("cp.ends", { d: left(d.ends) })}</p>` : ""}${d && d.me ? `<p class="cp-me">${d.me}</p>` : ""}${d && d.wallet ? walletCard() : ""}${d && d.fire ? `<div class="cp-wallet"><b>🔥 ${t("cp.fire.t")}</b><small>${t("cp.fire.steps")}</small><button class="btn small gold" data-cp="fscopy">${t("cp.fire.copy")}</button>
+      <div class="jm-body">${d && d.note ? `<p class="jm-note">${d.note}</p>` : ""}${d && d.ends ? `<p class="cp-ends">⏳ ${t("cp.ends", { d: left(d.ends) })}</p>` : ""}${d && d.me ? `<p class="cp-me">${d.me}</p>` : ""}${d && d.wallet ? walletCard() : ""}${d && d.fire ? `<div class="cp-wallet"><b>🔥 ${t("cp.fire.t")}</b><small>${t("cp.fire.steps")}</small><div class="cp-share"><button class="btn small gold" data-cp="fscopy">${t("cp.fire.copy")}</button><button class="btn small" data-cp="fsopen">${t("cp.fire.open", { ch: L.FIRESIDE.CHANNEL })}</button></div>
         <div class="cp-wrow"><input id="cpFs" dir="ltr" placeholder="https://…" maxlength="300" autocomplete="off" spellcheck="false"><button class="btn small gold" data-cp="fssend">${t("cp.fire.send")}</button></div></div>` : ""}${d && d.share ? `<div class="cp-share"><button class="btn small gold" data-cp="post">🔥 ${t("cp.refs.fb")}</button><button class="btn small" data-cp="share">${t("cp.refs.share")}</button></div>` : ""}${rows}${d && d.extra ? d.extra : ""}
       <p class="jm-note">${t("cp.foot")}</p></div>`;
     const nb = el.querySelector(".jm-body"); if (nb && top) nb.scrollTop = top;
@@ -85,8 +85,9 @@
     const a = b.dataset.cp;
     if (a === "close") return $("compete").classList.add("hidden");
     if (a === "tab") { tab = b.dataset.t; return load(tab); }
-    if (a === "fscopy") { const link = G.refLink ? G.refLink() : ""; if (!link) return G.toast(t("t.loginFirst")); try { await navigator.clipboard.writeText(t("cp.refs.post", { link })); G.toast(t("t.copied")); } catch (x) { prompt("", t("cp.refs.post", { link })); } return; }
-    if (a === "fssend") { try { const r = await Pi.firesideSubmit(($("cpFs").value || "").trim()); fsMine = r.mine; G.toast(t("cp.fire.sent")); data.fire = null; } catch (x) { G.toast(x.message); } return load("fire"); }
+    if (a === "fscopy") { const link = G.refLink ? G.refLink() : ""; if (!link) return G.toast(t("t.loginFirst")); const txt = t("cp.fire.p" + ((fsToday % 3) + 1), { link }); try { await navigator.clipboard.writeText(txt); G.toast(t("t.copied")); } catch (x) { prompt("", txt); } return; }
+    if (a === "fsopen") return void window.open(L.FIRESIDE.EXAMPLE, "_blank", "noopener");
+    if (a === "fssend") { try { const r = await Pi.firesideSubmit(($("cpFs").value || "").trim()); fsMine = r.mine; G.toast(r.paid ? t("cp.fire.sentPaid", { d: fmtN(r.dates), c: fmtN(r.coins) }) : t("cp.fire.sent")); data.fire = null; } catch (x) { G.toast(x.message); } return load("fire"); }
     if (a === "fb" || a === "post") {
       const link = G.refLink ? G.refLink() : ""; if (!link) return G.toast(t("t.loginFirst"));
       const text = t("cp.refs.post", { link });

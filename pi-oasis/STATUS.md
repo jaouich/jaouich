@@ -206,3 +206,10 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 
 ## Phase I6: documents for model B (worlds)
 - `docs/PI-QUESTION-WORLDS.md`: the exact message to send to Pi Developers about hosting partners' branded worlds with revenue share and yearly subscriptions. `docs/LAWYER-CHECKLIST.md`: questions for a Moroccan lawyer/accountant. `CLIENTS.md`: model B marked "not built, waiting for Pi". No code changed.
+
+## Phase H7: Fireside daily mission (replaces the H6 rules)
+- Channel #Pioasis1. Links must look like `https://fireside.pinet.com/posts/<24 hex>` (the owner's example post is not accepted). Up to 3 posts per player per UTC day; each valid new link pays AT ONCE 1,000 dates + 5,000 Kombat coins (`L.FIRESIDE.DATES/COINS`), never counted for level or ranking. The 10 JRY of H6 is gone.
+- Checking: about 20% of paid posts are flagged for the owner (env `FS_REVIEW_RATE` overrides the rate; any post of a player with a strike is flagged). `GET /api/admin/fireside` lists flagged and waiting posts first; `POST /api/admin/fireside/decide {id, ok:true|false}` keeps or marks fake (fake = dates and coins taken back, never below 0, a strike; 2 strikes = no instant payment for 30 days, posts wait for manual approval: `{id, approve:true|false}` as before). Daily cap of 3,000 instantly paid posts for the whole app (more wait for manual approval).
+- Weekly race counts paid and approved posts (not fake), max 21 per player; prizes unchanged.
+- UI (Competitions > Fireside): progress x/3, three different ready posts (rotating, with the ?ref link and #Pioasis1), button to open the channel example post, paste field, statuses. Tests: fireside suite 22.
+- Honest limits: Fireside can't be fetched from here, so existence/authorship of a post is not verified before paying; three promotional posts a day per player may look like spam to Fireside.

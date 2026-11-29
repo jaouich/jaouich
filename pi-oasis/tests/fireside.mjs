@@ -1,9 +1,10 @@
-// Pi Fireside posts: submit the link, owner reviews, approved posts pay once and feed a weekly ranking. Fresh harness.
+// Pi Fireside daily mission: 3 posts a day, instant payment, random review, fakes clawed back, strikes, weekly ranking. Fresh harness.
 const B = "http://localhost:3457";
 const post = (p, b, h = {}) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(b) }).then((r) => r.json());
 const get = (p, h = {}) => fetch(B + p, { headers: h }).then((r) => r.json());
 const sql = (q) => fetch(B + "/__test/sql", { method: "POST", body: q }).then((r) => r.json());
 const exec = (q) => fetch(B + "/__test/exec", { method: "POST", body: q });
+const setEnv = (key, value) => fetch(B + "/__test/env", { method: "POST", body: JSON.stringify({ key, value }) }).then((r) => r.text());
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
 global.window = global; await import("../public/logic.js");
@@ -12,42 +13,70 @@ const A = (await post("/api/auth", { accessToken: "tokA" })).session, Bt = (awai
 const au = (t) => ({ Authorization: "Bearer " + t }), adm = { "x-admin-token": "adm" };
 const uA = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid, uB = (await sql("SELECT uid FROM users WHERE username='bob'"))[0].uid;
 await get("/api/me", au(A)); await get("/api/me", au(Bt));
-ok(FS.urlOk("https://fireside.minepi.com/post/123") && !FS.urlOk("http://x.com/a") && !FS.urlOk("hello") && !FS.urlOk("https://jerryoasis9559.pinet.com/?ref=x") && !FS.urlOk("https://x.com/" + "a".repeat(300)), "link rules: https only, not our own app, max 300 chars");
+let n = 0; const link = () => "https://fireside.pinet.com/posts/" + (++n).toString(16).padStart(24, "0");
 const sub = (url, t = A) => post("/api/fireside/submit", { url }, au(t));
+const dates = async (u) => Number((await sql(`SELECT json_extract(json,'$.dates') AS d FROM state WHERE uid='${u}'`))[0].d);
+const coins = async (u) => { const s = JSON.parse((await sql(`SELECT json FROM state WHERE uid='${u}'`))[0].json); const cr = Number((await sql(`SELECT COALESCE(SUM(amount),0) AS a FROM nft_credits WHERE uid='${u}' AND src='fireside'`))[0].a); return ((s.kombat && s.kombat.coins) || 0) + cr; };
+const newDay = () => exec(`UPDATE fireside_posts SET created_at = created_at - ${DAY}`);
+ok(FS.urlOk("https://fireside.pinet.com/posts/6b0c29643c81cae991045dde") && !FS.urlOk(FS.EXAMPLE) && !FS.urlOk("https://fireside.pinet.com/posts/123") && !FS.urlOk("http://fireside.pinet.com/posts/6b0c29643c81cae991045dde") && !FS.urlOk("https://evil.example/posts/6b0c29643c81cae991045dde") && !FS.urlOk("https://fireside.pinet.com/posts/6b0c29643c81cae991045dde?x=1"), "only real-looking Fireside post links (not the owner's example) are accepted");
+await setEnv("FS_REVIEW_RATE", "0");
 ok((await sub("not a link")).error === "fs.badUrl", "a bad link is refused");
-let r = await sub("https://fireside.example/p/1");
-ok(r.ok && r.mine[0].status === "pending", "a link is saved as pending", r);
-ok((await sub("https://fireside.example/p/2")).error === "fs.daily", "one post a day");
-ok((await sub("https://fireside.example/p/1", Bt)).error === "fs.dup", "the same link can't be sent twice (even by someone else)");
+let a0 = await dates(uA), c0 = await coins(uA);
+let r = await sub(link());
+ok(r.ok && r.paid && r.dates === FS.DATES && r.coins === FS.COINS && (await dates(uA)) - a0 === FS.DATES && (await coins(uA)) - c0 === FS.COINS, "a valid new link pays 1,000 dates and the Kombat coins at once", r);
+const x0 = Number((await sql(`SELECT COALESCE(json_extract(json,'$.xp'),0) AS x FROM state WHERE uid='${uA}'`))[0].x);
+ok(x0 === 0, "the reward never counts for the level");
+const same = link(); await sub(same, Bt);
+ok((await sub(same)).error === "fs.dup", "the same link can't be used twice (even by another player)");
+await sub(link());
+r = await sub(link());
+ok(r.ok && (await get("/api/fireside", au(A))).today.n === 3, "up to 3 posts a day", r.error);
+ok((await sub(link())).error === "fs.daily", "the 4th post of the day is refused");
+await newDay();
+ok((await sub(link())).paid, "the next day the mission starts again");
+// random review
+await setEnv("FS_REVIEW_RATE", "1");
+await newDay();
+r = await sub(link());
+const flagged = (await sql(`SELECT id, flag FROM fireside_posts WHERE uid='${uA}' ORDER BY id DESC LIMIT 1`))[0];
+ok(flagged.flag === 1, "with a review rate of 100% the post is flagged for the owner");
 ok((await fetch(B + "/api/admin/fireside")).status === 403, "the owner's list needs the admin token");
-const lst = await get("/api/admin/fireside", adm);
-ok(lst.posts.length === 1 && lst.posts[0].username === "alice", "the owner sees the pending post with the player's name");
-const d0 = async () => Number((await sql(`SELECT json_extract(json,'$.dates') AS d FROM state WHERE uid='${uA}'`))[0].d);
-const jr = async (u) => Number((await sql(`SELECT jry_pts AS j FROM users WHERE uid='${u}'`))[0].j);
-const a0 = await d0(), j0 = await jr(uA), x0 = Number((await sql(`SELECT COALESCE(json_extract(json,'$.xp'),0) AS x FROM state WHERE uid='${uA}'`))[0].x);
-r = await post("/api/admin/fireside/decide", { id: lst.posts[0].id, approve: true }, adm);
-ok(r.status === "approved" && (await d0()) - a0 === FS.DATES && (await jr(uA)) - j0 === FS.JRY, "approving pays the dates and JRY", r);
-ok(Number((await sql(`SELECT COALESCE(json_extract(json,'$.xp'),0) AS x FROM state WHERE uid='${uA}'`))[0].x) === x0, "the reward never counts for the level");
-ok((await post("/api/admin/fireside/decide", { id: lst.posts[0].id, approve: true }, adm)).error === "badAction", "a post is decided once (no double pay)");
-// reject
-await exec(`UPDATE fireside_posts SET created_at = 1`);
-r = await sub("https://fireside.example/p/3", Bt);
-const b0 = await jr(uB);
-await post("/api/admin/fireside/decide", { id: r.mine[0].id, approve: false, note: "not about the game" }, adm);
-ok((await jr(uB)) === b0, "a rejected post pays nothing");
-// pending cap
-await exec(`DELETE FROM fireside_posts WHERE status = 'rejected'; UPDATE fireside_posts SET created_at = 1`);
-for (let i = 0; i < FS.MAX_PENDING; i++) { await exec(`INSERT INTO fireside_posts (uid, url, status, created_at) VALUES ('${uB}', 'https://f.example/${i}', 'pending', 1)`); }
-ok((await sub("https://f.example/new", Bt)).error === "fs.pending", "too many posts waiting: refused");
-// ranking + weekly prizes
-const wk = L.weekId(now), last = L.weekId(now - 7 * DAY);
-let g = await get("/api/fireside", au(A));
-ok(g.top.length === 1 && g.top[0].username === "alice" && g.top[0].n === 1 && g.me.rank === 1, "the weekly ranking counts approved posts", g.top);
-await exec(`DELETE FROM fireside_posts; INSERT INTO fireside_posts (uid, url, status, created_at, decided_at) VALUES ('${uA}','https://a.example/1','approved',1,${last + 1000}),('${uA}','https://a.example/2','approved',1,${last + 2000}),('${uB}','https://a.example/3','approved',1,${last + 3000}),('${uB}','https://a.example/4','pending',1,NULL)`);
-const a1 = await d0(), b1 = Number((await sql(`SELECT json_extract(json,'$.dates') AS d FROM state WHERE uid='${uB}'`))[0].d);
+let lst = await get("/api/admin/fireside", adm);
+ok(lst.posts[0].flag === 1 && lst.toCheck >= 1, "flagged posts come first in the owner's list");
+ok((await post("/api/admin/fireside/decide", { id: flagged.id, ok: true }, adm)).status === "paid" && (await sql(`SELECT flag FROM fireside_posts WHERE id=${flagged.id}`))[0].flag === 0, "the owner keeps a good post (flag cleared, still paid)");
+// fake -> clawback + strike
+await setEnv("FS_REVIEW_RATE", "0"); await newDay();
+a0 = await dates(uB); c0 = await coins(uB);
+r = await sub(link(), Bt); const id1 = (await sql(`SELECT id FROM fireside_posts WHERE uid='${uB}' ORDER BY id DESC LIMIT 1`))[0].id;
+const a1 = await dates(uB), c1 = await coins(uB);
+ok(a1 - a0 === FS.DATES, "bob got paid");
+r = await post("/api/admin/fireside/decide", { id: id1, ok: false }, adm);
+ok(r.status === "fake" && r.strikes === 1 && (await dates(uB)) === a1 - FS.DATES && (await coins(uB)) === c1 - FS.COINS, "a fake post is marked, its reward taken back and a strike added", r);
+ok((await post("/api/admin/fireside/decide", { id: id1, ok: false }, adm)).error === "badAction", "a post can't be marked fake twice");
+// after one strike every new post is flagged for review
+await newDay(); await sub(link(), Bt);
+ok((await sql(`SELECT flag FROM fireside_posts WHERE uid='${uB}' ORDER BY id DESC LIMIT 1`))[0].flag === 1, "a player with a strike has every post flagged");
+// second fake -> barred: next posts wait for manual approval
+const id2 = (await sql(`SELECT id FROM fireside_posts WHERE uid='${uB}' ORDER BY id DESC LIMIT 1`))[0].id;
+r = await post("/api/admin/fireside/decide", { id: id2, ok: false }, adm);
+ok(r.strikes === 2, "second fake: two strikes", r);
+await newDay();
+const b2 = await dates(uB); r = await sub(link(), Bt);
+ok(r.ok && !r.paid && (await dates(uB)) === b2 && (await get("/api/fireside", au(Bt))).barred, "two strikes: no instant payment, the post waits for manual approval");
+const pid = (await sql(`SELECT id FROM fireside_posts WHERE uid='${uB}' AND status='pending'`))[0].id;
+ok((await post("/api/admin/fireside/decide", { id: pid, approve: true }, adm)).status === "approved" && (await dates(uB)) - b2 === FS.DATES, "the owner can still approve a waiting post (it pays then)");
+// daily global cap
+await exec(`DELETE FROM fireside_posts; DELETE FROM fireside_strikes`);
+let rows = ""; for (let i = 0; i < FS.DAILY_CAP; i++) rows += `('${uB}','https://fireside.pinet.com/posts/${"f".repeat(8)}${String(i).padStart(16, "0")}','paid',0,${now - 1000},${now - 1000}),`;
+await exec(`INSERT INTO fireside_posts (uid, url, status, flag, created_at, decided_at) VALUES ${rows.slice(0, -1)}`);
+r = await sub(link());
+ok(r.ok && !r.paid, "when the app already paid the daily cap, new posts wait for manual approval");
+// weekly ranking and prizes
+const last = L.weekId(now - 7 * DAY);
+await exec(`DELETE FROM fireside_posts; INSERT INTO fireside_posts (uid, url, status, flag, created_at, decided_at) VALUES ('${uA}','https://fireside.pinet.com/posts/aaaaaaaaaaaaaaaaaaaaaaa1','paid',0,1,${last + 1000}),('${uA}','https://fireside.pinet.com/posts/aaaaaaaaaaaaaaaaaaaaaaa2','approved',0,1,${last + 2000}),('${uA}','https://fireside.pinet.com/posts/aaaaaaaaaaaaaaaaaaaaaaa5','fake',0,1,${last + 2500}),('${uB}','https://fireside.pinet.com/posts/aaaaaaaaaaaaaaaaaaaaaaa3','paid',0,1,${last + 3000})`);
+const w1 = await dates(uA), w2 = await dates(uB);
 await fetch(B + "/__test/cron");
-ok((await d0()) - a1 === FS.weekPrize(1).dates, "last week's winner gets the prize", (await d0()) - a1);
-ok(Number((await sql(`SELECT json_extract(json,'$.dates') AS d FROM state WHERE uid='${uB}'`))[0].d) - b1 === FS.weekPrize(2).dates, "second place gets the second prize");
-const a2 = await d0(); await fetch(B + "/__test/cron");
-ok((await d0()) === a2, "weekly prizes are paid once");
+ok((await dates(uA)) - w1 === FS.weekPrize(1).dates && (await dates(uB)) - w2 === FS.weekPrize(2).dates, "weekly prizes count paid and approved posts, not fake ones");
+const w3 = await dates(uA); await fetch(B + "/__test/cron");
+ok((await dates(uA)) === w3, "weekly prizes are paid once");
 console.log(`== ${pass} passed, ${fail} failed`);

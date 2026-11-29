@@ -862,9 +862,11 @@
   // Pi Fireside posts: a player posts about the game in Pi's Fireside Forum and submits the post link; the owner reviews it. Approved posts pay once (in-game only)
   // and feed a weekly ranking (max one post a day).
   const FIRESIDE = {
-    DATES: 2000, JRY: 10, MAX_PENDING: 3, N: 50, WEEK_CAP: 7,
+    DATES: 1000, COINS: 5000, PER_DAY: 3, WEEK_CAP: 21, N: 50, MAX_PENDING: 3, // each valid post pays at once; up to PER_DAY a day
+    REVIEW_RATE: 0.2, DAILY_CAP: 3000, STRIKES_MAX: 2, BAR_DAYS: 30, // about 20% of paid posts are checked by the owner; 2 fake posts = manual approval only for 30 days
+    CHANNEL: "Pioasis1", EXAMPLE: "https://fireside.pinet.com/posts/6b0c29643c81cae991045d1f",
     weekPrize(p) { const b = p === 1 ? [60000, 600] : p === 2 ? [40000, 400] : p === 3 ? [25000, 250] : p <= 10 ? [12000, 120] : p <= 25 ? [6000, 60] : p <= 50 ? [3000, 30] : [0, 0]; return { dates: b[0], jry: b[1] }; },
-    urlOk(u) { try { const x = new URL(String(u)); return x.protocol === "https:" && String(u).length <= 300 && !/(^|\.)(workers\.dev|jerryoasis9559\.pinet\.com)$/i.test(x.hostname); } catch (e) { return false; } },
+    urlOk(u) { u = String(u || "").trim(); return /^https:\/\/fireside\.pinet\.com\/posts\/[0-9a-f]{24}$/i.test(u) && u.toLowerCase() !== this.EXAMPLE; },
   };
   // Referral race: weekly ranking of invited friends who really played (2 days). Top 50 win in-game prizes. At most CAP counted per week.
   const REFRACE = {

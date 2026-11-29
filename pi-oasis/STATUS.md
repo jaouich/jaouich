@@ -203,3 +203,6 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 ## Phase I (steps I1-I2): white-label client builds
 - `scripts/new-client.mjs` builds an independent customer copy in `clients/<slug>/` (ignored by git): his name/company/address everywhere, our wallets and domains removed, car pictures/videos/magazine not included, feature switches in `public/config.js` (`FEATURES.crypto`, `FEATURES.fireside`, `CAR_PHOTOS`) off by default, `wrangler.toml` with his settings (A2U_LIVE "0"), `CHECKLIST.md`. The legacy Testnet redirect prefix is neutralised so his own address is never redirected. Test: `node tests/clientbuild.mjs` (10 checks, no harness).
 - The Support tile hides itself when no wallets are configured or the feature is off; the Fireside tab is skipped when its feature is off. Details and the plan for the customer panel (I3-I5) are in `CLIENTS.md`.
+
+## Phase I6: documents for model B (worlds)
+- `docs/PI-QUESTION-WORLDS.md`: the exact message to send to Pi Developers about hosting partners' branded worlds with revenue share and yearly subscriptions. `docs/LAWYER-CHECKLIST.md`: questions for a Moroccan lawyer/accountant. `CLIENTS.md`: model B marked "not built, waiting for Pi". No code changed.

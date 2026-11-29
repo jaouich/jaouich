@@ -19,3 +19,7 @@ Then: `cd clients/acme`, create the D1 database (`npx wrangler d1 create acme-db
 
 ## Rules for the customer
 His own Pi app and Pi account; no income promises; he answers for his players and prizes; the outgoing wallet must be approved by Pi before weekly Pi prizes can be sent.
+
+## Model B ("worlds" inside our single Pi app): not built, waiting for Pi
+Idea: the customer only gives his Pi account; we host a branded world (`?w=<slug>`) inside our app; players pay Pi to our app; we share revenue with him by A2U; when his yearly subscription ends the world stays up but his share becomes zero. This makes us an intermediary for other people's money and Pi's rules and Moroccan law on it are unverified.
+Decision rule: build nothing until Pi gives a written yes (`docs/PI-QUESTION-WORLDS.md` is the message to send) and the lawyer answers `docs/LAWYER-CHECKLIST.md`. Until then model A (customer owns his Pi app) is the only product we sell.

@@ -9,4 +9,6 @@ window.OASIS_CONFIG = {
   WEB_AD_UNIT: "",
   // Car pictures in the Garage. Set to false to fall back to the drawn cars at once (e.g. if the pictures must be replaced).
   CAR_PHOTOS: true,
+  // Switches for optional parts (a white-label client build sets what it wants). Missing = on.
+  FEATURES: { crypto: true, fireside: true },
 };

@@ -4,6 +4,8 @@
   const t = (k, v) => window.I18N.t(k, v);
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!L || !G || !$("support")) return;
+  const FT = (window.OASIS_CONFIG && window.OASIS_CONFIG.FEATURES) || {};
+  if (FT.crypto === false || !(L.CRYPTO.EVM || L.CRYPTO.BTC)) { const b = $("supportOpen"); if (b) b.remove(); return; } // no wallets configured: no support tile
   const C = L.CRYPTO, F = L.SUPPORT_FREE, fmtN = (n) => Number(n).toLocaleString("en-US");
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let tab = "support", net = "bsc", kind = "bbox", tier = 1, mine = [], busy = false;

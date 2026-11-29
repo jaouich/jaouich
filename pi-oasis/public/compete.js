@@ -39,7 +39,7 @@
     return { rows: d.top.map((r) => ({ name: r.username, val: fmtN(r.pts), prize: pz(r.prize) })), ends: d.ends, me: d.me.rank ? t("cp.me", { r: d.me.rank, v: fmtN(d.me.pts) }) : "", note: t("bd.rank.d") };
   } };
   let fsMine = [];
-  TABS.fire = { label: "cp.t.fire", async load() {
+  if (!window.OASIS_CONFIG || !window.OASIS_CONFIG.FEATURES || window.OASIS_CONFIG.FEATURES.fireside !== false) TABS.fire = { label: "cp.t.fire", async load() {
     const d = await Pi.fireside(); fsMine = d.mine;
     const FS = L.FIRESIDE, st = { pending: "sp.st.pending", approved: "sp.st.approved", rejected: "sp.st.rejected" };
     const mineHtml = d.mine.length ? `<h3 class="cp-h">${t("cp.fire.mine")}</h3>` + d.mine.map((x) => `<div class="ct-row"><i>#${x.id}</i><span><small dir="ltr">${esc(x.url.slice(0, 60))}</small></span><em>${t(st[x.status] || "sp.st.pending")}</em></div>`).join("") : "";

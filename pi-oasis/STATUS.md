@@ -199,3 +199,7 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 - Player: `GET /api/fireside`, `POST /api/fireside/submit {url}` (https, not our own app, max 300 chars, 1 per day, max 3 pending, unique link). Owner (x-admin-token): `GET /api/admin/fireside` (pending posts with username and link), `POST /api/admin/fireside/decide {id, approve, note?}`; approval pays once: 2,000 dates + 10 JRY (`L.FIRESIDE`), never counted for level; notifications `fsok`/`fsno`.
 - Weekly ranking = approved posts per player (max 7) by approval week; cron `grantFiresideWeek` pays the top 50 in-game prizes once (`fireside_week_paid`). Tests: fireside suite (16).
 - Limit: there is no Pi API to verify a Fireside post, so every post is checked by the owner.
+
+## Phase I (steps I1-I2): white-label client builds
+- `scripts/new-client.mjs` builds an independent customer copy in `clients/<slug>/` (ignored by git): his name/company/address everywhere, our wallets and domains removed, car pictures/videos/magazine not included, feature switches in `public/config.js` (`FEATURES.crypto`, `FEATURES.fireside`, `CAR_PHOTOS`) off by default, `wrangler.toml` with his settings (A2U_LIVE "0"), `CHECKLIST.md`. The legacy Testnet redirect prefix is neutralised so his own address is never redirected. Test: `node tests/clientbuild.mjs` (10 checks, no harness).
+- The Support tile hides itself when no wallets are configured or the feature is off; the Fireside tab is skipped when its feature is off. Details and the plan for the customer panel (I3-I5) are in `CLIENTS.md`.

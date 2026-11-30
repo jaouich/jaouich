@@ -39,7 +39,7 @@ function rewrite(dir) {
     if (!TEXT.test(e.name)) continue;
     let s = fs.readFileSync(f, "utf8");
     for (const w of secrets) s = s.split(w).join("");
-    s = s.split(OWN.host.replace(/\./g, "\\.")).join(host.replace(/\./g, "\\.")).split(OWN.host).join(host).split(OWN.host2).join(host).split("oasisgame6033").join("legacy-unused-app").split(OWN.company).join(company).split(OWN.name).join(name);
+    s = s.split(OWN.host.replace(/\./g, "\\.")).join(host.replace(/\./g, "\\.")).split(OWN.host).join(host).split(OWN.host2).join(host).split("oasisgame6033").join("legacy-unused-app").split("jerryoasis9559").join(host.split(".")[0]).split(OWN.company).join(company).split(OWN.name).join(name);
     fs.writeFileSync(f, s);
   }
 }

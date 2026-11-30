@@ -864,7 +864,7 @@
   const FIRESIDE = {
     DATES: 1000, COINS: 5000, PER_DAY: 3, WEEK_CAP: 21, N: 50, MAX_PENDING: 3, // each valid post pays at once; up to PER_DAY a day
     REVIEW_RATE: 0.2, DAILY_CAP: 3000, STRIKES_MAX: 2, BAR_DAYS: 30, // about 20% of paid posts are checked by the owner; 2 fake posts = manual approval only for 30 days
-    CHANNEL: "Pioasis1", EXAMPLE: "https://fireside.pinet.com/posts/6b0c29643c81cae991045d1f",
+    CHANNEL: "Pioasis1", CHANNEL_URL: "https://fireside.pinet.com/channels/Pioasis1", JOIN_COINS: 5000, EXAMPLE: "https://fireside.pinet.com/posts/6b0c29643c81cae991045d1f",
     weekPrize(p) { const b = p === 1 ? [60000, 600] : p === 2 ? [40000, 400] : p === 3 ? [25000, 250] : p <= 10 ? [12000, 120] : p <= 25 ? [6000, 60] : p <= 50 ? [3000, 30] : [0, 0]; return { dates: b[0], jry: b[1] }; },
     urlOk(u) { u = String(u || "").trim(); return /^https:\/\/fireside\.pinet\.com\/posts\/[0-9a-f]{24}$/i.test(u) && u.toLowerCase() !== this.EXAMPLE; },
   };

@@ -79,4 +79,25 @@ await fetch(B + "/__test/cron");
 ok((await dates(uA)) - w1 === FS.weekPrize(1).dates && (await dates(uB)) - w2 === FS.weekPrize(2).dates, "weekly prizes count paid and approved posts, not fake ones");
 const w3 = await dates(uA); await fetch(B + "/__test/cron");
 ok((await dates(uA)) === w3, "weekly prizes are paid once");
+
+// join the channel: one-time 5,000 coins, owner compares with the member list
+await exec(`DELETE FROM fireside_posts; DELETE FROM fireside_strikes; DELETE FROM fireside_join; UPDATE users SET created_at = ${now - 3 * DAY}`);
+ok(FS.JOIN_COINS === 5000 && FS.CHANNEL_URL === "https://fireside.pinet.com/channels/Pioasis1", "the channel link and the join reward are set");
+await exec(`UPDATE state SET json = json_set(json, '$.xp', 0) WHERE uid IN ('${uA}','${uB}'); DELETE FROM activity`);
+ok((await post("/api/fireside/join", {}, au(A))).error === "fs.young", "a player with no progress can't claim");
+await exec(`UPDATE state SET json = json_set(json, '$.xp', 100) WHERE uid IN ('${uA}','${uB}')`);
+let j0 = await coins(uA); r = await post("/api/fireside/join", {}, au(A));
+ok(r.ok && r.coins === 5000 && (await coins(uA)) - j0 === 5000, "joining pays 5,000 Kombat coins at once", r);
+ok((await post("/api/fireside/join", {}, au(A))).error === "fs.joined", "only once per account");
+ok((await get("/api/fireside", au(A))).joined === "paid", "the player sees that he claimed");
+await post("/api/fireside/join", {}, au(Bt));
+ok((await fetch(B + "/api/admin/fireside-join")).status === 403, "the owner's list needs the admin token");
+const jl = await get("/api/admin/fireside-join", adm);
+ok(jl.claims.length === 2 && jl.channel === FS.CHANNEL_URL, "the owner sees who claimed", jl.claims);
+const bj = await coins(uB);
+r = await post("/api/admin/fireside-join/fake", { usernames: ["@bob", "nobody"] }, adm);
+ok(r.marked.length === 1 && r.marked[0] === "bob" && (await coins(uB)) === bj - 5000, "non-members are marked: coins taken back", r);
+ok((await sql(`SELECT strikes FROM fireside_strikes WHERE uid='${uB}'`))[0].strikes === 1, "and they get a strike");
+ok((await post("/api/fireside/join", {}, au(Bt))).error === "fs.joined" && (await get("/api/fireside", au(Bt))).joined === "fake", "a marked player can't claim again");
+ok((await post("/api/admin/fireside-join/fake", { usernames: ["bob"] }, adm)).marked.length === 0, "marking twice does nothing");
 console.log(`== ${pass} passed, ${fail} failed`);

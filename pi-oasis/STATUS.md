@@ -213,3 +213,7 @@ custom connector; use `get_app` to check the Mainnet wallet and listing status i
 - Weekly race counts paid and approved posts (not fake), max 21 per player; prizes unchanged.
 - UI (Competitions > Fireside): progress x/3, three different ready posts (rotating, with the ?ref link and #Pioasis1), button to open the channel example post, paste field, statuses. Tests: fireside suite 22.
 - Honest limits: Fireside can't be fetched from here, so existence/authorship of a post is not verified before paying; three promotional posts a day per player may look like spam to Fireside.
+
+## Phase H8: Fireside channel link + join reward
+- Channel link `https://fireside.pinet.com/channels/Pioasis1` (`L.FIRESIDE.CHANNEL_URL`); the "open" button opens the channel. One-time reward for joining: `POST /api/fireside/join` pays 5,000 Kombat coins at once (account at least 1 day old and with real progress, once per account). The owner compares the claims with the channel's member list: `GET /api/admin/fireside-join`, then `POST /api/admin/fireside-join/fake {usernames:[...]}` for the ones who are NOT members: coins taken back (never below 0), a strike (2 strikes stop instant payment for 30 days), notification, no second claim.
+- The 3 posts a day (1,000 dates + 5,000 coins each) stay. Tests: fireside suite 33.

@@ -343,6 +343,7 @@
     boardCollect: () => api("/api/board/collect", {}),
     boardMerge: (a, b) => api("/api/board/merge", { a, b }),
     fireside: () => api("/api/fireside"),
+    firesideJoin: () => api("/api/fireside/join", {}),
     firesideSubmit: (url) => api("/api/fireside/submit", { url }),
     refRace: () => api("/api/ref/race"),
     wallet: (address) => api("/api/wallet", { address }),

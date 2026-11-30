@@ -191,6 +191,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS board_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS crypto_claims ( id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, net TEXT NOT NULL, txid TEXT NOT NULL UNIQUE, usd REAL NOT NULL, kind TEXT NOT NULL, tier INTEGER, status TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL, decided_at INTEGER )",
   "CREATE TABLE IF NOT EXISTS fireside_posts ( id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, url TEXT NOT NULL UNIQUE, status TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL, decided_at INTEGER )",
+  "CREATE TABLE IF NOT EXISTS fireside_join ( uid TEXT PRIMARY KEY, at INTEGER NOT NULL, status TEXT NOT NULL )",
   "CREATE TABLE IF NOT EXISTS fireside_strikes ( uid TEXT PRIMARY KEY, strikes INTEGER NOT NULL DEFAULT 0, barred_until INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS fireside_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS ref_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
@@ -1103,7 +1104,8 @@ const routes = {
     const idx = board.findIndex((r) => r.uid === u.uid);
     const today = (await one(env, "SELECT COUNT(*) AS n FROM fireside_posts WHERE uid = ? AND created_at >= ?", u.uid, Math.floor(now / DAY) * DAY)).n;
     const st = await one(env, "SELECT barred_until FROM fireside_strikes WHERE uid = ?", u.uid);
-    return { mine, today: { n: today, max: FS.PER_DAY }, barred: !!(st && st.barred_until > now), top: board.slice(0, FS.N).map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: FS.weekPrize(i + 1) })), me: { rank: idx + 1, n: idx >= 0 ? board[idx].n : 0 }, ends: wid + 7 * DAY, now };
+    const jn = await one(env, "SELECT status FROM fireside_join WHERE uid = ?", u.uid);
+    return { joined: jn ? jn.status : null, mine, today: { n: today, max: FS.PER_DAY }, barred: !!(st && st.barred_until > now), top: board.slice(0, FS.N).map((r, i) => ({ rank: i + 1, username: r.username, n: r.n, prize: FS.weekPrize(i + 1) })), me: { rank: idx + 1, n: idx >= 0 ? board[idx].n : 0 }, ends: wid + 7 * DAY, now };
   },
   "POST /api/fireside/submit": async (req, env, body) => {
     const u = await auth(req, env), now = Date.now(), FS = L.FIRESIDE, dayStart = Math.floor(now / DAY) * DAY;
@@ -1120,6 +1122,39 @@ const routes = {
     if (!r.meta.changes) bad("fs.dup");
     if (instant) { await creditPoints(env, u.uid, "dates", FS.DATES, now, "fireside"); await creditPoints(env, u.uid, "coins", FS.COINS, now, "fireside"); }
     return { ok: true, paid: instant, dates: instant ? FS.DATES : 0, coins: instant ? FS.COINS : 0, mine: await all(env, "SELECT id, url, status, created_at FROM fireside_posts WHERE uid = ? ORDER BY id DESC LIMIT 20", u.uid) };
+  },
+  // One-time reward for joining the Fireside channel (paid at once; the owner compares the claims with the member list)
+  "POST /api/fireside/join": async (req, env) => {
+    const u = await auth(req, env), now = Date.now(), FS = L.FIRESIDE;
+    if (now - u.created_at < DAY) bad("fs.young");
+    const sx = await one(env, "SELECT json_extract(json, '$.xp') AS xp FROM state WHERE uid = ?", u.uid);
+    if (!((sx && Number(sx.xp) > 0) || (await one(env, "SELECT COUNT(*) AS n FROM activity WHERE uid = ?", u.uid)).n >= 2)) bad("fs.young");
+    const r = await run(env, "INSERT OR IGNORE INTO fireside_join (uid, at, status) VALUES (?, ?, 'paid')", u.uid, now);
+    if (!r.meta.changes) bad("fs.joined");
+    await creditPoints(env, u.uid, "coins", FS.JOIN_COINS, now, "fireside");
+    return { ok: true, coins: FS.JOIN_COINS };
+  },
+  "GET /api/admin/fireside-join": async (req, env) => {
+    admin(req, env);
+    const rows = await all(env, "SELECT j.uid, j.at, j.status, u.username FROM fireside_join j LEFT JOIN users u ON u.uid = j.uid ORDER BY j.at DESC LIMIT 500");
+    return { claims: rows.map((r) => ({ username: r.username, at: r.at, status: r.status })), channel: L.FIRESIDE.CHANNEL_URL };
+  },
+  // usernames that are NOT members of the channel: coins taken back, strike, can't claim again
+  "POST /api/admin/fireside-join/fake": async (req, env, body) => {
+    admin(req, env);
+    const names = (Array.isArray(body.usernames) ? body.usernames : []).map((x) => String(x).trim().replace(/^@/, "")).filter(Boolean).slice(0, 200);
+    const now = Date.now(), done = [];
+    for (const name of names) {
+      const u = await one(env, "SELECT uid FROM users WHERE username = ? COLLATE NOCASE", name);
+      if (!u) continue;
+      const w = await run(env, "UPDATE fireside_join SET status = 'fake' WHERE uid = ? AND status = 'paid'", u.uid);
+      if (!w.meta.changes) continue;
+      await fsTakeCoins(env, u.uid, L.FIRESIDE.JOIN_COINS);
+      await fsStrike(env, u.uid, now);
+      await notify(env, [{ uid: u.uid, kind: "fsno", ref: 0, vars: {} }]).catch(() => {});
+      done.push(name);
+    }
+    return { ok: true, marked: done };
   },
   "GET /api/admin/fireside": async (req, env) => {
     admin(req, env);
@@ -1145,13 +1180,10 @@ const routes = {
     if (!won.meta.changes) bad("badAction");
     // take back what is still there (never below zero)
     await run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.dates', MAX(0, json_extract(json, '$.dates') - ?)) WHERE uid = ?", FS.DATES, f.uid);
-    const cr = await run(env, "DELETE FROM nft_credits WHERE id = (SELECT id FROM nft_credits WHERE uid = ? AND src = 'fireside' AND amount = ? LIMIT 1)", f.uid, FS.COINS);
-    if (!cr.meta.changes) await run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.kombat.coins', MAX(0, json_extract(json, '$.kombat.coins') - ?)) WHERE uid = ? AND json_extract(json, '$.kombat.coins') IS NOT NULL", FS.COINS, f.uid);
-    await run(env, "INSERT INTO fireside_strikes (uid, strikes, barred_until) VALUES (?, 1, 0) ON CONFLICT(uid) DO UPDATE SET strikes = strikes + 1", f.uid);
-    const s2 = await one(env, "SELECT strikes FROM fireside_strikes WHERE uid = ?", f.uid);
-    if (s2.strikes >= FS.STRIKES_MAX) await run(env, "UPDATE fireside_strikes SET barred_until = ? WHERE uid = ?", now + FS.BAR_DAYS * DAY, f.uid);
+    await fsTakeCoins(env, f.uid, FS.COINS);
+    const strikes = await fsStrike(env, f.uid, now);
     await notify(env, [{ uid: f.uid, kind: "fsno", ref: f.id, vars: {} }]).catch(() => {});
-    return { ok: true, status: "fake", strikes: s2.strikes };
+    return { ok: true, status: "fake", strikes };
   },
 
   // ---------- Referral race: who brought the most friends who really played this week ----------
@@ -4037,6 +4069,18 @@ async function grantBoardWeek(env) {
   }
   await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "bweek", ref: last, vars: { p: i + 1, d: L.MG.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
   return top.length;
+}
+// Marks a Fireside strike for a player: 2 strikes stop instant payment for BAR_DAYS days
+async function fsStrike(env, uid, now) {
+  await run(env, "INSERT INTO fireside_strikes (uid, strikes, barred_until) VALUES (?, 1, 0) ON CONFLICT(uid) DO UPDATE SET strikes = strikes + 1", uid);
+  const s2 = await one(env, "SELECT strikes FROM fireside_strikes WHERE uid = ?", uid);
+  if (s2.strikes >= L.FIRESIDE.STRIKES_MAX) await run(env, "UPDATE fireside_strikes SET barred_until = ? WHERE uid = ?", now + L.FIRESIDE.BAR_DAYS * DAY, uid);
+  return s2.strikes;
+}
+// Takes back Kombat coins that were paid by Fireside (never below zero): first from coins not yet added to the game, else from the game state
+async function fsTakeCoins(env, uid, n) {
+  const cr = await run(env, "DELETE FROM nft_credits WHERE id = (SELECT id FROM nft_credits WHERE uid = ? AND src = 'fireside' AND amount = ? LIMIT 1)", uid, n);
+  if (!cr.meta.changes) await run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.kombat.coins', MAX(0, json_extract(json, '$.kombat.coins') - ?)) WHERE uid = ? AND json_extract(json, '$.kombat.coins') IS NOT NULL", n, uid);
 }
 // Approved Fireside posts per player in a week (max WEEK_CAP counted), by the week they were approved
 function fsBoard(env, wid, limit) {

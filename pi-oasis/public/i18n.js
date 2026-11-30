@@ -13,6 +13,7 @@
       "gate.text": "The full game is here now: memberships, weekly Pi prizes and camels. Your progress comes with you.",
       "gate.btn": "Enter Pi Oasis ➜",
       "gate.stay": "Keep playing here (no purchases)",
+      "gate.tap": "Tap anywhere to enter the new Pi Oasis",
       "welcome": "Welcome {name} 👋",
       "tab.camels": "Camels",
       "camels.title": "🐪 Your camels",

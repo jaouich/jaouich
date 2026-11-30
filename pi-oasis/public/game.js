@@ -1662,15 +1662,16 @@
   // players to the official app and hide the purchase buttons there.
   // Two signals: the page that embeds us, and (after sign-in) which Pi app the token belongs to.
   // The official app's address always wins, so purchases are never hidden there by mistake.
-  const OFFICIAL = "oasisgame6033";
+  const OFFICIAL = "jerryoasis9559";
   const parents = [location.hostname, document.referrer, ...(location.ancestorOrigins ? [...location.ancestorOrigins] : [])].join(" ");
-  let officialHref = "https://oasisgame6033.pinet.com";
+  const NEW_HOME = (window.OASIS_CONFIG && window.OASIS_CONFIG.MAINNET_URL) || "https://jerryoasis9559.pinet.com";
+  let officialHref = NEW_HOME;
   let stayedOld = false;
   try { stayedOld = localStorage.getItem("oasis_stay_old") === "1"; } catch {}
   function enterOldApp() {
     if (oldApp || parents.includes(OFFICIAL)) return;
     oldApp = true;
-    const url = new URL($("gateLink").href);
+    const url = new URL(NEW_HOME); // always the real (Mainnet) game, never the closed Testnet address
     const r = new URLSearchParams(location.search).get("ref");
     if (r) url.searchParams.set("ref", r);
     officialHref = $("gateLink").href = $("movedLink").href = url.href;
@@ -1679,8 +1680,15 @@
     render();
     if (stayedOld) return;
     // Browsers only let an embedded page change the address after a tap, but try anyway
-    try { window.top.location.href = url.href; } catch {}
+    try { window.top.location.replace(url.href); } catch {}
   }
+  // Opened through the old App Studio app (it embeds this page): show the gate at once, before sign-in
+  if (/piappengine\.com|appstudio/i.test(parents) && !parents.includes(OFFICIAL)) setTimeout(enterOldApp, 0);
+  // one tap anywhere on the gate opens the new app (a tap is what the browser needs to leave the frame)
+  $("gate").addEventListener("click", (e) => {
+    if (e.target.closest("#gateStay") || e.target.closest("#gateLink")) return;
+    try { window.top.location.href = officialHref; } catch { window.open(officialHref, "_top"); }
+  });
   $("gateStay").addEventListener("click", () => {
     $("gate").classList.add("hidden");
     try { localStorage.setItem("oasis_stay_old", "1"); } catch {}

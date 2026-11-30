@@ -10,6 +10,7 @@
       "gate.text": "Le jeu complet est ici : abonnements, prix hebdomadaires en Pi et chameaux. Ta progression te suit.",
       "gate.btn": "Entrer dans Pi Oasis ➜",
       "gate.stay": "Continuer ici (sans achats)",
+      "gate.tap": "Touche n'importe où pour entrer dans le nouveau Pi Oasis",
       "welcome": "Bienvenue {name} 👋",
       "tab.camels": "Chameaux",
       "camels.title": "🐪 Tes chameaux",

@@ -10,5 +10,7 @@ window.OASIS_CONFIG = {
   // Car pictures in the Garage. Set to false to fall back to the drawn cars at once (e.g. if the pictures must be replaced).
   CAR_PHOTOS: true,
   // Switches for optional parts (a white-label client build sets what it wants). Missing = on.
+  // The real game (Mainnet). Players who open the old App Studio app are sent here.
+  MAINNET_URL: "https://jerryoasis9559.pinet.com",
   FEATURES: { crypto: true, fireside: true },
 };

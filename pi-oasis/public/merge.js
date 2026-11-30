@@ -56,6 +56,6 @@
       const from = sel; sel = -1; return act({ type: "mgDrop", from, to: i });
     }
   });
-  setInterval(() => { if (!$("merge").classList.contains("hidden") && !busy) draw(); }, 2000);
+  setInterval(() => { if (!document.hidden && !$("merge").classList.contains("hidden") && !busy) draw(); }, 2000);
   document.addEventListener("langchange", draw);
 })();

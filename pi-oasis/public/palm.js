@@ -107,8 +107,10 @@
 
   const tick = () => { draw(); drawMult(); };
   tick();
-  setInterval(draw, 500);
-  setInterval(drawMult, 5000);
+  // nothing is redrawn while the app is in the background
+  setInterval(() => { if (!document.hidden) draw(); }, 500);
+  setInterval(() => { if (!document.hidden) drawMult(); }, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   document.addEventListener("langchange", () => { $("palm").innerHTML = ""; tick(); });
   const orig = G.render; // keep the palm in step with every redraw of the game
   G.render = () => { orig(); draw(); };

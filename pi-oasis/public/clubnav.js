@@ -33,6 +33,7 @@
   }
   build();
   setInterval(function () {
+    if (document.hidden) return;
     var has = !!nav.querySelector('[data-g="owner"]');
     if (has !== ownerOn()) build();
   }, 1500);

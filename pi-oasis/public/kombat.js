@@ -939,7 +939,7 @@
     go("arena");
     act({ type: "kSync" }); // collects passive income and says how much came in
     loadBoss(); loadGoal();
-    timer = setInterval(() => { paint(); if (page === "boost") renderBoosts(); }, 250);
+    timer = setInterval(() => { if (document.hidden) return; paint(); if (page === "boost") renderBoosts(); }, 250);
     bossTimer = setInterval(() => { if (page === "arena" && !document.hidden) loadBoss(); }, 15000);
   }
   async function hide() {

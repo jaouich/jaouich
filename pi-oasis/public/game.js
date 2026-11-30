@@ -1820,6 +1820,7 @@
   renderSeeds();
   render();
   setInterval(() => {
+    if (document.hidden) return; // no redraw in the background
     renderFarm(); renderStakes(); renderBadges();
     if (document.querySelector("#tab-camels.active")) renderCamels();
     if (document.querySelector("#tab-city.active")) { renderCity(); maybeCityTick(); }

@@ -36,5 +36,5 @@
     load();
   });
   document.addEventListener("langchange", draw);
-  load(); setInterval(load, 60000);
+  load(); setInterval(() => { if (!document.hidden) load(); }, 60000);
 })();

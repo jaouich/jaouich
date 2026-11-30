@@ -620,12 +620,31 @@ async function testJryHeld(env, u, force) {
 }
 const holdBoost = (bal) => { const i = KL.holdTier(bal); return i >= 0 ? KL.HOLD_TIERS[i].boost : 0; };
 
-async function account(env, u) {
+// Per-player boosts (collectibles, royal cards, catalog) change rarely: keep them 30 s per Worker instance and read the three together
+const BOOST = new Map();
+async function boosts(env, uid) {
+  const ttl = env.BOARD_TTL_MS != null ? Number(env.BOARD_TTL_MS) : 30000, hit = BOOST.get(uid);
+  if (ttl > 0 && hit && Date.now() - hit.at < ttl) return hit.v;
+  const [nft, royal, cat] = await Promise.all([nftBoost(env, uid), royalPerks(env, uid), catalogBoost(env, uid)]);
+  const v = { nft, royal, cat };
+  if (ttl > 0) { if (BOOST.size > 500) BOOST.clear(); BOOST.set(uid, { at: Date.now(), v }); }
+  return v;
+}
+async function account(env, u, pre) {
   const now = Date.now();
-  const held = await jryHeld(env, u);
-  const tier = tierOf(u, now, await isPartner(env, u.username));
-  const c = await one(env, "SELECT COUNT(*) AS n FROM users WHERE referrer = ?", u.uid);
-  const inviter = u.referrer ? await one(env, "SELECT username FROM users WHERE uid = ?", u.referrer) : null;
+  // everything independent is read at the same time (each read is a round trip to D1)
+  const [held, partner, c, inviter, waitRow, reqRow, refsN, preq, bst] = await Promise.all([
+    jryHeld(env, u),
+    pre && pre.partner != null ? pre.partner : isPartner(env, u.username),
+    one(env, "SELECT COUNT(*) AS n FROM users WHERE referrer = ?", u.uid),
+    u.referrer ? one(env, "SELECT username FROM users WHERE uid = ?", u.referrer) : null,
+    one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NULL AND kind IN ('prize', 'refund')", u.uid),
+    one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NOT NULL AND kind IN ('prize', 'refund')", u.uid),
+    activeRefs(env, u.uid),
+    one(env, "SELECT status FROM partner_requests WHERE uid = ?", u.uid),
+    boosts(env, u.uid),
+  ]);
+  const tier = tierOf(u, now, partner);
   return {
     username: u.username,
     tier,
@@ -637,22 +656,22 @@ async function account(env, u) {
     vipUntil: u.vip_until,
     mult: multOf(u, now),
     vipcUntil: isVipc(u, now) ? u.vipc_until : 0,
-    piWaiting: Math.round(((await one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NULL AND kind IN ('prize', 'refund')", u.uid)).n || 0) * 1e7) / 1e7,
-    piRequested: Math.round(((await one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NOT NULL AND kind IN ('prize', 'refund')", u.uid)).n || 0) * 1e7) / 1e7,
+    piWaiting: Math.round(((waitRow && waitRow.n) || 0) * 1e7) / 1e7,
+    piRequested: Math.round(((reqRow && reqRow.n) || 0) * 1e7) / 1e7,
     piHeld: env.A2U_LIVE === "0", piMinWithdraw: L.PI_WITHDRAW_MIN,
     referralBalance: u.ref_balance,
     referralCount: c.n,
-    activeRefs: await activeRefs(env, u.uid),
+    activeRefs: refsN,
     jryWallet: u.jry_wallet || null,
     payWallet: u.pay_wallet || null,
-    partnerReq: tier === PARTNER ? "approved" : ((await one(env, "SELECT status FROM partner_requests WHERE uid = ?", u.uid)) || {}).status || null,
+    partnerReq: tier === PARTNER ? "approved" : (preq || {}).status || null,
     jryHeld: held,
     jryPts: Number(u.jry_pts) || 0,
     jryBought: Number(u.jry_bought) || 0,
     supLvl: Number(u.sup_lvl) || 0,
     supPi: Number(u.sup_pi) || 0,
     catMaster: !!u.cat_master,
-    catBoost: await catalogBoost(env, u.uid),
+    catBoost: bst.cat,
     mkBalance: Number(u.mk_balance) || 0,
     wheelFree: (u.wheel_day ?? -1) !== L.dayId(now),
     wheelSpins: Number(u.wheel_spins) || 0,
@@ -664,8 +683,8 @@ async function account(env, u) {
     earnStreak: (u.earn_sday ?? -1) >= L.dayId(now) - 1 ? Number(u.earn_streak) || 0 : 0,
     earnStreakToday: (u.earn_sday ?? -1) === L.dayId(now),
     // the same sum the server applies to Kombat profit (JRY held, collectibles, royal cards, catalog)
-    holdBoost: holdBoost(held) + ((multOf(u, now) || { f: 1 }).f - 1) + (await nftBoost(env, u.uid)) + (await royalPerks(env, u.uid)).boost + (await catalogBoost(env, u.uid)),
-    nftBoost: await nftBoost(env, u.uid),
+    holdBoost: holdBoost(held) + ((multOf(u, now) || { f: 1 }).f - 1) + bst.nft + bst.royal.boost + bst.cat,
+    nftBoost: bst.nft,
     jryOn: !!env.JRY_ISSUER_SEED || isTestnet(env),
     invitedBy: inviter ? inviter.username : null,
     canSetInviter: !u.referrer && Date.now() - u.created_at < INVITER_DAYS * DAY,
@@ -720,6 +739,14 @@ async function carryFromTestnet(env, me, now, mine) {
 // A game state remembers the version it was read at (not saved in the JSON): saveState only writes if nobody saved in between
 // Heavy public rankings are computed at most once a minute per Worker instance (BOARD_TTL_MS=0 in tests)
 const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_board", "open_support", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
+// Routes that take more than 800 ms are written to the error log (at most once per route every 10 minutes)
+const SLOW_AT = new Map();
+function slowLog(env, route, ms) {
+  const last = SLOW_AT.get(route) || 0;
+  if (Date.now() - last < 600000) return;
+  SLOW_AT.set(route, Date.now());
+  return logError(env, "slow", 0, `${route} ${ms} ms`).catch(() => {});
+}
 const MEMO = new Map();
 async function memo(env, key, fn) {
   const ttl = env.BOARD_TTL_MS != null ? Number(env.BOARD_TTL_MS) : 60000, hit = MEMO.get(key);
@@ -903,8 +930,9 @@ const routes = {
     const now = Date.now();
     await run(env, "INSERT OR IGNORE INTO activity (uid, day) VALUES (?, ?)", u.uid, Math.floor(now / DAY)).catch(() => {}); // one row per player per day: retention
     await refMilestone(env, u, now).catch((e) => logError(env, "refMilestone", 0, e.message));
-    const acc = await account(env, u);
-    return { account: acc, state: await stateFor(env, u, now, acc.tier), now };
+    const partner = await isPartner(env, u.username), tier = tierOf(u, now, partner);
+    const [acc, state] = await Promise.all([account(env, u, { partner }), stateFor(env, u, now, tier)]);
+    return { account: acc, state, now };
   },
 
   // Every game action runs here with the server's clock
@@ -917,11 +945,11 @@ const routes = {
     const tier = tierOf(u, now, await isPartner(env, u.username));
     for (let attempt = 0; ; attempt++) {
     try {
-    const state = await stateFor(env, u, now, tier);
+    // the state and everything the action needs are read at the same time
+    const [state, refs, held, bst] = await Promise.all([stateFor(env, u, now, tier), a.type === "kTask" ? activeRefs(env, u.uid) : 0, jryHeld(env, u), boosts(env, u.uid)]);
     let res;
     try {
-      const refs = a.type === "kTask" ? await activeRefs(env, u.uid) : 0;
-      res = L.apply(state, a, { now, tier, adVerified, rand: secureRandom, refs, mult: (multOf(u, now) || { f: 1 }).f, hold: holdBoost(await jryHeld(env, u)) + ((multOf(u, now) || { f: 1 }).f - 1) + (await nftBoost(env, u.uid)) + (await royalPerks(env, u.uid)).boost + (await catalogBoost(env, u.uid)) });
+      res = L.apply(state, a, { now, tier, adVerified, rand: secureRandom, refs, mult: (multOf(u, now) || { f: 1 }).f, hold: holdBoost(held) + ((multOf(u, now) || { f: 1 }).f - 1) + bst.nft + bst.royal.boost + bst.cat });
     } catch (e) {
       if (e instanceof L.GameError) return json({ error: e.code, vars: e.vars, state, now }, 400);
       throw e;
@@ -4951,11 +4979,15 @@ export default {
         if (text) body = JSON.parse(text);
       }
       let out;
+      const t0 = Date.now();
       for (let attempt = 0; ; attempt++) {
         try { out = await handler(req, env, body); break; }
         catch (e) { if (e instanceof StateConflict && req.method === "GET" && attempt < 3) continue; throw e; } // reading never fails because of a parallel save
       }
-      return out instanceof Response ? out : json(out);
+      const res = out instanceof Response ? out : json(out), ms = Date.now() - t0;
+      try { res.headers.set("Server-Timing", `app;dur=${ms}`); } catch (e) {}
+      if (ms > 800) slowLog(env, `${req.method} ${url.pathname}`, ms); // slow routes show up in the error log (place "slow")
+      return res;
     } catch (e) {
       if (e instanceof HttpError) {
         if (url.pathname.startsWith("/api/payments/") || url.pathname === "/api/auth") {

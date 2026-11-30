@@ -346,6 +346,7 @@
     firesideJoin: () => api("/api/fireside/join", {}),
     firesideSubmit: (url) => api("/api/fireside/submit", { url }),
     refRace: () => api("/api/ref/race"),
+    piWithdraw: () => api("/api/pi/withdraw", {}),
     wallet: (address) => api("/api/wallet", { address }),
     carMk: () => api("/api/carmarket"),
     carList: (car, price, cur) => api("/api/carmarket/list", { car, price, cur }),

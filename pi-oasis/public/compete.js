@@ -55,10 +55,16 @@
   if (window.__competeTabs) Object.assign(TABS, window.__competeTabs); // later systems (referral race, card board) add their tab here
 
   function walletCard() {
-    const acc = G.account, a = acc && acc.payWallet;
-    return `<div class="cp-wallet"><b>👛 ${t("cp.wallet.t")}</b><small>${t("cp.wallet.d")}</small>
+    const acc = G.account, a = acc && acc.payWallet, W = L.PI_WITHDRAW_MIN;
+    const wait = (acc && acc.piWaiting) || 0, req = (acc && acc.piRequested) || 0, fmt = (x) => (Math.round(x * 1000) / 1000).toString();
+    const can = acc && a && wait + 1e-9 >= W && acc.piHeld;
+    return `<div class="cp-wallet cp-pi"><b>🎁 ${t("cp.pi.t")}</b>
+      <small class="cp-need">${a ? "✅ " + t("cp.pi.have") : "👉 " + t("cp.pi.need")}</small>
       ${acc ? `<div class="cp-wrow"><input id="cpAddr" dir="ltr" placeholder="${t("cp.wallet.ph")}" value="${a ? esc(a) : ""}" maxlength="60" autocomplete="off" spellcheck="false"><button class="btn small gold" data-cp="wallet">${t("cp.wallet.save")}</button></div>
-        <small class="cp-state">${a ? "✅ " + t("cp.wallet.saved") : ""}</small>` : `<small>${t("t.loginFirst")}</small>`}
+        <small class="cp-state">${a ? t("cp.wallet.saved") : ""}</small>
+        <div class="cp-bal"><span>${t("cp.pi.wait")}</span><b dir="ltr">${fmt(wait)} π</b></div>
+        ${req > 0 ? `<div class="cp-bal"><span>${t("cp.pi.req")}</span><b dir="ltr">${fmt(req)} π</b></div><small>${t("cp.pi.reqd")}</small>` : ""}
+        ${acc.piHeld ? `<button class="btn gold" data-cp="withdraw" ${can ? "" : "disabled"}>${t("cp.pi.withdraw", { n: W })}</button><small>${can ? "" : (!a ? t("cp.pi.needFirst") : t("cp.pi.min", { n: W, w: fmt(wait) }))}</small>` : `<small>${t("cp.pi.auto")}</small>`}` : `<small>${t("t.loginFirst")}</small>`}
       <small class="cp-warn">⚠️ ${t("cp.wallet.warn")}</small></div>`;
   }
   function draw() {
@@ -100,10 +106,16 @@
       return;
     }
     if (a === "share") { const b2 = $("shareRef"); $("compete").classList.add("hidden"); return b2 && b2.click(); }
+    if (a === "withdraw") {
+      if (!confirm(t("cp.pi.confirm", { a: (G.account.payWallet || "").slice(0, 6) + "…" + (G.account.payWallet || "").slice(-4) }))) return;
+      try { const r = await Pi.piWithdraw(); G.setAccount(r.account); G.toast(t("cp.pi.sent", { n: r.total })); } catch (x) { G.toast(x.message); }
+      return draw();
+    }
     if (a === "wallet") {
       try { const r = await Pi.wallet(($("cpAddr").value || "").trim()); G.setAccount(r.account); G.toast(t("cp.wallet.saved")); } catch (x) { G.toast(x.message); }
       draw();
     }
   });
+  window.OasisCompete = { open(k) { if (k && TABS[k]) tab = k; $("compete").classList.remove("hidden"); draw(); return load(tab); } };
   document.addEventListener("langchange", draw);
 })();

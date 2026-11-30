@@ -19,24 +19,25 @@
     lastData = last; lastMe = me;
     const el = $("lastWeek");
     const w = mine && mine.won;
-    const card = w ? `<div class="lw-me"><b>🏆 ${t("lw.you", { p: w.place })}</b><span>${piLine(w)}</span><span>${t("lw.rewards", { d: fmtN(w.dates), j: fmtN(w.jry) })}${w.camel ? " · " + t("lw.camel") : ""}</span><button class="btn small gold" data-lw="box" type="button">${t("lw.box")}</button></div>` : "";
+    const card = w ? `<div class="lw-me"><b>🏆 ${t("lw.you", { p: w.place })}</b><span>${piLine(w)}</span><span>${t("lw.rewards", { d: fmtN(w.dates), j: fmtN(w.jry) })}${w.camel ? " · " + t("lw.camel") : ""}</span><button class="btn small gold" data-lw="box" type="button">${t("lw.box")}</button>${w.pi > 0 && !(w.piStatus === "sent" || w.sent) ? `<small class="lw-wallet">👛 ${t("lw.wallet")}</small><button class="btn small" data-lw="wallet" type="button">${t("lw.wallet.btn")}</button>` : ""}</div>` : "";
     const list = last && last.winners && last.winners.length
       ? last.winners.map((r) => `<div class="lw-row ${r.username === me ? "me" : ""}"><span class="lw-p">${medal(r.place)}</span><span class="lw-n">${esc(r.username)}</span><b dir="ltr">${r.pi > 0 ? pi(r.pi) + " π" + (r.sent ? " ✅" : " 🎁") : "—"}</b><small dir="ltr">${fmtN(r.dates)} 🌴 · ${fmtN(r.jry)} JRY</small></div>`).join("") + `<p class="hint">${t("lw.more")}</p>`
       : `<p class="hint">${t("lw.none")}</p>`;
     el.innerHTML = `<h3>${t("lw.t")}</h3>${card}${list}`;
   }
-  $("lastWeek").addEventListener("click", (e) => { if (e.target.closest("[data-lw=box]")) openBox(); });
+  $("lastWeek").addEventListener("click", (e) => { if (e.target.closest("[data-lw=box]")) openBox(); if (e.target.closest("[data-lw=wallet]") && window.OasisCompete) window.OasisCompete.open("dates"); });
 
   function popup(w, week) {
     const d = document.createElement("div");
     d.className = "ask-bg";
     d.innerHTML = `<div class="ask-card lw-pop"><h3>${t("lw.popup.t", { p: w.place })}</h3><p>${piLine(w)}</p><p>${t("lw.rewards", { d: fmtN(w.dates), j: fmtN(w.jry) })}${w.camel ? " · " + t("lw.camel") : ""}</p>
-      <div class="ask-btns"><button class="btn gold" data-x="box" type="button">${t("lw.box")}</button><button class="btn secondary" data-x="close" type="button">${t("lw.close")}</button></div></div>`;
+      ${w.pi > 0 && !(w.piStatus === "sent" || w.sent) ? `<p class="lw-wallet">👛 ${t("lw.wallet")}</p>` : ""}<div class="ask-btns">${w.pi > 0 && !(w.piStatus === "sent" || w.sent) ? `<button class="btn gold" data-x="wallet" type="button">${t("lw.wallet.btn")}</button>` : ""}<button class="btn gold" data-x="box" type="button">${t("lw.box")}</button><button class="btn secondary" data-x="close" type="button">${t("lw.close")}</button></div></div>`;
     d.addEventListener("click", (e) => {
       const x = e.target.closest("[data-x]");
       if (!x && e.target !== d) return;
       d.remove();
       if (x && x.dataset.x === "box") openBox();
+      if (x && x.dataset.x === "wallet" && window.OasisCompete) window.OasisCompete.open("dates");
     });
     document.body.appendChild(d);
     try { localStorage.setItem("oasis_wk_seen", String(week)); } catch (e) {}

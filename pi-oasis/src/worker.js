@@ -318,6 +318,8 @@ const ALTERS = [
   "ALTER TABLE users ADD COLUMN net TEXT",
   "ALTER TABLE users ADD COLUMN jry_wallet TEXT",
   "ALTER TABLE users ADD COLUMN pay_wallet TEXT",
+  "ALTER TABLE payouts ADD COLUMN req_at INTEGER",
+  "ALTER TABLE payouts ADD COLUMN req_wallet TEXT",
   "ALTER TABLE fireside_posts ADD COLUMN flag INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE nft_items ADD COLUMN lvl INTEGER NOT NULL DEFAULT 1",
   "ALTER TABLE users ADD COLUMN jry_bal REAL",
@@ -635,7 +637,9 @@ async function account(env, u) {
     vipUntil: u.vip_until,
     mult: multOf(u, now),
     vipcUntil: isVipc(u, now) ? u.vipc_until : 0,
-    piWaiting: Math.round(((await one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND kind IN ('prize', 'refund')", u.uid)).n || 0) * 1e7) / 1e7,
+    piWaiting: Math.round(((await one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NULL AND kind IN ('prize', 'refund')", u.uid)).n || 0) * 1e7) / 1e7,
+    piRequested: Math.round(((await one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NOT NULL AND kind IN ('prize', 'refund')", u.uid)).n || 0) * 1e7) / 1e7,
+    piHeld: env.A2U_LIVE === "0", piMinWithdraw: L.PI_WITHDRAW_MIN,
     referralBalance: u.ref_balance,
     referralCount: c.n,
     activeRefs: await activeRefs(env, u.uid),
@@ -1585,6 +1589,17 @@ const routes = {
     return { account: await account(env, await one(env, "SELECT * FROM users WHERE uid = ?", u.uid)), trust: status.trust, balance: status.balance };
   },
 
+  // Withdraw weekly Pi prizes by hand while the app's outgoing wallet is not approved: needs a saved wallet address and at least PI_WITHDRAW_MIN Pi waiting
+  "POST /api/pi/withdraw": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    if (env.A2U_LIVE !== "0") bad("pw.auto"); // payouts are automatic: nothing to request
+    if (!u.pay_wallet) bad("pw.noWallet");
+    const rows = await all(env, "SELECT id, amount FROM payouts WHERE uid = ? AND kind IN ('prize', 'refund') AND status = 'new' AND req_at IS NULL", u.uid);
+    const total = round(rows.reduce((n, r) => n + Number(r.amount), 0));
+    if (total + 1e-9 < L.PI_WITHDRAW_MIN) bad("pw.min", { n: L.PI_WITHDRAW_MIN });
+    for (const r of rows) await run(env, "UPDATE payouts SET req_at = ?, req_wallet = ? WHERE id = ? AND status = 'new' AND req_at IS NULL", now, u.pay_wallet, r.id);
+    return { ok: true, total, account: await account(env, u) };
+  },
   // The Pi wallet address (public key only) where a player wants weekly Pi prizes. The owner sends them by hand while the app's outgoing wallet is not approved.
   "POST /api/wallet": async (req, env, body) => {
     const u = await auth(req, env);
@@ -3486,9 +3501,10 @@ const routes = {
   // Owner: Pi prizes still to send by hand (with the winner's saved address), and a way to tick them as sent
   "GET /api/admin/pi-winners": async (req, env) => {
     admin(req, env);
-    const rows = await all(env, `SELECT p.id, p.kind, p.ref, p.amount, p.status, p.created_at, u.username, u.pay_wallet AS address FROM payouts p LEFT JOIN users u ON u.uid = p.uid
-      WHERE p.kind = 'prize' AND p.status IN ('new', 'created', 'failed') ORDER BY p.ref DESC, p.amount DESC, p.created_at ASC LIMIT 300`);
-    return { winners: rows.map((r) => ({ id: r.id, week: r.ref, username: r.username, address: r.address || null, pi: Number(r.amount), status: r.status, hasAddress: !!r.address })),
+    const rows = await all(env, `SELECT p.id, p.kind, p.ref, p.amount, p.status, p.created_at, p.req_at, COALESCE(p.req_wallet, u.pay_wallet) AS address, u.username FROM payouts p LEFT JOIN users u ON u.uid = p.uid
+      WHERE (p.kind = 'prize' OR p.req_at IS NOT NULL) AND p.status IN ('new', 'created', 'failed') ORDER BY (p.req_at IS NOT NULL) DESC, p.ref DESC, p.amount DESC, p.created_at ASC LIMIT 300`);
+    return { winners: rows.map((r) => ({ id: r.id, week: r.ref, username: r.username, address: r.address || null, pi: Number(r.amount), status: r.status, hasAddress: !!r.address, requested: !!r.req_at })),
+      requestedTotal: round(rows.filter((r) => r.req_at).reduce((n, r) => n + Number(r.amount), 0)),
       total: round(rows.reduce((n, r) => n + Number(r.amount), 0)), missingAddress: rows.filter((r) => !r.address).length };
   },
   "POST /api/admin/pi-winners/paid": async (req, env, body) => {
@@ -3560,6 +3576,14 @@ const routes = {
     return { ok: true, status: "approved", granted: item };
   },
 
+  // Tick every requested prize of one player as sent (after sending the total to his address)
+  "POST /api/admin/pi-winners/paid-user": async (req, env, body) => {
+    admin(req, env);
+    const u = await one(env, "SELECT uid FROM users WHERE username = ? COLLATE NOCASE", String(body.username || "").replace(/^@/, ""));
+    if (!u) bad("badAction");
+    const r = await run(env, "UPDATE payouts SET status = 'completed', txid = COALESCE(?, 'manual'), updated_at = ? WHERE uid = ? AND kind IN ('prize', 'refund') AND status = 'new' AND req_at IS NOT NULL", body.txid ? String(body.txid).slice(0, 80) : null, Date.now(), u.uid);
+    return { ok: true, rows: r.meta.changes };
+  },
   // Run the payouts now instead of waiting for the hourly run
   "POST /api/admin/run-payouts": async (req, env) => {
     admin(req, env);
@@ -3724,7 +3748,7 @@ async function completePayment(env, id, txid, uid) {
 // The Pi waiting in a player's box (prizes and refunds not sent yet) can pay for things inside the app.
 const BOX_SPEND_TYPES = ["car", "bbox", "house", "vip_month", "dates", "spins", "jrypts", "kcoins", "derby", "royal", "lvl", "mult", "vipclub"];
 async function boxTake(env, uid, price) {
-  const rows = await all(env, "SELECT id, amount FROM payouts WHERE uid = ? AND status = 'new' AND kind IN ('prize', 'refund') ORDER BY created_at ASC", uid);
+  const rows = await all(env, "SELECT id, amount FROM payouts WHERE uid = ? AND status = 'new' AND req_at IS NULL AND kind IN ('prize', 'refund') ORDER BY created_at ASC", uid);
   const have = rows.reduce((a, r) => a + Number(r.amount), 0);
   if (have + 1e-9 < price) bad("box.low");
   const taken = []; let left = round(price);

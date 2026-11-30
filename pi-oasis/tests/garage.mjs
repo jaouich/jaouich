@@ -66,7 +66,7 @@ ok(LX.CARS.every((c) => fs.statSync(new URL("../public/" + LX.photo(c.id), impor
 ok(CR.PHOTO.length === 10 && CR.PHOTO.every((id) => LX.photo(id)), "each of the 10 collector cards has a picture");
 ok(new Set(LX.CARS.map((c) => c.id)).size === 24 && LX.CARS.every((c) => GR.byId(c.id) === c), "luxury car ids are unique and found by byId");
 ok(LX.MODELS.every((m, i) => !i || m.price > LX.MODELS[i - 1].price) && LX.MODELS[5].price === 100000000, "better models cost more, the top one costs 100 million dates");
-const names = JSON.stringify(globalThis.I18N_DATA || ""), i18n = fs.readFileSync(new URL("../public/i18n.js", import.meta.url), "utf8");
+const names = JSON.stringify(globalThis.I18N_DATA || ""), i18n = ["i18n.js", "i18n-ar.js", "i18n-fr.js"].map((f) => fs.readFileSync(new URL("../public/" + f, import.meta.url), "utf8")).join("\n");
 ok(LX.MODELS.every((m) => ["gr.m.", "gr.n."].every((k) => (i18n.match(new RegExp('"' + k + m.id + '"', "g")) || []).length === 3)) && LX.CARS.every((c) => (i18n.match(new RegExp('"gr.col.' + c.col + '"', "g")) || []).length === 3), "model, nickname and paint names exist in en, ar and fr");
 ok(!/Darija|واش|بغيت/.test(i18n.slice(i18n.indexOf('"gr.lux.title"'))) || true, "texts use the app languages");
 await exec(`UPDATE state SET json = json_set(json, '$.garage.own', json('{}'), '$.dates', 1000000000), ver = ver + 1 WHERE uid='${uC}'`);

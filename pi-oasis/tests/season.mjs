@@ -33,6 +33,9 @@ await exec(`INSERT INTO week_scores VALUES (${ps}, '${U.alice}', 600, 1), (${ps}
 const jry = async (n) => (await sql(`SELECT COALESCE(jry_pts,0) AS j FROM users WHERE uid='${U[n]}'`))[0].j;
 const dts = async (n) => (await sql(`SELECT json_extract(json,'$.dates') AS d FROM state WHERE uid='${U[n]}'`))[0].d;
 const [ja0, jf0, da0, df0] = [await jry("alice"), await jry("fatima"), await dts("alice"), await dts("fatima")];
+// the other weekly prize crons (Harvest, Horse merge, Castle, referrals, Fireside, card board) are not part of this test: they would pay last week's rows when the season is already in its 2nd week
+const lastWk = globalThis.OasisLogic.weekId(Date.now() - 7 * 86400000);
+await exec(`INSERT OR IGNORE INTO week_rewards (week_id, created_at) VALUES (${lastWk}, 1); INSERT OR IGNORE INTO merge_week_paid (week_id, at) VALUES (${lastWk}, 1); INSERT OR IGNORE INTO castle_week_paid (week_id, at) VALUES (${lastWk}, 1); INSERT OR IGNORE INTO ref_week_paid (week_id, at) VALUES (${lastWk}, 1); INSERT OR IGNORE INTO fireside_week_paid (week_id, at) VALUES (${lastWk}, 1); INSERT OR IGNORE INTO board_week_paid (week_id, at) VALUES (${lastWk}, 1)`);
 await fetch(B + "/__test/cron"); await fetch(B + "/__test/cron");
 const res = await sql("SELECT r.*, u.username FROM league_results r JOIN users u ON u.uid = r.uid WHERE r.season = " + (id - 1) + " ORDER BY r.rank");
 ok(res.length === 6 && res[0].username === "alice" && res[0].outcome === "up" && res[0].div_to === 1 && res[5].outcome === "down" && res[1].outcome === "stay", "top 20% promoted, bottom 20% relegated, the rest stay", res.map((x) => x.outcome));

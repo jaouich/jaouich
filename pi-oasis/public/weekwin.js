@@ -14,6 +14,7 @@
     if (w.pi > 0) return w.piStatus === "sent" || w.sent ? t("lw.pi.sent", { pi: pi(w.pi) }) : t("lw.pi.waiting", { pi: pi(w.pi) });
     return t("lw.nopi");
   }
+  function openCompete() { const go = () => window.OasisCompete && window.OasisCompete.open("dates"); if (window.OasisCompete) return go(); if (window.JLazy) window.JLazy.load("compete").then(go).catch(() => {}); }
   function openBox() { const b = $("boxOpen"); if (b) { const x = document.querySelector("[data-tab=farm]"); if (x) x.click(); setTimeout(() => b.click(), 50); } }
   function draw(last, me) {
     lastData = last; lastMe = me;
@@ -25,7 +26,7 @@
       : `<p class="hint">${t("lw.none")}</p>`;
     el.innerHTML = `<h3>${t("lw.t")}</h3>${card}${list}`;
   }
-  $("lastWeek").addEventListener("click", (e) => { if (e.target.closest("[data-lw=box]")) openBox(); if (e.target.closest("[data-lw=wallet]") && window.OasisCompete) window.OasisCompete.open("dates"); });
+  $("lastWeek").addEventListener("click", (e) => { if (e.target.closest("[data-lw=box]")) openBox(); if (e.target.closest("[data-lw=wallet]")) openCompete(); });
 
   function popup(w, week) {
     const d = document.createElement("div");
@@ -37,7 +38,7 @@
       if (!x && e.target !== d) return;
       d.remove();
       if (x && x.dataset.x === "box") openBox();
-      if (x && x.dataset.x === "wallet" && window.OasisCompete) window.OasisCompete.open("dates");
+      if (x && x.dataset.x === "wallet") openCompete();
     });
     document.body.appendChild(d);
     try { localStorage.setItem("oasis_wk_seen", String(week)); } catch (e) {}

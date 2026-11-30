@@ -1,2 +1,19 @@
 /*
   Content-Security-Policy: connect-src 'self' https://socialchain.app
+
+# scripts and styles carry ?v=<hash> (node scripts/stamp.mjs), so a new deploy changes their address: they can stay cached
+/*.js
+  Cache-Control: public, max-age=604800
+/*.css
+  Cache-Control: public, max-age=604800
+/*.webp
+  Cache-Control: public, max-age=2592000
+/*.png
+  Cache-Control: public, max-age=2592000
+/*.jpg
+  Cache-Control: public, max-age=2592000
+# the pages themselves are always checked, so they point to the newest files
+/
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache

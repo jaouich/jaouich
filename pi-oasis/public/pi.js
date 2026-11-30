@@ -37,8 +37,17 @@
   const inFrame = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
   const sandbox = /[?&]sandbox=1\b/.test(location.search) || (inFrame && /sandbox\.minepi\.com/.test(document.referrer || ""));
   window.PI_SANDBOX = sandbox;
+  // The Pi SDK script loads asynchronously (it must not block the page): wait for it here
+  const sdkReady = new Promise((res) => {
+    if (window.Pi) return res(true);
+    const el = document.getElementById("piSdk");
+    if (!el) return res(false);
+    el.addEventListener("load", () => res(!!window.Pi));
+    el.addEventListener("error", () => res(false));
+    setTimeout(() => res(!!window.Pi), 10000);
+  });
   const initDone = (async () => {
-    if (!window.Pi) return false;
+    if (!(await sdkReady) || !window.Pi) return false;
     try {
       await window.Pi.init({ version: "2.0", sandbox });
       piReady = true;

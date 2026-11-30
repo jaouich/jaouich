@@ -1,0 +1,27 @@
+// Language files: English built in, Arabic and French as separate files that register themselves. No harness needed.
+import fs from "node:fs";
+import vm from "node:vm";
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const read = (f) => fs.readFileSync(new URL("../public/" + f, import.meta.url), "utf8");
+const doc = { documentElement: {}, querySelectorAll: () => [], head: { appendChild() {} }, createElement: () => ({}), dispatchEvent() {}, title: "" };
+const ctx = { window: {}, document: doc, localStorage: { getItem: () => null, setItem() {} }, Event: class {} };
+ctx.window = ctx; ctx.window.OASIS_CONFIG = { DEFAULT_LANG: "en" };
+vm.createContext(ctx);
+vm.runInContext(read("i18n.js"), ctx);
+const I = ctx.I18N;
+ok(I && I.langs.join() === "en,ar,fr" && I.lang === "en", "English is the default and the language list is en, ar, fr");
+ok(I.t("brand") === "Pi Oasis" && I.t("no.such.key") === "no.such.key", "English texts work and unknown keys show the key");
+const keysOf = (src) => { const c2 = { window: {}, I18N_PACKS: undefined }; c2.window = c2; vm.createContext(c2); vm.runInContext(src, c2); return c2.I18N_PACKS; };
+const ar = keysOf(read("i18n-ar.js")).ar, fr = keysOf(read("i18n-fr.js")).fr;
+const en = (() => { const m = {}; const c3 = { window: {}, document: doc, localStorage: ctx.localStorage, Event: class {}, OASIS_CONFIG: {} }; c3.window = c3; vm.createContext(c3); vm.runInContext(read("i18n.js").replace('window.I18N = {', 'window.__EN = L.en; window.I18N = {'), c3); return c3.__EN; })();
+const nEn = Object.keys(en).length;
+ok(nEn > 2000, "English has all the texts", nEn);
+const cov = (d) => Object.keys(en).filter((k) => k in d).length / nEn;
+ok(cov(ar) > 0.9 && cov(fr) > 0.9, "Arabic and French cover at least 90% of the English texts", [cov(ar), cov(fr)]);
+ok(ar.rtl === true && !fr.rtl, "Arabic is right-to-left, French is not");
+const flags = new Set(["rtl"]); ok(Object.keys(ar).every((k) => k in en || flags.has(k)) && Object.keys(fr).every((k) => k in en || flags.has(k)), "no Arabic or French text without an English one (no stray keys)", undefined);
+I.register("ar", ar); I.set("ar");
+ok(I.lang === "ar" && I.t("mission.title") !== en["mission.title"], "after registering Arabic the texts change");
+const ph = (x) => (String(x).match(/\{[a-z]+\}/gi) || []).sort().join(); ok(ph(en["cp.me"]) === ph(ar["cp.me"]) && ph(en["cp.me"]) === ph(fr["cp.me"]), "the same placeholders are kept in every language");
+console.log(`== ${pass} passed, ${fail} failed`);

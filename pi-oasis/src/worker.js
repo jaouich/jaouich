@@ -1167,13 +1167,13 @@ const routes = {
     return { ok: true, coins: FS.JOIN_COINS };
   },
   "GET /api/admin/fireside-join": async (req, env) => {
-    admin(req, env);
+    await admin(req, env);
     const rows = await all(env, "SELECT j.uid, j.at, j.status, u.username FROM fireside_join j LEFT JOIN users u ON u.uid = j.uid ORDER BY j.at DESC LIMIT 500");
     return { claims: rows.map((r) => ({ username: r.username, at: r.at, status: r.status })), channel: L.FIRESIDE.CHANNEL_URL };
   },
   // usernames that are NOT members of the channel: coins taken back, strike, can't claim again
   "POST /api/admin/fireside-join/fake": async (req, env, body) => {
-    admin(req, env);
+    await admin(req, env);
     const names = (Array.isArray(body.usernames) ? body.usernames : []).map((x) => String(x).trim().replace(/^@/, "")).filter(Boolean).slice(0, 200);
     const now = Date.now(), done = [];
     for (const name of names) {
@@ -1189,13 +1189,13 @@ const routes = {
     return { ok: true, marked: done };
   },
   "GET /api/admin/fireside": async (req, env) => {
-    admin(req, env);
+    await admin(req, env);
     const rows = await all(env, "SELECT f.id, f.url, f.status, f.flag, f.created_at, f.note, u.username FROM fireside_posts f LEFT JOIN users u ON u.uid = f.uid ORDER BY (f.status = 'pending') DESC, f.flag DESC, f.id DESC LIMIT 100");
     return { posts: rows, toCheck: rows.filter((r) => r.status === "pending" || (r.status === "paid" && r.flag)).length };
   },
   // pending post: approve / reject (approval pays). paid post flagged for review: ok = true keeps it, ok = false marks it fake (claws back, strike, 2 strikes = manual only for 30 days)
   "POST /api/admin/fireside/decide": async (req, env, body) => {
-    admin(req, env);
+    await admin(req, env);
     const f = await one(env, "SELECT * FROM fireside_posts WHERE id = ?", Number(body.id) || 0), now = Date.now(), FS = L.FIRESIDE;
     if (!f) bad("badAction");
     if (f.status === "pending") {
@@ -1415,7 +1415,7 @@ const routes = {
   },
   // Owner only (x-admin-token): daily actives, D1/D7 return of recent sign-up cohorts, share of last week's actives who used each system, payers
   "GET /api/admin/metrics": async (req, env) => {
-    admin(req, env);
+    await admin(req, env);
     const today = Math.floor(Date.now() / DAY);
     const dau = await all(env, "SELECT day, COUNT(*) AS n FROM activity WHERE day > ? GROUP BY day ORDER BY day", today - 15);
     const cohorts = [];
@@ -3518,7 +3518,7 @@ const routes = {
   },
 
   "GET /api/admin/payouts": async (req, env) => {
-    admin(req, env);
+    await admin(req, env);
     return {
       payouts: await all(env, "SELECT p.*, u.username FROM payouts p LEFT JOIN users u ON u.uid = p.uid ORDER BY p.created_at DESC LIMIT 50"),
       withdrawals: await all(env, "SELECT * FROM withdrawals ORDER BY created_at DESC LIMIT 50"),
@@ -3528,15 +3528,28 @@ const routes = {
 
   // Owner: Pi prizes still to send by hand (with the winner's saved address), and a way to tick them as sent
   "GET /api/admin/pi-winners": async (req, env) => {
-    admin(req, env);
-    const rows = await all(env, `SELECT p.id, p.kind, p.ref, p.amount, p.status, p.created_at, p.req_at, COALESCE(p.req_wallet, u.pay_wallet) AS address, u.username FROM payouts p LEFT JOIN users u ON u.uid = p.uid
+    await admin(req, env);
+    const rows = await all(env, `SELECT p.id, p.kind, p.ref, p.amount, p.status, p.created_at, p.req_at, p.uid, COALESCE(p.req_wallet, u.pay_wallet) AS address, u.pay_wallet AS now_address, u.username FROM payouts p LEFT JOIN users u ON u.uid = p.uid
       WHERE (p.kind = 'prize' OR p.req_at IS NOT NULL) AND p.status IN ('new', 'created', 'failed') ORDER BY (p.req_at IS NOT NULL) DESC, p.ref DESC, p.amount DESC, p.created_at ASC LIMIT 300`);
+    // one line per send: the rows ticked together (same player, same moment) are added up
+    const hist = (await all(env, `SELECT u.username, SUM(p.amount) AS amount, p.txid, p.updated_at FROM payouts p JOIN users u ON u.uid = p.uid WHERE p.status = 'completed' AND p.req_at IS NOT NULL GROUP BY p.uid, p.updated_at ORDER BY p.updated_at DESC LIMIT 300`)).map((h) => ({ ...h, amount: round(h.amount) }));
+    const group = (list) => {
+      const m = new Map();
+      for (const r of list) {
+        const g = m.get(r.uid) || { username: r.username, address: r.address || null, nowAddress: r.now_address || null, total: 0, weeks: [], requestedAt: r.req_at || null, ids: [] };
+        g.total = round(g.total + Number(r.amount)); g.weeks.push(r.ref); g.ids.push(r.id); if (!g.address && r.address) g.address = r.address;
+        m.set(r.uid, g);
+      }
+      return [...m.values()].map((g) => ({ ...g, history: hist.filter((h) => h.username === g.username).slice(0, 5).map((h) => ({ pi: Number(h.amount), txid: h.txid === "manual" ? null : h.txid, at: h.updated_at })) }));
+    };
+    const req_ = rows.filter((r) => r.req_at), wait_ = rows.filter((r) => !r.req_at && r.kind === "prize");
     return { winners: rows.map((r) => ({ id: r.id, week: r.ref, username: r.username, address: r.address || null, pi: Number(r.amount), status: r.status, hasAddress: !!r.address, requested: !!r.req_at })),
-      requestedTotal: round(rows.filter((r) => r.req_at).reduce((n, r) => n + Number(r.amount), 0)),
+      players: group(req_), waiting: group(wait_),
+      requestedTotal: round(req_.reduce((n, r) => n + Number(r.amount), 0)),
       total: round(rows.reduce((n, r) => n + Number(r.amount), 0)), missingAddress: rows.filter((r) => !r.address).length };
   },
   "POST /api/admin/pi-winners/paid": async (req, env, body) => {
-    admin(req, env);
+    await admin(req, env);
     const r = await run(env, "UPDATE payouts SET status = 'completed', txid = COALESCE(?, 'manual'), updated_at = ? WHERE id = ? AND kind = 'prize' AND status IN ('new', 'created', 'failed')", body.txid ? String(body.txid).slice(0, 80) : null, Date.now(), String(body.id || ""));
     if (!r.meta.changes) bad("badAction");
     return { ok: true };
@@ -3570,13 +3583,13 @@ const routes = {
   },
   // Owner: claims waiting for a check on the blockchain (look the transaction up in the explorer: right address, network and amount), then approve or reject
   "GET /api/admin/crypto": async (req, env) => {
-    admin(req, env);
+    await admin(req, env);
     const rows = await all(env, "SELECT c.*, u.username FROM crypto_claims c LEFT JOIN users u ON u.uid = c.uid ORDER BY (c.status = 'pending') DESC, c.id DESC LIMIT 100");
     return { claims: rows.map((c) => ({ id: c.id, username: c.username, net: c.net, txid: c.txid, usd: c.usd, kind: c.kind, tier: c.tier, status: c.status, at: c.created_at,
       explorer: c.net === "btc" ? "https://mempool.space/tx/" + c.txid : (c.net === "bsc" ? "https://bscscan.com/tx/" : "https://etherscan.io/tx/") + c.txid })), address: { evm: L.CRYPTO.EVM, btc: L.CRYPTO.BTC } };
   },
   "POST /api/admin/crypto/decide": async (req, env, body) => {
-    admin(req, env);
+    await admin(req, env);
     const c = await one(env, "SELECT * FROM crypto_claims WHERE id = ?", Number(body.id) || 0), now = Date.now();
     if (!c || c.status !== "pending") bad("badAction");
     const u = await one(env, "SELECT * FROM users WHERE uid = ?", c.uid);
@@ -3604,23 +3617,43 @@ const routes = {
     return { ok: true, status: "approved", granted: item };
   },
 
-  // Tick every requested prize of one player as sent (after sending the total to his address)
+  // Tick every requested prize of one player as sent (after sending the total to his address): his balance drops and he is told
   "POST /api/admin/pi-winners/paid-user": async (req, env, body) => {
-    admin(req, env);
+    await admin(req, env);
     const u = await one(env, "SELECT uid FROM users WHERE username = ? COLLATE NOCASE", String(body.username || "").replace(/^@/, ""));
     if (!u) bad("badAction");
-    const r = await run(env, "UPDATE payouts SET status = 'completed', txid = COALESCE(?, 'manual'), updated_at = ? WHERE uid = ? AND kind IN ('prize', 'refund') AND status = 'new' AND req_at IS NOT NULL", body.txid ? String(body.txid).slice(0, 80) : null, Date.now(), u.uid);
+    const rows = await all(env, "SELECT id, amount FROM payouts WHERE uid = ? AND kind IN ('prize', 'refund') AND status = 'new' AND req_at IS NOT NULL", u.uid);
+    if (!rows.length) return { ok: true, rows: 0, pi: 0 };
+    const txid = body.txid ? String(body.txid).slice(0, 80) : null, now = Date.now();
+    let total = 0, n = 0;
+    for (const r of rows) { const w = await run(env, "UPDATE payouts SET status = 'completed', txid = COALESCE(?, 'manual'), updated_at = ? WHERE id = ? AND status = 'new' AND req_at IS NOT NULL", txid, now, r.id); if (w.meta.changes) { total += Number(r.amount); n++; } }
+    total = round(total);
+    if (n) await notify(env, [{ uid: u.uid, kind: "pisent", ref: now, vars: { pi: String(total) } }]).catch(() => {});
+    return { ok: true, rows: n, pi: total };
+  },
+  // Give a request back: the Pi returns to the player's waiting balance (nothing was sent)
+  "POST /api/admin/pi-winners/unrequest": async (req, env, body) => {
+    await admin(req, env);
+    const u = await one(env, "SELECT uid FROM users WHERE username = ? COLLATE NOCASE", String(body.username || "").replace(/^@/, ""));
+    if (!u) bad("badAction");
+    const r = await run(env, "UPDATE payouts SET req_at = NULL, req_wallet = NULL WHERE uid = ? AND status = 'new' AND req_at IS NOT NULL", u.uid);
     return { ok: true, rows: r.meta.changes };
   },
+
   // Run the payouts now instead of waiting for the hourly run
   "POST /api/admin/run-payouts": async (req, env) => {
-    admin(req, env);
+    await admin(req, env);
     return await runPayouts(env);
   },
 };
 
-function admin(req, env) {
-  if (!env.ADMIN_TOKEN || req.headers.get("x-admin-token") !== env.ADMIN_TOKEN) throw new HttpError(403, "forbidden");
+// Owner only: the x-admin-token header, or a normal signed-in session of an admin player (ADMIN_USERNAMES) so the owner can use the in-app owner panel
+async function admin(req, env) {
+  if (env.ADMIN_TOKEN && req.headers.get("x-admin-token") === env.ADMIN_TOKEN) return null;
+  let u = null;
+  try { u = await auth(req, env); } catch (e) {}
+  if (u && isAdmin(env, u)) return u;
+  throw new HttpError(403, "forbidden");
 }
 
 const runPayouts = (env) =>
@@ -3905,6 +3938,7 @@ const NOTE = {
   bweek: { go: "board", en: ["🃏 Card board: #{p}", "+{d} dates for your place this week."], ar: ["🃏 لوحة البطاقات: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🃏 Plateau de cartes : {p}e", "+{d} dattes pour ta place cette semaine."] },
   cryptook: { go: "support", en: ["💛 Thank you for your support", "Your crypto support was checked. Your rewards are in the game."], ar: ["💛 شكرًا لدعمك", "تم التحقق من دعمك بالعملات الرقمية. مكافآتك أصبحت في اللعبة."], fr: ["💛 Merci pour ton soutien", "Ton soutien en crypto a été vérifié. Tes récompenses sont dans le jeu."] },
   cryptono: { go: "support", en: ["Crypto support not confirmed", "We could not confirm your transaction. Check the details and send it again."], ar: ["لم يتم تأكيد دعمك", "تعذّر تأكيد معاملتك. تحقق من التفاصيل وأرسلها مرة أخرى."], fr: ["Soutien crypto non confirmé", "Nous n'avons pas pu confirmer ta transaction. Vérifie les détails et renvoie-la."] },
+  pisent: { go: "compete", en: ["✅ Your Pi was sent", "{pi} Pi were sent to your wallet address. Check your Pi wallet."], ar: ["✅ تم إرسال Pi الخاصة بك", "تم إرسال {pi} Pi إلى عنوان محفظتك. تحقق من محفظة Pi."], fr: ["✅ Tes Pi sont envoyés", "{pi} Pi ont été envoyés à l'adresse de ton portefeuille. Vérifie ton portefeuille Pi."] },
   fsok: { go: "compete", en: ["🔥 Fireside post approved", "+{d} dates and +{c} Kombat coins for sharing the game."], ar: ["🔥 تمت الموافقة على منشور Fireside", "+{d} تمرة و+{c} عملة كومبات لمشاركتك اللعبة."], fr: ["🔥 Publication Fireside approuvée", "+{d} dattes et +{c} pièces Kombat pour avoir partagé le jeu."] },
   fsno: { go: "compete", en: ["Fireside post not valid", "We could not accept your Fireside post. Post about the game and send the link of your own post."], ar: ["منشور Fireside غير صالح", "تعذّر قبول منشورك في Fireside. انشر عن اللعبة وأرسل رابط منشورك."], fr: ["Publication Fireside non valide", "Nous n'avons pas pu accepter ta publication Fireside. Publie sur le jeu et envoie le lien de ta publication."] },
   fsweek: { go: "compete", en: ["🔥 Fireside race: #{p}", "+{d} dates for your place this week."], ar: ["🔥 سباق Fireside: المركز {p}", "+{d} تمرة لمركزك هذا الأسبوع."], fr: ["🔥 Course Fireside : {p}e", "+{d} dattes pour ta place cette semaine."] },

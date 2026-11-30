@@ -368,6 +368,7 @@
       $("refBalance").textContent = (+account.referralBalance).toFixed(3);
       $("refCount").textContent = account.referralCount;
       $("adminBox").classList.toggle("hidden", !account.isAdmin);
+      const ob = $("ownerOpen"); if (ob) ob.classList.toggle("hidden", !account.isAdmin); // the owner panel tile is only for admins
       $("giftBox").classList.toggle("hidden", !account.testGifts);
       $("tokenBox").classList.toggle("hidden", !(account.isAdmin && account.jryOn));
     }

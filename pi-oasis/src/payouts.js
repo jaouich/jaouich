@@ -87,7 +87,7 @@ export async function processPayouts(env, d) {
   if (env.A2U_LIVE === "0") return { ...report, held: true };
   // a run that stopped half way leaves its claim behind: free it after 10 minutes
   await d.run(env, "UPDATE payouts SET status = 'new' WHERE status = 'sending' AND pi_payment_id IS NULL AND updated_at < ?", now - 10 * 60e3);
-  const todo = await d.all(env, "SELECT * FROM payouts WHERE status IN ('new', 'created') ORDER BY tries ASC, created_at LIMIT ?", PER_RUN);
+  const todo = await d.all(env, "SELECT * FROM payouts WHERE status IN ('new', 'created') AND req_at IS NULL ORDER BY tries ASC, created_at LIMIT ?", PER_RUN);
   for (const po of todo) {
     try {
       let p;

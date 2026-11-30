@@ -1767,3 +1767,10 @@ main { overflow-x: hidden; }
 .sp-form { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; } .sp-form label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; } .sp-form input, #support select { padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); color: #fff; font: inherit; width: 100%; }
 .cp-share { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .cp-share .btn { flex: 1 1 28%; }
 .cp-pi { border-color: #ffd86b; background: rgba(255,216,107,.16); } .cp-need { font-weight: 800; font-size: .84rem !important; } .cp-bal { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,.28); } .cp-bal b { color: #ffd86b; }
+.hub-owner { background: radial-gradient(120% 140% at 0% 0%, #546e7a 0%, #263238 60%, #11181c 100%); color: #fff; box-shadow: 0 5px 0 #0b1013; }
+.ow-total { padding: 10px; border-radius: 12px; background: rgba(255,216,107,.14); margin: 6px 0 10px; text-align: center; }
+.ow-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; margin: 8px 0; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); } .ow-card.wait { opacity: .85; }
+.ow-top { display: flex; justify-content: space-between; align-items: center; } .ow-amt { color: #ffd86b; font-weight: 800; font-size: 1.1rem; }
+.ow-addr { display: block; word-break: break-all; font-size: .7rem; padding: 8px; border-radius: 10px; background: rgba(0,0,0,.35); user-select: all; }
+.ow-btns { display: flex; flex-wrap: wrap; gap: 6px; } .ow-btns .btn { flex: 1 1 28%; text-decoration: none; text-align: center; }
+.ow-warn { color: #ffb4a8; } .ow-hist { opacity: .8; }

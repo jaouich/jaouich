@@ -4,7 +4,7 @@
   const V = window.__V ? "?v=" + window.__V : "";
   // button id -> script files (in order)
   const MAP = {
-    garageOpen: ["garage"], boardOpen: ["board"], supportOpen: ["support"], competeOpen: ["compete"], refRaceOpen: ["compete"],
+    ownerOpen: ["owner"], garageOpen: ["garage"], boardOpen: ["board"], supportOpen: ["support"], competeOpen: ["compete"], refRaceOpen: ["compete"],
     castleOpen: ["castle-logic", "castle"], derbyOpen: ["derby"], magOpen: ["mag"], mergeOpen: ["merge"], courtOpen: ["court"], vipcOpen: ["vipc"],
   };
   const done = {}, busy = {};

@@ -45,9 +45,11 @@
     if (busy) return;
     if (a === "sent") {
       if (!confirm(t("ow.confirm", { pi: b.dataset.pi, u: b.dataset.u, a: b.dataset.a }))) return;
-      const tx = (prompt(t("ow.txid"), "") || "").trim();
+      const tx = (prompt(t("ow.txid"), "") || "").trim().toLowerCase();
+      if (tx && !/^[0-9a-f]{64}$/.test(tx)) return G.toast(t("ow.badTx"));
+      if (!tx && !confirm(t("ow.noProof"))) return;
       busy = true;
-      try { const r = await Pi.ownerPaid(b.dataset.u, tx || null); G.toast(t("ow.done", { pi: pi(r.pi) })); } catch (x) { G.toast(x.message); }
+      try { const r = await Pi.ownerPaid(b.dataset.u, tx || null, !tx); G.toast(t("ow.done", { pi: pi(r.pi) })); } catch (x) { G.toast(x.message); }
       busy = false; return load();
     }
     if (a === "back") {

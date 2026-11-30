@@ -49,7 +49,7 @@ ok((await wd(A)).error === "pw.min", "a requested prize can't be requested twice
 w = await get("/api/admin/pi-winners", adm);
 const mine = w.winners.filter((x) => x.username === "alice");
 ok(mine.length === 3 && mine.every((x) => x.requested && x.address === addr) && w.requestedTotal === 5.5, "the owner sees the requested prizes first, with the address", w);
-ok((await post("/api/admin/pi-winners/paid-user", { username: "@alice", txid: "tx9" }, adm)).rows === 3, "the owner ticks all of a player's requested prizes at once");
+ok((await post("/api/admin/pi-winners/paid-user", { username: "@alice", txid: "a".repeat(64) }, adm)).rows === 3, "the owner ticks all of a player's requested prizes at once");
 ok((await get("/api/admin/pi-winners", adm)).winners.every((x) => x.username !== "alice"), "ticked prizes leave the list");
 ok((await wd(Bt)).error === "pw.noWallet", "bob has 9 Pi but no address yet");
 await fetch(B + "/__test/env", { method: "POST", body: JSON.stringify({ key: "A2U_LIVE", value: "1" }) });

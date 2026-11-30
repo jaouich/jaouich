@@ -356,7 +356,7 @@
     firesideSubmit: (url) => api("/api/fireside/submit", { url }),
     refRace: () => api("/api/ref/race"),
     ownerPi: () => api("/api/admin/pi-winners"),
-    ownerPaid: (username, txid) => api("/api/admin/pi-winners/paid-user", { username, txid }),
+    ownerPaid: (username, txid, noProof) => api("/api/admin/pi-winners/paid-user", { username, txid, noProof: !!noProof }),
     ownerBack: (username) => api("/api/admin/pi-winners/unrequest", { username }),
     piWithdraw: () => api("/api/pi/withdraw", {}),
     wallet: (address) => api("/api/wallet", { address }),

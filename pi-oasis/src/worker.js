@@ -3624,13 +3624,42 @@ const routes = {
     if (!u) bad("badAction");
     const rows = await all(env, "SELECT id, amount FROM payouts WHERE uid = ? AND kind IN ('prize', 'refund') AND status = 'new' AND req_at IS NOT NULL", u.uid);
     if (!rows.length) return { ok: true, rows: 0, pi: 0 };
-    const txid = body.txid ? String(body.txid).slice(0, 80) : null, now = Date.now();
+    // proof: a real transaction id (64 hex) is required; "noProof" is an explicit escape shown to the public as "sent (no proof)"
+    let txid = body.txid ? String(body.txid).trim().toLowerCase() : null;
+    if (txid && !/^[0-9a-f]{64}$/.test(txid)) bad("badTx");
+    if (!txid && body.noProof !== true) bad("txRequired");
+    const now = Date.now();
     let total = 0, n = 0;
     for (const r of rows) { const w = await run(env, "UPDATE payouts SET status = 'completed', txid = COALESCE(?, 'manual'), updated_at = ? WHERE id = ? AND status = 'new' AND req_at IS NOT NULL", txid, now, r.id); if (w.meta.changes) { total += Number(r.amount); n++; } }
     total = round(total);
     if (n) await notify(env, [{ uid: u.uid, kind: "pisent", ref: now, vars: { pi: String(total) } }]).catch(() => {});
     return { ok: true, rows: n, pi: total };
   },
+  // Public proof of payouts: totals from the payouts table only, short addresses, real transaction links
+  "GET /api/transparency": async (req, env) => memo(env, "transparency", async () => {
+    const t = await one(env, `SELECT
+      COALESCE(SUM(amount), 0) AS won,
+      COALESCE(SUM(CASE WHEN status = 'completed' THEN amount END), 0) AS sent,
+      COALESCE(SUM(CASE WHEN status = 'spent' THEN amount END), 0) AS used,
+      COALESCE(SUM(CASE WHEN status NOT IN ('completed', 'spent') AND req_at IS NOT NULL THEN amount END), 0) AS requested,
+      COALESCE(SUM(CASE WHEN status NOT IN ('completed', 'spent') AND req_at IS NULL THEN amount END), 0) AS waiting,
+      COUNT(DISTINCT CASE WHEN status = 'completed' THEN uid END) AS players,
+      COUNT(DISTINCT ref) AS weeks
+      FROM payouts WHERE kind = 'prize'`);
+    const rows = await all(env, `SELECT u.username, SUM(p.amount) AS amount, p.txid, p.updated_at, COALESCE(MAX(p.req_wallet), u.pay_wallet) AS address
+      FROM payouts p LEFT JOIN users u ON u.uid = p.uid WHERE p.kind = 'prize' AND p.status = 'completed'
+      GROUP BY p.uid, p.updated_at, p.txid ORDER BY p.updated_at DESC LIMIT 20`);
+    const short = (a) => (a && a.length > 12 ? a.slice(0, 4) + "\u2026" + a.slice(-6) : null);
+    return {
+      won: round(t.won), sent: round(t.sent), requested: round(t.requested), waiting: round(t.waiting), usedInGame: round(t.used),
+      players: t.players, weeks: t.weeks,
+      recent: rows.map((r) => {
+        const ok = /^[0-9a-f]{64}$/.test(r.txid || "");
+        return { username: r.username, pi: round(r.amount), at: r.updated_at, address: short(r.address), txid: ok ? r.txid : null,
+          explorer: ok ? "https://blockexplorer.minepi.com/mainnet/transactions/" + r.txid : null };
+      }),
+    };
+  }),
   // Give a request back: the Pi returns to the player's waiting balance (nothing was sent)
   "POST /api/admin/pi-winners/unrequest": async (req, env, body) => {
     await admin(req, env);

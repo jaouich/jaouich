@@ -1747,6 +1747,8 @@ main { overflow-x: hidden; }
 .pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .pf-grid div { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.07); } .pf-grid div.ok { background: rgba(120,220,150,.16); }
 .pf-grid small { display: block; opacity: .8; font-size: .72rem; } .pf-grid b { font-size: 1.05rem; }
 .pf-link { color: #8fd0ff; font-size: .72rem; } .pf-np { opacity: .7; }
+.pm-boost { margin: 6px auto 2px; display: block; }
+.pb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
 .cp-wallet { display: flex; flex-direction: column; gap: 6px; padding: 12px; margin: 8px 0 12px; border-radius: 16px; border: 1px solid rgba(255,216,107,.55); background: rgba(255,216,107,.1); }
 .cp-wallet small { opacity: .9; font-size: .74rem; line-height: 1.45; } .cp-warn { color: #ffb4a8; }
 .cp-wrow { display: flex; gap: 6px; } .cp-wrow input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); color: #fff; font: inherit; font-size: .72rem; }

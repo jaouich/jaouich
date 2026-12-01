@@ -251,3 +251,9 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 - Owner "I sent it" now needs a 64-hex transaction id (or an explicit "no proof" confirm, shown publicly as "sent (no proof)").
 - `public/proof.js`: strip in the Ranking prize banner and Competitions > Dates, overlay with the numbers and sends (en/ar/fr).
 - Tests: `tests/proof.mjs` (12), wallet 23, owner 18. Today nothing is sent yet on Mainnet, so the strip honestly shows 0 sent.
+
+## Phase U: palm boosts bought with Pi (01/12)
+- `L.PALMPI` (logic.js): +5/+10/+30 dates per hit for 1/2/5 Pi (stacking, cap +500), +100 energy tank per 5 Pi (no cap), instant refill 1 Pi (once an hour). State fields `palm.pb`, `palm.ec`, `palm.fillAt`.
+- Server: payment type `palm` checked in `checkPaymentInner`, `palmGuard` refuses before payment (max reached / refill wait), `grantItem` updates the state with SQL (`ver` bumped). Extra dates count for ranking and XP (owner's decision).
+- UI: "⚡ Palm boost" button under the palm, sheet in palm.js, texts en/ar/fr.
+- Tests: `tests/palmpi.mjs` (20); palm, season, garage, gift, nft, events, concurrency, i18n, perf, clientbuild all pass. Needs a real purchase test in Pi Browser (not possible here).

@@ -9,20 +9,22 @@
 
   const palm = () => { const s = G.S; if (!s.palm) s.palm = L.freshPalm(G.now()); return s.palm; };
   function draw() {
-    const el = $("palm"), p = palm(), n = G.now(), e = L.palmEnergy(p, n), max = P.maxEnergy(p.lv), acc = G.account;
+    const el = $("palm"), p = palm(), n = G.now(), e = L.palmEnergy(p, n), max = P.maxEnergy(p.lv, p.ec), acc = G.account;
     const mult = acc && acc.mult && acc.mult.until > Date.now() ? acc.mult : null;
     if (!el.firstChild) {
       el.innerHTML = `<h2>${t("palm.title")} <span id="pmBadge" class="pm-badge hidden"></span></h2>
         <button id="pmTree" class="pm-tree" type="button" aria-label="${t("palm.tap")}"><span class="pm-e">🌴</span><small>${t("palm.tap")}</small></button>
         <div class="pm-bar"><i id="pmFill"></i><b id="pmTxt"></b></div>
         <div class="pm-row"><span id="pmLv"></span><button id="pmUp" class="btn small gold" type="button"></button></div>
+        <button id="pmBoost" class="btn small gold pm-boost" type="button">⚡ ${t("pb.btn")}</button>
         <p class="hint">${t("palm.hint")}</p>`;
+      $("pmBoost").addEventListener("click", openBoost);
       $("pmTree").addEventListener("pointerdown", hit);
       $("pmUp").addEventListener("click", upgrade);
     }
     $("pmFill").style.width = Math.round((100 * e) / max) + "%";
     $("pmTxt").textContent = `${t("palm.energy")} ${e} / ${max}`;
-    $("pmLv").textContent = `${t("palm.lv", { n: p.lv + 1 })} · ${t("palm.per", { n: P.perHit(p.lv) })}`;
+    $("pmLv").textContent = `${t("palm.lv", { n: p.lv + 1 })} · ${t("palm.per", { n: P.perHit(p.lv, p.pb) })}`;
     const up = $("pmUp"), maxed = p.lv >= P.MAX_LV;
     up.textContent = maxed ? t("palm.max") : `${t("palm.up")} · ${t("palm.upCost", { c: fmtN(P.upCost(p.lv)) })}`;
     up.disabled = maxed || G.S.dates < P.upCost(p.lv);
@@ -80,6 +82,40 @@
     } catch (e) { G.toast(e.message); }
     G.render();
   }
+
+  // ---- Palm boosts bought with Pi: hit power, bigger energy tank, instant refill ----
+  function boostBody() {
+    const PP = L.PALMPI, p = palm(), acc = G.account, now = Date.now(), wait = p.fillAt && now - p.fillAt < PP.FILL_WAIT_MS ? Math.ceil((PP.FILL_WAIT_MS - (now - p.fillAt)) / 60000) : 0;
+    const row = (k, id, price, txt, off) => `<div class="pb-row"><span>${txt}</span><button class="btn small gold" data-pb="${k}:${id}" ${off ? "disabled" : ""}>${price} π</button></div>`;
+    return `<p class="jm-note">${t("pb.now", { h: fmtN(P.perHit(p.lv, p.pb)), e: fmtN(P.maxEnergy(p.lv, p.ec)) })}</p>
+      <h3 class="cp-h">🌴 ${t("pb.hit")}</h3>${PP.HIT.map((x) => row("hit", x.id, x.price, t("pb.hitN", { n: x.add }), (p.pb || 0) >= PP.HIT_MAX)).join("")}<small>${t("pb.hitMax", { n: PP.HIT_MAX })}</small>
+      <h3 class="cp-h">🔋 ${t("pb.cap")}</h3>${PP.CAP.map((x) => row("cap", x.id, x.price, t("pb.capN", { n: x.add }))).join("")}<small>${t("pb.capD")}</small>
+      <h3 class="cp-h">⚡ ${t("pb.fill")}</h3>${row("fill", "", PP.FILL_PRICE, wait ? t("pb.fillWait", { m: wait }) : t("pb.fillN"), !!wait)}
+      <p class="jm-note">${t("pb.warn")}</p>${acc ? "" : `<p class="jm-note">${t("t.loginFirst")}</p>`}`;
+  }
+  function openBoost() {
+    let el = $("palmBoost");
+    if (!el) { el = document.createElement("div"); el.id = "palmBoost"; el.className = "media court"; document.body.appendChild(el); }
+    const drawB = () => { el.innerHTML = `<div class="jm-head"><b>⚡ ${t("pb.btn")}</b><button class="btn small" data-pbclose>✕</button></div><div class="jm-body">${boostBody()}</div>`; };
+    el.classList.remove("hidden"); drawB(); el._draw = drawB;
+  }
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-pbclose]")) return $("palmBoost").classList.add("hidden");
+    const b = e.target.closest("[data-pb]"); if (!b) return;
+    if (!G.account) return G.toast(t("t.loginFirst"));
+    const [k, id] = b.dataset.pb.split(":"), PP = L.PALMPI;
+    const pk = k === "hit" ? PP.hitPack(id) : k === "cap" ? PP.capPack(id) : { price: PP.FILL_PRICE };
+    if (!confirm(t("pb.confirm", { p: pk.price }))) return;
+    b.disabled = true;
+    try {
+      if (pending) await flush();
+      const r = await Pi.buyPalm(k, id || null);
+      if (r.account) G.setAccount(r.account);
+      if (r.state) G.S = r.state;
+      G.toast(t("pb.bought")); G.burst();
+    } catch (err) { G.toast(err.message); }
+    const el = $("palmBoost"); if (el && el._draw) el._draw(); draw();
+  });
 
   // ---- Yield multipliers (Club > Shop) ----
   function drawMult() {

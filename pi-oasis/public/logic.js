@@ -180,9 +180,13 @@
 
   // The Date Palm: hit it to knock dates down. Energy refills with time; levels give more per hit.
   const P = { E_BASE: 60, E_STEP: 10, REGEN_MS: 4000, MAX_LV: 20, MAX_BATCH: 15, CRIT_EVERY: 10, CRIT: 3,
-    upCost: (lv) => Math.round(60 * Math.pow(1.55, lv)), perHit: (lv) => 1 + lv, maxEnergy: (lv) => 60 + 10 * lv };
+    upCost: (lv) => Math.round(60 * Math.pow(1.55, lv)), perHit: (lv, pb) => 1 + lv + (pb || 0), maxEnergy: (lv, ec) => 60 + 10 * lv + (ec || 0) };
+  // Pi upgrades for the palm (checked again on the server): extra dates per hit, bigger energy tank, instant refill. Bought dates from hits count for the ranking.
+  const PALMPI = { HIT_MAX: 500, FILL_WAIT_MS: 3600000, FILL_PRICE: 1,
+    HIT: [{ id: "h1", price: 1, add: 5 }, { id: "h2", price: 2, add: 10 }, { id: "h5", price: 5, add: 30 }], CAP: [{ id: "c5", price: 5, add: 100 }],
+    hitPack: (id) => PALMPI.HIT.find((x) => x.id === id) || null, capPack: (id) => PALMPI.CAP.find((x) => x.id === id) || null };
   const freshPalm = (now) => ({ lv: 0, energy: P.E_BASE, eAt: now, hits: 0, tapAt: 0 });
-  const palmEnergy = (p, now) => Math.min(P.maxEnergy(p.lv), p.energy + Math.floor(Math.max(0, now - p.eAt) / P.REGEN_MS));
+  const palmEnergy = (p, now) => Math.min(P.maxEnergy(p.lv, p.ec), p.energy + Math.floor(Math.max(0, now - p.eAt) / P.REGEN_MS));
   // Yield multipliers (bought with Pi): they multiply the oasis income and the Kombat profit
   const MULT = [
     { id: "x2", f: 2, price: 10, days: 60 },
@@ -211,6 +215,7 @@
       (s.plots || []).forEach((pl) => { const sd = pl && SEEDS.find((x) => x.id === pl.seed); if (sd) s.dates += sd.yield; });
       s.plots = Array(C.PLOTS).fill(null);
     }
+    s.palm.pb = Math.min(PALMPI.HIT_MAX, Math.max(0, Math.floor(Number(s.palm.pb) || 0))); s.palm.ec = Math.max(0, Math.floor(Number(s.palm.ec) || 0));
     if (!s.merge || !Array.isArray(s.merge.grid)) s.merge = MG.fresh(now);
     if (s.merge.wk.id !== weekId(now)) s.merge.wk = { id: weekId(now), n: 0 };
     if (!s.garage || typeof s.garage.own !== "object") s.garage = { own: {} };
@@ -412,7 +417,7 @@
     if (typeof a.type === "string" && /^k[A-Z]/.test(a.type) && root.KombatLogic) return root.KombatLogic.applyTo(s, a, { now, rand, boost: perks.boost + (ctx.hold || 0), member: perks.boost > 0, cityLevel, refs: ctx.refs || 0, adVerified: !!ctx.adVerified }, fail);
     switch (a.type) {
       case "pTap": {
-        const p = s.palm, max = P.maxEnergy(p.lv);
+        const p = s.palm, max = P.maxEnergy(p.lv, p.ec);
         const want = int(a.n);
         if (!(want >= 1)) fail("badAction");
         const e = palmEnergy(p, now);
@@ -429,7 +434,7 @@
           p.hits++;
           const crit = p.hits % P.CRIT_EVERY === 0;
           if (crit) gold++;
-          got += P.perHit(p.lv) * (crit ? P.CRIT : 1);
+          got += P.perHit(p.lv, p.pb) * (crit ? P.CRIT : 1);
         }
         earn(s, got, Math.floor(got * (perks.boost + mult - 1 + GARAGE.bonus(s))));
         track(s, "tap", k);
@@ -904,6 +909,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

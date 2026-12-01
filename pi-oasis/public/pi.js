@@ -168,6 +168,12 @@
     if (!pack) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pack.price, memo: `Jerry Kombat – ${pack.coins} coins`, metadata: { type: "kcoins", pack: pack.id } });
   }
+  // Palm boosts (hit power, energy tank, instant refill): the server checks the price again
+  function buyPalm(kind, pack) {
+    const PP = window.OasisLogic.PALMPI, pk = kind === "hit" ? PP.hitPack(pack) : kind === "cap" ? PP.capPack(pack) : { price: PP.FILL_PRICE };
+    if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: pk.price, memo: `Pi Oasis palm – ${kind}`, metadata: { type: "palm", kind, pack: pack || null } });
+  }
   // Lucky wheel: 10 spins for 0.5 Pi
   function buySpins() {
     const W = window.OasisLogic.WHEEL;
@@ -336,7 +342,7 @@
     buyJry,
     buyCoins,
     buyJryPts,
-    buySpins,
+    buySpins, buyPalm,
     setPayOpen: (v) => { payOpen = v !== false; },
     buyMk,
     buyPartner,

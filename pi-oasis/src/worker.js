@@ -975,6 +975,7 @@ const routes = {
     if (item.mult) { const cur = multOf(u, nowT); if (cur && item.mult.f < cur.f) bad("multLower"); }
     if (item.house) await houseGuard(env, u, item.house);
     if (item.car) await carGuard(env, item.car);
+    if (item.palm) await palmGuard(env, u, item.palm, nowT);
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
     if (item.jry) {
@@ -3746,6 +3747,13 @@ function checkPaymentInner(p, uid) {
     if (Number(p.amount) !== VC.VIPC.PRICE) bad("badPayment");
     return { price: VC.VIPC.PRICE, vipc: true };
   }
+  if (p.metadata?.type === "palm") {
+    const k = p.metadata.kind, PP = L.PALMPI;
+    if (k === "hit") { const pk = PP.hitPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "hit", add: pk.add } }; }
+    if (k === "cap") { const pk = PP.capPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "cap", add: pk.add } }; }
+    if (k === "fill" && Number(p.amount) === PP.FILL_PRICE) return { price: PP.FILL_PRICE, palm: { kind: "fill" } };
+    bad("badPayment");
+  }
   if (p.metadata?.type === "mult") {
     const m = L.multById(p.metadata.mult);
     if (!m || Number(p.amount) !== m.price) bad("badPayment");
@@ -3865,6 +3873,12 @@ async function boxGive(env, uid, taken, ref, now) {
 
 // Gives what was bought. internal = paid from the player's own waiting prize balance (box): no Pi came in,
 // so nothing goes to the weekly prize pool or to the inviter.
+// Palm boosts: refuse BEFORE any Pi moves when the purchase would do nothing (max reached) or the refill was used less than an hour ago
+async function palmGuard(env, u, palm, now) {
+  const r = await one(env, "SELECT json_extract(json, '$.palm.pb') AS pb, json_extract(json, '$.palm.fillAt') AS fillAt FROM state WHERE uid = ?", u.uid) || {};
+  if (palm.kind === "hit" && Number(r.pb || 0) >= L.PALMPI.HIT_MAX) bad("palmMax");
+  if (palm.kind === "fill" && r.fillAt && now - Number(r.fillAt) < L.PALMPI.FILL_WAIT_MS) bad("palmFillWait");
+}
 async function grantItem(env, u, item, id, now, internal) {
   const wid = L.weekId(now);
   const stmts = internal ? [] : [
@@ -3882,6 +3896,13 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.partner) stmts.push(env.DB.prepare("INSERT OR IGNORE INTO partners (username, granted_by, granted_at) VALUES (?, 'paid', ?)").bind(u.username, now));
     if (item.tier) stmts.push(await applyMembership(env, u, item.tier, now));
     if (item.mult) stmts.push(await applyMult(env, u, item.mult, now));
+    if (item.palm) {
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      const R = "CAST(json_extract(json, '$.palm.lv') AS INTEGER)", EC = "COALESCE(CAST(json_extract(json, '$.palm.ec') AS INTEGER), 0)", CUR = `MIN(60 + 10 * ${R} + ${EC}, CAST(json_extract(json, '$.palm.energy') AS INTEGER) + MAX(0, (? - CAST(json_extract(json, '$.palm.eAt') AS INTEGER)) / ${L.P.REGEN_MS}))`;
+      if (item.palm.kind === "hit") stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.pb', MIN(?, COALESCE(CAST(json_extract(json, '$.palm.pb') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.PALMPI.HIT_MAX, item.palm.add, u.uid));
+      else if (item.palm.kind === "cap") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', ${CUR}, '$.palm.eAt', ?, '$.palm.ec', ${EC} + ?) WHERE uid = ?`).bind(now, now, item.palm.add, u.uid));
+      else stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', 60 + 10 * ${R} + ${EC}, '$.palm.eAt', ?, '$.palm.fillAt', ?) WHERE uid = ?`).bind(now, now, u.uid));
+    }
     if (item.vipc) stmts.push(env.DB.prepare("UPDATE users SET vipc_until = ? WHERE uid = ?").bind(Math.max(now, u.vipc_until || 0) + VC.VIPC.DAYS * DAY, u.uid));
     if (item.supFree) {
       const F = L.SUPPORT_FREE, n = item.supFree;

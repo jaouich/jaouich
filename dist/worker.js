@@ -386,7 +386,7 @@ async function unreadCount(env, me) {
 async function supportContact(env) {
   const s = await env.DB.prepare("SELECT v FROM settings WHERE k = 'support_phone'").first();
   const u = await env.DB.prepare("SELECT name, phone FROM users WHERE platform = 1 AND active = 1 ORDER BY created_at LIMIT 1").first();
-  return { name: "Magiscom", phone: (s && s.v) || (u && u.phone) || "0613220933" };
+  return { name: "Magiscom", phone: (s && s.v) || (u && u.phone) || "0663333726" };
 }
 async function messagesRoute(p, m, req, url, env, me) {
   let r;

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alaska Frontier</title>
+<meta name="description" content="Tap the ice, build your Husky team and climb the weekly ranking. Free to play on Pi Network.">
+<link rel="stylesheet" href="app.css">
+<script src="https://sdk.minepi.com/pi-sdk.js" async></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b id="appName">Alaska Frontier</b></div>
+  <div class="tools">
+    <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select>
+    <select id="themeSel" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <span class="chip" id="who"></span>
+  </div>
+</header>
+<main>
+  <section id="v-play" class="view">
+    <div class="stats">
+      <div class="stat"><small data-t="points"></small><b id="pts">0</b></div>
+      <div class="stat"><small data-t="crystals"></small><b id="cry">0</b></div>
+    </div>
+    <button id="gem" class="gem" aria-label="Tap"><svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff3ff"/><stop offset=".55" stop-color="#2fb7ff"/><stop offset="1" stop-color="#5a6cff"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M100 8 178 78 150 208H50L22 78Z" fill="url(#g1)"/><path d="M100 8 178 78H22Z" fill="url(#g2)"/><path d="M100 8 70 78 50 208 100 78Z M100 8 130 78 150 208 100 78Z" fill="#fff" opacity=".18"/></svg><span id="floats"></span></button>
+    <div class="meter"><div id="eBar"></div><span id="eTxt"></span></div>
+    <p class="muted center" id="perTap"></p>
+    <div class="row">
+      <button class="btn" id="bRefill"></button>
+      <button class="btn alt" id="bDaily"></button>
+    </div>
+    <div class="card"><div class="between"><b id="husTxt"></b><button class="btn small" id="bCollect"></button></div></div>
+    <div class="card"><div class="between"><b id="pickTxt"></b><button class="btn small" id="bPick"></button></div></div>
+  </section>
+
+  <section id="v-cards" class="view" hidden>
+    <h2 data-t="subs"></h2><p class="muted" data-t="subsNote"></p>
+    <div class="grid" id="subs"></div>
+    <h2 data-t="huskies"></h2><p class="muted" data-t="huskiesNote"></p>
+    <div class="grid" id="hus"></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-rank" class="view" hidden>
+    <div class="card hero">
+      <small data-t="treasury"></small><b class="big" id="trs">0 π</b>
+      <p class="muted"><span data-t="paidIn"></span>: <b id="paidIn">0</b> π · <span id="endsIn"></span></p>
+      <p class="muted" data-t="treasuryHow"></p>
+      <p id="youRank" class="chip"></p>
+    </div>
+    <div class="card"><table id="lb"></table></div>
+    <h2 data-t="prizeTable"></h2>
+    <div class="card"><table id="shares"></table></div>
+    <h2 data-t="proof"></h2>
+    <div class="card" id="proof"></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-wallet" class="view" hidden>
+    <div class="card">
+      <b data-t="balance"></b>
+      <div class="pf" id="bal"></div>
+      <button class="btn" id="bWithdraw"></button><p class="muted" id="minW"></p>
+    </div>
+    <div class="card">
+      <label for="walletIn"><b data-t="myWallet"></b></label>
+      <input id="walletIn" autocomplete="off" spellcheck="false" placeholder="G…" dir="ltr">
+      <p class="muted" data-t="walletHint"></p>
+      <button class="btn" id="bWallet" data-t="save"></button>
+    </div>
+    <div class="card"><b data-t="history"></b><table id="hist"></table></div>
+  </section>
+
+  <section id="v-owner" class="view" hidden>
+    <h2 data-t="ownerList"></h2><p class="muted" id="ownTot"></p>
+    <div id="ownList"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="play" class="on"><i>❄️</i><span data-t="play"></span></button>
+  <button data-v="cards"><i>🃏</i><span data-t="cards"></span></button>
+  <button data-v="rank"><i>🏆</i><span data-t="rank"></span></button>
+  <button data-v="wallet"><i>👛</i><span data-t="wallet"></span></button>
+  <button data-v="owner" hidden><i>👑</i><span data-t="owner"></span></button>
+</nav>
+
+<div id="gate" class="gate" hidden>
+  <div class="gate-box">
+    <span class="logo big" aria-hidden="true"></span>
+    <h1 data-t="name"></h1><p data-t="tag"></p>
+    <button class="btn" id="bLogin" data-t="login"></button>
+    <button class="btn alt" id="bDemo" data-t="demo"></button>
+    <p class="muted" id="gateNote"></p>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

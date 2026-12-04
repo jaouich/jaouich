@@ -56,5 +56,18 @@ ok((await post("/api/admin/vipc", { username: "dina", days: 10 }, HA)).ok, "owne
 ok((await get("/api/vipc", HD)).member, "dina is in");
 const L = (await import("../public/logic.js"), globalThis.OasisLogic);
 ok(L.WHEEL.PRIZES.some((p) => p.t === "vipc" && p.n === 3), "the wheel has a 3-day VIP Club prize");
+// Palace Quiz
+const nm = await Promise.all([HA, HC, HD].map(async (h) => (await get("/api/vipc", h)).member)); const lk = [HA, HC, HD][nm.findIndex((m) => !m)]; ok(nm.includes(false) && (await get("/api/vipc/quiz", lk)).error === "vc.locked", "quiz: locked without membership", nm);
+let qz = await get("/api/vipc/quiz", HB);
+ok(qz.ids.length === 5 && qz.done === false && qz.coinsEach === 400 && !("answers" in qz), "quiz: 5 question ids today, no answers sent", qz);
+ok((await post("/api/vipc/quiz", { answers: [0, 0] }, HB)).error === "badAction", "quiz: wrong number of answers refused");
+const ANS = [1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2];
+const good = qz.ids.map((id) => ANS[id]);
+const bad4 = good.map((a, i) => (i < 2 ? (a + 1) % 4 : a));
+const q1 = await post("/api/vipc/quiz", { answers: bad4 }, HB);
+ok(q1.ok && q1.correct === 3 && q1.coins === 1200 && q1.right.filter(Boolean).length === 3 && q1.answers.join() === good.join(), "quiz: 3 of 5 right pays 1,200 coins and reveals the answers", q1);
+ok((await post("/api/vipc/quiz", { answers: good }, HB)).error === "vq.done", "quiz: only one try a day");
+qz = await get("/api/vipc/quiz", HB);
+ok(qz.done && qz.correct === 3 && qz.top[0].username === "bob" && qz.top[0].n === 3, "quiz: done, bob leads the month with 3", qz);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

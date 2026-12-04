@@ -1803,3 +1803,10 @@ main { overflow-x: hidden; }
 .win-bar b { display: block; font-size: .98rem; color: #ffd86b; }
 .win-bar small { display: block; opacity: .88; font-size: .78rem; line-height: 1.4; }
 .win-bar em { font-style: normal; font-weight: 700; font-size: .78rem; background: #ffd86b; color: #2a1c00; border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
+
+.vq-q { margin: 12px 0; } .vq-q > b { display: block; margin-bottom: 6px; }
+.vq-a { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vq-a button { min-height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 600; padding: 6px 8px; cursor: pointer; }
+.vq-a button.on { background: linear-gradient(135deg, #ffd86b, #d4af37); color: #2a1c00; border-color: transparent; }
+.vq-rv { padding: 8px 10px; border-radius: 12px; margin: 6px 0; background: rgba(255,255,255,.07); font-size: .9rem; line-height: 1.5; }
+.vq-rv.ok { border-inline-start: 4px solid #22c55e; } .vq-rv.no { border-inline-start: 4px solid #ef4444; }

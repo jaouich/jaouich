@@ -7,7 +7,7 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtN = (n) => Number(n).toLocaleString("en-US");
   const dt = (ms) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  let data = null, tab = "hall", busy = false, pick = { city: 0, good: 0, qty: 10, guards: 0 }, last = null;
+  let data = null, tab = "hall", busy = false, pick = { city: 0, good: 0, qty: 10, guards: 0 }, last = null, qz = null, qzSel = [];
 
   async function load() {
     if (!G.account) { data = null; return render(); }
@@ -53,6 +53,19 @@
       <h4>🏆 ${t("vc.rank")}</h4>${g.top.length ? g.top.map((x, i) => `<div class="vc-row"><span>${medal(i)} ${esc(x.username)}</span><b dir="ltr">${fmtN(x.profit)} 🪙</b></div>`).join("") : `<p class="vc-note">${t("vc.rankNone")}</p>`}
       <p class="vc-note">${t("vc.rule")}</p>`;
   }
+  function quiz() {
+    if (!qz) return `<p class="jm-note">…</p>`;
+    const top = qz.top && qz.top.length ? `<h4>🏆 ${t("vq.rank")}</h4>` + qz.top.map((x, i) => `<div class="vc-row"><span>${medal(i)} ${esc(x.username)}</span><b dir="ltr">${fmtN(x.n)} ✔</b></div>`).join("") : "";
+    if (qz.done) {
+      const res = qz.result;
+      return art("club-hall.webp") + `<div class="vc-res">${res ? t("vq.res", { c: res.correct, n: qz.ids.length, k: fmtN(res.coins) }) : t("vq.done", { c: qz.correct, n: qz.ids.length })}</div>
+        ${res ? qz.ids.map((id, i) => `<div class="vq-rv ${res.right[i] ? "ok" : "no"}">${res.right[i] ? "✅" : "❌"} ${t("vq." + id + ".q")} <b>${t("vq." + id + "." + res.answers[i])}</b></div>`).join("") : ""}
+        <p class="vc-note">${t("vq.back")}</p>${top}`;
+    }
+    return `<p class="vc-note">${t("vq.rule", { k: fmtN(qz.coinsEach) })}</p>` + qz.ids.map((id, i) => `<div class="vq-q"><b>${i + 1}. ${t("vq." + id + ".q")}</b><div class="vq-a">${[0, 1, 2, 3].map((a) => `<button type="button" data-vc="qa" data-q="${i}" data-i="${a}" class="${qzSel[i] === a ? "on" : ""}">${t("vq." + id + "." + a)}</button>`).join("")}</div></div>`).join("")
+      + `<button class="btn gold vc-go" data-vc="qgo" ${qz.ids.every((_, i) => qzSel[i] !== undefined) && !busy ? "" : "disabled"}>🧠 ${t("vq.go")}</button><p class="vc-note">${t("vq.note")}</p>` + top;
+  }
+  async function loadQuiz() { try { const r = await Pi.vipcQuiz(); qz = { ...r, result: qz && qz.result }; } catch (e) { G.toast(e.message); } render(); }
   function render() {
     const el = $("vipc");
     if (el.classList.contains("hidden")) return;
@@ -61,7 +74,7 @@
     else if (!data) body = `<p class="jm-note">…</p>`;
     else if (!data.member) body = gate();
     else body = art("club-prize.webp", "wide") + `<div class="vc-status">👑 ${t("vc.member", { d: dt(data.until) })} <button class="btn small secondary" data-vc="buy">${t("vc.extend", { p: data.price })}</button></div>
-      <div class="vc-tabs"><button data-vc="tab" data-t="hall" class="${tab === "hall" ? "on" : ""}">🏛️ ${t("vc.hall")}</button><button data-vc="tab" data-t="game" class="${tab === "game" ? "on" : ""}">🐫 ${t("vc.caravan")}</button></div>` + (tab === "hall" ? hall() : game());
+      <div class="vc-tabs"><button data-vc="tab" data-t="hall" class="${tab === "hall" ? "on" : ""}">🏛️ ${t("vc.hall")}</button><button data-vc="tab" data-t="game" class="${tab === "game" ? "on" : ""}">🐫 ${t("vc.caravan")}</button><button data-vc="tab" data-t="quiz" class="${tab === "quiz" ? "on" : ""}">🧠 ${t("vq.t")}</button></div>` + (tab === "hall" ? hall() : tab === "quiz" ? quiz() : game());
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-vc="close">‹ ${t("jm.back")}</button><b>👑 ${t("vc.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
   }
   $("vipc").addEventListener("input", (e) => { if (e.target.id === "vcQty") { pick.qty = Number(e.target.value); render(); } });
@@ -69,7 +82,8 @@
     const b = e.target.closest("[data-vc]"); if (!b) return;
     const a = b.dataset.vc, i = Number(b.dataset.i);
     if (a === "close") { $("vipc").classList.add("hidden"); return; }
-    if (a === "tab") { tab = b.dataset.t; return render(); }
+    if (a === "tab") { tab = b.dataset.t; if (tab === "quiz") loadQuiz(); return render(); }
+    if (a === "qa") { qzSel[Number(b.dataset.q)] = i; return render(); }
     if (a === "city") { pick.city = i; return render(); }
     if (a === "good") { pick.good = i; return render(); }
     if (a === "guards") { pick.guards = i; return render(); }
@@ -79,6 +93,11 @@
         if (!confirm(t("vc.confirm", { p: data.price }))) return;
         b.disabled = true;
         const r = await Pi.buyVipc(); if (r.account) G.setAccount(r.account); G.toast(t("vc.joined")); G.burst(); await load();
+      } else if (a === "qgo") {
+        busy = true; render();
+        const r = await Pi.vipcQuizSend(qzSel.slice(0, qz.ids.length));
+        busy = false; qz.result = r; qz.done = true; qz.correct = r.correct; qzSel = []; if (r.correct >= 3) G.burst();
+        await loadQuiz();
       } else if (a === "go") {
         busy = true; render();
         const g = data.game, m = g.market;

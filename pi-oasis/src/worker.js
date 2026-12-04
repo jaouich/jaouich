@@ -252,6 +252,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS royal_owner ON royal_cards(uid)",
   "CREATE TABLE IF NOT EXISTS royal_gifts ( card_id INTEGER NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (card_id, day) )",
   "CREATE TABLE IF NOT EXISTS vipc_game ( uid TEXT PRIMARY KEY, gold INTEGER NOT NULL, profit INTEGER NOT NULL DEFAULT 0, day INTEGER NOT NULL DEFAULT -1, used INTEGER NOT NULL DEFAULT 0 )",
+  "CREATE TABLE IF NOT EXISTS vipc_quiz ( uid TEXT NOT NULL, day INTEGER NOT NULL, month INTEGER NOT NULL, correct INTEGER NOT NULL, PRIMARY KEY (uid, day) )",
   "CREATE TABLE IF NOT EXISTS vipc_month ( uid TEXT NOT NULL, month INTEGER NOT NULL, profit INTEGER NOT NULL, PRIMARY KEY (uid, month) )",
   "CREATE TABLE IF NOT EXISTS houses ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, emoji TEXT NOT NULL, owner TEXT NOT NULL, created_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS house_members ( uid TEXT PRIMARY KEY, house_id INTEGER NOT NULL, joined_at INTEGER NOT NULL )",
@@ -396,6 +397,8 @@ async function applyMembership(env, u, tier, now) {
 
 // VIP Club: members have vipc_until in the future
 const VC = globalThis.VipLogic;
+const QUIZ = { COINS: 400, ANS: [1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2] };
+const quizIds = (day) => { const st = (day * 5) % QUIZ.ANS.length; return [0, 1, 2, 3, 4].map((i) => (st + i) % QUIZ.ANS.length); };
 const isVipc = (u, now) => !!(u && u.vipc_until && u.vipc_until > now);
 async function addVipcDays(env, uid, days, now) {
   const u = await one(env, "SELECT vipc_until FROM users WHERE uid = ?", uid);
@@ -2868,6 +2871,29 @@ const routes = {
     if (r.profit > 0) await run(env, "INSERT INTO vipc_month (uid, month, profit) VALUES (?, ?, ?) ON CONFLICT(uid, month) DO UPDATE SET profit = profit + excluded.profit", u.uid, VC.monthId(now), r.profit);
     if (r.coins) await creditPoints(env, u.uid, "coins", r.coins, now, "vipc");
     return { ok: true, profit: r.profit, income: r.income, cost: r.cost, guardCost: r.guardCost, lossPct: r.lossPct, kept: r.kept, coins: r.coins, gold: st.gold, level: VC.levelOf(st.profit), left: VC.GAME.DAILY_VOYAGES - st.used };
+  },
+  // Palace Quiz: 5 questions a day (the same for everyone), checked here; the answers never leave the server before the player answers.
+  "GET /api/vipc/quiz": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    if (!isVipc(u, now)) bad("vc.locked");
+    const day = VC.dayId(now), mon = VC.monthId(now);
+    const row = await one(env, "SELECT correct FROM vipc_quiz WHERE uid = ? AND day = ?", u.uid, day);
+    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_quiz q JOIN users u ON u.uid = q.uid WHERE q.month = ? GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon);
+    return { ids: quizIds(day), done: !!row, correct: row ? row.correct : 0, coinsEach: QUIZ.COINS, top };
+  },
+  "POST /api/vipc/quiz": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now();
+    if (!isVipc(u, now)) bad("vc.locked");
+    const day = VC.dayId(now), ids = quizIds(day);
+    const a = Array.isArray(body.answers) ? body.answers.map((x) => Number(x)) : [];
+    if (a.length !== ids.length || a.some((x) => !(x >= 0 && x <= 3 && Number.isInteger(x)))) bad("badAction");
+    const right = ids.map((id, i) => QUIZ.ANS[id] === a[i]);
+    const correct = right.filter(Boolean).length;
+    const ins = await run(env, "INSERT OR IGNORE INTO vipc_quiz (uid, day, month, correct) VALUES (?, ?, ?, ?)", u.uid, day, VC.monthId(now), correct);
+    if (!ins.meta.changes) bad("vq.done");
+    const coins = correct * QUIZ.COINS;
+    if (coins) await creditPoints(env, u.uid, "coins", coins, now, "vipcquiz");
+    return { ok: true, correct, right, coins, answers: ids.map((id) => QUIZ.ANS[id]) };
   },
   "POST /api/admin/vipc": async (req, env, body) => {
     const u = await auth(req, env);

@@ -20,7 +20,7 @@
 
   function gate() {
     const top = (data.hall || []).slice(0, 3);
-    return `<div class="vc-hero"><div class="vc-crown">👑</div><h2>${t("vc.t")}</h2><p>${t("vc.lead")}</p>
+    return `<div class="vc-hero"><div class="vc-door" role="img" aria-label="${t("vc.gate.alt")}"><i class="vc-dl"></i><i class="vc-dr"></i></div><h2>${t("vc.t")}</h2><p>${t("vc.lead")}</p>
       <ul class="vc-perks"><li>🏛️ ${t("vc.p1")}</li><li>🐫 ${t("vc.p2")}</li><li>🏆 ${t("vc.p3")}</li><li>💎 ${t("vc.p4")}</li></ul>
       <button class="btn gold vc-buy" data-vc="buy">${t("vc.join", { p: data.price })}</button>
       <small class="vc-free">${t("vc.free")}</small></div>

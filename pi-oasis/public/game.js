@@ -1415,7 +1415,8 @@
   }
 
   // ---------- Guide: first-time tour + help center ----------
-  const TOUR = [null, "farm", "camels", "city", "stake", "rank", "vip", null];
+  const TOUR = [null, null, "farm", "camels", "city", "stake", "rank", "vip", null];
+  const TK = [1, 9, 2, 3, 4, 5, 6, 7, 8]; // text keys: step 2 is the "play free, win Pi" card (tour.s9.*)
   const HELP = ["basics", "farm", "camels", "city", "granary", "events", "shop", "ranking", "club", "referral", "missions",
     "kombat", "kfun", "kboss", "kleague", "kcollect", "ktribes", "kjry", "kp2p", "earn", "quests", "derby", "arcade", "showcase", "pmarket", "wheel", "kvote", "kairdrop", "safety", "faq"];
   const KOMBAT_HELP = HELP.filter((k) => k[0] === "k");
@@ -1429,7 +1430,8 @@
     const last = i === TOUR.length - 1;
     $("tour").classList.remove("hidden");
     $("tour").innerHTML = `<div class="tour-dots">${TOUR.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
-      <h3>${t(`tour.s${i + 1}.t`)}</h3><p>${t(`tour.s${i + 1}.d`)}</p>
+      ${TK[i] === 9 ? `<img class="tour-art" src="club-hall.webp" alt="" width="260" height="462" loading="lazy">` : ""}
+      <h3>${t(`tour.s${TK[i]}.t`)}</h3><p>${t(`tour.s${TK[i]}.d`)}</p>${TK[i] === 9 ? `<p class="tour-pi">${t("tour.pi.l")}</p>` : ""}
       <div class="tour-actions">${i > 0 ? `<button class="btn secondary small" data-tour="back">${t("tour.back")}</button>` : ""}
         <button class="btn ${last ? "gold" : ""}" data-tour="next">${last ? t("tour.finish") : t("tour.next")}</button>
         ${last ? "" : `<button class="skip" data-tour="skip">${t("tour.skip")}</button>`}</div>`;

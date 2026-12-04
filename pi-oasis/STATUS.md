@@ -257,3 +257,10 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 - Server: payment type `palm` checked in `checkPaymentInner`, `palmGuard` refuses before payment (max reached / refill wait), `grantItem` updates the state with SQL (`ver` bumped). Extra dates count for ranking and XP (owner's decision).
 - UI: "⚡ Palm boost" button under the palm, sheet in palm.js, texts en/ar/fr.
 - Tests: `tests/palmpi.mjs` (20); palm, season, garage, gift, nft, events, concurrency, i18n, perf, clientbuild all pass. Needs a real purchase test in Pi Browser (not possible here).
+
+## Sultan's Club entrance + "win Pi" first-run card (04/12)
+- VIP Club renamed "The Sultan's Club" (en/ar/fr, `vc.t`); same rules (5 Pi / 30 days, Hall of Glory, Sultan's Caravan, monthly ranking). Non-members now see a palace gate picture (`public/club-gate.webp`, 142 KB, loaded only when the Club screen opens) whose two carved doors swing open once (CSS animation, off with reduced motion).
+- First-run tour: new step 2 "Play free. Win Pi." with the podium picture (`public/club-hall.webp`, lazy) and the prize ladder (#1 20%, #2 12%, #3 8%, Top 100 win), with the honest line that prizes depend on rank and on the pool (15% of what the app receives from purchases) and are never guaranteed. Tour step 6 text fixed (it said "top 3 share the pool"; the real rule is the top 100). Implemented with a text-key map `TK` in `game.js`, so the old keys stay.
+- Images are Meta AI concept art supplied by the owner: check Meta's terms before the Mainnet listing; the garage picture has small badge-like marks and some sheets contain text, so only the two pictures above (no text) are used.
+- Proposals not built: gold frame for members, palace that grows each month, a members-only secret caravan route.
+- Checked: i18n, perf, clientbuild, vipc (21), weekwin; screenshots 390x844 en/ar. Needs a look in Pi Browser.

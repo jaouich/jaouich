@@ -167,3 +167,13 @@ async function boot() {
   showGate(); if (window.Pi) login();
 }
 boot();
+
+// Underwater decoration: bubbles and swimming fish (purely visual)
+document.addEventListener("DOMContentLoaded", function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.body;
+  for (let i = 0; i < 9; i++) { const b = document.createElement("i"); b.className = "bub"; const z = 6 + Math.random() * 14;
+    b.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 14}s;--bx:${Math.round(Math.random() * 50 - 25)}px`; box.appendChild(b); }
+  ["🐠", "🐟", "🐡"].forEach((e, i) => { const f = document.createElement("i"); f.className = "fish"; f.textContent = e;
+    f.style.cssText = `--fy:${22 + i * 24}%;animation-duration:${26 + i * 9}s;animation-delay:${-i * 11}s`; box.appendChild(f); });
+});

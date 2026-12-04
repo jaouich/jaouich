@@ -98,3 +98,24 @@ a{color:var(--accent)}
 .bcard.back ul{margin:0;padding-inline-start:18px;font-size:13px;line-height:1.5}
 .bc-small{font-size:10px;line-height:1.35;opacity:.85;margin:auto 0 0}
 @media(prefers-reduced-motion:reduce){.flipper{transition:none}}
+
+/* Oyster and pearl, underwater scene */
+.gem .oy-top{transform-origin:120px 124px;transform:translateY(-40px) rotate(-3deg);transition:transform .12s ease-out}
+.gem .oy-pearl{transform-origin:120px 118px;transition:transform .12s ease-out}
+.gem:active .oy-top,.gem.hit .oy-top{transform:translateY(-54px) rotate(-8deg)}
+.gem:active .oy-pearl,.gem.hit .oy-pearl{transform:translateY(-12px) scale(1.12)}
+.gem:active svg,.gem.hit svg{transform:none}
+.gem .oy-glow{animation:oyGlow 2.6s ease-in-out infinite}
+@keyframes oyGlow{0%,100%{opacity:.55}50%{opacity:1}}
+.gem{animation:oyBob 4s ease-in-out infinite}
+@keyframes oyBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.gem.golden .oy-pearl circle:nth-child(2){fill:#ffe9a0}
+body{background:linear-gradient(180deg,#bfeaff 0%,#7fd0f0 38%,#3a9fd3 100%) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+ conic-gradient(from 200deg at 50% -10%,transparent 0 8%,rgba(255,255,255,.28) 10%,transparent 13% 20%,rgba(255,255,255,.22) 22%,transparent 26% 34%,rgba(255,255,255,.2) 37%,transparent 40%)}
+.bub{position:fixed;bottom:-30px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff 0,rgba(255,255,255,.25) 40%,rgba(255,255,255,.08) 70%);border:1px solid rgba(255,255,255,.5);pointer-events:none;z-index:0;animation:bubUp linear infinite}
+@keyframes bubUp{to{transform:translateY(-110vh) translateX(var(--bx,20px))}}
+.fish{position:fixed;font-size:22px;pointer-events:none;z-index:0;opacity:.55;animation:fishSwim linear infinite;top:var(--fy)}
+@keyframes fishSwim{from{transform:translateX(-60px)}to{transform:translateX(110vw)}}
+main,header,nav{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.bub,.fish,.gem,.gem .oy-glow{animation:none}}

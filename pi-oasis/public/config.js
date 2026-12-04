@@ -13,7 +13,7 @@ window.OASIS_CONFIG = {
   // The real game (Mainnet). Players who open the old App Studio app are sent here.
   MAINNET_URL: "https://jerryoasis9559.pinet.com",
   // Sister games (each one has its own Pi app, prizes and wallet; same Pi account). Empty = tile hidden.
-  FORTRESS_URL: "",
+  FORTRESS_URL: "https://jerryfortressqx7670.pinet.com",
   OCEAN_URL: "https://oceankingdomzx3175.pinet.com",
   FEATURES: { crypto: true, fireside: true },
 };

@@ -1793,3 +1793,6 @@ main { overflow-x: hidden; }
 /* first-run "win Pi" card in the tour */
 .tour-art { display: block; width: min(52%, 200px); height: auto; margin: 0 auto 8px; border-radius: 14px; border: 2px solid #d4af37; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 .tour p.tour-pi { text-align: center; font-weight: 800; color: #b8860b; margin: -4px 0 10px; }
+
+.vc-art { display: block; width: 100%; height: auto; border-radius: 18px; border: 2px solid #d4af37; margin: 0 0 12px; box-shadow: 0 6px 20px rgba(0,0,0,.4); background: #0a1a22; }
+.vc-art.wide { aspect-ratio: 16 / 8; object-fit: cover; object-position: center 35%; }

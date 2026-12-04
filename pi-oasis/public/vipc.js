@@ -26,8 +26,9 @@
       <small class="vc-free">${t("vc.free")}</small></div>
       ${top.length ? `<div class="vc-teaser"><b>🏛️ ${t("vc.hall")} · ${t("vc.count", { n: data.hallCount })}</b>${top.map((x, i) => `<div class="vc-row"><span>${medal(i)} ${esc(x.username)}</span><i>🔒</i></div>`).join("")}</div>` : ""}`;
   }
+  const art = (f, cls) => `<img class="vc-art ${cls || ""}" src="${f}" alt="" loading="lazy" decoding="async">`;
   function hall() {
-    return `<p class="vc-note">${t("vc.hallD")}</p>` + (data.hall.length ? data.hall.map((x, i) => `<div class="vc-row ${i < 3 ? "top" + i : ""}"><span>${medal(i)} ${esc(x.username)}</span><b dir="ltr">${crown(x.paid)} ${fmtN(x.paid)} Pi</b></div>`).join("") : `<p class="vc-note">${t("vc.hallNone")}</p>`);
+    return art("club-hall.webp") + `<p class="vc-note">${t("vc.hallD")}</p>` + (data.hall.length ? data.hall.map((x, i) => `<div class="vc-row ${i < 3 ? "top" + i : ""}"><span>${medal(i)} ${esc(x.username)}</span><b dir="ltr">${crown(x.paid)} ${fmtN(x.paid)} Pi</b></div>`).join("") : `<p class="vc-note">${t("vc.hallNone")}</p>`);
   }
   function game() {
     const g = data.game, m = g.market, city = m.cities[pick.city], good = VL.GOODS[pick.good];
@@ -36,7 +37,7 @@
     let prev = null;
     try { prev = VL.voyage({ gold: g.gold, profit: g.profit, day: VL.dayId(G.now()), used: 0 }, { city: city.id, good: good.id, qty: pick.qty, guards: pick.guards }, G.now()); } catch (e) {}
     const best = {}; VL.GOODS.forEach((x) => { best[x.id] = Math.max(...m.cities.map((c) => c.sell[x.id])); });
-    return `<div class="vc-stats"><span>🪙 <b>${fmtN(g.gold)}</b><small>${t("vc.gold")}</small></span><span>⭐ <b>${g.level}</b><small>${t("vc.level")}</small></span><span>📦 <b>${g.cap}</b><small>${t("vc.cap")}</small></span><span>🐫 <b>${g.left}</b><small>${t("vc.left")}</small></span></div>
+    return art("club-banner.webp") + `<div class="vc-stats"><span>🪙 <b>${fmtN(g.gold)}</b><small>${t("vc.gold")}</small></span><span>⭐ <b>${g.level}</b><small>${t("vc.level")}</small></span><span>📦 <b>${g.cap}</b><small>${t("vc.cap")}</small></span><span>🐫 <b>${g.left}</b><small>${t("vc.left")}</small></span></div>
       <h4>${t("vc.market")}</h4>
       <div class="vc-mkt"><div class="vc-mr vc-mh"><span></span>${VL.GOODS.map((x) => `<span>${x.e}</span>`).join("")}</div>
         <div class="vc-mr"><span>${t("vc.buy")}</span>${VL.GOODS.map((x) => `<b>${m.buy[x.id]}</b>`).join("")}</div>
@@ -59,7 +60,7 @@
     if (!G.account) body = `<p class="jm-note">${t("t.loginFirst")}</p>`;
     else if (!data) body = `<p class="jm-note">…</p>`;
     else if (!data.member) body = gate();
-    else body = `<div class="vc-status">👑 ${t("vc.member", { d: dt(data.until) })} <button class="btn small secondary" data-vc="buy">${t("vc.extend", { p: data.price })}</button></div>
+    else body = art("club-prize.webp", "wide") + `<div class="vc-status">👑 ${t("vc.member", { d: dt(data.until) })} <button class="btn small secondary" data-vc="buy">${t("vc.extend", { p: data.price })}</button></div>
       <div class="vc-tabs"><button data-vc="tab" data-t="hall" class="${tab === "hall" ? "on" : ""}">🏛️ ${t("vc.hall")}</button><button data-vc="tab" data-t="game" class="${tab === "game" ? "on" : ""}">🐫 ${t("vc.caravan")}</button></div>` + (tab === "hall" ? hall() : game());
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-vc="close">‹ ${t("jm.back")}</button><b>👑 ${t("vc.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
   }

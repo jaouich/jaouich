@@ -10,6 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "ocean-kingdom-db"
+database_id = "8cb4c67e-7851-4055-be9c-d806d4b53a3c"
 
 [triggers]
 crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury

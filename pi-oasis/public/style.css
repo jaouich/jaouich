@@ -1859,3 +1859,14 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .pc-wl input { width: 100%; min-height: 44px; margin-top: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: inherit; padding: 6px 10px; }
 .pc-note { font-size: .8rem; opacity: .8; line-height: 1.55; margin: 10px 0; }
 @media (prefers-reduced-motion: reduce) { .pc-card { transition: none; } }
+
+/* Membership page: card pictures (names drawn by code) */
+.tc-art { position: relative; container-type: inline-size; aspect-ratio: 1.6; overflow: hidden; background: #0d1b22; }
+.tc-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tc-art .tc-name { position: absolute; inset-inline: 7%; bottom: 8%; font: 800 7.5cqw var(--display); letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.tier .tc-art { border-radius: 20px 20px 0 0; }
+.tier.current .tc-art::after { content: "★"; position: absolute; top: 8px; inset-inline-end: 10px; color: #ffd34d; font-size: 1.2rem; text-shadow: 0 1px 3px #000; }
+.tier.t0 { box-shadow: 0 6px 16px rgba(58,38,20,.1); }
+.tc-art.tc-r { border-radius: 12px; margin: -2px -2px 4px; }
+.tc-art.tc-r .tc-name { font-size: 8cqw; }
+#tiers { display: grid; gap: 14px; }

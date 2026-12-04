@@ -1533,6 +1533,7 @@
       "pay.wdok": "Withdrawal requested ✅",
       "pay.warn": "Never share your secret phrase or passphrase with anyone. This app only needs your public address, which starts with G.",
       "pay.note": "An app cannot see your Pi wallet balance in Pi Browser: these numbers are only what you paid and won in this app. This is an in-game card, not a bank card. Prizes depend on rank and the weekly pool and are never guaranteed.",
+      "club.yours": "Your card",
       "t.copied": "Link copied ✅",
       "code.f.kind": "Gift",
       "code.f.uses": "Uses per code",

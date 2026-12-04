@@ -297,6 +297,8 @@
   }
 
   // ---------- Club: memberships, daily reward, referrals ----------
+  // Card picture for the membership and royal cards (the name is drawn by code, never baked in the art)
+  const cardArt = (face, name, cls) => `<div class="tc-art ${cls || ""}"><img src="cards/${face}.webp" alt="" loading="lazy" decoding="async"><span class="tc-name">${esc(name)}</span></div>`;
   function perkList(i) {
     const p = TIERS[i];
     const items = [
@@ -321,10 +323,12 @@
     $("clubStatus").innerHTML = `<span class="ic">${TIER_ICON[tier]}</span><div><small>${t("club.current")}</small><b>${esc(tierName(tier))}</b>
       <small>${tier === 4 ? t("partner.active") : tier > 0 ? t("club.until", { date }) : t("club.freeHint")}</small></div>`;
 
-    $("tiers").innerHTML = [1, 2, 3, 4].map((i) => {
+    const sandBox = `<div class="tier t0 ${tier === 0 ? "current" : ""}">${cardArt("sand", tierName(0))}<div class="foot"><button class="btn secondary" disabled>${tier === 0 ? t("club.yours") : t("club.included")}</button></div></div>`;
+    $("tiers").innerHTML = sandBox + [1, 2, 3, 4].map((i) => {
       const p = TIERS[i];
       if (p.id === "partner") {
         return `<div class="tier t4 ${tier === 4 ? "current" : ""}">
+          ${cardArt("partner", tierName(4))}
           <div class="head"><span class="ic">💎</span><div><span class="sub">Jerry Development</span><h3>${esc(tierName(4))}</h3></div>
             <div class="price">${L.PARTNER_PI}<small>Pi · ${t("partner.tag")}</small></div></div>
           <p class="hint" style="padding-top:10px">${t("partner.desc")}</p>
@@ -341,6 +345,7 @@
       else if (tier === i) foot = buyBtn("gold", t("club.extend", { p: p.price }));
       else foot = buyBtn(i === 3 ? "gold" : "", t(tier ? "club.upgrade" : "club.buy", { p: p.price }));
       return `<div class="tier t${i} ${tier === i ? "current" : ""}">
+        ${cardArt(p.id, tierName(i))}
         <div class="head"><span class="ic">${TIER_ICON[i]}</span><h3>${esc(tierName(i))}${i === 3 ? `<span class="tag">${t("club.best")}</span>` : ""}</h3>
           <div class="price">${p.price} Pi<small>${t("vip.month")}</small></div></div>
         ${perkList(i)}
@@ -395,6 +400,7 @@
     const d = rcData;
     if (!d) { $("rcShop").innerHTML = `<p class="hint">…</p>`; return; }
     const card = (tt) => { const x = d.tiers.find((y) => y.id === tt.id) || {}; return `<div class="rc-card${tt.premium ? " rc-prem" : ""}" style="--c:${tt.color}">
+      ${cardArt(tt.premium ? "black" : "royal", t("rc.n." + tt.id), "tc-r")}
       <div class="rc-top"><i>${tt.e}</i><b>${t("rc.n." + tt.id)}</b></div>
       <div class="rc-meta"><em dir="ltr">${x.sold || 0}/${RC.MAX}</em><span class="rc-next">${x.next ? t("rc.next", { n: x.next }) : t("rc.soldout")}</span></div>
       <ul>${rcPerks(tt.id, x.sig)}</ul>

@@ -1530,6 +1530,7 @@
       "pay.wdok": "Retrait demandé ✅",
       "pay.warn": "Ne partagez jamais votre phrase secrète ni votre mot de passe. L'appli n'a besoin que de votre adresse publique, qui commence par G.",
       "pay.note": "Une appli ne peut pas voir le solde de votre portefeuille Pi dans Pi Browser : ces chiffres sont seulement ce que vous avez payé et gagné dans cette appli. C'est une carte de jeu, pas une carte bancaire. Les gains dépendent du rang et de la cagnotte hebdomadaire, jamais garantis.",
+      "club.yours": "Ta carte actuelle",
       "t.copied": "Lien copié ✅",
       "code.f.kind": "Cadeau",
       "code.f.uses": "Utilisations par code",

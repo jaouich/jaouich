@@ -1,0 +1,21 @@
+name = "alaska-frontier"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alaska-frontier-db"
+
+[triggers]
+crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
+
+[vars]
+ADMIN_USERNAMES = "jaouich"
+# Filled in after the Pi app exists (Pi Developers shows it): the domain validation key. Never commit the API key:
+#   wrangler secret put PI_API_KEY      (and optionally ADMIN_TOKEN)
+VALIDATION_KEY = ""

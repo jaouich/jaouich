@@ -186,8 +186,10 @@ function renderShop() {
   $("help").innerHTML = hb("builder:2", t("builder2", { p: L.SHOP.builder2 }), st.builders >= 2) + hb("builder:3", t("builder3", { p: L.SHOP.builder3 }), st.builders >= 3 || st.builders < 2) + hb("finish", t("finish", { p: L.SHOP.finish }), !st.q.length) + hb("pack:starter", t("starter", { p: L.SHOP.starter }), st.starter);
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-buy]"); if (b) pay(b.dataset.buy); });
+let cfgOpen; fetch("/api/config").then((r) => r.json()).then((c) => { cfgOpen = c.payOpen; }).catch(() => {});
 function pay(item) {
   if (demo || !window.Pi) { toast(t("demoNote")); return; }
+  if (cfgOpen === false) { toast(errText({ error: "payClosed" })); return; }
   const price = L.priceOf(item); toast(t("paying"));
   window.Pi.createPayment({ amount: price, memo: `${t("name")} · ${item}`, metadata: { item } }, {
     onReadyForServerApproval: (id) => api("/api/payments/approve", { paymentId: id }).catch((e) => { toast(errText(e)); throw e; }),

@@ -145,7 +145,7 @@ async function linkWallet(env, u) {
 
 // ---------- routes ----------
 const routes = {
-  "GET /api/config": async () => ({ tiers: L.TIERS, shop: L.SHOP, aid: L.AID, build: L.BUILD, shares: L.SHARES, treasuryPct: L.TREASURY_PCT, reservePct: L.RESERVE_PCT, topN: L.TOP_N, minWithdraw: L.MIN_WITHDRAW, subDays: L.SUB_DAYS, base: L.BASE, chapters: L.CHAPTERS }),
+  "GET /api/config": async (req, env) => ({ payOpen: env.PAYMENTS_LIVE !== "0", tiers: L.TIERS, shop: L.SHOP, aid: L.AID, build: L.BUILD, shares: L.SHARES, treasuryPct: L.TREASURY_PCT, reservePct: L.RESERVE_PCT, topN: L.TOP_N, minWithdraw: L.MIN_WITHDRAW, subDays: L.SUB_DAYS, base: L.BASE, chapters: L.CHAPTERS }),
 
   "POST /api/auth": async (req, env, body) => {
     if (!body.accessToken || typeof body.accessToken !== "string") bad("session", 401);

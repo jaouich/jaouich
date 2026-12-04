@@ -1810,3 +1810,20 @@ main { overflow-x: hidden; }
 .vq-a button.on { background: linear-gradient(135deg, #ffd86b, #d4af37); color: #2a1c00; border-color: transparent; }
 .vq-rv { padding: 8px 10px; border-radius: 12px; margin: 6px 0; background: rgba(255,255,255,.07); font-size: .9rem; line-height: 1.5; }
 .vq-rv.ok { border-inline-start: 4px solid #22c55e; } .vq-rv.no { border-inline-start: 4px solid #ef4444; }
+
+.vc-tabs { flex-wrap: wrap; } .vc-tabs button { min-width: 30%; font-size: .85rem; }
+.vq-in { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 1.1rem; padding: 6px 12px; }
+
+/* VIP theme: royal indigo and gold on the same layout (members only; switch with the 👑 / 🎨 button) */
+html[data-theme="vip"] { --sand-50: #f8f5ff; --sand-100: #eee8fb; --sand-200: #ddd2f5; --sand-300: #c6b6ea; --ink: #241a4a; --muted: #6d5f9a; --line: #d6c9f2;
+  --emerald: #3b2a8c; --emerald-d: #281c6b; --emerald-l: #7a63e0; --gold: #f2b705; --gold-l: #ffe58a; --gold-d: #b8860b; --tabbg: #1d1540; }
+html[data-theme="vip"] body { background: radial-gradient(circle at 15% 0%, #f6f1ff 0, transparent 45%), radial-gradient(circle at 90% 30%, #e7defa 0, transparent 40%), var(--sand-100); }
+html[data-theme="vip"] .hero, html[data-theme="vip"] .hero.day, html[data-theme="vip"] .hero.dusk, html[data-theme="vip"] .hero.night { background: linear-gradient(#150f3a 0%, #2c1d6e 55%, #5b3fb0 100%); --dune1: #3a2a82; --dune2: #54409b; --palm: #120c33; border-bottom: 3px solid #f2b705; }
+html[data-theme="vip"] .hero .sun { background: radial-gradient(circle at 35% 35%, #fff7d1, #ffd34d 60%, #f2b705); box-shadow: 0 0 40px 10px rgba(255, 211, 77, .55); }
+html[data-theme="vip"] .hero .stars { opacity: 1; }
+html[data-theme="vip"] .tabs { background: #1d1540; box-shadow: 0 -2px 12px rgba(0,0,0,.35), 0 -2px 0 #f2b705; }
+html[data-theme="vip"] .tabs button { color: #cbbff0; }
+html[data-theme="vip"] .tabs button.active { background: linear-gradient(#ffd86b, #d4af37); color: #2a1c00; box-shadow: 0 3px 0 #8a6a12; }
+html[data-theme="vip"] .btn.gold { background: linear-gradient(#ffe58a, #f2b705); color: #2a1c00; }
+html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"] .daycode, html[data-theme="vip"] .event-bar { border-color: #d4af37; }
+.theme-btn { font-size: 1rem; }

@@ -327,6 +327,8 @@
     vipc: () => api("/api/vipc"),
     adminVipc: (username, days) => api("/api/admin/vipc", { username, days }),
     vipcVoyage: (b) => api("/api/vipc/voyage", b),
+    vipcPuzzle: (k) => api("/api/vipc/puzzle?k=" + k),
+    vipcPuzzleSend: (k, answers) => api("/api/vipc/puzzle", { k, answers }),
     vipcQuiz: () => api("/api/vipc/quiz"),
     vipcQuizSend: (answers) => api("/api/vipc/quiz", { answers }),
     castleFinish: (map, log, endless) => api("/api/castle/finish", { map, log, endless: !!endless }),

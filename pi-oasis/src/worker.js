@@ -252,7 +252,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS royal_owner ON royal_cards(uid)",
   "CREATE TABLE IF NOT EXISTS royal_gifts ( card_id INTEGER NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (card_id, day) )",
   "CREATE TABLE IF NOT EXISTS vipc_game ( uid TEXT PRIMARY KEY, gold INTEGER NOT NULL, profit INTEGER NOT NULL DEFAULT 0, day INTEGER NOT NULL DEFAULT -1, used INTEGER NOT NULL DEFAULT 0 )",
-  "CREATE TABLE IF NOT EXISTS vipc_quiz ( uid TEXT NOT NULL, day INTEGER NOT NULL, month INTEGER NOT NULL, correct INTEGER NOT NULL, PRIMARY KEY (uid, day) )",
+  "CREATE TABLE IF NOT EXISTS vipc_quiz ( uid TEXT NOT NULL, day INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'quiz', month INTEGER NOT NULL, correct INTEGER NOT NULL, PRIMARY KEY (uid, day, kind) )",
   "CREATE TABLE IF NOT EXISTS vipc_month ( uid TEXT NOT NULL, month INTEGER NOT NULL, profit INTEGER NOT NULL, PRIMARY KEY (uid, month) )",
   "CREATE TABLE IF NOT EXISTS houses ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, emoji TEXT NOT NULL, owner TEXT NOT NULL, created_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS house_members ( uid TEXT PRIMARY KEY, house_id INTEGER NOT NULL, joined_at INTEGER NOT NULL )",
@@ -397,7 +397,27 @@ async function applyMembership(env, u, tier, now) {
 
 // VIP Club: members have vipc_until in the future
 const VC = globalThis.VipLogic;
-const QUIZ = { COINS: 400, ANS: [1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2] };
+const QUIZ = { COINS: 400, ANS: [1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 2] };
+// Daily number puzzles (no words, so they read the same in every language): arithmetic and "what comes next".
+const PZ = { math: { COINS: 300 }, seq: { COINS: 400 } };
+const pzRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+function puzzleSet(kind, day) {
+  const r = pzRng(day * 2654435761 + (kind === "math" ? 11 : 23)), n = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1)), out = [];
+  if (kind === "math") {
+    let a = n(21, 79), b = n(18, 69); out.push({ q: a + " + " + b, a: a + b });
+    a = n(60, 99); b = n(17, a - 11); out.push({ q: a + " \u2212 " + b, a: a - b });
+    a = n(6, 19); b = n(3, 9); out.push({ q: a + " \u00d7 " + b, a: a * b });
+    b = n(6, 14); const c = n(6, 14); out.push({ q: b * c + " \u00f7 " + b, a: c });
+    a = n(12, 24); b = n(11, 19); const d = n(10, 60); out.push({ q: a + " \u00d7 " + b + " + " + d, a: a * b + d });
+  } else {
+    let a = n(2, 30), d = n(3, 12), t = [0, 1, 2, 3, 4].map((i) => a + i * d); out.push({ q: t.join(", ") + ", ?", a: a + 5 * d });
+    a = n(1, 5); d = n(2, 3); t = [0, 1, 2, 3, 4].map((i) => a * d ** i); out.push({ q: t.join(", ") + ", ?", a: a * d ** 5 });
+    a = n(1, 9); t = [0, 1, 2, 3, 4].map((i) => (a + i) ** 2); out.push({ q: t.join(", ") + ", ?", a: (a + 5) ** 2 });
+    a = n(1, 6); d = n(2, 7); let b2 = a + d; t = [a, b2]; for (let i = 0; i < 3; i++) t.push(t[t.length - 1] + t[t.length - 2]); out.push({ q: t.join(", ") + ", ?", a: t[3] + t[4] });
+    a = n(5, 40); const x = n(2, 9), y = n(10, 19); t = [a]; for (let i = 0; i < 5; i++) t.push(t[i] + (i % 2 ? y : x)); out.push({ q: t.slice(0, 5).join(", ") + ", ?", a: t[5] });
+  }
+  return out;
+}
 const quizIds = (day) => { const st = (day * 5) % QUIZ.ANS.length; return [0, 1, 2, 3, 4].map((i) => (st + i) % QUIZ.ANS.length); };
 const isVipc = (u, now) => !!(u && u.vipc_until && u.vipc_until > now);
 async function addVipcDays(env, uid, days, now) {
@@ -2877,8 +2897,8 @@ const routes = {
     const u = await auth(req, env), now = Date.now();
     if (!isVipc(u, now)) bad("vc.locked");
     const day = VC.dayId(now), mon = VC.monthId(now);
-    const row = await one(env, "SELECT correct FROM vipc_quiz WHERE uid = ? AND day = ?", u.uid, day);
-    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_quiz q JOIN users u ON u.uid = q.uid WHERE q.month = ? GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon);
+    const row = await one(env, "SELECT correct FROM vipc_quiz WHERE uid = ? AND day = ? AND kind = 'quiz'", u.uid, day);
+    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_quiz q JOIN users u ON u.uid = q.uid WHERE q.month = ? AND q.kind = 'quiz' GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon);
     return { ids: quizIds(day), done: !!row, correct: row ? row.correct : 0, coinsEach: QUIZ.COINS, top };
   },
   "POST /api/vipc/quiz": async (req, env, body) => {
@@ -2889,11 +2909,34 @@ const routes = {
     if (a.length !== ids.length || a.some((x) => !(x >= 0 && x <= 3 && Number.isInteger(x)))) bad("badAction");
     const right = ids.map((id, i) => QUIZ.ANS[id] === a[i]);
     const correct = right.filter(Boolean).length;
-    const ins = await run(env, "INSERT OR IGNORE INTO vipc_quiz (uid, day, month, correct) VALUES (?, ?, ?, ?)", u.uid, day, VC.monthId(now), correct);
+    const ins = await run(env, "INSERT OR IGNORE INTO vipc_quiz (uid, day, kind, month, correct) VALUES (?, ?, 'quiz', ?, ?)", u.uid, day, VC.monthId(now), correct);
     if (!ins.meta.changes) bad("vq.done");
     const coins = correct * QUIZ.COINS;
     if (coins) await creditPoints(env, u.uid, "coins", coins, now, "vipcquiz");
     return { ok: true, correct, right, coins, answers: ids.map((id) => QUIZ.ANS[id]) };
+  },
+  "GET /api/vipc/puzzle": async (req, env) => {
+    const u = await auth(req, env), now = Date.now(), url = new URL(req.url), kind = url.searchParams.get("k");
+    if (!PZ[kind]) bad("badAction");
+    if (!isVipc(u, now)) bad("vc.locked");
+    const day = VC.dayId(now), mon = VC.monthId(now), set = puzzleSet(kind, day);
+    const row = await one(env, "SELECT correct FROM vipc_quiz WHERE uid = ? AND day = ? AND kind = ?", u.uid, day, kind);
+    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_quiz q JOIN users u ON u.uid = q.uid WHERE q.month = ? AND q.kind = ? GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon, kind);
+    return { kind, qs: set.map((x) => x.q), done: !!row, correct: row ? row.correct : 0, coinsEach: PZ[kind].COINS, top };
+  },
+  "POST /api/vipc/puzzle": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now(), kind = body.k;
+    if (!PZ[kind]) bad("badAction");
+    if (!isVipc(u, now)) bad("vc.locked");
+    const day = VC.dayId(now), set = puzzleSet(kind, day);
+    const a = Array.isArray(body.answers) ? body.answers.map((x) => Number(x)) : [];
+    if (a.length !== set.length || a.some((x) => !Number.isFinite(x) || Math.abs(x) > 1e9)) bad("badAction");
+    const right = set.map((x, i) => x.a === a[i]), correct = right.filter(Boolean).length;
+    const ins = await run(env, "INSERT OR IGNORE INTO vipc_quiz (uid, day, kind, month, correct) VALUES (?, ?, ?, ?, ?)", u.uid, day, kind, VC.monthId(now), correct);
+    if (!ins.meta.changes) bad("vq.done");
+    const coins = correct * PZ[kind].COINS;
+    if (coins) await creditPoints(env, u.uid, "coins", coins, now, "vipc" + kind);
+    return { ok: true, correct, right, coins, answers: set.map((x) => x.a) };
   },
   "POST /api/admin/vipc": async (req, env, body) => {
     const u = await auth(req, env);

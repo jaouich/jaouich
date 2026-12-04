@@ -7,7 +7,7 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtN = (n) => Number(n).toLocaleString("en-US");
   const dt = (ms) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  let data = null, tab = "hall", busy = false, pick = { city: 0, good: 0, qty: 10, guards: 0 }, last = null, qz = null, qzSel = [];
+  let data = null, tab = "hall", busy = false, pick = { city: 0, good: 0, qty: 10, guards: 0 }, last = null, qz = null, qzSel = [], pz = {}, pzIn = { math: [], seq: [] };
 
   async function load() {
     if (!G.account) { data = null; return render(); }
@@ -65,6 +65,21 @@
     return `<p class="vc-note">${t("vq.rule", { k: fmtN(qz.coinsEach) })}</p>` + qz.ids.map((id, i) => `<div class="vq-q"><b>${i + 1}. ${t("vq." + id + ".q")}</b><div class="vq-a">${[0, 1, 2, 3].map((a) => `<button type="button" data-vc="qa" data-q="${i}" data-i="${a}" class="${qzSel[i] === a ? "on" : ""}">${t("vq." + id + "." + a)}</button>`).join("")}</div></div>`).join("")
       + `<button class="btn gold vc-go" data-vc="qgo" ${qz.ids.every((_, i) => qzSel[i] !== undefined) && !busy ? "" : "disabled"}>🧠 ${t("vq.go")}</button><p class="vc-note">${t("vq.note")}</p>` + top;
   }
+  function puzzle(k) {
+    const d = pz[k];
+    if (!d) return `<p class="jm-note">…</p>`;
+    const top = d.top && d.top.length ? `<h4>🏆 ${t("vq.rank")}</h4>` + d.top.map((x, i) => `<div class="vc-row"><span>${medal(i)} ${esc(x.username)}</span><b dir="ltr">${fmtN(x.n)} ✔</b></div>`).join("") : "";
+    if (d.done) {
+      const res = d.result;
+      return art("club-prize.webp", "wide") + `<div class="vc-res">${res ? t("vq.res", { c: res.correct, n: d.qs.length, k: fmtN(res.coins) }) : t("vq.done", { c: d.correct, n: d.qs.length })}</div>
+        ${res ? d.qs.map((q, i) => `<div class="vq-rv ${res.right[i] ? "ok" : "no"}" dir="ltr">${res.right[i] ? "✅" : "❌"} ${esc(q)} <b>${t("pz.ans", { a: res.answers[i] })}</b></div>`).join("") : ""}
+        <p class="vc-note">${t("vq.back")}</p>${top}`;
+    }
+    const inp = pzIn[k];
+    return `<p class="vc-note">${t("pz." + k + ".rule", { k: fmtN(d.coinsEach) })}</p>` + d.qs.map((q, i) => `<div class="vq-q"><b dir="ltr">${i + 1}. ${esc(q)}</b><input class="vq-in" data-pz="${k}" data-i="${i}" type="number" inputmode="numeric" dir="ltr" placeholder="${t("pz.ph")}" value="${inp[i] === undefined ? "" : esc(inp[i])}"></div>`).join("")
+      + `<button class="btn gold vc-go" data-vc="pgo" data-k="${k}" ${d.qs.every((_, i) => inp[i] !== undefined && inp[i] !== "") && !busy ? "" : "disabled"}>🧠 ${t("vq.go")}</button>` + top;
+  }
+  async function loadPuzzle(k) { try { const r = await Pi.vipcPuzzle(k); pz[k] = { ...r, result: pz[k] && pz[k].result }; } catch (e) { G.toast(e.message); } render(); }
   async function loadQuiz() { try { const r = await Pi.vipcQuiz(); qz = { ...r, result: qz && qz.result }; } catch (e) { G.toast(e.message); } render(); }
   function render() {
     const el = $("vipc");
@@ -74,15 +89,21 @@
     else if (!data) body = `<p class="jm-note">…</p>`;
     else if (!data.member) body = gate();
     else body = art("club-prize.webp", "wide") + `<div class="vc-status">👑 ${t("vc.member", { d: dt(data.until) })} <button class="btn small secondary" data-vc="buy">${t("vc.extend", { p: data.price })}</button></div>
-      <div class="vc-tabs"><button data-vc="tab" data-t="hall" class="${tab === "hall" ? "on" : ""}">🏛️ ${t("vc.hall")}</button><button data-vc="tab" data-t="game" class="${tab === "game" ? "on" : ""}">🐫 ${t("vc.caravan")}</button><button data-vc="tab" data-t="quiz" class="${tab === "quiz" ? "on" : ""}">🧠 ${t("vq.t")}</button></div>` + (tab === "hall" ? hall() : tab === "quiz" ? quiz() : game());
+      <div class="vc-tabs"><button data-vc="tab" data-t="hall" class="${tab === "hall" ? "on" : ""}">🏛️ ${t("vc.hall")}</button><button data-vc="tab" data-t="game" class="${tab === "game" ? "on" : ""}">🐫 ${t("vc.caravan")}</button><button data-vc="tab" data-t="quiz" class="${tab === "quiz" ? "on" : ""}">🧠 ${t("vq.t")}</button><button data-vc="tab" data-t="math" class="${tab === "math" ? "on" : ""}">➕ ${t("pz.math.t")}</button><button data-vc="tab" data-t="seq" class="${tab === "seq" ? "on" : ""}">🔢 ${t("pz.seq.t")}</button></div>` + (tab === "hall" ? hall() : tab === "quiz" ? quiz() : tab === "math" || tab === "seq" ? puzzle(tab) : game());
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-vc="close">‹ ${t("jm.back")}</button><b>👑 ${t("vc.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
   }
-  $("vipc").addEventListener("input", (e) => { if (e.target.id === "vcQty") { pick.qty = Number(e.target.value); render(); } });
+  $("vipc").addEventListener("input", (e) => {
+    if (e.target.dataset && e.target.dataset.pz) {
+      const k = e.target.dataset.pz; pzIn[k][Number(e.target.dataset.i)] = e.target.value;
+      const go = $("vipc").querySelector('[data-vc="pgo"]'), d = pz[k];
+      if (go && d) go.disabled = busy || !d.qs.every((_, i) => pzIn[k][i] !== undefined && pzIn[k][i] !== "");
+      return;
+    } if (e.target.id === "vcQty") { pick.qty = Number(e.target.value); render(); } });
   $("vipc").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-vc]"); if (!b) return;
     const a = b.dataset.vc, i = Number(b.dataset.i);
     if (a === "close") { $("vipc").classList.add("hidden"); return; }
-    if (a === "tab") { tab = b.dataset.t; if (tab === "quiz") loadQuiz(); return render(); }
+    if (a === "tab") { tab = b.dataset.t; if (tab === "quiz") loadQuiz(); if (tab === "math" || tab === "seq") loadPuzzle(tab); return render(); }
     if (a === "qa") { qzSel[Number(b.dataset.q)] = i; return render(); }
     if (a === "city") { pick.city = i; return render(); }
     if (a === "good") { pick.good = i; return render(); }
@@ -93,6 +114,11 @@
         if (!confirm(t("vc.confirm", { p: data.price }))) return;
         b.disabled = true;
         const r = await Pi.buyVipc(); if (r.account) G.setAccount(r.account); G.toast(t("vc.joined")); G.burst(); await load();
+      } else if (a === "pgo") {
+        const k = b.dataset.k; busy = true; render();
+        const r = await Pi.vipcPuzzleSend(k, pzIn[k].map((x) => Number(x)));
+        busy = false; pz[k].result = r; pz[k].done = true; pzIn[k] = []; if (r.correct >= 3) G.burst();
+        await loadPuzzle(k);
       } else if (a === "qgo") {
         busy = true; render();
         const r = await Pi.vipcQuizSend(qzSel.slice(0, qz.ids.length));

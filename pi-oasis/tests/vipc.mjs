@@ -13,7 +13,7 @@ const buy = async (h, uid, id, amount) => { await fetch(B + "/__test/pay", { met
 
 let r = await get("/api/vipc", HB);
 ok(r.member === false && r.price === 5 && !r.game, "not a member: no game, price 5 Pi");
-ok((await post("/api/vipc/voyage", { city: "cairo", good: "spice", qty: 5, guards: 0 }, HB)).error === "vc.locked", "locked without membership");
+ok((await post("/api/vipc/voyage", { city: "istanbul", good: "spice", qty: 5, guards: 0 }, HB)).error === "vc.locked", "locked without membership");
 ok((await buy(HB, "uB", "v0", 4)).error === "badPayment", "wrong price refused");
 ok((await buy(HB, "uB", "v1", 5)).ok, "bob pays 5 Pi");
 r = await get("/api/vipc", HB);
@@ -61,7 +61,7 @@ const nm = await Promise.all([HA, HC, HD].map(async (h) => (await get("/api/vipc
 let qz = await get("/api/vipc/quiz", HB);
 ok(qz.ids.length === 5 && qz.done === false && qz.coinsEach === 400 && !("answers" in qz), "quiz: 5 question ids today, no answers sent", qz);
 ok((await post("/api/vipc/quiz", { answers: [0, 0] }, HB)).error === "badAction", "quiz: wrong number of answers refused");
-const ANS = [1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2];
+const ANS = [1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 2];
 const good = qz.ids.map((id) => ANS[id]);
 const bad4 = good.map((a, i) => (i < 2 ? (a + 1) % 4 : a));
 const q1 = await post("/api/vipc/quiz", { answers: bad4 }, HB);
@@ -69,5 +69,19 @@ ok(q1.ok && q1.correct === 3 && q1.coins === 1200 && q1.right.filter(Boolean).le
 ok((await post("/api/vipc/quiz", { answers: good }, HB)).error === "vq.done", "quiz: only one try a day");
 qz = await get("/api/vipc/quiz", HB);
 ok(qz.done && qz.correct === 3 && qz.top[0].username === "bob" && qz.top[0].n === 3, "quiz: done, bob leads the month with 3", qz);
+// Number puzzles (no words)
+ok((await get("/api/vipc/puzzle?k=math", lk)).error === "vc.locked", "puzzle: locked without membership");
+ok((await get("/api/vipc/puzzle?k=nope", HB)).error === "badAction", "puzzle: unknown game refused");
+let pm = await get("/api/vipc/puzzle?k=math", HB);
+ok(pm.qs.length === 5 && pm.coinsEach === 300 && pm.done === false && pm.qs.every((q) => /^[\d +\u2212\u00d7\u00f7]+$/.test(q)), "math: 5 sums today, no answers sent", pm);
+const solve = (q) => Math.round(eval(q.replace(/\u2212/g, "-").replace(/\u00d7/g, "*").replace(/\u00f7/g, "/")));
+const mr = await post("/api/vipc/puzzle", { k: "math", answers: pm.qs.map(solve) }, HB);
+ok(mr.ok && mr.correct === 5 && mr.coins === 1500, "math: 5 of 5 right pays 1,500 coins", mr);
+ok((await post("/api/vipc/puzzle", { k: "math", answers: pm.qs.map(solve) }, HB)).error === "vq.done", "math: one try a day");
+const ps = await get("/api/vipc/puzzle?k=seq", HB);
+ok(ps.qs.length === 5 && ps.coinsEach === 400 && ps.qs.every((q) => q.endsWith(", ?")), "patterns: 5 sequences today", ps);
+const sr = await post("/api/vipc/puzzle", { k: "seq", answers: [0, 0, 0, 0, 0] }, HB);
+ok(sr.ok && sr.correct === 0 && sr.coins === 0 && sr.answers.length === 5, "patterns: wrong answers pay nothing and reveal the answers", sr);
+ok(sr.answers[0] === (() => { const t = ps.qs[0].replace(", ?", "").split(", ").map(Number); return t[4] + (t[1] - t[0]); })(), "patterns: the first sequence is arithmetic and the answer is the next term");
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

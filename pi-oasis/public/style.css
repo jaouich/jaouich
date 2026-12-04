@@ -1880,3 +1880,8 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .k-pi-row span { background: rgba(255,255,255,.12); border-radius: 99px; padding: 2px 8px; }
 .k-pi-me { font-weight: 700; }
 .k-pi-last { color: #9ef0c0; font-weight: 700; }
+
+/* Kombat Pi upgrades */
+.k-up { display: grid; gap: 10px; }
+.k-up-c { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,211,77,.3); }
+.k-up-c small { opacity: .85; }

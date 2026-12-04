@@ -199,7 +199,7 @@
   }
   let payOpen = true; // false on Mainnet until the app wallet is approved (set from the account)
   // What can be paid from the Pi waiting in the player's box (the server decides again)
-  const BOX_OK = ["car", "bbox", "house", "vip_month", "dates", "spins", "jrypts", "kcoins", "derby", "royal", "lvl", "mult", "vipclub"];
+  const BOX_OK = ["car", "bbox", "house", "vip_month", "dates", "spins", "jrypts", "kcoins", "kup", "derby", "royal", "lvl", "mult", "vipclub"];
   function choosePay(have, price) {
     return new Promise((resolve) => {
       const t = (k, v) => I18N.t(k, v), d = document.createElement("div");
@@ -440,6 +440,12 @@
     electionVote: (uid) => api("/api/election/vote", { uid }),
     redeemVip: () => api("/api/referral/redeem-vip", {}),
     partners: (action, username) => api("/api/admin/partners", { action, username }),
+    kup: (kind, arg) => {
+      const U = window.KombatLogic.KUP;
+      const m = kind === "tank" ? { pack: arg } : kind === "pass" ? {} : { lv: arg };
+      const price = kind === "tank" ? U.TANK.find((x) => x.id === arg).price : kind === "auto" ? U.AUTO.find((x) => x.lv === arg).price : kind === "forge" ? U.FORGE[arg - 1] : U.PASS.price;
+      return pay({ amount: price, memo: `Jerry Kombat – ${kind}`, metadata: { type: "kup", kind, ...m } });
+    },
     kombatPi: () => api("/api/kombat/pi"),
     kombatTop: (week) => api("/api/kombat/top" + (week ? "?week=1" : "")),
     kombatWeekClaim: () => api("/api/kombat/week/claim", {}),

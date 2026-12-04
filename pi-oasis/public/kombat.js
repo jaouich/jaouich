@@ -384,8 +384,8 @@
   // ---------- Boosts ----------
   function renderBoosts() {
     const kk = k(), nowT = G.now();
-    const left = K.REFILLS - kk.refill.used, wait = K.REFILL_GAP - (nowT - kk.refill.at);
-    $("kRefill").innerHTML = `<span class="k-be">⚡</span><span><b>${t("k.refill.t")}</b><small>${t("k.refill.d", { n: left, max: K.REFILLS })}</small></span>
+    const left = KL.refillsMax(kk) - kk.refill.used, wait = K.REFILL_GAP - (nowT - kk.refill.at);
+    $("kRefill").innerHTML = `<span class="k-be">⚡</span><span><b>${t("k.refill.t")}</b><small>${t("k.refill.d", { n: left, max: KL.refillsMax(kk) })}</small></span>
       <button class="btn small gold" data-kact="refill" ${left > 0 && wait <= 0 ? "" : "disabled"}>${left <= 0 ? "—" : wait > 0 ? t("k.refill.in", { m: Math.ceil(wait / 60000) }) : t("k.go")}</button>`;
     const adLeft = adRefillsLeft(kk);
     $("kAdRefill").innerHTML = `<span class="k-be">📺</span><span><b>${t("k.ad.refillT")}</b><small>${t("k.ad.refillD", { n: adLeft, max: K.AD_REFILLS })}</small></span>
@@ -396,6 +396,25 @@
       return `<div class="k-boost"><span class="k-be">${b.e}</span><span><b>${t("k.boost." + b.id + ".t")}</b><small>${t("k.boost." + b.id + ".d")} · ${t("k.lvl", { n: lvl })}</small></span>
         <button class="btn small ${coins >= cost ? "" : "secondary"}" data-kboost="${b.id}" ${max ? "disabled" : ""}>${max ? t("k.max") : `<i class="kcoin s"></i>${big(cost)}`}</button></div>`;
     }).join("") + `<div class="k-boost k-tip"><span class="k-be">🔥</span><span><b>${t("k.fury")}</b><small>${t("k.furyTip", { n: K.FURY_NEED })}</small></span></div>`;
+  }
+  // Kombat Pi upgrades (tank, auto-collector, forge, pass) and the free Rebirth
+  function renderUp() {
+    const U = KL.KUP, kk = k(), nowT = G.now();
+    const tankFull = (kk.ex || 0) >= U.TANK_MAX, auto = kk.auto || 0, forge = kk.forge || 0, passLeft = kk.passUntil > nowT ? Math.ceil((kk.passUntil - nowT) / 864e5) : 0;
+    const buy = (attr, label, off) => `<button class="k-buy" ${attr} ${off ? "disabled" : ""}><b>${label}</b></button>`;
+    const nA = U.AUTO[auto], nF = U.FORGE[forge];
+    $("kUp").innerHTML = `
+      <div class="k-up-c"><b>🔋 ${t("k.up.tank")}</b><small>${t("k.up.tankD", { n: big(kk.ex || 0), max: big(U.TANK_MAX) })}</small>
+        <div class="k-shop-row k-shop-4">${U.TANK.map((x) => buy(`data-kup="tank:${x.id}"`, `${x.price} π · +${big(x.add)}`, tankFull)).join("")}</div></div>
+      <div class="k-up-c"><b>⏳ ${t("k.up.auto")}</b><small>${t("k.up.autoD", { h: KL.offlineH(kk) })}</small>
+        ${nA ? buy(`data-kup="auto:${nA.lv}"`, `${nA.price} π · ${nA.hours} h`, false) : `<small>✅ ${t("k.up.max")}</small>`}</div>
+      <div class="k-up-c"><b>⚒️ ${t("k.up.forge")}</b><small>${t("k.up.forgeD", { lv: forge, max: U.FORGE.length, p: forge * U.FORGE_PCT })}</small>
+        ${nF != null ? buy(`data-kup="forge:${forge + 1}"`, `${nF} π · +${U.FORGE_PCT}%`, false) : `<small>✅ ${t("k.up.max")}</small>`}</div>
+      <div class="k-up-c"><b>🎟️ ${t("k.up.pass")}</b><small>${passLeft ? t("k.up.on", { d: passLeft }) : t("k.up.passD", { p: Math.round(U.PASS.profit * 100), r: U.PASS.refills, d: U.PASS.days })}</small>
+        ${buy(`data-kup="pass"`, `${U.PASS.price} π · ${U.PASS.days} d`, false)}</div>
+      <div class="k-up-c"><b>♻️ ${t("k.up.reb")}</b><small>${t("k.up.rebD", { need: U.REB.NEED, pct: U.REB.PCT, n: kk.reb || 0, max: U.REB.MAX })}</small>
+        <button class="btn small secondary" data-kreb="1" ${(kk.reb || 0) >= U.REB.MAX ? "disabled" : ""}>${t("k.up.rebBtn")}</button></div>
+      <small class="k-note">${t("k.up.warn")}</small>`;
   }
   // Kombat coins with Pi
   function renderCoinShop() {
@@ -429,6 +448,24 @@
       if (res.account) G.setAccount(res.account);
       if (res.state) G.S = res.state;
       G.toast(b.dataset.jpack ? t("jp.ok") : t("jp.swapped", { n: big(res.got) })); sfx.chest(); coinRain(30);
+      renderAll();
+    } catch (err) { G.toast(errMsg(err)); }
+    b.disabled = false;
+  });
+  $("kUp").addEventListener("click", async (e) => {
+    const rb = e.target.closest("[data-kreb]");
+    if (rb) { if (confirm(t("k.up.rebAsk"))) act({ type: "kRebirth" }, sfx.fury); return; }
+    const b = e.target.closest("[data-kup]");
+    if (!b) return;
+    if (!G.account) return G.toast(t("t.loginFirst"));
+    const [kind, arg] = b.dataset.kup.split(":");
+    b.disabled = true;
+    try {
+      await flush();
+      const res = await Pi.kup(kind, kind === "tank" ? arg : kind === "pass" ? undefined : Number(arg));
+      if (res.account) G.setAccount(res.account);
+      if (res.state) G.S = res.state;
+      G.toast(t("k.up.ok")); sfx.chest(); coinRain(30);
       renderAll();
     } catch (err) { G.toast(errMsg(err)); }
     b.disabled = false;
@@ -921,7 +958,7 @@
     if (!open) return;
     paint();
     if (page === "cards") renderCards();
-    if (page === "boost") { renderBoosts(); renderSkins(); renderCoinShop(); renderJryPts(); }
+    if (page === "boost") { renderBoosts(); renderSkins(); renderUp(); renderCoinShop(); renderJryPts(); }
     if (page === "daily") renderDaily();
   }
   function go(p) {

@@ -96,7 +96,7 @@
   const boostCost = (b, lvl) => Math.round(b.c * Math.pow(2, lvl));
   const league = (total) => { let i = 0; while (i + 1 < LEAGUES.length && total >= LEAGUES[i + 1]) i++; return i; };
   const tapValue = (k) => 1 + (k.tap || 0);
-  const maxEnergy = (k) => K.E_BASE + K.E_STEP * (k.cap || 0);
+  const maxEnergy = (k) => K.E_BASE + K.E_STEP * (k.cap || 0) + Math.min(KUP.TANK_MAX, k.ex || 0);
   const day = (t) => Math.floor(t / 86400000);
   // Weeks start Monday 00:00 UTC (same as the Oasis ranking)
   const weekId = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); };
@@ -174,6 +174,18 @@
   // The shares add up to less than 1: what is not shared stays in the pool and rolls into next week.
   const PIPRIZE = { N: 20, RATE: 0.15, SHARES: [0.22, 0.14, 0.1, 0.07, 0.06, 0.05, 0.04, 0.035, 0.03, 0.025], REST: 0.01 };
   const piShare = (place) => (place < 1 || place > PIPRIZE.N ? 0 : place <= PIPRIZE.SHARES.length ? PIPRIZE.SHARES[place - 1] : PIPRIZE.REST);
+  // Pi upgrades that stay: all bought with Pi (server checks the price), all in-game power for Kombat only.
+  // TANK adds energy, AUTO stores more offline income, FORGE raises profit per hour, PASS is a 30-day boost.
+  // REBIRTH is free: a player resets his cards for a permanent bonus (a coin sink for those who do not pay).
+  const KUP = {
+    TANK: [{ id: "t1", price: 1, add: 2000 }, { id: "t2", price: 3, add: 8000 }, { id: "t3", price: 7, add: 20000 }], TANK_MAX: 30000,
+    AUTO: [{ lv: 1, price: 1, hours: 12 }, { lv: 2, price: 2, hours: 24 }, { lv: 3, price: 4, hours: 48 }],
+    FORGE: [0.5, 0.5, 1, 1, 2, 2, 3, 3, 5, 5], FORGE_PCT: 5,
+    PASS: { price: 3, days: 30, profit: 0.2, refills: 2 },
+    REB: { NEED: 50, PCT: 10, MAX: 10 },
+  };
+  const offlineH = (k) => (k.auto ? KUP.AUTO[Math.min(k.auto, KUP.AUTO.length) - 1].hours : K.OFFLINE_H);
+  const refillsMax = (k) => K.REFILLS + (k.passOn ? KUP.PASS.refills : 0);
   const COIN_PACKS = [
     { id: "c40k", price: 0.2, coins: 40000 },
     { id: "c200k", price: 1, coins: 200000 },
@@ -199,6 +211,7 @@
   }
   function norm(k, now) {
     if (!k || k.v !== 1) k = fresh(now);
+    k.passOn = k.passUntil > now ? 1 : 0; // the 30-day pass is on
     if (!k.stats) k.stats = { taps: 0, furies: 0, chests: 0 };
     if (!k.done) k.done = {};
     if (k.fury == null) { k.fury = 0; k.furyUntil = 0; }
@@ -216,7 +229,7 @@
   function pph(k, boost) {
     let n = 0;
     for (const c of CARDS) n += cardProfit(c, k.cards[c.id] || 0);
-    return Math.floor(n * (1 + (boost || 0)));
+    return Math.floor(n * (1 + (boost || 0) + (k.forge || 0) * KUP.FORGE_PCT / 100 + (k.reb || 0) * KUP.REB.PCT / 100 + (k.passOn ? KUP.PASS.profit : 0)));
   }
   function energyNow(k, now) {
     return Math.min(maxEnergy(k), Math.floor(k.energy + (Math.max(0, now - k.eAt) / 1000) * K.REGEN));
@@ -235,7 +248,7 @@
   }
   // Passive income since the last visit (at most OFFLINE_H hours)
   function accrue(k, now, boost) {
-    const ms = Math.min(Math.max(0, now - k.last), K.OFFLINE_H * 3600e3);
+    const ms = Math.min(Math.max(0, now - k.last), offlineH(k) * 3600e3);
     const n = Math.floor((pph(k, boost) * ms) / 3600e3);
     gain(k, n, "passive");
     k.last = now;
@@ -333,8 +346,14 @@
         k.energy = e; k.eAt = now;
         return { s, msg: { key: "k.boosted." + b.id } };
       }
+      case "kRebirth": {
+        if (cardLevels(k) < KUP.REB.NEED) fail("k.rebNeed", { n: KUP.REB.NEED });
+        if ((k.reb || 0) >= KUP.REB.MAX) fail("k.rebMax");
+        k.reb = (k.reb || 0) + 1; k.cards = {}; k.coins = 0; k.last = now; // total and the weekly score stay
+        return { s, msg: { key: "k.reborn", vars: { n: k.reb * KUP.REB.PCT } } };
+      }
       case "kRefill": {
-        if (k.refill.used >= K.REFILLS) fail("k.noRefills");
+        if (k.refill.used >= refillsMax(k)) fail("k.noRefills");
         if (now - k.refill.at < K.REFILL_GAP) fail("k.refillWait", { m: Math.ceil((K.REFILL_GAP - (now - k.refill.at)) / 60000) });
         k.refill.used++;
         k.refill.at = now;
@@ -404,5 +423,5 @@
     fail("badAction");
   }
 
-  root.KombatLogic = { PIPRIZE, piShare, JRYP, COINS_PER_PI, COIN_PACKS, P2P, TRIBE, tribeNameOk, COLLECTIBLES, GIFT, MINT_STEP, MINT_RISE, mintPrice, NFT_FEE, NFT_MAX, nftById, nftBoostOf, JRY_PACKS, voteWeight, HOLD_TIERS, holdTier, golden, goldenStart, weekId, WEEK_PRIZES, AIRDROP_GOAL: 300000, flags, SUS, AIRDROP_DAYS: 7, BOSSES, bossOf, bossHp, KILL_BONUS, SKINS, TASKS, chestReward, furyOn, K, LEAGUES, LEAGUE_ICON, DAILY, CATS, CARDS, BOOSTS, cardById, cardCost, cardProfit, boostCost, league, tapValue, maxEnergy, fresh, norm, pph, energyNow, unlocked, view, applyTo, day };
+  root.KombatLogic = { KUP, offlineH, refillsMax, PIPRIZE, piShare, JRYP, COINS_PER_PI, COIN_PACKS, P2P, TRIBE, tribeNameOk, COLLECTIBLES, GIFT, MINT_STEP, MINT_RISE, mintPrice, NFT_FEE, NFT_MAX, nftById, nftBoostOf, JRY_PACKS, voteWeight, HOLD_TIERS, holdTier, golden, goldenStart, weekId, WEEK_PRIZES, AIRDROP_GOAL: 300000, flags, SUS, AIRDROP_DAYS: 7, BOSSES, bossOf, bossHp, KILL_BONUS, SKINS, TASKS, chestReward, furyOn, K, LEAGUES, LEAGUE_ICON, DAILY, CATS, CARDS, BOOSTS, cardById, cardCost, cardProfit, boostCost, league, tapValue, maxEnergy, fresh, norm, pph, energyNow, unlocked, view, applyTo, day };
 })(typeof globalThis !== "undefined" ? globalThis : this);

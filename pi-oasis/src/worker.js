@@ -1008,6 +1008,7 @@ const routes = {
     if (item.house) await houseGuard(env, u, item.house);
     if (item.car) await carGuard(env, item.car);
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
+    if (item.kup) await kupGuard(env, u, item.kup);
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
     if (item.jry) {
@@ -3939,6 +3940,15 @@ function checkPaymentInner(p, uid) {
     if (!pack || Number(p.amount) !== pack.price) bad("badPayment");
     return { price: pack.price, coins: pack };
   }
+  if (p.metadata?.type === "kup") {
+    // Kombat Pi upgrades: tank (energy), auto (offline hours), forge (profit %), pass (30 days)
+    const m = p.metadata, U = KL.KUP, ok = (price) => { if (Number(p.amount) !== price) bad("badPayment"); return price; };
+    if (m.kind === "tank") { const pk = U.TANK.find((x) => x.id === m.pack); if (!pk) bad("badPayment"); return { price: ok(pk.price), kup: { kind: "tank", add: pk.add } }; }
+    if (m.kind === "auto") { const pk = U.AUTO.find((x) => x.lv === Number(m.lv)); if (!pk) bad("badPayment"); return { price: ok(pk.price), kup: { kind: "auto", lv: pk.lv } }; }
+    if (m.kind === "forge") { const lv = Number(m.lv); if (!Number.isInteger(lv) || lv < 1 || lv > U.FORGE.length) bad("badPayment"); return { price: ok(U.FORGE[lv - 1]), kup: { kind: "forge", lv } }; }
+    if (m.kind === "pass") return { price: ok(U.PASS.price), kup: { kind: "pass" } };
+    bad("badPayment");
+  }
   if (p.metadata?.type === "p2p") {
     // Players' testJRY market: the price is checked against the offer when approving
     const offer = Number(p.metadata.offer);
@@ -4021,10 +4031,17 @@ async function palmGuard(env, u, palm, now) {
   if (palm.kind === "hit" && Number(r.pb || 0) >= L.PALMPI.HIT_MAX) bad("palmMax");
   if (palm.kind === "fill" && r.fillAt && now - Number(r.fillAt) < L.PALMPI.FILL_WAIT_MS) bad("palmFillWait");
 }
+// Kombat upgrades: refuse BEFORE any Pi moves when the level is not the next one (or the tank is full)
+async function kupGuard(env, u, kup) {
+  const r = await one(env, "SELECT json_extract(json, '$.kombat.forge') AS forge, json_extract(json, '$.kombat.auto') AS auto, json_extract(json, '$.kombat.ex') AS ex FROM state WHERE uid = ?", u.uid) || {};
+  if (kup.kind === "forge" && kup.lv !== Number(r.forge || 0) + 1) bad(kup.lv <= Number(r.forge || 0) ? "kupDone" : "kupOrder");
+  if (kup.kind === "auto" && kup.lv !== Number(r.auto || 0) + 1) bad(kup.lv <= Number(r.auto || 0) ? "kupDone" : "kupOrder");
+  if (kup.kind === "tank" && Number(r.ex || 0) >= KL.KUP.TANK_MAX) bad("kupDone");
+}
 async function grantItem(env, u, item, id, now, internal) {
   const wid = L.weekId(now);
   // Kombat purchases feed the Kombat-only pool, everything else the farm's weekly pool (the two are independent)
-  const isKombat = !!(item.coins || item.jryPts || item.bbox || item.car);
+  const isKombat = !!(item.coins || item.jryPts || item.bbox || item.car || item.kup);
   const stmts = internal ? [] : [isKombat
     ? env.DB.prepare("INSERT INTO kombat_pool (week_id, pool, paid) VALUES (?, ?, 0) ON CONFLICT(week_id) DO UPDATE SET pool = ROUND(pool + excluded.pool, 7)").bind(wid, round(net(item.price) * KL.PIPRIZE.RATE))
     : env.DB.prepare("INSERT INTO weeks (id, prize_pool, paid) VALUES (?, ?, 0) ON CONFLICT(id) DO UPDATE SET prize_pool = ROUND(prize_pool + excluded.prize_pool, 7)").bind(wid, round(net(item.price) * PRIZE_RATE)),
@@ -4047,6 +4064,16 @@ async function grantItem(env, u, item, id, now, internal) {
       if (item.palm.kind === "hit") stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.pb', MIN(?, COALESCE(CAST(json_extract(json, '$.palm.pb') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.PALMPI.HIT_MAX, item.palm.add, u.uid));
       else if (item.palm.kind === "cap") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', ${CUR}, '$.palm.eAt', ?, '$.palm.ec', ${EC} + ?) WHERE uid = ?`).bind(now, now, item.palm.add, u.uid));
       else stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', 60 + 10 * ${R} + ${EC}, '$.palm.eAt', ?, '$.palm.fillAt', ?) WHERE uid = ?`).bind(now, now, u.uid));
+    }
+    if (item.kup) {
+      // the Kombat state must exist before json_set can reach into it
+      const st0 = await loadState(env, u.uid, now);
+      if (!st0.kombat || st0.kombat.v !== 1) { st0.kombat = KL.norm(st0.kombat, now); await saveState(env, u.uid, st0, now); }
+      const K = "$.kombat.", k = item.kup, W = "UPDATE state SET ver = ver + 1, json = json_set(json, ";
+      if (k.kind === "tank") stmts.push(env.DB.prepare(W + "'" + K + "ex', MIN(?, COALESCE(CAST(json_extract(json, '" + K + "ex') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(KL.KUP.TANK_MAX, k.add, u.uid));
+      else if (k.kind === "auto") stmts.push(env.DB.prepare(W + "'" + K + "auto', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "auto') AS INTEGER), 0))) WHERE uid = ?").bind(k.lv, u.uid));
+      else if (k.kind === "forge") stmts.push(env.DB.prepare(W + "'" + K + "forge', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "forge') AS INTEGER), 0))) WHERE uid = ?").bind(k.lv, u.uid));
+      else stmts.push(env.DB.prepare(W + "'" + K + "passUntil', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "passUntil') AS INTEGER), 0)) + ?) WHERE uid = ?").bind(now, KL.KUP.PASS.days * DAY, u.uid));
     }
     if (item.vipc) stmts.push(env.DB.prepare("UPDATE users SET vipc_until = ? WHERE uid = ?").bind(Math.max(now, u.vipc_until || 0) + VC.VIPC.DAYS * DAY, u.uid));
     if (item.supFree) {

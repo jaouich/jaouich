@@ -10,6 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "jerry-fortress-db"
+database_id = "4bd02623-d8e2-41a1-810d-04721f4c89b0"
 
 [triggers]
 crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury

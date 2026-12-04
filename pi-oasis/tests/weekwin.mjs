@@ -32,5 +32,14 @@ m = await get("/api/week/mine", HC);
 ok(m.won.place === 3 && m.won.piStatus === null && m.won.pi === 0, "carol: #3, no Pi", m);
 m = await get("/api/week/mine", HD);
 ok(m.won === null, "dina did not play last week: nothing");
+// live rank (this week): the "win Pi" bar
+const cur = weekId(Date.now());
+let q2 = `INSERT OR REPLACE INTO week_scores VALUES (${cur}, '${uA}', 900, 1), (${cur}, '${uB}', 500, 2), (${cur}, '${uC}', 100, 3);`;
+for (let i = 0; i < 100; i++) q2 += `INSERT OR REPLACE INTO week_scores VALUES (${cur}, 'cc${i}', ${1000 + i}, ${10 + i});`;
+await exec(q2);
+let rk = await get("/api/week/rank", HA);
+ok(rk.rank === 101 && rk.players === 103 && rk.score === 900 && rk.cut === 1000, "alice is #101 of 103, the Top 100 needs 1000", rk);
+rk = await get("/api/week/rank", HD);
+ok(rk.rank === null && rk.score === 0, "dina has no rank yet", rk);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

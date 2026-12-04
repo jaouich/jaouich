@@ -1054,6 +1054,24 @@ const routes = {
     return { week: wk, won: { place, score: me.score, pi: po ? Number(po.amount) : 0, piStatus: po ? (po.status === "completed" ? "sent" : "waiting") : null, dates: L.WEEK100.dates(place), jry: L.WEEK100.jry(place), camel: place <= 3 } };
   },
 
+  // Live rank of the signed-in player this week (for the "win Pi, Top 100" bar on the Farm tab)
+  "GET /api/week/rank": async (req, env) => {
+    const u = await auth(req, env);
+    const wid = L.weekId(Date.now());
+    const [me, tot, cutRow, w] = await Promise.all([
+      one(env, "SELECT score, updated_at FROM week_scores WHERE week_id = ? AND uid = ?", wid, u.uid),
+      one(env, "SELECT COUNT(*) AS n FROM week_scores WHERE week_id = ? AND score > 0", wid),
+      one(env, "SELECT score FROM week_scores WHERE week_id = ? AND score > 0 ORDER BY score DESC, updated_at ASC LIMIT 1 OFFSET ?", wid, L.WEEK100.N - 1),
+      one(env, "SELECT prize_pool FROM weeks WHERE id = ?", wid),
+    ]);
+    const out = { week: wid, players: tot ? tot.n : 0, cut: cutRow ? cutRow.score : 0, pool: w ? Number(w.prize_pool) : 0, score: me ? me.score : 0, rank: null };
+    if (me && me.score > 0) {
+      const ahead = await one(env, "SELECT COUNT(*) AS n FROM week_scores WHERE week_id = ? AND score > 0 AND (score > ? OR (score = ? AND updated_at < ?))", wid, me.score, me.score, me.updated_at);
+      out.rank = ahead.n + 1;
+    }
+    return out;
+  },
+
   "GET /api/leaderboard": async (req, env) => {
     const wid = L.weekId(Date.now());
     const w = await one(env, "SELECT prize_pool FROM weeks WHERE id = ?", wid);

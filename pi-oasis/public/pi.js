@@ -409,6 +409,7 @@
     action: (action) => api("/api/action", { action }),
     leaderboard: () => api("/api/leaderboard"),
     weekMine: () => api("/api/week/mine"),
+    weekRank: () => api("/api/week/rank"),
     courtClaim: () => api("/api/court/claim", {}),
     court: () => api("/api/court"),
     season: () => api("/api/season"),

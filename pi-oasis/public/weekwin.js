@@ -50,6 +50,37 @@
     let seen = ""; try { seen = localStorage.getItem("oasis_wk_seen") || ""; } catch (e) {}
     if (seen !== String(mine.week)) setTimeout(() => popup(w, mine.week), 1500);
   }
+
+  // ---- "Win Pi" bar on the Farm tab: the weekly Top 100 and the player's rank right now ----
+  let wr = null, wrAt = 0;
+  const share = (r) => { const b = window.OasisLogic && window.OasisLogic.WEEK100 ? window.OasisLogic.WEEK100.share(r) : 0; return b; };
+  function drawBar() {
+    const el = $("winBar"); if (!el) return;
+    const N = 100;
+    let h;
+    if (!G.account || !wr) h = `<i>🏆</i><span><b>${t("wb.t")}</b><small>${t("wb.guest")}</small></span>`;
+    else if (!wr.rank) h = `<i>🏆</i><span><b>${t("wb.t")}</b><small>${t("wb.none", { n: fmtN(wr.players) })}</small></span>`;
+    else if (wr.rank <= N) {
+      const est = wr.pool * share(wr.rank);
+      h = `<i>🏆</i><span><b>${t("wb.in", { r: wr.rank, n: fmtN(wr.players) })}</b><small>${est > 0 ? t("wb.est", { p: pi(est) }) : t("wb.estno")}</small></span>`;
+    } else h = `<i>🏆</i><span><b>${t("wb.out", { r: wr.rank, n: fmtN(wr.players) })}</b><small>${t("wb.gap", { g: fmtN(Math.max(1, Math.ceil(wr.cut - wr.score + 1))) })}</small></span>`;
+    el.innerHTML = h + `<em>${t("wb.go")}</em>`;
+  }
+  async function loadBar(force) {
+    if (!G.account || document.hidden) return drawBar();
+    if (!force && Date.now() - wrAt < 60000) return;
+    wrAt = Date.now();
+    try { wr = await Pi.weekRank(); } catch (e) {}
+    drawBar();
+  }
+  if ($("winBar")) {
+    drawBar();
+    $("winBar").addEventListener("click", () => { const x = document.querySelector("[data-tab=rank]"); if (x) x.click(); });
+    document.addEventListener("pointerdown", () => loadBar(false), { passive: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadBar(false); });
+    document.addEventListener("langchange", drawBar);
+    let k = 0; const w2 = setInterval(() => { if (G.account) { clearInterval(w2); loadBar(true); } else if (++k > 60) clearInterval(w2); }, 1000);
+  }
   window.OasisWeekWin = { draw };
   let tries = 0;
   const wait = setInterval(() => { if (G.account) { clearInterval(wait); load(); } else if (++tries > 60) clearInterval(wait); }, 1000);

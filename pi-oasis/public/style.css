@@ -1796,3 +1796,10 @@ main { overflow-x: hidden; }
 
 .vc-art { display: block; width: 100%; height: auto; border-radius: 18px; border: 2px solid #d4af37; margin: 0 0 12px; box-shadow: 0 6px 20px rgba(0,0,0,.4); background: #0a1a22; }
 .vc-art.wide { aspect-ratio: 16 / 8; object-fit: cover; object-position: center 35%; }
+
+.win-bar { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 10px 12px; border-radius: 16px; border: 1px solid #d4af37; background: linear-gradient(135deg, #0f3b3a, #14524b 55%, #6b4e0c); color: #fff; font: inherit; text-align: start; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
+.win-bar i { font-style: normal; font-size: 1.7rem; }
+.win-bar span { flex: 1; min-width: 0; }
+.win-bar b { display: block; font-size: .98rem; color: #ffd86b; }
+.win-bar small { display: block; opacity: .88; font-size: .78rem; line-height: 1.4; }
+.win-bar em { font-style: normal; font-weight: 700; font-size: .78rem; background: #ffd86b; color: #2a1c00; border-radius: 999px; padding: 6px 10px; white-space: nowrap; }

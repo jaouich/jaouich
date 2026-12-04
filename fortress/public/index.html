@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alaska Frontier</title>
-<meta name="description" content="Tap the ice, build your Husky team and climb the weekly ranking. Free to play on Pi Network.">
+<title>Jerry Fortress</title>
+<meta name="description" content="Build your castle, defend it and climb the weekly Siege ranking. Free to play on Pi Network.">
 <link rel="stylesheet" href="app.css">
 <script src="https://sdk.minepi.com/pi-sdk.js" async></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><b id="appName">Alaska Frontier</b></div>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b id="appName">Jerry Fortress</b></div>
   <div class="tools">
     <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select>
     <select id="themeSel" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
@@ -18,27 +18,31 @@
   </div>
 </header>
 <main>
-  <section id="v-play" class="view">
+  <section id="v-castle" class="view">
     <div class="stats">
-      <div class="stat"><small data-t="points"></small><b id="pts">0</b></div>
-      <div class="stat"><small data-t="crystals"></small><b id="cry">0</b></div>
+      <div class="stat"><small data-t="gold"></small><b id="gold">0</b></div>
+      <div class="stat"><small data-t="stone"></small><b id="stone">0</b></div>
     </div>
-    <button id="gem" class="gem" aria-label="Tap"><svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff3ff"/><stop offset=".55" stop-color="#2fb7ff"/><stop offset="1" stop-color="#5a6cff"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M100 8 178 78 150 208H50L22 78Z" fill="url(#g1)"/><path d="M100 8 178 78H22Z" fill="url(#g2)"/><path d="M100 8 70 78 50 208 100 78Z M100 8 130 78 150 208 100 78Z" fill="#fff" opacity=".18"/></svg><span id="floats"></span></button>
-    <div class="meter"><div id="eBar"></div><span id="eTxt"></span></div>
-    <p class="muted center" id="perTap"></p>
-    <div class="row">
-      <button class="btn" id="bRefill"></button>
+    <p class="muted center" id="pow"></p>
+    <div class="card">
+      <div class="between"><b id="rate"></b><button class="btn small" id="bCollect"></button></div>
+      <p class="muted" id="capNote"></p>
       <button class="btn alt" id="bDaily"></button>
     </div>
-    <div class="card"><div class="between"><b id="husTxt"></b><button class="btn small" id="bCollect"></button></div></div>
-    <div class="card"><div class="between"><b id="pickTxt"></b><button class="btn small" id="bPick"></button></div></div>
+    <div id="bld"></div>
   </section>
 
-  <section id="v-cards" class="view" hidden>
-    <h2 data-t="subs"></h2><p class="muted" data-t="subsNote"></p>
+  <section id="v-battle" class="view" hidden>
+    <div class="card" id="aidBox" hidden></div>
+    <div class="card siege" id="siege"></div>
+    <div id="chs"></div>
+  </section>
+
+  <section id="v-shop" class="view" hidden>
+    <h2 data-t="shopSubs"></h2><p class="muted" data-t="shopSubsNote"></p>
     <div class="grid" id="subs"></div>
-    <h2 data-t="huskies"></h2><p class="muted" data-t="huskiesNote"></p>
-    <div class="grid" id="hus"></div>
+    <h2 data-t="shopHelp"></h2>
+    <div class="grid" id="help"></div>
     <p class="warn" data-t="warn"></p>
   </section>
 
@@ -58,6 +62,8 @@
   </section>
 
   <section id="v-wallet" class="view" hidden>
+    <div class="pcard" id="pcard"></div>
+    <p class="muted center" data-t="notBank"></p>
     <div class="card">
       <b data-t="balance"></b>
       <div class="pf" id="bal"></div>
@@ -79,12 +85,24 @@
 </main>
 
 <nav class="tabs" id="tabs">
-  <button data-v="play" class="on"><i>❄️</i><span data-t="play"></span></button>
-  <button data-v="cards"><i>🃏</i><span data-t="cards"></span></button>
+  <button data-v="castle" class="on"><i>🏰</i><span data-t="castle"></span></button>
+  <button data-v="battle"><i>⚔️</i><span data-t="battle"></span></button>
+  <button data-v="shop"><i>🛡️</i><span data-t="shop"></span></button>
   <button data-v="rank"><i>🏆</i><span data-t="rank"></span></button>
   <button data-v="wallet"><i>👛</i><span data-t="wallet"></span></button>
   <button data-v="owner" hidden><i>👑</i><span data-t="owner"></span></button>
 </nav>
+
+<div id="bt" class="bt" hidden>
+  <div class="bt-top"><span id="btHp"></span><span id="btGold"></span><span id="btWave"></span></div>
+  <canvas id="cv" width="360" height="520" aria-label="Battle"></canvas>
+  <p class="muted center" id="btHint"></p>
+  <div class="pal" id="pal"></div>
+  <div class="row"><button class="btn" id="bWave"></button><button class="btn alt" id="bSpeed"></button></div>
+  <div class="row"><button class="btn alt" id="bUp" hidden></button><button class="btn alt" id="bSell" hidden></button></div>
+  <button class="btn alt small" id="bEnd"></button>
+</div>
+<div id="res" class="gate" hidden><div class="gate-box" id="resBox"></div></div>
 
 <div id="gate" class="gate" hidden>
   <div class="gate-box">

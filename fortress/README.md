@@ -1,17 +1,17 @@
-# Alaska Frontier (Pi Network tap game)
+# Jerry Fortress (castle game for Pi Network)
 
-Worker + D1, server-authoritative. Rules in `public/logic.js` (shared with the offline demo), routes in `src/worker.js`.
+Own Worker + own D1 + own Pi app (one Pi app per game). Linked to Pi Oasis only by the same Pi account; nothing is shared.
 
-- Economy (from the owner's spec): tap = base × card multiplier; golden hit every 10th tap; weekly treasury = 10% of the Pi players paid that week; top 30 shares 20/12/8/5×2/3×5/1.5×10/0.5×10 %. **These shares add up to 85%, not 100%**: the other 15% is kept as a reserve and not paid (`RESERVE_PCT`). Decide with the owner what to do with it.
-- Deliberately NOT built: crystals -> Pi conversion (it created Pi from play). Crystals buy ice-pick levels only.
-- Subscriptions last 30 days and renew by paying again (Pi has no automatic renewal). "Priority payout" = earlier in the owner's list, same amount.
-- Payments: Pi.createPayment -> server checks the payment with Pi (user, item, exact price), approves, completes, grants once (claim-then-grant, retry safe). Players can't be charged a wrong price or get an item twice.
-- Prizes are sent by the owner by hand: Owner tab, address + amount, 64-hex transaction id required; public proof of payouts in the Ranking tab.
+- **Build:** Keep, Gold mine, Quarry, Forge, Barracks, Market, Wall. Upgrades take time (1 builder; 2nd/3rd by Pi or card). Income is capped by hours away.
+- **Defend:** 12 chapters x 20 waves + the weekly **Siege** (endless). The phone plays the battle (`public/battle.js`, fixed 100 ms steps, no randomness) and sends its action log; the server **replays** it and decides stars, rewards and score. The castle gives bonuses (start gold, castle HP, tower damage) frozen at battle start.
+- **Ranking:** weekly Siege score = best run of the week on the week's map. Top 30 share the treasury (10% of the Pi paid IN THIS GAME that week; 85% shared, 15% reserve). Manual owner payouts with a 64-hex transaction id and public proof.
+- **Pi purchases (server-checked, granted once):** Court cards (Squire/Knight/Baron/Royal, 30 days), 2nd/3rd builder, finish a build, starter pack, and **Royal Aid** after two real failed tries on a chapter (start gold, castle HP) or **Pass the chapter** (1 Pi: chapter cleared with 1 star, never gives ranking points or Siege score).
+- Prices and balance numbers: one block in `public/logic.js` (BASE, BUILD, TIERS, SHOP, AID, shares).
 
 ## Set up
-1. Create the Pi app on Mainnet in Pi Developers (frontend URL = the Worker URL), copy the **validation key** into `VALIDATION_KEY` in `wrangler.toml`.
-2. `wrangler secret put PI_API_KEY` (and optionally `ADMIN_TOKEN`). Create the app wallet in Pi Developers.
-3. `wrangler deploy`; test a 1 π purchase in Pi Browser.
+1. Create the Pi app on Mainnet (frontend URL = this Worker), put the **validation key** in `VALIDATION_KEY`; create the app wallet in Pi Developers.
+2. `wrangler d1 create jerry-fortress-db` -> `database_id` in `wrangler.toml`; `wrangler secret put PI_API_KEY` (and optionally `ADMIN_TOKEN`).
+3. Deploy; test a 1 Pi purchase in Pi Browser.
 
 ## Tests
-`node --no-warnings tests/run.mjs` (server, fake Pi API) · `node --no-warnings tests/serve.mjs &` then `node tests/ui.cjs` (phone-size browser, en/ar/fr).
+`node --no-warnings tests/run.mjs` (server, fake Pi API, 83 checks) · `node --no-warnings tests/serve.mjs &` then `node tests/ui.cjs` (phone-size browser, en/ar/fr, demo mode).

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ocean Kingdom</title>
+<meta name="description" content="Tap the ice, build your Creature team and climb the weekly ranking. Free to play on Pi Network.">
+<link rel="stylesheet" href="app.css">
+<script src="https://sdk.minepi.com/pi-sdk.js" async></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b id="appName">Ocean Kingdom</b></div>
+  <div class="tools">
+    <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select>
+    <select id="themeSel" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <span class="chip" id="who"></span>
+  </div>
+</header>
+<main>
+  <section id="v-play" class="view">
+    <div class="stats">
+      <div class="stat"><small data-t="points"></small><b id="pts">0</b></div>
+      <div class="stat"><small data-t="pearls"></small><b id="cry">0</b></div>
+    </div>
+    <button id="gem" class="gem" aria-label="Tap"><svg viewBox="0 0 240 210" aria-hidden="true"><defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#1668c9"/></linearGradient><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f5ff"/><stop offset="1" stop-color="#8fd6f5"/></linearGradient></defs><g fill="#9fe6ff" opacity=".9"><path d="M140 52c-2-14-14-20-22-16 8 2 14 8 14 16z"/><path d="M144 50c2-16 16-22 26-16-9 2-17 8-18 16z"/><path d="M142 52c0-10 3-22 8-28 2 8 0 20-4 28z"/></g><path d="M30 118C30 68 92 44 142 54c50 8 84 42 78 78-4 28-48 46-98 44-52-2-92-16-92-58z" fill="url(#wb)"/><path d="M34 106C16 96 6 72 12 50c16 8 30 24 40 44z" fill="url(#wb)"/><path d="M34 126c-22 4-34 24-30 44 22-6 38-22 46-40z" fill="url(#wb)"/><path d="M62 146c40 22 120 22 156-8-6 26-46 44-96 42-36-2-58-14-60-34z" fill="url(#wl)"/><path d="M118 148c-10 24 8 38 30 30-4-14-12-24-30-30z" fill="#2a86e0"/><circle cx="188" cy="108" r="8" fill="#fff"/><circle cx="190" cy="109" r="4.2" fill="#0b2a55"/><path d="M168 134c14 6 30 4 42-6" fill="none" stroke="#0b2a55" stroke-width="3.5" stroke-linecap="round"/><path d="M70 82c30-14 70-14 100 2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/></svg><span id="floats"></span></button>
+    <div class="meter"><div id="eBar"></div><span id="eTxt"></span></div>
+    <p class="muted center" id="perTap"></p>
+    <div class="row">
+      <button class="btn" id="bRefill"></button>
+      <button class="btn alt" id="bDaily"></button>
+    </div>
+    <div class="card"><div class="between"><b id="creTxt"></b><button class="btn small" id="bCollect"></button></div></div>
+    <div class="card"><div class="between"><b id="collTxt"></b><button class="btn small" id="bColl"></button></div></div>
+  </section>
+
+  <section id="v-cards" class="view" hidden>
+    <h2 data-t="subs"></h2><p class="muted" data-t="subsNote"></p>
+    <div class="grid" id="subs"></div>
+    <h2 data-t="creatures"></h2><p class="muted" data-t="creaturesNote"></p>
+    <div class="grid" id="cre"></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-rank" class="view" hidden>
+    <div class="card hero">
+      <small data-t="treasury"></small><b class="big" id="trs">0 π</b>
+      <p class="muted"><span data-t="paidIn"></span>: <b id="paidIn">0</b> π · <span id="endsIn"></span></p>
+      <p class="muted" data-t="treasuryHow"></p>
+      <p id="youRank" class="chip"></p>
+    </div>
+    <div class="card"><table id="lb"></table></div>
+    <h2 data-t="prizeTable"></h2>
+    <div class="card"><table id="shares"></table></div>
+    <h2 data-t="proof"></h2>
+    <div class="card" id="proof"></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-card" class="view" hidden>
+    <div class="flip" id="flip" tabindex="0" role="button" aria-label="Membership card">
+      <div class="flipper">
+        <div class="bcard front" id="cFront">
+          <div class="bc-top"><b id="cTier"></b><span class="bc-name" id="cName"></span></div>
+          <div class="bc-mid"><svg class="chip-svg" viewBox="0 0 46 36" aria-hidden="true"><rect x="1" y="1" width="44" height="34" rx="7" fill="#e8c76a" stroke="#a8822c"/><path d="M1 13h44M1 23h44M16 1v34M30 1v34" stroke="#a8822c" stroke-width="1.2" fill="none"/></svg><svg class="wave-svg" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 9c4 3 4 9 0 12M14 6c6 5 6 13 0 18M20 3c8 7 8 17 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="bc-bal"><small data-t="cBal"></small><b id="cBal">0</b><em>π</em></div>
+          <div class="bc-no" id="cNo" dir="ltr"></div>
+          <div class="bc-bot"><div><small data-t="holder"></small><span id="cHolder"></span></div><div><small data-t="validThru"></small><span id="cThru" dir="ltr"></span></div></div>
+        </div>
+        <div class="bcard back" id="cBack">
+          <div class="bc-stripe"></div>
+          <ul id="cPerks"></ul>
+          <p class="bc-small" data-t="cardNote"></p>
+        </div>
+      </div>
+    </div>
+    <p class="muted center" data-t="flipHint"></p>
+    <div class="card">
+      <div class="pf" id="bal"></div>
+      <p class="muted" id="cEst"></p>
+      <button class="btn" id="bWithdraw"></button><p class="muted" id="minW"></p>
+    </div>
+    <div class="card">
+      <label for="walletIn"><b data-t="myWallet"></b></label>
+      <input id="walletIn" autocomplete="off" spellcheck="false" placeholder="G…" dir="ltr">
+      <p class="muted" data-t="walletHint"></p>
+      <button class="btn" id="bWallet" data-t="save"></button>
+    </div>
+    <div class="card"><b data-t="history"></b><table id="hist"></table></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-owner" class="view" hidden>
+    <h2 data-t="ownerList"></h2><p class="muted" id="ownTot"></p>
+    <div id="ownList"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="play" class="on"><i>🌊</i><span data-t="play"></span></button>
+  <button data-v="cards"><i>🐠</i><span data-t="cards"></span></button>
+  <button data-v="rank"><i>🏆</i><span data-t="rank"></span></button>
+  <button data-v="card"><i>💳</i><span data-t="card"></span></button>
+  <button data-v="owner" hidden><i>👑</i><span data-t="owner"></span></button>
+</nav>
+
+<div id="gate" class="gate" hidden>
+  <div class="gate-box">
+    <span class="logo big" aria-hidden="true"></span>
+    <h1 data-t="name"></h1><p data-t="tag"></p>
+    <button class="btn" id="bLogin" data-t="login"></button>
+    <button class="btn alt" id="bDemo" data-t="demo"></button>
+    <p class="muted" id="gateNote"></p>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -397,6 +397,14 @@ async function applyMembership(env, u, tier, now) {
 
 // VIP Club: members have vipc_until in the future
 const VC = globalThis.VipLogic;
+// Pi Oasis Pay card: a game card number (not a real card number, not Luhn: starts with 9) and the art tier shown on the face
+const payCardNo = (uid) => { let out = "9", h = 2166136261; for (let i = 0; out.length < 16; i++) { h ^= uid.charCodeAt(i % uid.length) + i; h = Math.imul(h, 16777619) >>> 0; out += String(h % 10); } return out.replace(/(.{4})/g, "$1 ").trim(); };
+const payFace = (tierId, royalIds) => {
+  const r = royalIds.map((id) => L.ROYAL.tierById(id)).filter(Boolean);
+  if (r.some((x) => x.premium)) return "black";
+  if (r.length) return "royal";
+  return { partner: "partner", gold: "gold", silver: "silver", bronze: "bronze" }[tierId] || "sand";
+};
 const QUIZ = { COINS: 400, ANS: [1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 2] };
 // Daily number puzzles (no words, so they read the same in every language): arithmetic and "what comes next".
 const PZ = { math: { COINS: 300 }, seq: { COINS: 400 } };
@@ -2891,6 +2899,37 @@ const routes = {
     if (r.profit > 0) await run(env, "INSERT INTO vipc_month (uid, month, profit) VALUES (?, ?, ?) ON CONFLICT(uid, month) DO UPDATE SET profit = profit + excluded.profit", u.uid, VC.monthId(now), r.profit);
     if (r.coins) await creditPoints(env, u.uid, "coins", r.coins, now, "vipc");
     return { ok: true, profit: r.profit, income: r.income, cost: r.cost, guardCost: r.guardCost, lossPct: r.lossPct, kept: r.kept, coins: r.coins, gold: st.gold, level: VC.levelOf(st.profit), left: VC.GAME.DAILY_VOYAGES - st.used };
+  },
+  // Pi Oasis Pay: one card with every balance of the player (read-only; buying, gifting and withdrawing use their own routes)
+  "GET /api/pay": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    const [st, partner, cards, paidIn, rows, royal, pend] = await Promise.all([
+      loadState(env, u.uid, now),
+      isPartner(env, u.username),
+      all(env, "SELECT tier FROM royal_cards WHERE uid = ?", u.uid),
+      paidOf(env, u.uid),
+      all(env, "SELECT kind, status, (req_at IS NOT NULL) AS req, ROUND(SUM(amount), 7) AS n FROM payouts WHERE uid = ? GROUP BY kind, status, req", u.uid),
+      royalPerks(env, u.uid),
+      one(env, "SELECT COALESCE(SUM(amount), 0) AS n FROM nft_credits WHERE uid = ?", u.uid),
+    ]);
+    const tier = tierOf(u, now, partner), tierId = L.TIERS[tier].id, T = L.TIERS[tier];
+    const pi = { waiting: 0, requested: 0, sent: 0, spent: 0, won: 0 };
+    for (const r of rows) {
+      const n = Number(r.n) || 0;
+      if (r.kind === "prize") pi.won += n;
+      if (r.status === "completed" && r.kind === "prize") pi.sent += n;
+      else if (r.status === "spent") pi.spent += n;
+      else if (r.status === "new" && (r.kind === "prize" || r.kind === "refund")) { if (r.req) pi.requested += n; else pi.waiting += n; }
+    }
+    for (const k of Object.keys(pi)) pi[k] = Math.round(pi[k] * 1e7) / 1e7;
+    const until = tierId === "partner" ? 0 : Math.max(u.vip_until || 0, isVipc(u, now) ? u.vipc_until : 0);
+    return {
+      holder: u.username, number: payCardNo(u.uid), tier: tierId, face: payFace(tierId, cards.map((c) => c.tier)), until: until > now ? until : 0, lifetime: tierId === "partner",
+      perks: { slots: T.slots, boost: T.boost, camels: T.camels, daily: T.daily, royalBoost: royal.boost, royalRaces: royal.races, royalCards: royal.count },
+      balances: { dates: Math.floor(Number(st.dates) || 0), coins: Math.floor((Number(st.kombat && st.kombat.coins) || 0) + (Number(pend && pend.n) || 0)), jry: Number(u.jry_pts) || 0, spins: Number(u.wheel_spins) || 0 },
+      pi: { paidIn: Number(paidIn) || 0, ...pi, held: env.A2U_LIVE === "0", minWithdraw: L.PI_WITHDRAW_MIN },
+      wallet: u.pay_wallet || null, now,
+    };
   },
   // Palace Quiz: 5 questions a day (the same for everyone), checked here; the answers never leave the server before the player answers.
   "GET /api/vipc/quiz": async (req, env) => {

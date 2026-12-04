@@ -5,7 +5,7 @@
   // button id -> script files (in order)
   const MAP = {
     ownerOpen: ["owner"], garageOpen: ["garage"], boardOpen: ["board"], supportOpen: ["support"], competeOpen: ["compete"], refRaceOpen: ["compete"],
-    castleOpen: ["castle-logic", "castle"], derbyOpen: ["derby"], magOpen: ["mag"], mergeOpen: ["merge"], courtOpen: ["court"], vipcOpen: ["vipc"],
+    castleOpen: ["castle-logic", "castle"], derbyOpen: ["derby"], magOpen: ["mag"], mergeOpen: ["merge"], courtOpen: ["court"], vipcOpen: ["vipc"], payOpen: ["pay"],
   };
   const done = {}, busy = {};
   function one(name) {

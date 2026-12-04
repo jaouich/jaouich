@@ -1827,3 +1827,35 @@ html[data-theme="vip"] .tabs button.active { background: linear-gradient(#ffd86b
 html[data-theme="vip"] .btn.gold { background: linear-gradient(#ffe58a, #f2b705); color: #2a1c00; }
 html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"] .daycode, html[data-theme="vip"] .event-bar { border-color: #d4af37; }
 .theme-btn { font-size: 1rem; }
+
+/* 💳 Pi Oasis Pay */
+.media.paycard { background: radial-gradient(120% 60% at 50% 0%, #26355f 0%, #11182f 50%, #070a16 100%); z-index: 70; height: 100dvh; bottom: auto; }
+.hub-pay { background: linear-gradient(135deg, #1e2a52, #3b2a8c 60%, #d4af37); color: #fff; }
+.pc-wrap { perspective: 1000px; max-width: 420px; margin: 6px auto 0; }
+.pc-card { position: relative; width: 100%; aspect-ratio: 1.586 / 1; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.2,1); cursor: pointer; filter: drop-shadow(0 12px 22px rgba(0,0,0,.55)); }
+.pc-card.flip { transform: rotateY(180deg); }
+.pc-side { position: absolute; inset: 0; border-radius: 5.6% / 8.8%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; container-type: inline-size; color: #3a2614; }
+.pc-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc-back { transform: rotateY(180deg); }
+.pc-side span { position: absolute; z-index: 2; font-family: "Courier New", monospace; font-weight: 700; }
+.pc-brand { top: 6%; inset-inline-start: 6%; font-size: 3.2cqw; letter-spacing: .12em; text-transform: uppercase; opacity: .85; font-family: var(--display); }
+.pc-num { top: 66.5%; left: 9%; width: 82%; font-size: 6.4cqw; letter-spacing: .09em; line-height: 13cqw; text-align: center; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.pc-hold, .pc-thru { top: 85.4%; height: 8.6%; display: flex; flex-direction: column; justify-content: center; font-size: 3.8cqw; line-height: 1.1; overflow: hidden; white-space: nowrap; text-transform: uppercase; }
+.pc-hold { left: 9%; width: 21%; } .pc-thru { left: 74%; width: 18%; }
+.pc-hold small, .pc-thru small { font-size: 1.9cqw; opacity: .75; letter-spacing: .06em; }
+.pc-thru b { font-size: 4cqw; }
+.face-partner, .face-royal, .face-black { color: #fff2c4; }
+.face-partner .pc-num, .face-royal .pc-num, .face-black .pc-num { text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+.pc-perks { top: 35%; left: 9%; width: 82%; height: 19%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 3.7cqw; line-height: 1.35; color: #241a4a; font-family: system-ui, sans-serif; font-weight: 700; }
+.pc-addr { top: 60%; left: 9%; width: 60%; font-size: 3.6cqw; color: #ffe08a; }
+.pc-hint { text-align: center; opacity: .7; font-size: .8rem; margin: 8px 0; }
+.pc-actions { display: flex; gap: 8px; margin: 8px 0 4px; } .pc-actions .btn { flex: 1; min-height: 46px; }
+.pc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.pc-grid span { background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 2px; font-size: 1.2rem; }
+.pc-grid b { display: block; font-size: .9rem; } .pc-grid small { display: block; font-size: .6rem; opacity: .75; }
+.pc-list div { display: flex; justify-content: space-between; gap: 8px; padding: 9px 4px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.pc-wd { width: 100%; margin: 10px 0 0; min-height: 48px; }
+.pc-wl { display: block; margin: 12px 0 6px; font-size: .85rem; opacity: .9; }
+.pc-wl input { width: 100%; min-height: 44px; margin-top: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: inherit; padding: 6px 10px; }
+.pc-note { font-size: .8rem; opacity: .8; line-height: 1.55; margin: 10px 0; }
+@media (prefers-reduced-motion: reduce) { .pc-card { transition: none; } }

@@ -368,6 +368,7 @@
     ownerPi: () => api("/api/admin/pi-winners"),
     ownerPaid: (username, txid, noProof) => api("/api/admin/pi-winners/paid-user", { username, txid, noProof: !!noProof }),
     ownerBack: (username) => api("/api/admin/pi-winners/unrequest", { username }),
+    pay: () => api("/api/pay"),
     piWithdraw: () => api("/api/pi/withdraw", {}),
     wallet: (address) => api("/api/wallet", { address }),
     carMk: () => api("/api/carmarket"),

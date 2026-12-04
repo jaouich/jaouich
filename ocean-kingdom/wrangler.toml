@@ -17,6 +17,9 @@ crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
 
 [vars]
 ADMIN_USERNAMES = "jaouich"
+# Pi Oasis (Mainnet Worker) shares the wallet a player saved there. Needs the same secret LINK_KEY in both Workers (off without it):
+#   wrangler secret put LINK_KEY
+OASIS_URL = "https://jaouich.jaouich.workers.dev"
 # Filled in after the Pi app exists (Pi Developers shows it): the domain validation key. Never commit the API key:
 #   wrangler secret put PI_API_KEY      (and optionally ADMIN_TOKEN)
 VALIDATION_KEY = "da85e317176f6a4c4e365b8ef3bb7cd25cd6d89d24f41dd9a1800676858c2a2c779a95e7dbfa69b5aa428f60f1547a71b91123a6e1544aeafe3b5f0d50723c79"

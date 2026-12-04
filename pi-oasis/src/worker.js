@@ -1056,6 +1056,19 @@ const routes = {
 
   // ---------- Leaderboard ----------
   // Health check: is the server set up, and what failed recently (no secrets shown)
+  // Server-to-server only: the sister games (Fortress, Ocean) read the wallet a player saved here, by the username Pi verified there.
+  // Needs the shared secret LINK_KEY in the x-link-key header; without the secret the route does not exist.
+  "GET /api/internal/wallet": async (req, env) => {
+    const key = String(env.LINK_KEY || ""), given = String(req.headers.get("x-link-key") || "");
+    if (key.length < 16 || given.length !== key.length) return json({ error: "notFound" }, 404);
+    let diff = 0; for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ given.charCodeAt(i);
+    if (diff) return json({ error: "notFound" }, 404);
+    if (rateLimited(env, req, "link", 120)) return json({ error: "busy" }, 429);
+    const name = String(new URL(req.url).searchParams.get("username") || "").replace(/^@/, "").trim();
+    if (!name || name.length > 64) return json({ wallet: null });
+    const r = await one(env, "SELECT pay_wallet FROM users WHERE LOWER(username) = LOWER(?) AND pay_wallet IS NOT NULL", name);
+    return json({ wallet: r?.pay_wallet || null });
+  },
   "GET /api/status": async (req, env) => {
     // public: only whether things are configured. Wallet address, payouts and errors need the admin token.
     const isAdmin = !!env.ADMIN_TOKEN && req.headers.get("x-admin-token") === env.ADMIN_TOKEN;

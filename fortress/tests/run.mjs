@@ -7,10 +7,11 @@ import { play } from "./bot.mjs";
 const db = new DatabaseSync(":memory:");
 const mk = (sql, p = []) => ({ bind: (...b) => mk(sql, b), first: async () => db.prepare(sql).get(...p) ?? null, all: async () => ({ results: db.prepare(sql).all(...p) }), run: async () => { const r = db.prepare(sql).run(...p); return { meta: { changes: Number(r.changes) } }; } });
 const env = { DB: { prepare: (s) => mk(s) }, PI_API_KEY: "KEY", ADMIN_USERNAMES: "boss", ASSETS: { fetch: async () => new Response("x") } };
-const users = { tA: { uid: "uA", username: "alice" }, tB: { uid: "uB", username: "bob" }, tBoss: { uid: "uBoss", username: "boss" } };
-const pays = {}; let calls = [];
+const users = { tC: { uid: "uC", username: "carol" }, tD: { uid: "uD", username: "dave" }, tE: { uid: "uE", username: "erin" }, tA: { uid: "uA", username: "alice" }, tB: { uid: "uB", username: "bob" }, tBoss: { uid: "uBoss", username: "boss" } };
+const pays = {}; let calls = []; let oasisCalls = 0, oasisDown = false; const oasisWallets = {};
 globalThis.fetch = async (url, o = {}) => {
   const u = String(url), J = (x, s = 200) => new Response(JSON.stringify(x), { status: s });
+  if (u.includes("/api/internal/wallet")) { oasisCalls++; const nm = new URL(u).searchParams.get("username"); if (o.headers?.["x-link-key"] !== "k".repeat(32)) return J({ error: "notFound" }, 404); if (oasisDown) throw new Error("down"); return J({ wallet: oasisWallets[nm] || null }); }
   if (u.endsWith("/v2/me")) { const t = (o.headers.Authorization || "").replace("Bearer ", ""); return users[t] ? J(users[t]) : J({}, 401); }
   if (o.headers?.Authorization !== "Key KEY") return J({}, 401);
   let m;
@@ -199,6 +200,30 @@ ok((await call("POST", "/api/owner/sent", { username: "alice", txid: tx }, BOSS)
 ok((await call("POST", "/api/owner/sent", { username: "alice", txid: tx }, BOSS)).rows === 0, "sent only once");
 const tr = await call("GET", "/api/transparency");
 ok(tr.sent === 5 && tr.recent[0].url.endsWith(tx) && tr.recent[0].to === L.shortAddr(W) && !JSON.stringify(tr).includes(W), "public proof: tx link, short address only");
+// ---- link with Pi Oasis: one wallet ----
+const OW = "G" + "A".repeat(55);
+oasisWallets.carol = OW; oasisWallets.dave = "not-a-wallet"; oasisWallets.erin = OW;
+let c0 = oasisCalls; let a = await call("POST", "/api/auth", { accessToken: "tC" });
+ok(a.user.wallet === null && oasisCalls === c0, "link off without LINK_KEY / OASIS_URL: no call, no wallet");
+env.LINK_KEY = "k".repeat(32); env.OASIS_URL = "https://oasis.example/";
+a = await call("POST", "/api/auth", { accessToken: "tC" });
+ok(a.user.wallet === OW && a.user.walletFrom === "oasis", "carol's wallet from Pi Oasis is prefilled at sign-in");
+ok((await call("GET", "/api/me", null, a.token)).user.wallet === OW, "and it stays saved");
+c0 = oasisCalls; await call("POST", "/api/auth", { accessToken: "tC" });
+ok(oasisCalls === c0, "no second call once a wallet is saved");
+a = await call("POST", "/api/auth", { accessToken: "tD" });
+ok(a.user.wallet === null && a.user.walletFrom === null, "an invalid address from Oasis is ignored");
+oasisDown = true; a = await call("POST", "/api/auth", { accessToken: "tE" });
+ok(a.s === 200 && a.user.wallet === null, "Pi Oasis down: sign-in still works, no wallet");
+oasisDown = false;
+a = await call("POST", "/api/auth", { accessToken: "tE" });
+ok(a.user.wallet === OW, "next sign-in picks it up");
+await call("POST", "/api/wallet", { wallet: "G" + "B".repeat(55) }, a.token);
+a = await call("POST", "/api/auth", { accessToken: "tE" });
+ok(a.user.wallet === "G" + "B".repeat(55) && a.user.walletFrom === null, "a wallet the player saved here is never overwritten");
+const pubGet = await call("GET", "/api/leaderboard"), pubTr = await call("GET", "/api/transparency");
+ok(!JSON.stringify([pubGet, pubTr]).includes(OW), "no wallet in public responses");
+delete env.LINK_KEY; delete env.OASIS_URL;
 // ---- rules ----
 ok(L.SHARES.length === 30 && Math.abs(L.RESERVE_PCT - 0.15) < 1e-9, "shares: 30 ranks, 85% paid, 15% reserve");
 ok(B.MAPS.length === 12 && L.CHAPTERS === 12, "12 chapters");

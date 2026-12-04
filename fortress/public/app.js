@@ -219,12 +219,12 @@ async function renderWallet() {
   $("pcard").innerHTML = `<div class="pc-top"><b>${esc(t("name"))}</b><span>${esc(t("tier." + tier))}</span></div><div class="chip-art"></div><div class="pc-no" dir="ltr">${esc(cardNo(name))}</div><div class="pc-row"><div><small>${esc(t("holder"))}</small><b>${esc(name)}</b></div><div><small>${esc(t("validThru"))}</small><b>${st?.tier ? esc(dateStr(st.subUntil)) : "—"}</b></div><div><small>${esc(t("prizeBal"))}</small><b>${fmt(tot, 4)} π</b></div></div>`;
   $("bWithdraw").textContent = t("withdraw"); $("minW").textContent = t("minW", { n: L.MIN_WITHDRAW }); $("bWithdraw").disabled = true;
   if (demo || !token) return;
-  $("walletIn").value = user?.wallet || ""; if (!m) return;
+  $("walletIn").value = user?.wallet || ""; $("walletNote").hidden = !(user?.walletFrom === "oasis" && user?.wallet === $("walletIn").value); if (!m) return;
   $("bal").innerHTML = `<div><small>${esc(t("waiting"))}</small><b>${fmt(m.waiting, 4)}</b></div><div><small>${esc(t("requested"))}</small><b>${fmt(m.requested, 4)}</b></div><div><small>${esc(t("sent"))}</small><b>${fmt(m.sent, 4)}</b></div>`;
   $("bWithdraw").textContent = t("withdraw"); $("bWithdraw").disabled = m.waiting < L.MIN_WITHDRAW; $("minW").textContent = t("minW", { n: L.MIN_WITHDRAW });
   $("hist").innerHTML = m.history.map((r) => `<tr><td>#${r.rank}</td><td class="n">${fmt(r.amount, 4)} π</td><td>${esc(r.status)}</td></tr>`).join("") || `<tr><td>${esc(t("nothing"))}</td></tr>`;
 }
-$("bWallet").onclick = () => act(async () => { const r = await api("/api/wallet", { wallet: $("walletIn").value.trim() }); user.wallet = r.wallet; toast(t("saved")); });
+$("bWallet").onclick = () => act(async () => { const r = await api("/api/wallet", { wallet: $("walletIn").value.trim() }); user.wallet = r.wallet; user.walletFrom = null; $("walletNote").hidden = true; toast(t("saved")); });
 $("bWithdraw").onclick = () => act(async () => { await api("/api/payout/request", {}); toast(t("reqDone")); renderWallet(); });
 async function renderOwner() {
   const r = await api("/api/owner/payouts").catch(() => null); if (!r) return;

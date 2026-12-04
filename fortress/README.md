@@ -15,3 +15,7 @@ Own Worker + own D1 + own Pi app (one Pi app per game). Linked to Pi Oasis only 
 
 ## Tests
 `node --no-warnings tests/run.mjs` (server, fake Pi API, 83 checks) · `node --no-warnings tests/serve.mjs &` then `node tests/ui.cjs` (phone-size browser, en/ar/fr, demo mode).
+
+## Link with Pi Oasis (one wallet)
+The wallet a player saved in Pi Oasis is copied into the castle at sign-in, server to server, by the Pi-verified username. Only the wallet address is shared (Pi Oasis -> castle); prizes, ranking, purchases and cards stay separate.
+Owner setup (Cloudflare dashboard, works from the phone): add the SAME random secret `LINK_KEY` (32+ characters) to the Workers `jaouich` (Pi Oasis Mainnet), `jerry-fortress` and `ocean-kingdom`. Without it the link is simply off. `OASIS_URL` is already in `wrangler.toml`.

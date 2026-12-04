@@ -123,13 +123,13 @@ async function renderCard() {
   $("cPerks").innerHTML = (tier ? perkLines(tier) : [t("freePerk")]).map((l) => `<li>${esc(l)}</li>`).join("");
   $("bal").innerHTML = `<div><small>${esc(t("waiting"))}</small><b>${fmt(m?.waiting || 0, 4)}</b></div><div><small>${esc(t("requested"))}</small><b>${fmt(m?.requested || 0, 4)}</b></div><div><small>${esc(t("sent"))}</small><b>${fmt(m?.sent || 0, 4)}</b></div>`;
   $("cEst").textContent = m?.rank ? t("est", { r: m.rank, e: pi4(m.estimate), tr: pi4(m.treasury) }) : t("noRank");
-  $("walletIn").value = user?.wallet || m?.wallet || "";
+  $("walletIn").value = user?.wallet || m?.wallet || ""; $("walletNote").hidden = !(user?.walletFrom === "oasis" && user?.wallet === $("walletIn").value);
   $("bWithdraw").textContent = t("withdraw"); $("bWithdraw").disabled = demo || !m || m.waiting < L.MIN_WITHDRAW; $("minW").textContent = t("minW", { n: L.MIN_WITHDRAW });
   $("hist").innerHTML = (m?.history || []).map((r) => `<tr><td>#${r.rank}</td><td class="n">${fmt(r.amount, 4)} π</td><td>${esc(t("st_" + r.status))}</td></tr>`).join("") || `<tr><td>${esc(t("nothing"))}</td></tr>`;
 }
 $("flip").onclick = () => $("flip").classList.toggle("flipped");
 $("flip").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("flip").classList.toggle("flipped"); } };
-$("bWallet").onclick = () => act(async () => { const r = await api("/api/wallet", { wallet: $("walletIn").value.trim() }); user.wallet = r.wallet; toast(t("saved")); });
+$("bWallet").onclick = () => act(async () => { const r = await api("/api/wallet", { wallet: $("walletIn").value.trim() }); user.wallet = r.wallet; user.walletFrom = null; $("walletNote").hidden = true; toast(t("saved")); });
 $("bWithdraw").onclick = () => act(async () => { await api("/api/payout/request", {}); toast(t("reqDone")); renderCard(); });
 async function renderOwner() {
   const r = await api("/api/owner/payouts").catch(() => null); if (!r) return;

@@ -1,0 +1,28 @@
+// Server-to-server wallet link (Fortress / Ocean read the wallet saved in Pi Oasis). Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, h = {}) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(b) }).then((r) => r.json());
+const env = (key, value) => fetch(B + "/__test/env", { method: "POST", body: JSON.stringify({ key, value }) });
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const { newSeed, publicKeyOf } = await import("../src/stellar.js");
+const addr = await publicKeyOf(await newSeed());
+const A = (await post("/api/auth", { accessToken: "tokA" })).session; await post("/api/auth", { accessToken: "tokB" });
+await post("/api/wallet", { address: addr }, { Authorization: "Bearer " + A });
+const K = "k".repeat(32), g = (name, key) => fetch(B + "/api/internal/wallet?username=" + name, { headers: key ? { "x-link-key": key } : {} });
+await env("LINK_KEY", null);
+ok((await g("alice", K)).status === 404, "no LINK_KEY on the server: the route does not exist");
+await env("LINK_KEY", K);
+ok((await g("alice")).status === 404, "no key sent: refused");
+ok((await g("alice", "x".repeat(32))).status === 404, "wrong key: refused");
+ok((await g("alice", "short")).status === 404, "wrong length: refused");
+let r = await (await g("alice", K)).json();
+ok(r.wallet === addr, "right key returns alice's wallet", r);
+r = await (await g("@Alice", K)).json();
+ok(r.wallet === addr, "@ and case are ignored");
+ok((await (await g("bob", K)).json()).wallet === null, "a player with no wallet gives null");
+ok((await (await g("nobody", K)).json()).wallet === null, "unknown username gives null");
+ok((await (await g("", K)).json()).wallet === null, "empty username gives null");
+await env("LINK_KEY", "tooshort");
+ok((await g("alice", "tooshort")).status === 404, "a key under 16 characters is never accepted");
+await env("LINK_KEY", null);
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -126,6 +126,21 @@ async function completePayment(env, id, txid, uid) {
   return { item, price };
 }
 
+// ---------- link with Pi Oasis (one wallet) ----------
+// The wallet a player saved in Pi Oasis is copied here once, server to server, by the username Pi verified. Off unless LINK_KEY and OASIS_URL are set.
+async function linkWallet(env, u) {
+  if (u.wallet || !env.LINK_KEY || !env.OASIS_URL) return u;
+  try {
+    const r = await fetch(`${String(env.OASIS_URL).replace(/\/$/, "")}/api/internal/wallet?username=${encodeURIComponent(u.username)}`, { headers: { "x-link-key": env.LINK_KEY }, signal: AbortSignal.timeout(3000) });
+    const d = r.ok ? await r.json().catch(() => null) : null;
+    if (d && L.isWallet(d.wallet)) {
+      const w = await run(env, "UPDATE players SET wallet = ? WHERE uid = ? AND wallet IS NULL", d.wallet, u.uid);
+      if (w.meta.changes === 1) return { ...u, wallet: d.wallet, walletFrom: "oasis" };
+    }
+  } catch {}
+  return u;
+}
+
 // ---------- routes ----------
 const routes = {
   "GET /api/config": async () => ({ tiers: L.TIERS, creatures: L.CREATURES, shares: L.SHARES, treasuryPct: L.TREASURY_PCT, reservePct: L.RESERVE_PCT, topN: L.TOP_N, minWithdraw: L.MIN_WITHDRAW, subDays: L.SUB_DAYS, base: L.BASE }),
@@ -139,8 +154,8 @@ const routes = {
     const token = rand();
     await run(env, "INSERT INTO sessions (token, uid, exp) VALUES (?, ?, ?)", token, me.uid, now + 30 * L.DAY);
     await run(env, "DELETE FROM sessions WHERE exp < ?", now);
-    const u = await one(env, "SELECT * FROM players WHERE uid = ?", me.uid);
-    return { token, user: { username: u.username, wallet: u.wallet || null, admin: isAdmin(env, u) }, state: view({ ...L.newState(now), ...JSON.parse(u.s) }, now) };
+    const u = await linkWallet(env, await one(env, "SELECT * FROM players WHERE uid = ?", me.uid));
+    return { token, user: { username: u.username, wallet: u.wallet || null, walletFrom: u.walletFrom || null, admin: isAdmin(env, u) }, state: view({ ...L.newState(now), ...JSON.parse(u.s) }, now) };
   },
   "GET /api/me": async (req, env) => {
     const u = await auth(req, env), now = Date.now();

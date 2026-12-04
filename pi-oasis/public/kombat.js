@@ -515,6 +515,17 @@
           <div class="k-prizes"><span>🥇 ${big(p[0])}</span><span>🥈 ${big(p[1])}</span><span>🥉 ${big(p[2])}</span><span>4-10 · ${big(p[3])}</span><span>11-30 · ${big(p[10])}</span><span>31-100 · ${big(p[30])}</span></div>
           ${r.prize && !r.prize.claimed ? `<button id="kTourClaim" class="btn gold k-wide">${t("k.tour.claim", { place: r.prize.place, n: big(r.prize.prize) })}</button>` : ""}
         </div>`;
+        $("kTour").insertAdjacentHTML("beforeend", `<div class="k-pi" id="kPi"><small>…</small></div>`);
+        Pi.kombatPi().then((q) => {
+          const el = $("kPi"); if (!el) return;
+          const pc = Math.round(q.rest * 100);
+          el.innerHTML = `<b>💎 ${t("k.pi.t")}</b><small>${t("k.pi.d", { r: Math.round(q.rate * 100), n: q.n })}</small>
+            <div class="k-pi-pool"><span>${t("k.pi.pool")}</span><b dir="ltr">${(+q.pool).toFixed(3)} Pi</b></div>
+            <div class="k-pi-row">${q.shares.slice(0, 3).map((x, i) => `<span>${["🥇", "🥈", "🥉"][i]} ${Math.round(x * 100)}%</span>`).join("")}<span>4-10 · ${Math.round(q.shares[3] * 100)}-${Math.round(q.shares[9] * 100)}%</span><span>11-${q.n} · ${pc}%</span></div>
+            <div class="k-pi-me">${q.rank ? (q.rank <= q.n ? t("k.pi.est", { p: q.rank, pi: (+q.estimate).toFixed(3) }) : t("k.pi.out", { p: q.rank, n: q.n })) : t("k.pi.none")}</div>
+            ${q.last ? `<div class="k-pi-last">${t("k.pi.last", { pi: (+q.last.pi).toFixed(3) })} · ${t(q.last.status === "sent" ? "k.pi.sent" : "k.pi.wait")}</div>` : ""}
+            <small>${t("k.pi.warn")}</small>`;
+        }).catch(() => { const el = $("kPi"); if (el) el.remove(); });
         const cb = $("kTourClaim");
         if (cb) cb.addEventListener("click", claimWeek);
         $("kTop").innerHTML = r.top.length ? r.top.map((q, i) => row(q, i, "🔥")).join("") : `<div class="k-note">${t("k.league.empty")}</div>`;

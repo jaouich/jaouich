@@ -169,6 +169,11 @@
     DATES: 5.5, // dates per JRY
     MIN_SWAP: 10,
   };
+  // Jerry Kombat's own weekly Pi prizes: RATE of the NET of what players paid for Kombat things (coin packs,
+  // JRY packs, black boxes, collector cars) goes into a Kombat-only pool; the top N share it by place.
+  // The shares add up to less than 1: what is not shared stays in the pool and rolls into next week.
+  const PIPRIZE = { N: 20, RATE: 0.15, SHARES: [0.22, 0.14, 0.1, 0.07, 0.06, 0.05, 0.04, 0.035, 0.03, 0.025], REST: 0.01 };
+  const piShare = (place) => (place < 1 || place > PIPRIZE.N ? 0 : place <= PIPRIZE.SHARES.length ? PIPRIZE.SHARES[place - 1] : PIPRIZE.REST);
   const COIN_PACKS = [
     { id: "c40k", price: 0.2, coins: 40000 },
     { id: "c200k", price: 1, coins: 200000 },
@@ -399,5 +404,5 @@
     fail("badAction");
   }
 
-  root.KombatLogic = { JRYP, COINS_PER_PI, COIN_PACKS, P2P, TRIBE, tribeNameOk, COLLECTIBLES, GIFT, MINT_STEP, MINT_RISE, mintPrice, NFT_FEE, NFT_MAX, nftById, nftBoostOf, JRY_PACKS, voteWeight, HOLD_TIERS, holdTier, golden, goldenStart, weekId, WEEK_PRIZES, AIRDROP_GOAL: 300000, flags, SUS, AIRDROP_DAYS: 7, BOSSES, bossOf, bossHp, KILL_BONUS, SKINS, TASKS, chestReward, furyOn, K, LEAGUES, LEAGUE_ICON, DAILY, CATS, CARDS, BOOSTS, cardById, cardCost, cardProfit, boostCost, league, tapValue, maxEnergy, fresh, norm, pph, energyNow, unlocked, view, applyTo, day };
+  root.KombatLogic = { PIPRIZE, piShare, JRYP, COINS_PER_PI, COIN_PACKS, P2P, TRIBE, tribeNameOk, COLLECTIBLES, GIFT, MINT_STEP, MINT_RISE, mintPrice, NFT_FEE, NFT_MAX, nftById, nftBoostOf, JRY_PACKS, voteWeight, HOLD_TIERS, holdTier, golden, goldenStart, weekId, WEEK_PRIZES, AIRDROP_GOAL: 300000, flags, SUS, AIRDROP_DAYS: 7, BOSSES, bossOf, bossHp, KILL_BONUS, SKINS, TASKS, chestReward, furyOn, K, LEAGUES, LEAGUE_ICON, DAILY, CATS, CARDS, BOOSTS, cardById, cardCost, cardProfit, boostCost, league, tapValue, maxEnergy, fresh, norm, pph, energyNow, unlocked, view, applyTo, day };
 })(typeof globalThis !== "undefined" ? globalThis : this);

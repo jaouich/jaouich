@@ -1870,3 +1870,13 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .tc-art.tc-r { border-radius: 12px; margin: -2px -2px 4px; }
 .tc-art.tc-r .tc-name { font-size: 8cqw; }
 #tiers { display: grid; gap: 14px; }
+
+/* Kombat weekly Pi prizes */
+.k-pi { margin-top: 12px; padding: 12px; border-radius: 16px; background: linear-gradient(145deg, #1d1448, #3b1f78); color: #fff; display: grid; gap: 6px; border: 1px solid rgba(255,211,77,.5); }
+.k-pi small { opacity: .85; }
+.k-pi-pool { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.1); border-radius: 12px; padding: 8px 12px; }
+.k-pi-pool b { font: 800 1.2rem var(--display); color: #ffd34d; }
+.k-pi-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: .78rem; }
+.k-pi-row span { background: rgba(255,255,255,.12); border-radius: 99px; padding: 2px 8px; }
+.k-pi-me { font-weight: 700; }
+.k-pi-last { color: #9ef0c0; font-weight: 700; }

@@ -162,6 +162,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS week_scores_rank ON week_scores(week_id, score DESC)",
   "CREATE TABLE IF NOT EXISTS kombat_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, earned INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   "CREATE INDEX IF NOT EXISTS kombat_weeks_rank ON kombat_weeks(week_id, earned DESC)",
+  "CREATE TABLE IF NOT EXISTS kombat_pool ( week_id INTEGER PRIMARY KEY, pool REAL NOT NULL DEFAULT 0, paid INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS kombat_week_claims ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, place INTEGER NOT NULL, prize INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   "CREATE TABLE IF NOT EXISTS polls ( id INTEGER PRIMARY KEY AUTOINCREMENT, q TEXT NOT NULL, options TEXT NOT NULL, created_at INTEGER NOT NULL, ends_at INTEGER NOT NULL, closed INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS poll_votes ( poll_id INTEGER NOT NULL, uid TEXT NOT NULL, opt INTEGER NOT NULL, weight INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (poll_id, uid) )",
@@ -1539,6 +1540,21 @@ const routes = {
   },
 
   // Weekly tournament: the top 10 of last week collect their prize once
+  // Jerry Kombat's own weekly Pi prizes: this week's Kombat pool, my place and an estimate, last week's result
+  "GET /api/kombat/pi": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now(), wid = KL.weekId(now), last = KL.weekId(now - 7 * DAY);
+    const [pool, me, po] = await Promise.all([
+      one(env, "SELECT pool FROM kombat_pool WHERE week_id = ?", wid),
+      one(env, "SELECT earned, updated_at FROM kombat_weeks WHERE week_id = ? AND uid = ?", wid, u.uid),
+      one(env, "SELECT amount, status FROM payouts WHERE kind = 'prize' AND ref = ? AND uid = ?", "k" + last, u.uid),
+    ]);
+    let rank = null;
+    if (me && me.earned > 0) rank = 1 + (await one(env, "SELECT COUNT(*) AS n FROM kombat_weeks WHERE week_id = ? AND earned > 0 AND (earned > ? OR (earned = ? AND updated_at < ?))", wid, me.earned, me.earned, me.updated_at)).n;
+    const p = pool ? Number(pool.pool) : 0;
+    return { week: wid, pool: p, n: KL.PIPRIZE.N, shares: KL.PIPRIZE.SHARES, rest: KL.PIPRIZE.REST, rate: KL.PIPRIZE.RATE, rank, estimate: rank && rank <= KL.PIPRIZE.N ? round(p * KL.piShare(rank)) : 0,
+      last: po ? { pi: Number(po.amount), status: po.status === "completed" ? "sent" : "waiting" } : null, ends: wid + 7 * DAY };
+  },
   "POST /api/kombat/week/claim": async (req, env) => {
     const u = await auth(req, env);
     const now = Date.now(), last = KL.weekId(now - 7 * DAY);
@@ -3813,7 +3829,7 @@ async function admin(req, env) {
 }
 
 const runPayouts = (env) =>
-  ensureSchema(env).then(() => processPayouts(env, { pi, logError, one, all, run, notify, weekId: L.weekId, share: L.WEEK100.share }));
+  ensureSchema(env).then(() => processPayouts(env, { pi, logError, one, all, run, notify, weekId: L.weekId, share: L.WEEK100.share, kWeekId: KL.weekId, kShare: KL.piShare, kN: KL.PIPRIZE.N }));
 
 // Checks a Pi payment against what this app sells, at the server's prices. Browser input is never trusted.
 // Products: { type: "vip_month", tier } (30 days of a membership) or { type: "dates", pack } (date shop).
@@ -4007,8 +4023,11 @@ async function palmGuard(env, u, palm, now) {
 }
 async function grantItem(env, u, item, id, now, internal) {
   const wid = L.weekId(now);
-  const stmts = internal ? [] : [
-    env.DB.prepare("INSERT INTO weeks (id, prize_pool, paid) VALUES (?, ?, 0) ON CONFLICT(id) DO UPDATE SET prize_pool = ROUND(prize_pool + excluded.prize_pool, 7)").bind(wid, round(net(item.price) * PRIZE_RATE)),
+  // Kombat purchases feed the Kombat-only pool, everything else the farm's weekly pool (the two are independent)
+  const isKombat = !!(item.coins || item.jryPts || item.bbox || item.car);
+  const stmts = internal ? [] : [isKombat
+    ? env.DB.prepare("INSERT INTO kombat_pool (week_id, pool, paid) VALUES (?, ?, 0) ON CONFLICT(week_id) DO UPDATE SET pool = ROUND(pool + excluded.pool, 7)").bind(wid, round(net(item.price) * KL.PIPRIZE.RATE))
+    : env.DB.prepare("INSERT INTO weeks (id, prize_pool, paid) VALUES (?, ?, 0) ON CONFLICT(id) DO UPDATE SET prize_pool = ROUND(prize_pool + excluded.prize_pool, 7)").bind(wid, round(net(item.price) * PRIZE_RATE)),
   ];
   if (u) {
     // Bought Kombat coins: credited on the next load (never lost to a game save running at the same time)

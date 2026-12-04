@@ -440,6 +440,7 @@
     electionVote: (uid) => api("/api/election/vote", { uid }),
     redeemVip: () => api("/api/referral/redeem-vip", {}),
     partners: (action, username) => api("/api/admin/partners", { action, username }),
+    kombatPi: () => api("/api/kombat/pi"),
     kombatTop: (week) => api("/api/kombat/top" + (week ? "?week=1" : "")),
     kombatWeekClaim: () => api("/api/kombat/week/claim", {}),
     kombatBoss: () => api("/api/kombat/boss"),

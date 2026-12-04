@@ -38,6 +38,24 @@ export async function queuePayouts(env, d) {
     if (d.notify && prizes.length) await d.notify(env, prizes.map((p) => ({ uid: p.uid, kind: "piprize", ref: lastWeek, vars: { p: p.place, pi: String(p.amount) } }))).catch((e) => d.logError(env, "payouts: notify", 0, e.message));
   }
 
+  // 2b) Jerry Kombat's own pool: last week's Kombat ranking shares the Kombat-only pool (prize rows use ref "k<week>")
+  if (d.kShare) {
+    const kLast = d.kWeekId(now - 7 * 86400000);
+    const kp = await d.one(env, "SELECT * FROM kombat_pool WHERE week_id = ? AND paid = 0", kLast);
+    if (kp) {
+      const top = await d.all(env, "SELECT uid, earned FROM kombat_weeks WHERE week_id = ? AND earned > 0 ORDER BY earned DESC, updated_at ASC LIMIT ?", kLast, d.kN);
+      const prizes = top.map((r, i) => ({ uid: r.uid, place: i + 1, amount: round(kp.pool * d.kShare(i + 1)) })).filter((p) => p.amount >= MIN_PAYOUT);
+      const left = Math.max(0, round(kp.pool - prizes.reduce((a, p) => a + p.amount, 0)));
+      const stmts = prizes.map((p) =>
+        env.DB.prepare("INSERT OR IGNORE INTO payouts (id, kind, ref, uid, amount, memo, status, created_at, updated_at) VALUES (?, 'prize', ?, ?, ?, ?, 'new', ?, ?)")
+          .bind(crypto.randomUUID(), "k" + kLast, p.uid, p.amount, `Jerry Kombat weekly prize #${p.place}`, now, now));
+      if (left > 0) stmts.push(env.DB.prepare("INSERT INTO kombat_pool (week_id, pool, paid) VALUES (?, ?, 0) ON CONFLICT(week_id) DO UPDATE SET pool = ROUND(pool + excluded.pool, 7)").bind(d.kWeekId(now), left));
+      stmts.push(env.DB.prepare("UPDATE kombat_pool SET paid = ? WHERE week_id = ?").bind(prizes.length ? 1 : 2, kLast));
+      await env.DB.batch(stmts);
+      if (d.notify && prizes.length) await d.notify(env, prizes.map((p) => ({ uid: p.uid, kind: "piprize", ref: "k" + kLast, vars: { p: p.place, pi: String(p.amount) } }))).catch((e) => d.logError(env, "payouts: kombat notify", 0, e.message));
+    }
+  }
+
   // 3) Referral withdrawals waiting
   const wd = await d.all(env, "SELECT * FROM withdrawals WHERE status = 'pending' ORDER BY created_at LIMIT 20");
   for (const x of wd) {

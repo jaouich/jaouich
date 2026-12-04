@@ -400,7 +400,7 @@
     const d = rcData;
     if (!d) { $("rcShop").innerHTML = `<p class="hint">…</p>`; return; }
     const card = (tt) => { const x = d.tiers.find((y) => y.id === tt.id) || {}; return `<div class="rc-card${tt.premium ? " rc-prem" : ""}" style="--c:${tt.color}">
-      ${cardArt(tt.premium ? "black" : "royal", t("rc.n." + tt.id), "tc-r")}
+      ${cardArt(tt.premium ? "black" : tt.id, t("rc.n." + tt.id), "tc-r")}
       <div class="rc-top"><i>${tt.e}</i><b>${t("rc.n." + tt.id)}</b></div>
       <div class="rc-meta"><em dir="ltr">${x.sold || 0}/${RC.MAX}</em><span class="rc-next">${x.next ? t("rc.next", { n: x.next }) : t("rc.soldout")}</span></div>
       <ul>${rcPerks(tt.id, x.sig)}</ul>
@@ -415,6 +415,7 @@
       <button class="btn small gold" data-rcclaim="1" ${mine.every((c) => c.got || c.offer) ? "disabled" : ""}>${mine.every((c) => c.got || c.offer) ? t("rc.claimed") : "🎁 " + t("rc.claim")}</button></div>` : "";
     const mk = d.market || [];
     $("rcMarket").innerHTML = `<h3 class="rc-sub">🏪 ${t("rc.market")}</h3>` + (mk.length ? `<div class="rc-grid">${mk.map((o) => { const tt = RC.tierById(o.tier), sg = RC.SIGS.find((x) => x.id === o.sig); return `<div class="rc-card" style="--c:${tt.color}">
+      ${cardArt(tt.premium ? "black" : tt.id, t("rc.n." + tt.id) + " #" + o.ed, "tc-r")}
       <div class="rc-top"><i>${tt.e}</i><b>${t("rc.n." + tt.id)} #${o.ed}</b></div>
       <div class="rc-meta"><span class="rc-next">${esc(o.seller)}</span></div>
       <ul>${rcPerks(tt.id, o.sig)}</ul>

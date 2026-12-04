@@ -19,4 +19,4 @@ crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
 ADMIN_USERNAMES = "jaouich"
 # Filled in after the Pi app exists (Pi Developers shows it): the domain validation key. Never commit the API key:
 #   wrangler secret put PI_API_KEY      (and optionally ADMIN_TOKEN)
-VALIDATION_KEY = ""
+VALIDATION_KEY = "f503b79c63e7c4ae378c7dea8968660856d6d3f91794c362e20dd2e10b253acabee1e1a22b01ad1791bf7940bd6a262f5b982a826360a1ddb8fc194a68991b29"

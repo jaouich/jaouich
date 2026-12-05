@@ -317,6 +317,7 @@ async function route(req, env, url) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/validation-key.txt') return env.VALIDATION_KEY ? new Response(String(env.VALIDATION_KEY).trim(), { headers: { 'content-type': 'text/plain' } }) : new Response('Not set', { status: 404 });
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try { return await route(req, env, url); }
     catch (e) { return err(e?.message || 'Server error', 500); }

@@ -15,6 +15,9 @@ const PLAN_DAYS = 30;
 const CRYSTALS_PER_PI = 100000; // 10,000 crystals = 0.1 Pi
 const MIN_CONVERT = 1000;
 const MIN_WITHDRAW = 1;
+const REF_JOIN_INVITER = 500; // crystals to the inviter when a friend joins with the link
+const REF_JOIN_FRIEND = 300;  // welcome crystals for the new friend
+const REF_FIRST_BUY = 1000;   // crystals to the inviter when the friend makes a first Pi purchase
 
 function itemInfo(item) {
   if (SHOP[item]) return { price: SHOP[item].price, label: SHOP[item].name };
@@ -158,11 +161,12 @@ async function leaderboard(env) {
 
 async function statePayload(env, uid) {
   const u = await getUser(env, uid); const v = userView(u);
-  const [pays, wds, convs, board, tre] = await Promise.all([
+  const [pays, wds, convs, board, tre, friends] = await Promise.all([
     env.DB.prepare('SELECT id, item, label, amount, status, txid, created_at, completed_at FROM payments WHERE uid = ? ORDER BY created_at DESC LIMIT 30').bind(uid).all(),
     env.DB.prepare('SELECT id, address, amount, status, txid, created_at FROM withdrawals WHERE uid = ? ORDER BY created_at DESC LIMIT 30').bind(uid).all(),
     env.DB.prepare('SELECT crystals, pi, created_at FROM conversions WHERE uid = ? ORDER BY created_at DESC LIMIT 20').bind(uid).all(),
     leaderboard(env), treasuryInfo(env),
+    env.DB.prepare('SELECT username, created_at, ref_paid FROM users WHERE referred_by = ? ORDER BY created_at DESC LIMIT 50').bind(uid).all(),
   ]);
   const week = weekKey();
   const game = { ...v.state, weeklyScore: u.week === week ? num(u.weekly_score) : 0 };
@@ -170,6 +174,7 @@ async function statePayload(env, uid) {
     me: { uid, username: u.username, isOwner: isOwner(env, u.username) }, game, fresh: !u.saved_at,
     overrides: { ...overrides(v.ent, v.walletPi, week), lastShopRefill: v.ent.lastShopRefill || 0 },
     payments: pays.results || [], withdrawals: wds.results || [], conversions: convs.results || [], leaderboard: board, ...tre,
+    referral: { count: num(u.ref_count), earned: num(u.ref_earned), pending: num(u.ref_pending), referredBy: !!u.referred_by, friends: (friends.results || []).map((f) => ({ name: f.username, joined: f.created_at, bought: !!f.ref_paid })), rewards: { join: REF_JOIN_INVITER, friend: REF_JOIN_FRIEND, firstBuy: REF_FIRST_BUY } },
   };
 }
 
@@ -187,7 +192,16 @@ async function route(req, env, url) {
     const res = await fetch(`${PI_API}/me`, { headers: { authorization: `Bearer ${token}` } });
     if (!res.ok) return err('Pi login could not be verified. Please open the app in Pi Browser and try again.', 401);
     const me = await res.json(); if (!me?.uid || !me?.username) return err('Invalid Pi user', 401);
-    await env.DB.prepare('INSERT INTO users (uid, username, created_at) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET username = excluded.username').bind(me.uid, me.username, iso()).run();
+    const ins = await env.DB.prepare('INSERT INTO users (uid, username, created_at) VALUES (?, ?, ?) ON CONFLICT(uid) DO NOTHING').bind(me.uid, me.username, iso()).run();
+    if (ins.meta.changes === 0) await env.DB.prepare('UPDATE users SET username = ? WHERE uid = ?').bind(me.username, me.uid).run();
+    const ref = String(body.ref || '').trim().replace(/^@/, '').slice(0, 64);
+    if (ins.meta.changes === 1 && ref && ref.toLowerCase() !== me.username.toLowerCase()) {
+      const inviter = await env.DB.prepare('SELECT uid FROM users WHERE lower(username) = lower(?)').bind(ref).first();
+      if (inviter) await env.DB.batch([
+        env.DB.prepare('UPDATE users SET referred_by = ?, ref_pending = ref_pending + ? WHERE uid = ?').bind(inviter.uid, REF_JOIN_FRIEND, me.uid),
+        env.DB.prepare('UPDATE users SET ref_count = ref_count + 1, ref_pending = ref_pending + ?, ref_earned = ref_earned + ? WHERE uid = ?').bind(REF_JOIN_INVITER, REF_JOIN_INVITER, inviter.uid),
+      ]);
+    }
     return json({ session: await makeSession(env, me.uid, me.username), ...(await statePayload(env, me.uid)) });
   }
 
@@ -200,9 +214,12 @@ async function route(req, env, url) {
     const u = await getUser(env, uid); if (!u) return err('Unknown user', 401);
     if (u.saved_at && now() - u.saved_at < 1500) return json({ ok: true, skipped: true });
     const { game, rejected, week } = validateGame(u, body.game || {});
+    const credit = num(u.ref_pending);
+    if (credit > 0) game.crystals = num(game.crystals) + credit;
     const ok = await saveGame(env, u, game, week);
+    if (ok && credit > 0) await env.DB.prepare('UPDATE users SET ref_pending = MAX(0, ref_pending - ?) WHERE uid = ?').bind(credit, uid).run();
     const v = userView(await getUser(env, uid));
-    return json({ ok, rejected, game: rejected ? game : undefined, weeklyScore: game.weeklyScore, overrides: overrides(v.ent, v.walletPi, week) });
+    return json({ ok, rejected, game: rejected ? game : undefined, credit: ok && !rejected ? credit : 0, weeklyScore: game.weeklyScore, overrides: overrides(v.ent, v.walletPi, week) });
   }
 
   if (p === '/api/plan/cancel' && m === 'POST') {
@@ -240,7 +257,14 @@ async function route(req, env, url) {
     if (!pay.status?.developer_completed) await piFetch(env, `/payments/${encodeURIComponent(paymentId)}/complete`, { method: 'POST', body: JSON.stringify({ txid }) });
     await env.DB.prepare("INSERT INTO payments (id, uid, username, item, label, amount, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'approved', ?) ON CONFLICT(id) DO NOTHING").bind(paymentId, uid, s.username, item, info.label, info.price, iso()).run();
     const r = await env.DB.prepare("UPDATE payments SET status = 'completed', txid = ?, completed_at = ? WHERE id = ? AND status != 'completed'").bind(txid, iso(), paymentId).run();
-    if (r.meta.changes === 1) await applyEntitlement(env, uid, item);
+    if (r.meta.changes === 1) {
+      await applyEntitlement(env, uid, item);
+      const me2 = await env.DB.prepare('SELECT referred_by, ref_paid FROM users WHERE uid = ?').bind(uid).first();
+      if (me2?.referred_by && !me2.ref_paid) {
+        const f = await env.DB.prepare('UPDATE users SET ref_paid = 1 WHERE uid = ? AND ref_paid = 0').bind(uid).run();
+        if (f.meta.changes === 1) await env.DB.prepare('UPDATE users SET ref_pending = ref_pending + ?, ref_earned = ref_earned + ? WHERE uid = ?').bind(REF_FIRST_BUY, REF_FIRST_BUY, me2.referred_by).run();
+      }
+    }
     return json({ ok: true, item, ...(await statePayload(env, uid)) });
   }
 

@@ -313,6 +313,9 @@
   .my-3 {
     margin-block: calc(var(--spacing) * 3);
   }
+  .ms-1 {
+    margin-inline-start: var(--spacing);
+  }
   .ms-auto {
     margin-inline-start: auto;
   }
@@ -1112,6 +1115,9 @@
   .text-\[clamp\(1\.5rem\,6vw\,2\.2rem\)\] {
     font-size: clamp(1.5rem, 6vw, 2.2rem);
   }
+  .text-\[clamp\(1\.6rem\,6vw\,2\.3rem\)\] {
+    font-size: clamp(1.6rem, 6vw, 2.3rem);
+  }
   .text-\[clamp\(1\.6rem\,6vw\,2\.4rem\)\] {
     font-size: clamp(1.6rem, 6vw, 2.4rem);
   }
@@ -1242,6 +1248,9 @@
   }
   .text-emerald-300 {
     color: var(--color-emerald-300);
+  }
+  .text-emerald-400 {
+    color: var(--color-emerald-400);
   }
   .text-emerald-500 {
     color: var(--color-emerald-500);

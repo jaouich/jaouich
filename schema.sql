@@ -54,3 +54,10 @@ CREATE TABLE IF NOT EXISTS conversions (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS conversions_uid ON conversions(uid);
+ALTER TABLE users ADD COLUMN referred_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN ref_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN ref_earned REAL NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN ref_pending REAL NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN ref_paid INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS users_referred_by ON users(referred_by);
+CREATE INDEX IF NOT EXISTS users_username ON users(username);

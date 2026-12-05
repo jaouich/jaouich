@@ -4,6 +4,6 @@
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/validation-key.txt"] },
   "d1_databases": [{ "binding": "DB", "database_name": "alaska-frontier-db", "database_id": "83483148-a033-4894-845c-f03b28b74a93" }],
-  "vars": { "OWNER_USERNAMES": "" },
+  "vars": { "OWNER_USERNAMES": "Belkadi17904" },
   "preview_urls": false
 }

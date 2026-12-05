@@ -1,0 +1,36 @@
+// The castle (Jerry Fortress) inside Pi Oasis: the proxy needs a Pi Oasis session and the shared secret, forwards identity and wallet, and unfinished castle payments are handed to the castle. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, h = {}) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(b) });
+const get = (p, h = {}) => fetch(B + p, { headers: h });
+const env = (key, value) => fetch(B + "/__test/env", { method: "POST", body: JSON.stringify({ key, value }) });
+const calls = () => fetch(B + "/__test/fcalls").then((r) => r.json());
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const { newSeed, publicKeyOf } = await import("../src/stellar.js");
+const addr = await publicKeyOf(await newSeed());
+const A = (await (await post("/api/auth", { accessToken: "tokA" })).json()).session, Bt = (await (await post("/api/auth", { accessToken: "tokB" })).json()).session;
+const au = (t) => ({ Authorization: "Bearer " + t });
+await post("/api/wallet", { address: addr }, au(A));
+await calls();
+await env("LINK_KEY", null);
+ok((await get("/api/fortress/me", au(A))).status === 503, "no LINK_KEY: the castle is off (503)");
+await env("LINK_KEY", "k".repeat(32));
+ok((await get("/api/fortress/me")).status === 401, "no Pi Oasis session: refused");
+ok((await get("/api/fortress/me", au("nope"))).status === 401, "wrong session: refused");
+ok((await calls()).length === 0, "nothing reached the castle without a session");
+let r = await get("/api/fortress/me", au(A));
+let c = await calls();
+ok(r.status === 200 && c.length === 1 && c[0].url === "/api/me" && c[0].key === "k".repeat(32) && c[0].uid === "uA" && c[0].name === "alice" && c[0].wallet === addr, "alice: forwarded with the shared secret, her uid, username and Pi Oasis wallet", c);
+ok(c[0].auth === null, "her Pi Oasis session token is not passed on");
+r = await post("/api/fortress/battle/start", { ch: 0 }, au(Bt)); c = await calls();
+ok(r.status === 200 && c[0].method === "POST" && c[0].url === "/api/battle/start" && c[0].body === '{"ch":0}' && c[0].uid === "uB" && c[0].wallet === "", "bob: POST body forwarded, no wallet saved gives an empty wallet", c);
+ok((await get("/api/fortress/me?x=1", au(A))).status === 200 && (await calls())[0].url === "/api/me?x=1", "query string is kept");
+ok((await post("/api/fortress/auth", { accessToken: "tokA" }, au(A))).status === 404, "the castle's own sign-in is not reachable through Pi Oasis");
+ok((await get("/api/fortress//me", au(A))).status === 404, "double slash refused");
+ok((await calls()).length === 0, "refused paths never reach the castle");
+// unfinished castle payment (connection lost): handed to the castle, not treated as a Pi Oasis item
+await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "f1", uid: "uA", amount: 0.1, type: "fortress", txid: "t".repeat(64) }) });
+r = await (await post("/api/payments/incomplete", { payment: { identifier: "f1" } })).json(); c = await calls();
+ok(r.ok === true && c.length === 1 && c[0].url === "/api/payments/incomplete" && JSON.parse(c[0].body).payment.identifier === "f1" && c[0].key === "k".repeat(32), "incomplete castle payment is forwarded to the castle", [r, c]);
+await env("LINK_KEY", null);
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

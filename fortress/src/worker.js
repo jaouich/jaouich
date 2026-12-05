@@ -40,7 +40,21 @@ async function verifyPiUser(token) {
 
 // ---------- sessions and state ----------
 const rand = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+// Inside Pi Oasis: the Pi Oasis Worker already signed the player in and forwards the request with the shared secret LINK_KEY.
+// The identity then comes from its headers (same Pi uid, same wallet). Without the right key the headers mean nothing.
+const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const linked = (req, env) => { const k = String(env.LINK_KEY || ""); return k.length >= 16 && same(k, String(req.headers.get("x-link-key") || "")); };
+async function authLinked(req, env) {
+  const uid = String(req.headers.get("x-oasis-uid") || ""), name = String(req.headers.get("x-oasis-username") || "");
+  if (!uid || !name || uid.length > 64 || name.length > 64) bad("session", 401);
+  const now = Date.now(), w = String(req.headers.get("x-oasis-wallet") || "");
+  await run(env, "INSERT OR IGNORE INTO players (uid, username, s, created_at) VALUES (?, ?, ?, ?)", uid, name, JSON.stringify(L.newState(now)), now);
+  await run(env, "UPDATE players SET username = ? WHERE uid = ? AND username != ?", name, uid, name);
+  if (L.isWallet(w)) await run(env, "UPDATE players SET wallet = ? WHERE uid = ? AND (wallet IS NULL OR wallet != ?)", w, uid, w);
+  return one(env, "SELECT * FROM players WHERE uid = ?", uid);
+}
 async function auth(req, env) {
+  if (linked(req, env)) return authLinked(req, env);
   const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
   if (!t) bad("session", 401);
   const s = await one(env, "SELECT uid, exp FROM sessions WHERE token = ?", t);
@@ -148,6 +162,7 @@ const routes = {
   "GET /api/config": async (req, env) => ({ payOpen: env.PAYMENTS_LIVE !== "0", tiers: L.TIERS, shop: L.SHOP, aid: L.AID, build: L.BUILD, shares: L.SHARES, treasuryPct: L.TREASURY_PCT, reservePct: L.RESERVE_PCT, topN: L.TOP_N, minWithdraw: L.MIN_WITHDRAW, subDays: L.SUB_DAYS, base: L.BASE, chapters: L.CHAPTERS }),
 
   "POST /api/auth": async (req, env, body) => {
+    if (env.STANDALONE === "0") bad("notFound", 404); // the castle lives inside Pi Oasis: one sign-in, one uid
     if (!body.accessToken || typeof body.accessToken !== "string") bad("session", 401);
     const me = await verifyPiUser(body.accessToken), now = Date.now();
     const had = await one(env, "SELECT uid FROM players WHERE uid = ?", me.uid);
@@ -164,7 +179,7 @@ const routes = {
     await settle(env, now);
     const s = { ...L.newState(now), ...JSON.parse(u.s) };
     const mine = await one(env, "SELECT score FROM week_scores WHERE week_id = ? AND uid = ?", L.weekId(now), u.uid);
-    return { user: { username: u.username, wallet: u.wallet || null, admin: isAdmin(env, u) }, state: view(s, now), score: mine?.score || 0, week: L.weekId(now), siegeMap: L.endlessMap(L.weekId(now)) };
+    return { user: { username: u.username, wallet: u.wallet || null, walletFrom: linked(req, env) ? "oasis" : null, admin: isAdmin(env, u) }, state: view(s, now), score: mine?.score || 0, week: L.weekId(now), siegeMap: L.endlessMap(L.weekId(now)) };
   },
   "POST /api/collect": async (req, env) => { const u = await auth(req, env), now = Date.now(); const { s, out } = await mutate(env, u.uid, (s) => { L.settle(s, now); return L.collect(s, now); }); return { got: out, state: view(s, now) }; },
   "POST /api/daily": async (req, env) => { const u = await auth(req, env), now = Date.now(); const { s, out } = await mutate(env, u.uid, (s) => L.daily(s, now)); if (!out.ok) bad(out.error); return { ...out, state: view(s, now) }; },
@@ -206,6 +221,7 @@ const routes = {
   },
   "POST /api/wallet": async (req, env, body) => {
     const u = await auth(req, env);
+    if (linked(req, env)) bad("oasisWallet"); // inside Pi Oasis the wallet is the one saved in Pi Oasis
     const w = String(body.wallet || "").trim();
     if (!L.isWallet(w)) bad("badWallet");
     await run(env, "UPDATE players SET wallet = ? WHERE uid = ?", w, u.uid);

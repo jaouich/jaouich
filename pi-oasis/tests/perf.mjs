@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
 try { execFileSync("node", ["scripts/stamp.mjs", "--check"], { stdio: "pipe" }); ok(true, "version stamps on the pages are up to date"); } catch (e) { ok(false, "version stamps are out of date: run node scripts/stamp.mjs"); }
+try { execFileSync("node", ["scripts/embed-fortress.mjs", "--check"], { stdio: "pipe" }); ok(true, "the castle copy in public/fortress is up to date"); } catch (e) { ok(false, "the castle copy is out of date: run node scripts/embed-fortress.mjs"); }
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const js = [], css = [];
 p.on("request", (r) => { const u = new URL(r.url()); if (u.host !== "localhost:3457") return; if (r.resourceType() === "script") js.push(u.pathname); if (r.resourceType() === "stylesheet") css.push(u.pathname); });

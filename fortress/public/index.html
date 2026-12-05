@@ -11,6 +11,7 @@
 <body>
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true"></span><b id="appName">Jerry Fortress</b></div>
+  <a class="chip" id="backOasis" href="/" hidden data-t="backOasis"></a>
   <div class="tools">
     <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select>
     <select id="themeSel" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
@@ -74,6 +75,7 @@
       <input id="walletIn" autocomplete="off" spellcheck="false" placeholder="G…" dir="ltr">
       <p class="muted" data-t="walletHint"></p>
       <p class="muted" id="walletNote" data-t="fromOasis" hidden></p>
+      <p class="muted" id="walletSame" data-t="sameWallet" hidden></p>
       <button class="btn" id="bWallet" data-t="save"></button>
     </div>
     <div class="card"><b data-t="history"></b><table id="hist"></table></div>

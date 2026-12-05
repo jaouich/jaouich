@@ -17,9 +17,11 @@ crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
 
 [vars]
 ADMIN_USERNAMES = "jaouich"
-# Pi must approve the app wallet first (Pi Developers > Settings > App wallets). Until then Pi Browser says "App Wallet Misconfigured".
-# Set to "1" (or delete this line) once the wallet is approved and PI_API_KEY is set:
-PAYMENTS_LIVE = "0"
+# The castle runs inside Pi Oasis: payments use the Pi Oasis app (its approved wallet). Secrets on THIS Worker:
+#   PI_API_KEY = the same value as PI_NETWORK_API_KEY on the "jaouich" Worker,  LINK_KEY = same value on both Workers.
+# The standalone sign-in is off: players enter from Pi Oasis only.
+STANDALONE = "0"
+PAYMENTS_LIVE = "1"
 # Pi Oasis (Mainnet Worker) shares the wallet a player saved there. Needs the same secret LINK_KEY in both Workers (off without it):
 #   wrangler secret put LINK_KEY
 OASIS_URL = "https://jaouich.jaouich.workers.dev"

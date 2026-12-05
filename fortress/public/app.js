@@ -28,9 +28,12 @@ function demoApi(path, body) {
   if (path === "/api/transparency") return { paidIn: 0, won: 0, sent: 0, requested: 0, waiting: 0, recent: [] };
   throw { error: "server" };
 }
+// Inside Pi Oasis (the page is served at /fortress/): sign in through Pi Oasis, call the castle through Pi Oasis, pay with the Pi Oasis app.
+const EMBED = location.pathname.startsWith("/fortress/");
+const url = (path) => (EMBED && path !== "/api/auth" && path !== "/api/payments/incomplete" ? "/api/fortress" + path.slice(4) : path);
 async function api(path, body) {
   if (demo) return demoApi(path, body || {});
-  const r = await fetch(path, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch(url(path), { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const d = await r.json().catch(() => ({ error: "server" }));
   if (!r.ok) { if (d.error === "session") { token = null; store.set("jf.token", ""); showGate(); } throw d; }
   return d;
@@ -186,12 +189,13 @@ function renderShop() {
   $("help").innerHTML = hb("builder:2", t("builder2", { p: L.SHOP.builder2 }), st.builders >= 2) + hb("builder:3", t("builder3", { p: L.SHOP.builder3 }), st.builders >= 3 || st.builders < 2) + hb("finish", t("finish", { p: L.SHOP.finish }), !st.q.length) + hb("pack:starter", t("starter", { p: L.SHOP.starter }), st.starter);
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-buy]"); if (b) pay(b.dataset.buy); });
-let cfgOpen; fetch("/api/config").then((r) => r.json()).then((c) => { cfgOpen = c.payOpen; }).catch(() => {});
-function pay(item) {
+let cfgOpen;
+async function pay(item) {
   if (demo || !window.Pi) { toast(t("demoNote")); return; }
+  if (cfgOpen === undefined) { try { cfgOpen = (await api("/api/config")).payOpen; } catch {} }
   if (cfgOpen === false) { toast(errText({ error: "payClosed" })); return; }
   const price = L.priceOf(item); toast(t("paying"));
-  window.Pi.createPayment({ amount: price, memo: `${t("name")} · ${item}`, metadata: { item } }, {
+  window.Pi.createPayment({ amount: price, memo: `${t("name")} · ${item}`, metadata: { type: "fortress", item } }, {
     onReadyForServerApproval: (id) => api("/api/payments/approve", { paymentId: id }).catch((e) => { toast(errText(e)); throw e; }),
     onReadyForServerCompletion: async (id, txid) => { try { const r = await api("/api/payments/complete", { paymentId: id, txid }); setState(r.state); show(view); toast(t("payOk")); } catch (e) { toast(errText(e)); } },
     onCancel: () => toast(t("payFail")), onError: () => toast(t("payFail")),
@@ -221,7 +225,7 @@ async function renderWallet() {
   $("pcard").innerHTML = `<div class="pc-top"><b>${esc(t("name"))}</b><span>${esc(t("tier." + tier))}</span></div><div class="chip-art"></div><div class="pc-no" dir="ltr">${esc(cardNo(name))}</div><div class="pc-row"><div><small>${esc(t("holder"))}</small><b>${esc(name)}</b></div><div><small>${esc(t("validThru"))}</small><b>${st?.tier ? esc(dateStr(st.subUntil)) : "—"}</b></div><div><small>${esc(t("prizeBal"))}</small><b>${fmt(tot, 4)} π</b></div></div>`;
   $("bWithdraw").textContent = t("withdraw"); $("minW").textContent = t("minW", { n: L.MIN_WITHDRAW }); $("bWithdraw").disabled = true;
   if (demo || !token) return;
-  $("walletIn").value = user?.wallet || ""; $("walletNote").hidden = !(user?.walletFrom === "oasis" && user?.wallet === $("walletIn").value); if (!m) return;
+  $("walletIn").value = user?.wallet || ""; $("walletNote").hidden = EMBED || !(user?.walletFrom === "oasis" && user?.wallet === $("walletIn").value); $("walletIn").readOnly = EMBED; $("bWallet").hidden = EMBED; $("walletSame").hidden = !EMBED; if (!m) return;
   $("bal").innerHTML = `<div><small>${esc(t("waiting"))}</small><b>${fmt(m.waiting, 4)}</b></div><div><small>${esc(t("requested"))}</small><b>${fmt(m.requested, 4)}</b></div><div><small>${esc(t("sent"))}</small><b>${fmt(m.sent, 4)}</b></div>`;
   $("bWithdraw").textContent = t("withdraw"); $("bWithdraw").disabled = m.waiting < L.MIN_WITHDRAW; $("minW").textContent = t("minW", { n: L.MIN_WITHDRAW });
   $("hist").innerHTML = m.history.map((r) => `<tr><td>#${r.rank}</td><td class="n">${fmt(r.amount, 4)} π</td><td>${esc(r.status)}</td></tr>`).join("") || `<tr><td>${esc(t("nothing"))}</td></tr>`;
@@ -245,6 +249,7 @@ $("langSel").onchange = (e) => { lang = e.target.value; store.set("jf.lang", lan
 $("themeSel").onchange = (e) => applyTheme(e.target.value);
 
 // ---------- sign in ----------
+if (EMBED) $("backOasis").hidden = false;
 function showGate(note) { $("gate").hidden = false; $("gateNote").textContent = note || (window.Pi ? "" : t("openPi")); $("bLogin").hidden = !window.Pi; }
 function enter(u, s) { user = u; $("gate").hidden = true; $("tabs").querySelector('[data-v="owner"]').hidden = !u?.admin; setState(s); renderAll(); }
 async function login() {
@@ -252,6 +257,7 @@ async function login() {
   try {
     window.Pi.init({ version: "2.0" });
     const a = await window.Pi.authenticate(["username", "payments"], (p) => api("/api/payments/incomplete", { payment: p }).catch(() => {}));
+    if (EMBED) { const o = await api("/api/auth", { accessToken: a.accessToken }); token = o.session; store.set("jf.token", token); const r = await api("/api/me"); return enter(r.user, r.state); }
     const r = await api("/api/auth", { accessToken: a.accessToken }); token = r.token; store.set("jf.token", token); enter(r.user, r.state);
   } catch (e) { showGate(errText(e?.error ? e : { error: "server" })); }
 }

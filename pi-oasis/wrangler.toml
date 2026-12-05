@@ -62,6 +62,12 @@ workers_dev = true
 binding = "MAG"
 service = "jerry-magazine"
 
+# Jerry Fortress (the castle game) runs inside this app; its Worker is reached through this binding.
+# Secret LINK_KEY (same value on this Worker and on "jerry-fortress") turns the link on.
+[[env.main.services]]
+binding = "FORTRESS"
+service = "jerry-fortress"
+
 [env.main.vars]
 MAG_URL = "https://jerry-magazine.jaouich.workers.dev"
 VALIDATION_KEY = "cfb33204e47b668bdf431d538a789aee8d5c9ad41e8776add3badba149589757ed2624b7483fcfa080e4a303b76e13805a954244fb95e966be6fa5d9049c21f3"

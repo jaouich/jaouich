@@ -1726,7 +1726,8 @@
         <p class="jm-note">${t("jt.note")}</p>
       </div>`;
   }
-  for (const [id, key] of [["fortressTile", "FORTRESS_URL"], ["oceanTile", "OCEAN_URL"]]) { const el = $(id), u = (window.OASIS_CONFIG || {})[key]; if (el && /^https:\/\//.test(u || "")) { el.href = u + (u.includes("?") ? "&" : "?") + "from=oasis"; el.classList.remove("hidden"); } }
+  { const f = $("fortressTile"); if (f) { f.href = "/fortress/?from=oasis"; f.target = "_self"; f.classList.remove("hidden"); } } // the castle lives inside this app
+  for (const [id, key] of [["oceanTile", "OCEAN_URL"]]) { const el = $(id), u = (window.OASIS_CONFIG || {})[key]; if (el && /^https:\/\//.test(u || "")) { el.href = u + (u.includes("?") ? "&" : "?") + "from=oasis"; el.classList.remove("hidden"); } }
   $("jryOpen").addEventListener("click", () => { $("jrypage").classList.remove("hidden"); renderJryPage(); });
   $("jrypage").addEventListener("click", (e) => { const b = e.target.closest("[data-jt]"); if (b && b.dataset.jt === "close") $("jrypage").classList.add("hidden"); });
   document.addEventListener("langchange", () => { if (!$("jrypage").classList.contains("hidden")) renderJryPage(); });

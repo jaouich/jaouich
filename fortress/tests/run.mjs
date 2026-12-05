@@ -224,6 +224,31 @@ ok(a.user.wallet === "G" + "B".repeat(55) && a.user.walletFrom === null, "a wall
 const pubGet = await call("GET", "/api/leaderboard"), pubTr = await call("GET", "/api/transparency");
 ok(!JSON.stringify([pubGet, pubTr]).includes(OW), "no wallet in public responses");
 delete env.LINK_KEY; delete env.OASIS_URL;
+// ---- inside Pi Oasis: identity comes from the Pi Oasis Worker (shared secret), payments with the Pi Oasis app ----
+const KEY = "k".repeat(32), FW = "G" + "C".repeat(55);
+const lh = (uid, name, w = FW, key = KEY) => ({ "x-link-key": key, "x-oasis-uid": uid, "x-oasis-username": name, "x-oasis-wallet": w });
+ok((await call("GET", "/api/me", null, null, lh("uF", "frank"))).s === 401, "identity headers mean nothing without LINK_KEY on the Worker");
+env.LINK_KEY = KEY;
+ok((await call("GET", "/api/me", null, null, lh("uF", "frank", FW, "x".repeat(32)))).s === 401, "wrong shared secret: refused");
+ok((await call("GET", "/api/me")).s === 401, "no identity and no session: refused");
+r = await call("GET", "/api/me", null, null, lh("uF", "frank"));
+ok(r.s === 200 && r.user.username === "frank" && r.user.wallet === FW && r.user.walletFrom === "oasis" && r.state.gold === 200, "linked player is created on first call with the Pi Oasis wallet", r);
+ok((await call("POST", "/api/wallet", { wallet: "G" + "D".repeat(55) }, null, lh("uF", "frank"))).error === "oasisWallet", "inside Pi Oasis the wallet can only be changed in Pi Oasis");
+r = await call("GET", "/api/me", null, null, lh("uF", "frank", "G" + "E".repeat(55)));
+ok(r.user.wallet === "G" + "E".repeat(55), "a wallet changed in Pi Oasis follows at the next call");
+r = await call("GET", "/api/me", null, null, lh("uF", "frank", ""));
+ok(r.user.wallet === "G" + "E".repeat(55), "an empty wallet header does not erase it");
+r = await call("POST", "/api/build", { b: "mine" }, null, lh("uF", "frank"));
+ok(r.s === 200 && r.state.q.length === 1, "the castle works with the linked identity");
+// a castle payment made through Pi Oasis (the payment belongs to the Pi Oasis app: same uid, metadata type fortress)
+pays.pf = { identifier: "pf", user_uid: "uF", amount: 0.1, direction: "user_to_app", metadata: { type: "fortress", item: "finish" }, status: { developer_approved: false, developer_completed: false }, transaction: { txid: "f".repeat(64) } };
+ok((await call("POST", "/api/payments/approve", { paymentId: "pf" }, null, lh("uF", "frank"))).s === 200, "approve with the linked identity");
+r = await call("POST", "/api/payments/complete", { paymentId: "pf", txid: "f".repeat(64) }, null, lh("uF", "frank"));
+ok(r.s === 200 && r.state.q.length === 0, "the paid item is granted once (finish ends the build)", r);
+ok((await call("POST", "/api/payments/incomplete", { payment: { identifier: "pf" } })).ok === true, "the incomplete-payment hand-over is harmless to repeat");
+env.STANDALONE = "0";
+ok((await call("POST", "/api/auth", { accessToken: "tA" })).s === 404, "standalone sign-in is off when STANDALONE=0");
+delete env.STANDALONE; delete env.LINK_KEY;
 // ---- rules ----
 ok(L.SHARES.length === 30 && Math.abs(L.RESERVE_PCT - 0.15) < 1e-9, "shares: 30 ranks, 85% paid, 15% reserve");
 ok(B.MAPS.length === 12 && L.CHAPTERS === 12, "12 chapters");

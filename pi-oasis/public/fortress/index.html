@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerry Fortress</title>
+<meta name="description" content="Build your castle, defend it and climb the weekly Siege ranking. Free to play on Pi Network.">
+<link rel="stylesheet" href="app.css?v=d61bb5db">
+<script src="https://sdk.minepi.com/pi-sdk.js" async></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b id="appName">Jerry Fortress</b></div>
+  <a class="chip" id="backOasis" href="/" hidden data-t="backOasis"></a>
+  <div class="tools">
+    <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select>
+    <select id="themeSel" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <span class="chip" id="who"></span>
+  </div>
+</header>
+<main>
+  <section id="v-castle" class="view">
+    <div class="stats">
+      <div class="stat"><small data-t="gold"></small><b id="gold">0</b></div>
+      <div class="stat"><small data-t="stone"></small><b id="stone">0</b></div>
+    </div>
+    <p class="muted center" id="pow"></p>
+    <div class="card">
+      <div class="between"><b id="rate"></b><button class="btn small" id="bCollect"></button></div>
+      <p class="muted" id="capNote"></p>
+      <button class="btn alt" id="bDaily"></button>
+    </div>
+    <div id="bld"></div>
+  </section>
+
+  <section id="v-battle" class="view" hidden>
+    <div class="card" id="aidBox" hidden></div>
+    <div class="card siege" id="siege"></div>
+    <div id="chs"></div>
+  </section>
+
+  <section id="v-shop" class="view" hidden>
+    <h2 data-t="shopSubs"></h2><p class="muted" data-t="shopSubsNote"></p>
+    <div class="grid" id="subs"></div>
+    <h2 data-t="shopHelp"></h2>
+    <div class="grid" id="help"></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-rank" class="view" hidden>
+    <div class="card hero">
+      <small data-t="treasury"></small><b class="big" id="trs">0 π</b>
+      <p class="muted"><span data-t="paidIn"></span>: <b id="paidIn">0</b> π · <span id="endsIn"></span></p>
+      <p class="muted" data-t="treasuryHow"></p>
+      <p id="youRank" class="chip"></p>
+    </div>
+    <div class="card"><table id="lb"></table></div>
+    <h2 data-t="prizeTable"></h2>
+    <div class="card"><table id="shares"></table></div>
+    <h2 data-t="proof"></h2>
+    <div class="card" id="proof"></div>
+    <p class="warn" data-t="warn"></p>
+  </section>
+
+  <section id="v-wallet" class="view" hidden>
+    <div class="pcard" id="pcard"></div>
+    <p class="muted center" data-t="notBank"></p>
+    <div class="card">
+      <b data-t="balance"></b>
+      <div class="pf" id="bal"></div>
+      <button class="btn" id="bWithdraw"></button><p class="muted" id="minW"></p>
+    </div>
+    <div class="card">
+      <label for="walletIn"><b data-t="myWallet"></b></label>
+      <input id="walletIn" autocomplete="off" spellcheck="false" placeholder="G…" dir="ltr">
+      <p class="muted" data-t="walletHint"></p>
+      <p class="muted" id="walletNote" data-t="fromOasis" hidden></p>
+      <p class="muted" id="walletSame" data-t="sameWallet" hidden></p>
+      <button class="btn" id="bWallet" data-t="save"></button>
+    </div>
+    <div class="card"><b data-t="history"></b><table id="hist"></table></div>
+  </section>
+
+  <section id="v-owner" class="view" hidden>
+    <h2 data-t="ownerList"></h2><p class="muted" id="ownTot"></p>
+    <div id="ownList"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="castle" class="on"><i>🏰</i><span data-t="castle"></span></button>
+  <button data-v="battle"><i>⚔️</i><span data-t="battle"></span></button>
+  <button data-v="shop"><i>🛡️</i><span data-t="shop"></span></button>
+  <button data-v="rank"><i>🏆</i><span data-t="rank"></span></button>
+  <button data-v="wallet"><i>👛</i><span data-t="wallet"></span></button>
+  <button data-v="owner" hidden><i>👑</i><span data-t="owner"></span></button>
+</nav>
+
+<div id="bt" class="bt" hidden>
+  <div class="bt-top"><span id="btHp"></span><span id="btGold"></span><span id="btWave"></span></div>
+  <canvas id="cv" width="360" height="520" aria-label="Battle"></canvas>
+  <p class="muted center" id="btHint"></p>
+  <div class="pal" id="pal"></div>
+  <div class="row"><button class="btn" id="bWave"></button><button class="btn alt" id="bSpeed"></button></div>
+  <div class="row"><button class="btn alt" id="bUp" hidden></button><button class="btn alt" id="bSell" hidden></button></div>
+  <button class="btn alt small" id="bEnd"></button>
+</div>
+<div id="res" class="gate" hidden><div class="gate-box" id="resBox"></div></div>
+
+<div id="gate" class="gate" hidden>
+  <div class="gate-box">
+    <span class="logo big" aria-hidden="true"></span>
+    <h1 data-t="name"></h1><p data-t="tag"></p>
+    <button class="btn" id="bLogin" data-t="login"></button>
+    <button class="btn alt" id="bDemo" data-t="demo"></button>
+    <p class="muted" id="gateNote"></p>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js?v=d61bb5db"></script>
+</body>
+</html>

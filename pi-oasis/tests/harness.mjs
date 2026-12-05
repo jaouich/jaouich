@@ -25,7 +25,7 @@ const tdb = new DatabaseSync(":memory:"), tstmt = mkStmt(tdb);
 const TESTNET_DB = { prepare: (sql) => tstmt(sql) };
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4" };
 const ASSETS = { fetch: async (req) => {
-  let p = new URL(req.url).pathname; if (p === "/") p = "/index.html";
+  let p = new URL(req.url).pathname; if (p.endsWith("/")) p += "index.html";
   try { return new Response(fs.readFileSync(path.join(ROOT, "public", p)), { headers: { "Content-Type": MIME[path.extname(p)] || "text/plain" } }); }
   catch { return new Response("nf", { status: 404 }); }
 } };
@@ -225,12 +225,15 @@ async function horizon(u, opt) {
 }
 const worker = (await import(ROOT + "/src/worker.js")).default;
 const MAG = { fetch: async () => { const f = path.join(ROOT, "../magazine/public/feed.json"); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response("{}", { status: 404 }); } };
-const env = { KING_TTL_MS: "0", BOARD_TTL_MS: "0", RATE_LIMIT_PER_MIN: "0", DB, ASSETS, MAG, PI_NETWORK_API_KEY: "TESTKEY", ADMIN_TOKEN: "adm", PI_WALLET_SEED: APP.S, VALIDATION_KEY: "testkey123", ADMIN_USERNAMES: "Alice", PUBLIC_URL: "https://oasisgame6033.pinet.com", TESTNET_GIFTS: "1", JRY_CODE: "testJRY", JRY_HOME: "pi-oasis.jaouich.workers.dev" };
+const FCALLS = []; // the castle Worker (service binding FORTRESS): records what Pi Oasis forwards
+const FORTRESS = { fetch: async (req) => { const body = req.method === "POST" ? await req.text() : null; FCALLS.push({ method: req.method, url: new URL(req.url).pathname + new URL(req.url).search, body, key: req.headers.get("x-link-key"), uid: req.headers.get("x-oasis-uid"), name: req.headers.get("x-oasis-username"), wallet: req.headers.get("x-oasis-wallet"), auth: req.headers.get("authorization") }); return new Response(JSON.stringify({ ok: true, echo: new URL(req.url).pathname }), { status: 200, headers: { "Content-Type": "application/json" } }); } };
+const env = { FORTRESS, KING_TTL_MS: "0", BOARD_TTL_MS: "0", RATE_LIMIT_PER_MIN: "0", DB, ASSETS, MAG, PI_NETWORK_API_KEY: "TESTKEY", ADMIN_TOKEN: "adm", PI_WALLET_SEED: APP.S, VALIDATION_KEY: "testkey123", ADMIN_USERNAMES: "Alice", PUBLIC_URL: "https://oasisgame6033.pinet.com", TESTNET_GIFTS: "1", JRY_CODE: "testJRY", JRY_HOME: "pi-oasis.jaouich.workers.dev" };
 http.createServer(async (rq, rs) => {
   const chunks = []; for await (const c of rq) chunks.push(c);
   const req = new Request("http://" + (rq.headers.host || "localhost:3457") + rq.url, { method: rq.method, headers: rq.headers, body: rq.method === "POST" ? Buffer.concat(chunks) : undefined });
   if (rq.url === "/__test/king-refresh") { rs.end("ok"); return; }
   if (rq.url === "/__test/env") { const b = JSON.parse(Buffer.concat(chunks)); if (b.value === null) delete env[b.key]; else env[b.key] = b.value; rs.end("ok"); return; }
+  if (rq.url === "/__test/fcalls") { rs.end(JSON.stringify(FCALLS)); FCALLS.length = 0; return; }
   if (rq.url === "/__test/pay") { const b = JSON.parse(Buffer.concat(chunks)); payments[b.id] = { app: b.studio ? "studio" : "dev", identifier: b.id, user_uid: b.uid, amount: b.amount, direction: b.direction || "user_to_app", metadata: { type: b.type || "vip_month", ...(b.tier ? { tier: b.tier } : {}), ...(b.pack ? { pack: b.pack } : {}), ...(b.pi ? { pi: b.pi } : {}), ...(b.offer ? { offer: b.offer } : {}), ...(b.mult ? { mult: b.mult } : {}), ...(b.house ? { name: b.house.name, emoji: b.house.emoji, fee: b.house.fee } : {}), ...(b.ad ? { ad: b.ad } : {}), ...(b.plan ? { plan: b.plan } : {}), ...(b.kind ? { kind: b.kind } : {}), ...(b.breed ? { breed: b.breed } : {}), ...(b.tier && b.type === "royal" ? { tier: b.tier } : {}), ...(b.ed ? { ed: b.ed } : {}), ...(b.amt ? { amt: b.amt } : {}), ...(b.lv ? { lv: b.lv } : {}) }, status: { cancelled: !!b.cancelled }, transaction: b.txid ? { txid: b.txid } : null }; rs.end("ok"); return; }
   if (rq.url === "/__test/chain") { rs.end(JSON.stringify({ txs: chain.txs.map((t) => ({ ...t, seq: String(t.seq), amount: String(t.amount) })), wallets, a2u })); return; }
   if (rq.url === "/__test/drop-next") { chain.dropNextResponse = true; rs.end("ok"); return; }

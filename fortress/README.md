@@ -19,3 +19,10 @@ Own Worker + own D1 + own Pi app (one Pi app per game). Linked to Pi Oasis only 
 ## Link with Pi Oasis (one wallet)
 The wallet a player saved in Pi Oasis is copied into the castle at sign-in, server to server, by the Pi-verified username. Only the wallet address is shared (Pi Oasis -> castle); prizes, ranking, purchases and cards stay separate.
 Owner setup (Cloudflare dashboard, works from the phone): add the SAME random secret `LINK_KEY` (32+ characters) to the Workers `jaouich` (Pi Oasis Mainnet), `jerry-fortress` and `ocean-kingdom`. Without it the link is simply off. `OASIS_URL` is already in `wrangler.toml`.
+
+## Inside Pi Oasis (current setup)
+The castle is opened from the Pi Oasis hub and runs at `https://jerryoasis9559.pinet.com/fortress/` (same origin, same Pi app, same sign-in, same wallet, same approved app wallet for payments).
+- Front-end: `node pi-oasis/scripts/embed-fortress.mjs` copies `fortress/public` into `pi-oasis/public/fortress/` with a version stamp. Run it after every change in `fortress/public` and commit the result (`tests/perf.mjs` checks it).
+- Back-end: the `jaouich` Worker forwards `/api/fortress/*` to this Worker through the service binding `FORTRESS`, only for a signed-in Pi Oasis player, with the shared secret `LINK_KEY`, the player's Pi Oasis uid, username and wallet. Nothing else can reach it: `STANDALONE = "0"` turns the old own sign-in off.
+- Payments: made by the Pi Oasis app (metadata `type: "fortress"`), so this Worker's secret `PI_API_KEY` must hold the SAME value as `PI_NETWORK_API_KEY` of the `jaouich` Worker. Prizes and the weekly pool stay the castle's own (10% of castle payments); the owner sends them from the castle's Owner tab.
+- Owner steps in Cloudflare: secret `LINK_KEY` (same value) on `jaouich` and `jerry-fortress`; secret `PI_API_KEY` on `jerry-fortress` (copy of Pi Oasis's key). The separate Pi app "Jerry Fortress" is no longer used.

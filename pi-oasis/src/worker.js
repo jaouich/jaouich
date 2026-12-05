@@ -1050,6 +1050,11 @@ const routes = {
     const { p } = await findPayment(env, String(id));
     const txid = p.transaction?.txid;
     if (!txid) return { ok: false }; // user never sent the transaction: nothing to complete
+    if (p.metadata?.type === "fortress") { // a castle payment: the castle finishes it (it re-checks Pi and its own records)
+      if (!env.FORTRESS || String(env.LINK_KEY || "").length < 16) return { ok: false };
+      const r = await fortressCall(env, "POST", "/api/payments/incomplete", JSON.stringify({ payment: { identifier: String(id) } }));
+      return { ok: r.ok };
+    }
     await completePayment(env, String(id), String(txid), null);
     return { ok: true };
   },
@@ -3979,6 +3984,24 @@ function checkPaymentInner(p, uid) {
   return { price: tier.price, tier };
 }
 
+// Jerry Fortress (service binding FORTRESS, shared secret LINK_KEY). Nothing reaches it without a valid Pi Oasis session.
+async function fortressCall(env, method, path, body, u) {
+  const h = { "content-type": "application/json", "x-link-key": env.LINK_KEY };
+  if (u) Object.assign(h, { "x-oasis-uid": u.uid, "x-oasis-username": u.username, "x-oasis-wallet": u.pay_wallet || "" });
+  return env.FORTRESS.fetch(new Request("https://fortress.internal" + path, { method, headers: h, body }));
+}
+async function fortressProxy(req, env, url) {
+  if (!env.FORTRESS || String(env.LINK_KEY || "").length < 16) return json({ error: "fortressOff" }, 503);
+  await ensureSchema(env);
+  const u = await auth(req, env);
+  const rest = url.pathname.slice("/api/fortress".length);
+  if (!/^\/[a-z0-9/_-]+$/i.test(rest) || rest === "/auth" || rest.includes("//")) return json({ error: "notFound" }, 404);
+  let body;
+  if (req.method === "POST") { body = await req.text(); if (body.length > 50000) bad("badAction"); }
+  const r = await fortressCall(env, req.method, "/api" + rest + url.search, body, u);
+  return new Response(r.body, { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+
 async function completePayment(env, id, txid, uid) {
   const { p, key } = await findPayment(env, id);
   const item = checkPayment(p, uid);
@@ -5236,6 +5259,11 @@ export default {
     // The Testnet game is closed (the real game runs on Mainnet): signing in still works so players see
     // the notice, but nothing can be played, bought or changed. Progress is read by the Mainnet game directly.
     if (/^pi-oasis\.|^oasisgame6033\./.test(url.hostname)) return json({ error: "testnetClosed" }, 403);
+    // Jerry Fortress runs inside this app: the castle's calls pass through here, signed in with the player's Pi Oasis session
+    if (url.pathname.startsWith("/api/fortress/")) {
+      try { return await fortressProxy(req, env, url); }
+      catch (e) { if (e instanceof HttpError) return json({ error: e.code }, e.status); console.error(e && e.stack); return json({ error: "server" }, 500); }
+    }
     const handler = routes[`${req.method} ${url.pathname}`];
     if (!handler) return json({ error: "notFound" }, 404);
     if ((url.pathname === "/api/auth" && rateLimited(env, req, "auth", 30)) || (url.pathname.startsWith("/api/payments/") && rateLimited(env, req, "pay", 60))) return json({ error: "busy" }, 429);

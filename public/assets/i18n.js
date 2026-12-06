@@ -53,7 +53,8 @@
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   var q = (location.search.match(/[?&]lang=(en|fr|es|ar)/) || [])[1];
   var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
-  var start = q || saved() || (LANGS.indexOf(nav) >= 0 ? nav : 'en');
+  var pathLang = (location.pathname.match(/^\/(fr|es|ar)\//) || [])[1];
+  var start = q || pathLang || saved() || (LANGS.indexOf(nav) >= 0 ? nav : 'en');
   function init() { if (document.querySelector('.lang-btn')) setLang(start, !!q); else setTimeout(init, 60); }
   init();
 })();

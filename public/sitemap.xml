@@ -1,12 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>https://palms-garden-desert-tour.dev/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-    <image:image><image:loc>https://palms-garden-desert-tour.dev/assets/2b9598371c6f676b-img-u7534623629981195477-1-ZOXV44VA.jpg</image:loc></image:image>
-    <image:image><image:loc>https://palms-garden-desert-tour.dev/assets/airport-pick-up-XHOXJNDC.jpg</image:loc></image:image>
-    <image:image><image:loc>https://palms-garden-desert-tour.dev/assets/gite-palms-garden-return-4XAGZ5YZ.jpg</image:loc></image:image>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://palms-garden-desert-tour.dev/</loc><xhtml:link rel="alternate" hreflang="en" href="https://palms-garden-desert-tour.dev/"/><xhtml:link rel="alternate" hreflang="fr" href="https://palms-garden-desert-tour.dev/fr/"/><xhtml:link rel="alternate" hreflang="es" href="https://palms-garden-desert-tour.dev/es/"/><xhtml:link rel="alternate" hreflang="ar" href="https://palms-garden-desert-tour.dev/ar/"/><lastmod>2026-12-06</lastmod><priority>1.0</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/fr/</loc><xhtml:link rel="alternate" hreflang="en" href="https://palms-garden-desert-tour.dev/"/><xhtml:link rel="alternate" hreflang="fr" href="https://palms-garden-desert-tour.dev/fr/"/><xhtml:link rel="alternate" hreflang="es" href="https://palms-garden-desert-tour.dev/es/"/><xhtml:link rel="alternate" hreflang="ar" href="https://palms-garden-desert-tour.dev/ar/"/><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/es/</loc><xhtml:link rel="alternate" hreflang="en" href="https://palms-garden-desert-tour.dev/"/><xhtml:link rel="alternate" hreflang="fr" href="https://palms-garden-desert-tour.dev/fr/"/><xhtml:link rel="alternate" hreflang="es" href="https://palms-garden-desert-tour.dev/es/"/><xhtml:link rel="alternate" hreflang="ar" href="https://palms-garden-desert-tour.dev/ar/"/><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/ar/</loc><xhtml:link rel="alternate" hreflang="en" href="https://palms-garden-desert-tour.dev/"/><xhtml:link rel="alternate" hreflang="fr" href="https://palms-garden-desert-tour.dev/fr/"/><xhtml:link rel="alternate" hreflang="es" href="https://palms-garden-desert-tour.dev/es/"/><xhtml:link rel="alternate" hreflang="ar" href="https://palms-garden-desert-tour.dev/ar/"/><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/airport-pick-up/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/gite-palms-garden/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/our-garden/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/desert-tour-morocco/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/full-day-4x4-tour/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/ziz-valley-oasis/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/cite-d-orion/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/khattarates/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/secret-round-mountain/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/souk-rissani/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/medfouna-rissani/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/tomb-moulay-ali-sharif/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/quad-4x4-erg-chebbi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/camel-trek-erg-chebbi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/sunset-erg-chebbi/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/desert-camp-merzouga/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/gnawa-music-khamlia/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/flamingos-temporary-lake/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/fossils-erfoud/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/fossil-tours-geologists/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/gallery/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/book-desert-tour/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/contact/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://palms-garden-desert-tour.dev/faq/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
 </urlset>

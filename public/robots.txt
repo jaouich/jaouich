@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://palms-garden-desert-tour.dev/sitemap.xml

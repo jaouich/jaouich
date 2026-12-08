@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magiscom Tech Desk</title>
+<style>
+  :root {
+    --brand: #1a56db;
+    --brand-dark: #1240b0;
+    --brand-light: #e8f0fe;
+    --success: #0e9f6e;
+    --warning: #d97706;
+    --danger: #e02424;
+    --grey-50: #f9fafb;
+    --grey-100: #f3f4f6;
+    --grey-200: #e5e7eb;
+    --grey-400: #9ca3af;
+    --grey-600: #4b5563;
+    --grey-800: #1f2937;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-50); color: var(--grey-800); min-height: 100vh; }
+
+  /* Auth */
+  #auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; background: linear-gradient(135deg, #1a56db 0%, #0e3aa8 100%); }
+  .auth-card { background: #fff; border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .auth-logo { text-align: center; margin-bottom: 32px; }
+  .auth-logo img { height: 48px; margin-bottom: 12px; }
+  .auth-logo h1 { font-size: 22px; font-weight: 700; color: var(--grey-800); }
+  .auth-logo p { color: var(--grey-600); font-size: 14px; margin-top: 4px; }
+
+  /* App shell */
+  #app-screen { display: none; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--grey-200); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--brand); }
+  .topbar-logo span { color: var(--grey-800); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-badge { background: var(--brand-light); color: var(--brand); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+
+  .layout { display: flex; min-height: calc(100vh - 60px); }
+  .sidebar { width: 220px; background: #fff; border-right: 1px solid var(--grey-200); padding: 16px 0; flex-shrink: 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; color: var(--grey-600); font-size: 14px; font-weight: 500; transition: all .15s; border-left: 3px solid transparent; }
+  .nav-item:hover { background: var(--grey-50); color: var(--brand); }
+  .nav-item.active { background: var(--brand-light); color: var(--brand); border-left-color: var(--brand); }
+  .nav-item svg { flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--brand); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 10px; }
+
+  .main { flex: 1; padding: 28px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Cards / stats */
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 20px; font-weight: 700; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: #fff; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .stat-num { font-size: 32px; font-weight: 800; color: var(--brand); }
+  .stat-label { font-size: 13px; color: var(--grey-600); margin-top: 4px; }
+
+  /* Table */
+  .card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--grey-50); font-size: 12px; font-weight: 600; color: var(--grey-600); text-transform: uppercase; letter-spacing: .05em; padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--grey-200); }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--grey-100); font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--grey-50); }
+  .clickable { cursor: pointer; }
+
+  /* Status badges */
+  .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-open { background: #fff3cd; color: #856404; }
+  .badge-in_progress { background: #cfe2ff; color: #084298; }
+  .badge-resolved { background: #d1e7dd; color: #0a3622; }
+  .badge-closed { background: var(--grey-100); color: var(--grey-600); }
+  .badge-normal { background: #f8f9fa; color: var(--grey-600); }
+  .badge-high { background: #fff3cd; color: #856404; }
+  .badge-urgent { background: #f8d7da; color: #842029; }
+
+  /* Forms */
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--grey-700); margin-bottom: 6px; }
+  input, textarea, select { width: 100%; padding: 10px 14px; border: 1px solid var(--grey-200); border-radius: var(--radius); font-size: 14px; font-family: inherit; transition: border-color .15s; outline: none; background: #fff; color: var(--grey-800); }
+  input:focus, textarea:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(26,86,219,.1); }
+  textarea { resize: vertical; min-height: 100px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; text-decoration: none; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-secondary { background: var(--grey-100); color: var(--grey-700); }
+  .btn-secondary:hover { background: var(--grey-200); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #c01a1a; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Ticket detail */
+  .ticket-header { background: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .ticket-subject { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .ticket-meta { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--grey-600); }
+  .messages-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .msg-bubble { background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .msg-bubble.admin { border-left: 4px solid var(--brand); }
+  .msg-author { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
+  .msg-time { font-weight: 400; color: var(--grey-400); }
+  .msg-body { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+  .msg-attachments { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .att-link { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--grey-100); border-radius: 6px; font-size: 12px; color: var(--brand); text-decoration: none; }
+  .att-link:hover { background: var(--brand-light); }
+
+  /* Reply box */
+  .reply-box { background: #fff; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .reply-box h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; align-items: center; justify-content: center; padding: 24px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; padding: 28px; width: 100%; max-width: 500px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-close { background: none; border: none; cursor: pointer; color: var(--grey-400); font-size: 20px; line-height: 1; }
+
+  /* Toast */
+  #toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast-item { background: #1f2937; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 14px; box-shadow: var(--shadow-md); animation: slideIn .2s ease; max-width: 300px; }
+  .toast-item.success { background: var(--success); }
+  .toast-item.error { background: var(--danger); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* File upload */
+  .file-drop { border: 2px dashed var(--grey-200); border-radius: var(--radius); padding: 16px; text-align: center; color: var(--grey-400); font-size: 13px; cursor: pointer; transition: border-color .15s; }
+  .file-drop:hover { border-color: var(--brand); color: var(--brand); }
+  .file-list { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-tag { background: var(--grey-100); border-radius: 4px; padding: 4px 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .file-tag button { background: none; border: none; cursor: pointer; color: var(--grey-400); font-size: 14px; line-height: 1; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--grey-400); }
+  .empty-state svg { margin-bottom: 12px; opacity: .4; }
+  .empty-state p { font-size: 15px; }
+
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--brand); font-size: 14px; font-weight: 500; cursor: pointer; margin-bottom: 20px; }
+  .back-btn:hover { text-decoration: underline; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--grey-200); background: #fff; font-size: 13px; cursor: pointer; color: var(--grey-600); transition: all .15s; }
+  .filter-btn:hover, .filter-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .main { padding: 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Auth -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div style="font-size:28px;font-weight:900;color:#1a56db;letter-spacing:-1px;">MAGISCOM</div>
+      <div style="font-size:13px;color:#6b7280;font-weight:600;letter-spacing:.1em;text-transform:uppercase;">Tech Desk</div>
+      <p style="margin-top:16px;color:#6b7280;">Espace support client</p>
+    </div>
+    <form id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="votre@email.com" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="login-password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" type="submit" id="login-btn">Se connecter</button>
+    </form>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <span style="color:#1a56db;font-weight:900;">MAGISCOM</span>
+      <span style="color:#374151;">Tech Desk</span>
+    </div>
+    <div class="topbar-right">
+      <span class="user-badge" id="user-badge">...</span>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Déconnexion</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="sidebar">
+      <!-- filled by JS -->
+    </div>
+    <div class="main">
+      <!-- Dashboard -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title">Tableau de bord</div>
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th>Sujet</th><th>Client</th><th>Statut</th><th>Mise à jour</th></tr></thead>
+            <tbody id="recent-tickets"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tickets list -->
+      <div class="page" id="page-tickets">
+        <div class="page-header">
+          <div class="page-title" id="tickets-page-title">Mes tickets</div>
+          <button class="btn btn-primary" onclick="openNewTicketModal()">+ Nouveau ticket</button>
+        </div>
+        <div class="filters" id="ticket-filters">
+          <button class="filter-btn active" onclick="filterTickets('')" data-filter="">Tous</button>
+          <button class="filter-btn" onclick="filterTickets('open')" data-filter="open">Ouverts</button>
+          <button class="filter-btn" onclick="filterTickets('in_progress')" data-filter="in_progress">En cours</button>
+          <button class="filter-btn" onclick="filterTickets('resolved')" data-filter="resolved">Résolus</button>
+          <button class="filter-btn" onclick="filterTickets('closed')" data-filter="closed">Fermés</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th>Sujet</th><th id="col-client">Client</th><th>Priorité</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody id="tickets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ticket detail -->
+      <div class="page" id="page-ticket-detail">
+        <div class="back-btn" onclick="showPage('tickets')">← Retour aux tickets</div>
+        <div class="ticket-header" id="ticket-header"></div>
+        <div class="messages-list" id="messages-list"></div>
+        <div class="reply-box" id="reply-box">
+          <h4>Répondre</h4>
+          <div class="form-group">
+            <textarea id="reply-body" placeholder="Votre message..." rows="4"></textarea>
+          </div>
+          <div class="file-drop" id="file-drop" onclick="document.getElementById('file-input').click()">
+            📎 Cliquer pour joindre des fichiers (images, vidéos, PDF)
+          </div>
+          <input type="file" id="file-input" multiple accept="image/*,video/*,.pdf,.doc,.docx" style="display:none" onchange="handleFiles(this.files)">
+          <div class="file-list" id="file-list"></div>
+          <div style="margin-top:12px;display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-primary" onclick="sendReply()">Envoyer</button>
+            <div id="status-change" style="display:none;display:flex;gap:8px;align-items:center;">
+              <label style="margin:0;font-size:13px;">Changer statut :</label>
+              <select id="status-select" style="width:auto;" onchange="changeStatus(this.value)">
+                <option value="open">Ouvert</option>
+                <option value="in_progress">En cours</option>
+                <option value="resolved">Résolu</option>
+                <option value="closed">Fermé</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users (admin) -->
+      <div class="page" id="page-users">
+        <div class="page-header">
+          <div class="page-title">Clients</div>
+          <button class="btn btn-primary" onclick="openNewUserModal()">+ Nouveau client</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Nom</th><th>Email</th><th>Société</th><th>Rôle</th><th>Inscrit</th><th></th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="page" id="page-profile">
+        <div class="page-title" style="margin-bottom:24px;">Mon profil</div>
+        <div class="card" style="padding:24px;max-width:480px;">
+          <form id="profile-form">
+            <div class="form-group">
+              <label>Nom complet</label>
+              <input type="text" id="profile-name">
+            </div>
+            <div class="form-group">
+              <label>Société</label>
+              <input type="text" id="profile-company">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="profile-email" disabled style="background:var(--grey-100);">
+            </div>
+            <hr style="margin:20px 0;border-color:var(--grey-200);">
+            <div style="font-size:14px;font-weight:700;margin-bottom:16px;">Changer le mot de passe</div>
+            <div class="form-group">
+              <label>Mot de passe actuel</label>
+              <input type="password" id="profile-current-pw">
+            </div>
+            <div class="form-group">
+              <label>Nouveau mot de passe</label>
+              <input type="password" id="profile-new-pw">
+            </div>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Ticket Modal -->
+<div class="modal-overlay" id="modal-new-ticket">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nouveau ticket</div>
+      <button class="modal-close" onclick="closeModal('modal-new-ticket')">×</button>
+    </div>
+    <form id="new-ticket-form">
+      <div class="form-group">
+        <label>Sujet</label>
+        <input type="text" id="ticket-subject" placeholder="Décrivez brièvement le problème" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="ticket-description" placeholder="Donnez le maximum de détails..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Priorité</label>
+        <select id="ticket-priority">
+          <option value="normal">Normal</option>
+          <option value="high">Élevée</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-ticket')">Annuler</button>
+        <button type="submit" class="btn btn-primary">Créer le ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- New User Modal -->
+<div class="modal-overlay" id="modal-new-user">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nouveau client</div>
+      <button class="modal-close" onclick="closeModal('modal-new-user')">×</button>
+    </div>
+    <form id="new-user-form">
+      <div class="form-group"><label>Nom</label><input type="text" id="user-name" required></div>
+      <div class="form-group"><label>Email</label><input type="email" id="user-email" required></div>
+      <div class="form-group"><label>Société</label><input type="text" id="user-company"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="user-password" required></div>
+      <div class="form-group">
+        <label>Rôle</label>
+        <select id="user-role">
+          <option value="client">Client</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-user')">Annuler</button>
+        <button type="submit" class="btn btn-primary">Créer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = "/api";
+let token = localStorage.getItem("desk_token") || "";
+let me = null;
+let currentTicketId = null;
+let pendingFiles = [];
+let currentFilter = "";
+
+// ---- API helpers ----
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Erreur");
+  return d;
+}
+
+function toast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = "toast-item" + (type ? " " + type : "");
+  el.textContent = msg;
+  document.getElementById("toast").appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ---- Auth ----
+document.getElementById("login-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("login-btn");
+  btn.disabled = true; btn.textContent = "Connexion...";
+  try {
+    const d = await api("POST", "/auth/login", {
+      email: document.getElementById("login-email").value,
+      password: document.getElementById("login-password").value,
+    });
+    token = d.token;
+    me = d.user;
+    localStorage.setItem("desk_token", token);
+    initApp();
+  } catch (err) {
+    toast(err.message, "error");
+    btn.disabled = false; btn.textContent = "Se connecter";
+  }
+};
+
+async function logout() {
+  await api("POST", "/auth/logout").catch(() => {});
+  token = ""; me = null;
+  localStorage.removeItem("desk_token");
+  document.getElementById("auth-screen").style.display = "flex";
+  document.getElementById("app-screen").style.display = "none";
+}
+
+// ---- Init ----
+async function initApp() {
+  if (!token) return;
+  try {
+    if (!me) me = await api("GET", "/auth/me");
+  } catch {
+    token = ""; localStorage.removeItem("desk_token"); return;
+  }
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("app-screen").style.display = "block";
+  document.getElementById("user-badge").textContent = me.name;
+  buildSidebar();
+  if (me.role === "admin") {
+    loadDashboard();
+    showPage("dashboard");
+  } else {
+    loadTickets();
+    showPage("tickets");
+  }
+}
+
+function buildSidebar() {
+  const isAdmin = me.role === "admin";
+  const items = [
+    ...(isAdmin ? [{ id: "dashboard", icon: "📊", label: "Tableau de bord" }] : []),
+    { id: "tickets", icon: "🎫", label: isAdmin ? "Tickets" : "Mes tickets" },
+    ...(isAdmin ? [{ id: "users", icon: "👥", label: "Clients" }] : []),
+    { id: "profile", icon: "👤", label: "Mon profil" },
+  ];
+  document.getElementById("sidebar").innerHTML = items.map(i =>
+    `<div class="nav-item" id="nav-${i.id}" onclick="showPage('${i.id}')">${i.icon} ${i.label}</div>`
+  ).join("");
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById("page-" + id)?.classList.add("active");
+  document.getElementById("nav-" + id)?.classList.add("active");
+  if (id === "dashboard") loadDashboard();
+  if (id === "tickets") loadTickets();
+  if (id === "users") loadUsers();
+  if (id === "profile") loadProfile();
+}
+
+// ---- Dashboard ----
+async function loadDashboard() {
+  try {
+    const d = await api("GET", "/admin/stats");
+    const sg = document.getElementById("stats-grid");
+    sg.innerHTML = `
+      <div class="stat-card"><div class="stat-num">${d.total}</div><div class="stat-label">Total tickets</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#d97706">${d.open}</div><div class="stat-label">Ouverts</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#1a56db">${d.in_progress}</div><div class="stat-label">En cours</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#0e9f6e">${d.resolved}</div><div class="stat-label">Résolus</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#6b7280">${d.clients}</div><div class="stat-label">Clients</div></div>
+    `;
+    document.getElementById("recent-tickets").innerHTML = d.recent.map(t =>
+      `<tr class="clickable" onclick="openTicket(${t.id})">
+        <td>#${t.id}</td><td>${esc(t.subject)}</td><td>${esc(t.user_name)}</td>
+        <td>${badge(t.status)}</td><td>${timeAgo(t.updated_at)}</td>
+      </tr>`
+    ).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--grey-400);padding:24px;">Aucun ticket</td></tr>`;
+  } catch {}
+}
+
+// ---- Tickets ----
+async function loadTickets(filter) {
+  if (filter !== undefined) currentFilter = filter;
+  try {
+    const qs = currentFilter ? `?status=${currentFilter}` : "";
+    const d = await api("GET", "/tickets" + qs);
+    const isAdmin = me.role === "admin";
+    document.getElementById("col-client").style.display = isAdmin ? "" : "none";
+    document.getElementById("tickets-page-title").textContent = isAdmin ? "Tickets" : "Mes tickets";
+    document.getElementById("tickets-tbody").innerHTML = d.tickets.map(t =>
+      `<tr class="clickable" onclick="openTicket(${t.id})">
+        <td>#${t.id}</td>
+        <td><strong>${esc(t.subject)}</strong></td>
+        ${isAdmin ? `<td>${esc(t.user_name || "")}<br><small style="color:var(--grey-400)">${esc(t.company || "")}</small></td>` : ""}
+        <td>${badge("priority-" + t.priority, priorityLabel(t.priority))}</td>
+        <td>${badge(t.status)}</td>
+        <td style="color:var(--grey-400);font-size:13px;">${timeAgo(t.updated_at)}</td>
+      </tr>`
+    ).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--grey-400);padding:32px;">Aucun ticket</td></tr>`;
+  } catch (e) { toast(e.message, "error"); }
+}
+
+function filterTickets(f) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.filter === f);
+  });
+  loadTickets();
+}
+
+async function openTicket(id) {
+  currentTicketId = id;
+  try {
+    const d = await api("GET", `/tickets/${id}`);
+    const t = d.ticket;
+    const isAdmin = me.role === "admin";
+    // Header
+    document.getElementById("ticket-header").innerHTML = `
+      <div class="ticket-subject">${esc(t.subject)}</div>
+      <div class="ticket-meta">
+        <span>${badge(t.status)}</span>
+        <span>${badge("priority-" + t.priority, priorityLabel(t.priority))}</span>
+        ${isAdmin ? `<span>👤 ${esc(t.user_name)} ${t.company ? `(${esc(t.company)})` : ""}</span>` : ""}
+        <span>📅 ${fmt(t.created_at)}</span>
+      </div>
+    `;
+    // Messages
+    document.getElementById("messages-list").innerHTML = d.messages.map(m => `
+      <div class="msg-bubble ${m.author_role === "admin" ? "admin" : ""}">
+        <div class="msg-author">
+          ${m.author_role === "admin" ? "🛡️" : "👤"} ${esc(m.author_name)}
+          <span class="msg-time">${fmt(m.created_at)}</span>
+        </div>
+        <div class="msg-body">${esc(m.body)}</div>
+        ${m.attachments?.length ? `<div class="msg-attachments">${m.attachments.map(a =>
+          `<a class="att-link" href="${esc(a.url)}" target="_blank">📎 ${esc(a.filename)}</a>`
+        ).join("")}</div>` : ""}
+      </div>
+    `).join("") || `<div style="color:var(--grey-400);text-align:center;padding:20px;">Aucun message</div>`;
+    // Admin status control
+    const sc = document.getElementById("status-change");
+    if (isAdmin) {
+      sc.style.display = "flex";
+      document.getElementById("status-select").value = t.status;
+    } else {
+      sc.style.display = "none";
+    }
+    // Hide reply if closed
+    document.getElementById("reply-box").style.display = t.status === "closed" && !isAdmin ? "none" : "block";
+    pendingFiles = [];
+    document.getElementById("file-list").innerHTML = "";
+    document.getElementById("reply-body").value = "";
+    showPage("ticket-detail");
+  } catch (e) { toast(e.message, "error"); }
+}
+
+async function sendReply() {
+  const body = document.getElementById("reply-body").value.trim();
+  if (!body && pendingFiles.length === 0) return toast("Message vide", "error");
+  try {
+    await api("POST", `/tickets/${currentTicketId}/messages`, { body, attachments: pendingFiles });
+    toast("Message envoyé", "success");
+    pendingFiles = [];
+    document.getElementById("file-list").innerHTML = "";
+    openTicket(currentTicketId);
+  } catch (e) { toast(e.message, "error"); }
+}
+
+async function changeStatus(status) {
+  try {
+    await api("PUT", `/tickets/${currentTicketId}/status`, { status });
+    toast("Statut mis à jour", "success");
+    openTicket(currentTicketId);
+  } catch (e) { toast(e.message, "error"); }
+}
+
+// ---- New Ticket ----
+function openNewTicketModal() {
+  document.getElementById("modal-new-ticket").classList.add("open");
+}
+document.getElementById("new-ticket-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("POST", "/tickets", {
+      subject: document.getElementById("ticket-subject").value,
+      description: document.getElementById("ticket-description").value,
+      priority: document.getElementById("ticket-priority").value,
+    });
+    closeModal("modal-new-ticket");
+    toast("Ticket créé !", "success");
+    loadTickets();
+    showPage("tickets");
+  } catch (err) { toast(err.message, "error"); }
+};
+
+// ---- Users ----
+async function loadUsers() {
+  try {
+    const d = await api("GET", "/admin/users");
+    document.getElementById("users-tbody").innerHTML = d.users.map(u =>
+      `<tr>
+        <td><strong>${esc(u.name)}</strong></td>
+        <td>${esc(u.email)}</td>
+        <td>${esc(u.company || "—")}</td>
+        <td><span class="badge" style="background:${u.role==="admin"?"#dbeafe":"#f0fdf4"};color:${u.role==="admin"?"#1e40af":"#166534"}">${u.role}</span></td>
+        <td style="color:var(--grey-400);font-size:13px;">${fmt(u.created_at)}</td>
+        <td>${u.id !== me.id ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id},'${esc(u.name)}')">Supprimer</button>` : ""}</td>
+      </tr>`
+    ).join("");
+  } catch {}
+}
+function openNewUserModal() { document.getElementById("modal-new-user").classList.add("open"); }
+document.getElementById("new-user-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("POST", "/admin/users", {
+      name: document.getElementById("user-name").value,
+      email: document.getElementById("user-email").value,
+      company: document.getElementById("user-company").value,
+      password: document.getElementById("user-password").value,
+      role: document.getElementById("user-role").value,
+    });
+    closeModal("modal-new-user");
+    toast("Client créé !", "success");
+    loadUsers();
+  } catch (err) { toast(err.message, "error"); }
+};
+async function deleteUser(id, name) {
+  if (!confirm(`Supprimer ${name} ?`)) return;
+  try {
+    await api("DELETE", `/admin/users/${id}`);
+    toast("Utilisateur supprimé");
+    loadUsers();
+  } catch (e) { toast(e.message, "error"); }
+}
+
+// ---- Profile ----
+async function loadProfile() {
+  document.getElementById("profile-name").value = me.name;
+  document.getElementById("profile-company").value = me.company || "";
+  document.getElementById("profile-email").value = me.email;
+}
+document.getElementById("profile-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("PUT", "/auth/profile", {
+      name: document.getElementById("profile-name").value,
+      company: document.getElementById("profile-company").value,
+      current_password: document.getElementById("profile-current-pw").value || undefined,
+      new_password: document.getElementById("profile-new-pw").value || undefined,
+    });
+    me.name = document.getElementById("profile-name").value;
+    document.getElementById("user-badge").textContent = me.name;
+    toast("Profil mis à jour !", "success");
+  } catch (e) { toast(e.message, "error"); }
+};
+
+// ---- File upload (base64 inline for demo) ----
+function handleFiles(files) {
+  Array.from(files).forEach(f => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingFiles.push({ filename: f.name, url: reader.result, size: f.size });
+      renderFileList();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+function renderFileList() {
+  document.getElementById("file-list").innerHTML = pendingFiles.map((f, i) =>
+    `<div class="file-tag">📎 ${esc(f.filename)} <button onclick="removeFile(${i})">×</button></div>`
+  ).join("");
+}
+function removeFile(i) { pendingFiles.splice(i, 1); renderFileList(); }
+
+// ---- Modals ----
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+// ---- Helpers ----
+function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmt(ts) { return new Date(ts).toLocaleDateString("fr-FR", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" }); }
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return "À l'instant";
+  if (s < 3600) return Math.floor(s/60) + " min";
+  if (s < 86400) return Math.floor(s/3600) + "h";
+  return Math.floor(s/86400) + "j";
+}
+function badge(status, label) {
+  const map = { open:"Ouvert", in_progress:"En cours", resolved:"Résolu", closed:"Fermé",
+    "priority-normal":"Normal", "priority-high":"Élevé", "priority-urgent":"Urgent" };
+  return `<span class="badge badge-${status}">${label || map[status] || status}</span>`;
+}
+function priorityLabel(p) { return { normal:"Normal", high:"Élevé", urgent:"Urgent" }[p] || p; }
+
+// ---- Boot ----
+initApp();
+</script>
+</body>
+</html>

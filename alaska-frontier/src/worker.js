@@ -270,6 +270,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/validation-key.txt") return new Response(env.VALIDATION_KEY || "", { headers: { "Content-Type": "text/plain" } });
+    if (url.pathname === "/pi-app-validation.txt") return new Response("piappstudio-bZzfP9_bH9n70cwReoDXu0aSDx8Z1IGF", { headers: { "Content-Type": "text/plain" } });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     const handler = routes[`${req.method} ${url.pathname}`];
     if (!handler) return json({ error: "notFound" }, 404);

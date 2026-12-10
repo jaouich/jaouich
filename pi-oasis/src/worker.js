@@ -1008,6 +1008,7 @@ const routes = {
     if (item.house) await houseGuard(env, u, item.house);
     if (item.car) await carGuard(env, item.car);
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
+    if (item.slots) await slotsGuard(env, u, item.slots);
     if (item.kup) await kupGuard(env, u, item.kup);
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
@@ -3913,6 +3914,11 @@ function checkPaymentInner(p, uid) {
     if (Number(p.amount) !== VC.VIPC.PRICE) bad("badPayment");
     return { price: VC.VIPC.PRICE, vipc: true };
   }
+  if (p.metadata?.type === "slots") {
+    const n = Number(p.metadata.n), SP = L.STAKEPI;
+    if (!SP.ok(n) || Number(p.amount) !== SP.cost(n)) bad("badPayment");
+    return { price: SP.cost(n), slots: n };
+  }
   if (p.metadata?.type === "palm") {
     const k = p.metadata.kind, PP = L.PALMPI;
     if (k === "hit") { const pk = PP.hitPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "hit", add: pk.add } }; }
@@ -4072,6 +4078,11 @@ async function palmGuard(env, u, palm, now) {
   if (palm.kind === "hit" && Number(r.pb || 0) >= L.PALMPI.HIT_MAX) bad("palmMax");
   if (palm.kind === "fill" && r.fillAt && now - Number(r.fillAt) < L.PALMPI.FILL_WAIT_MS) bad("palmFillWait");
 }
+// Extra granary slots: refuse BEFORE any Pi moves when the purchase would go over the cap
+async function slotsGuard(env, u, n) {
+  const r = await one(env, "SELECT json_extract(json, '$.xs') AS xs FROM state WHERE uid = ?", u.uid) || {};
+  if (Number(r.xs || 0) + n > L.STAKEPI.MAX) bad("slotsMax", { n: L.STAKEPI.MAX });
+}
 // Kombat upgrades: refuse BEFORE any Pi moves when the level is not the next one (or the tank is full)
 async function kupGuard(env, u, kup) {
   const r = await one(env, "SELECT json_extract(json, '$.kombat.forge') AS forge, json_extract(json, '$.kombat.auto') AS auto, json_extract(json, '$.kombat.ex') AS ex FROM state WHERE uid = ?", u.uid) || {};
@@ -4105,6 +4116,10 @@ async function grantItem(env, u, item, id, now, internal) {
       if (item.palm.kind === "hit") stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.pb', MIN(?, COALESCE(CAST(json_extract(json, '$.palm.pb') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.PALMPI.HIT_MAX, item.palm.add, u.uid));
       else if (item.palm.kind === "cap") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', ${CUR}, '$.palm.eAt', ?, '$.palm.ec', ${EC} + ?) WHERE uid = ?`).bind(now, now, item.palm.add, u.uid));
       else stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', 60 + 10 * ${R} + ${EC}, '$.palm.eAt', ?, '$.palm.fillAt', ?) WHERE uid = ?`).bind(now, now, u.uid));
+    }
+    if (item.slots) {
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.xs', MIN(?, COALESCE(CAST(json_extract(json, '$.xs') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.STAKEPI.MAX, item.slots, u.uid));
     }
     if (item.kup) {
       // the Kombat state must exist before json_set can reach into it

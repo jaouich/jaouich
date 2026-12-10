@@ -174,6 +174,12 @@
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Pi Oasis palm – ${kind}`, metadata: { type: "palm", kind, pack: pack || null } });
   }
+  // Extra granary slots: 1 Pi each, the server checks the amount again
+  function buySlots(n) {
+    const SP = window.OasisLogic.STAKEPI;
+    if (!SP.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: SP.cost(n), memo: `Pi Oasis – ${n} granary slots`, metadata: { type: "slots", n } });
+  }
   // Lucky wheel: 10 spins for 0.5 Pi
   function buySpins() {
     const W = window.OasisLogic.WHEEL;
@@ -346,7 +352,7 @@
     buyJry,
     buyCoins,
     buyJryPts,
-    buySpins, buyPalm,
+    buySpins, buyPalm, buySlots,
     setPayOpen: (v) => { payOpen = v !== false; },
     buyMk,
     buyPartner,

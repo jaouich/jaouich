@@ -1885,3 +1885,10 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .k-up { display: grid; gap: 10px; }
 .k-up-c { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,211,77,.3); }
 .k-up-c small { opacity: .85; }
+
+/* Extra granary slots (1 Pi each) */
+.slot-buy { flex-wrap: wrap; border: 1px dashed var(--line, #c9b98a); border-radius: 12px; padding: 10px; }
+.slot-buy > div { flex: 1 1 180px; min-width: 0; }
+.slot-buy small { display: block; margin-top: 2px; }
+.slot-buy input { width: 90px; margin-top: 4px; }
+.slot-buy.slot-full { border-style: solid; border-color: var(--gold, #d4a017); }

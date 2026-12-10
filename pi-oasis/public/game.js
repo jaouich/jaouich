@@ -201,8 +201,36 @@
       <div class="card">
         <div><b>${stakeName(o)}: +${Math.round(o.rate * 100)}%${boost}</b><small>${o.bonus ? t("stake.rare") : "&nbsp;"}</small></div>
         <button class="btn small" data-stake="${o.id}">${t("stake.btn")}</button>
-      </div>`).join("");
+      </div>`).join("") + slotsCard();
   }
+  // Extra slots (1 Pi each): shown under the options, highlighted when every slot is used
+  function slotsCard() {
+    const SP = L.STAKEPI, base = perks().slots, xs = Math.floor(S.xs || 0), full = S.stakes.length >= base + xs;
+    return `<div class="card slot-buy${full ? " slot-full" : ""}">
+      <div><b>🏺 ${t("sl.title")}</b><small>${t(full ? "sl.full" : "sl.d")}</small><small>${t("sl.have", { n: base + xs, m: base, x: xs })}</small>
+        <label for="slotN">${t("sl.n")}</label>
+        <input id="slotN" type="number" inputmode="numeric" min="1" max="${SP.MAX - xs}" step="1" value="${full ? 1 : 5}" ${xs >= SP.MAX ? "disabled" : ""}></div>
+      <button class="btn small gold" data-slots id="slotPay" ${xs >= SP.MAX ? "disabled" : ""}>${t("sl.buy", { p: SP.cost(full ? 1 : 5) })}</button></div>`;
+  }
+  $("stakeOptions").addEventListener("input", (e) => {
+    if (e.target.id !== "slotN") return;
+    const n = Math.floor(+e.target.value); $("slotPay").textContent = t("sl.buy", { p: L.STAKEPI.ok(n) ? L.STAKEPI.cost(n) : "–" });
+  });
+  $("stakeOptions").addEventListener("click", async (e) => {
+    const sb = e.target.closest("[data-slots]");
+    if (!sb) return;
+    if (!account) return toast(t("t.loginFirst"));
+    const n = Math.floor(+$("slotN").value);
+    if (!L.STAKEPI.ok(n) || (S.xs || 0) + n > L.STAKEPI.MAX) return toast(t("e.slotsMax", { n: L.STAKEPI.MAX }));
+    if (!confirm(t("sl.confirm", { p: L.STAKEPI.cost(n), n }))) return;
+    sb.disabled = true;
+    try {
+      const r = await Pi.buySlots(n);
+      if (r.account) account = r.account; if (r.state) S = r.state;
+      toast(t("sl.bought", { n })); render();
+    } catch (err) { toast(err.message); }
+    sb.disabled = false;
+  });
   $("stakeOptions").addEventListener("click", (e) => {
     const b = e.target.closest("[data-stake]");
     if (!b) return;
@@ -211,7 +239,7 @@
 
   function renderStakes() {
     const n = now();
-    $("slotInfo").textContent = `(${S.stakes.length}/${perks().slots})`;
+    $("slotInfo").textContent = `(${S.stakes.length}/${perks().slots + Math.floor(S.xs || 0)})`;
     if (!S.stakes.length) { $("stakes").innerHTML = `<div class="hint">${t("stake.none")}</div>`; return; }
     $("stakes").innerHTML = S.stakes.map((s, i) => {
       const left = (s.end - n) / 1000;

@@ -253,7 +253,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS royal_owner ON royal_cards(uid)",
   "CREATE TABLE IF NOT EXISTS royal_gifts ( card_id INTEGER NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (card_id, day) )",
   "CREATE TABLE IF NOT EXISTS vipc_game ( uid TEXT PRIMARY KEY, gold INTEGER NOT NULL, profit INTEGER NOT NULL DEFAULT 0, day INTEGER NOT NULL DEFAULT -1, used INTEGER NOT NULL DEFAULT 0 )",
-  "CREATE TABLE IF NOT EXISTS vipc_quiz ( uid TEXT NOT NULL, day INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'quiz', month INTEGER NOT NULL, correct INTEGER NOT NULL, PRIMARY KEY (uid, day, kind) )",
+  "CREATE TABLE IF NOT EXISTS vipc_play ( uid TEXT NOT NULL, day INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'quiz', month INTEGER NOT NULL, correct INTEGER NOT NULL, PRIMARY KEY (uid, day, kind) )",
   "CREATE TABLE IF NOT EXISTS vipc_month ( uid TEXT NOT NULL, month INTEGER NOT NULL, profit INTEGER NOT NULL, PRIMARY KEY (uid, month) )",
   "CREATE TABLE IF NOT EXISTS houses ( id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, emoji TEXT NOT NULL, owner TEXT NOT NULL, created_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS house_members ( uid TEXT PRIMARY KEY, house_id INTEGER NOT NULL, joined_at INTEGER NOT NULL )",
@@ -2971,8 +2971,8 @@ const routes = {
     const u = await auth(req, env), now = Date.now();
     if (!isVipc(u, now)) bad("vc.locked");
     const day = VC.dayId(now), mon = VC.monthId(now);
-    const row = await one(env, "SELECT correct FROM vipc_quiz WHERE uid = ? AND day = ? AND kind = 'quiz'", u.uid, day);
-    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_quiz q JOIN users u ON u.uid = q.uid WHERE q.month = ? AND q.kind = 'quiz' GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon);
+    const row = await one(env, "SELECT correct FROM vipc_play WHERE uid = ? AND day = ? AND kind = 'quiz'", u.uid, day);
+    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_play q JOIN users u ON u.uid = q.uid WHERE q.month = ? AND q.kind = 'quiz' GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon);
     return { ids: quizIds(day), done: !!row, correct: row ? row.correct : 0, coinsEach: QUIZ.COINS, top };
   },
   "POST /api/vipc/quiz": async (req, env, body) => {
@@ -2983,7 +2983,7 @@ const routes = {
     if (a.length !== ids.length || a.some((x) => !(x >= 0 && x <= 3 && Number.isInteger(x)))) bad("badAction");
     const right = ids.map((id, i) => QUIZ.ANS[id] === a[i]);
     const correct = right.filter(Boolean).length;
-    const ins = await run(env, "INSERT OR IGNORE INTO vipc_quiz (uid, day, kind, month, correct) VALUES (?, ?, 'quiz', ?, ?)", u.uid, day, VC.monthId(now), correct);
+    const ins = await run(env, "INSERT OR IGNORE INTO vipc_play (uid, day, kind, month, correct) VALUES (?, ?, 'quiz', ?, ?)", u.uid, day, VC.monthId(now), correct);
     if (!ins.meta.changes) bad("vq.done");
     const coins = correct * QUIZ.COINS;
     if (coins) await creditPoints(env, u.uid, "coins", coins, now, "vipcquiz");
@@ -2994,8 +2994,8 @@ const routes = {
     if (!PZ[kind]) bad("badAction");
     if (!isVipc(u, now)) bad("vc.locked");
     const day = VC.dayId(now), mon = VC.monthId(now), set = puzzleSet(kind, day);
-    const row = await one(env, "SELECT correct FROM vipc_quiz WHERE uid = ? AND day = ? AND kind = ?", u.uid, day, kind);
-    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_quiz q JOIN users u ON u.uid = q.uid WHERE q.month = ? AND q.kind = ? GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon, kind);
+    const row = await one(env, "SELECT correct FROM vipc_play WHERE uid = ? AND day = ? AND kind = ?", u.uid, day, kind);
+    const top = await all(env, "SELECT u.username, SUM(q.correct) AS n FROM vipc_play q JOIN users u ON u.uid = q.uid WHERE q.month = ? AND q.kind = ? GROUP BY q.uid ORDER BY n DESC, MIN(q.day) ASC LIMIT 10", mon, kind);
     return { kind, qs: set.map((x) => x.q), done: !!row, correct: row ? row.correct : 0, coinsEach: PZ[kind].COINS, top };
   },
   "POST /api/vipc/puzzle": async (req, env, body) => {
@@ -3006,7 +3006,7 @@ const routes = {
     const a = Array.isArray(body.answers) ? body.answers.map((x) => Number(x)) : [];
     if (a.length !== set.length || a.some((x) => !Number.isFinite(x) || Math.abs(x) > 1e9)) bad("badAction");
     const right = set.map((x, i) => x.a === a[i]), correct = right.filter(Boolean).length;
-    const ins = await run(env, "INSERT OR IGNORE INTO vipc_quiz (uid, day, kind, month, correct) VALUES (?, ?, ?, ?, ?)", u.uid, day, kind, VC.monthId(now), correct);
+    const ins = await run(env, "INSERT OR IGNORE INTO vipc_play (uid, day, kind, month, correct) VALUES (?, ?, ?, ?, ?)", u.uid, day, kind, VC.monthId(now), correct);
     if (!ins.meta.changes) bad("vq.done");
     const coins = correct * PZ[kind].COINS;
     if (coins) await creditPoints(env, u.uid, "coins", coins, now, "vipc" + kind);

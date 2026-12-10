@@ -1098,10 +1098,12 @@ const routes = {
     const now = Date.now(), wk = L.weekId(now - 7 * DAY);
     const me = await one(env, "SELECT score, updated_at FROM week_scores WHERE week_id = ? AND uid = ?", wk, u.uid);
     if (!me || !(me.score > 0)) return { week: wk, won: null };
-    const ahead = await one(env, "SELECT COUNT(*) AS n FROM week_scores WHERE week_id = ? AND score > 0 AND (score > ? OR (score = ? AND updated_at < ?))", wk, me.score, me.score, me.updated_at);
+    const [ahead, po] = await Promise.all([
+      one(env, "SELECT COUNT(*) AS n FROM week_scores WHERE week_id = ? AND score > 0 AND (score > ? OR (score = ? AND updated_at < ?))", wk, me.score, me.score, me.updated_at),
+      one(env, "SELECT amount, status FROM payouts WHERE kind = 'prize' AND ref = ? AND uid = ?", String(wk), u.uid),
+    ]);
     const place = ahead.n + 1;
     if (place > L.WEEK100.N) return { week: wk, won: null };
-    const po = await one(env, "SELECT amount, status FROM payouts WHERE kind = 'prize' AND ref = ? AND uid = ?", String(wk), u.uid);
     return { week: wk, won: { place, score: me.score, pi: po ? Number(po.amount) : 0, piStatus: po ? (po.status === "completed" ? "sent" : "waiting") : null, dates: L.WEEK100.dates(place), jry: L.WEEK100.jry(place), camel: place <= 3 } };
   },
 
@@ -1363,12 +1365,16 @@ const routes = {
   // ---------- Seasons ----------
   "GET /api/season": async (req, env) => {
     const u = await auth(req, env), now = Date.now(), id = L.SEASON.id(now);
-    const rows = await seasonBoard(env, id), me = rows.find((r) => r.uid === u.uid);
-    const dv = (await one(env, "SELECT div FROM league_div WHERE uid = ?", u.uid)) || { div: 0 };
+    const [rows, dvRow, gotRows, lr] = await Promise.all([
+      seasonBoard(env, id),
+      one(env, "SELECT div FROM league_div WHERE uid = ?", u.uid),
+      all(env, "SELECT tier FROM season_claims WHERE season = ? AND uid = ?", id, u.uid),
+      one(env, "SELECT * FROM league_results WHERE season = ? AND uid = ?", id - 1, u.uid),
+    ]);
+    const me = rows.find((r) => r.uid === u.uid), dv = dvRow || { div: 0 };
     const arr = rows.filter((r) => r.div === dv.div), k = leagueZone(arr.length), n = arr.length, sp = me ? me.sp : 0;
     const rank = me ? arr.findIndex((r) => r.uid === u.uid) + 1 : 0;
-    const got = new Set((await all(env, "SELECT tier FROM season_claims WHERE season = ? AND uid = ?", id, u.uid)).map((r) => r.tier));
-    const lr = await one(env, "SELECT * FROM league_results WHERE season = ? AND uid = ?", id - 1, u.uid);
+    const got = new Set(gotRows.map((r) => r.tier));
     return { season: id, ends: L.SEASON.start(id) + L.SEASON.DAYS * DAY, div: dv.div, sp, rank, size: n, zone: k,
       tiers: L.SEASON.TIERS.map((t, i) => ({ ...t, claimed: got.has(i), open: sp >= t.sp })), prizes: L.SEASON.PRIZES,
       top: arr.slice(0, 20).map((r, i) => ({ rank: i + 1, username: r.username, sp: r.sp, zone: i < k ? "up" : i >= n - k && k > 0 ? "down" : "" })),
@@ -2517,8 +2523,7 @@ const routes = {
     const u = await auth(req, env);
     const now = Date.now();
     const list = await all(env, "SELECT * FROM quests WHERE active = 1 AND (ends_at IS NULL OR ends_at > ?) ORDER BY sort, id", now);
-    const out = [];
-    for (const q of list) out.push(await questView(env, u, q, now));
+    const out = await Promise.all(list.map((q) => questView(env, u, q, now)));
     return { list: out };
   },
   "POST /api/quests/open": async (req, env, body) => {
@@ -4386,16 +4391,21 @@ async function boardCollect(env, uid, now) {
 // A card that is sold, swapped, gifted or burned leaves the board
 const offBoard = (env, itemId) => run(env, "DELETE FROM board_slots WHERE item_id = ?", itemId);
 async function boardView(env, u, now) {
-  const wid = L.weekId(now), st = await loadState(env, u.uid, now), lv = L.LV.level(st.xp || 0), slots = BD.slots(lv);
-  const placed = await boardItems(env, u.uid);
+  const wid = L.weekId(now);
+  // independent reads run together (the board is opened often and each read is a round trip to D1)
+  const [st, placed, all_, row, top, mine] = await Promise.all([
+    loadState(env, u.uid, now),
+    boardItems(env, u.uid),
+    all(env, "SELECT id, kind, edition, lvl, price, swap_want FROM nft_items WHERE owner = ? ORDER BY kind, edition", u.uid),
+    one(env, "SELECT at FROM board_state WHERE uid = ?", u.uid),
+    memo(env, "boardtop" + wid, () => all(env, "SELECT u.username, w.pts FROM board_weeks w JOIN users u ON u.uid = w.uid WHERE w.week_id = ? ORDER BY w.pts DESC, w.updated_at ASC LIMIT 100", wid)),
+    one(env, "SELECT pts, updated_at FROM board_weeks WHERE week_id = ? AND uid = ?", wid, u.uid),
+  ]);
+  const lv = L.LV.level(st.xp || 0), slots = BD.slots(lv);
   const placedIds = new Set(placed.map((x) => x.id));
-  const all_ = await all(env, "SELECT id, kind, edition, lvl, price, swap_want FROM nft_items WHERE owner = ? ORDER BY kind, edition", u.uid);
   const cards = all_.filter((x) => !placedIds.has(x.id)).map((x) => ({ id: x.id, kind: x.kind, edition: x.edition, lvl: x.lvl, listed: x.price != null || !!x.swap_want }));
-  const row = await one(env, "SELECT at FROM board_state WHERE uid = ?", u.uid);
   const { d, p } = boardRates(placed);
   const hours = row ? Math.min(BD.CAP_H, Math.max(0, (now - row.at) / 3600e3)) : 0;
-  const top = await memo(env, "boardtop" + wid, () => all(env, "SELECT u.username, w.pts FROM board_weeks w JOIN users u ON u.uid = w.uid WHERE w.week_id = ? ORDER BY w.pts DESC, w.updated_at ASC LIMIT 100", wid));
-  const mine = await one(env, "SELECT pts, updated_at FROM board_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
   const rank = mine ? 1 + (await one(env, "SELECT COUNT(*) AS n FROM board_weeks WHERE week_id = ? AND (pts > ? OR (pts = ? AND updated_at < ?))", wid, mine.pts, mine.pts, mine.updated_at)).n : 0;
   return { slots, level: lv, placed: placed.map((x) => ({ slot: x.slot, id: x.id, kind: x.kind, edition: x.edition, lvl: x.lvl })), cards, perHour: d, ptsPerHour: p, pending: Math.floor(hours * d), pendingPts: Math.floor(hours * p),
     top: top.map((r, i) => ({ rank: i + 1, username: r.username, pts: r.pts, prize: L.MG.weekPrize(i + 1) })), me: { rank, pts: mine ? mine.pts : 0 }, ends: wid + 7 * DAY, now };
@@ -4806,7 +4816,8 @@ const questStart = (q, now) => (q.period === "daily" ? L.dayId(now) * 86400000 :
 const questKey = (q, now) => (q.period === "daily" ? L.dayId(now) : q.period === "weekly" ? L.weekId(now) : 0);
 async function questView(env, u, q, now) {
   const from = questStart(q, now);
-  const done = !!(await one(env, "SELECT 1 AS x FROM quest_done WHERE quest_id = ? AND uid = ? AND pkey = ?", q.id, u.uid, questKey(q, now)));
+  // the "done" read and the kind-specific read are independent: run them together
+  const donePromise = one(env, "SELECT 1 AS x FROM quest_done WHERE quest_id = ? AND uid = ? AND pkey = ?", q.id, u.uid, questKey(q, now));
   let progress = null, need = null, opened = false, wait = 0;
   if (q.kind === "ads") { need = q.goal; progress = (await one(env, "SELECT COUNT(*) AS n FROM ads WHERE uid = ? AND created_at >= ?", u.uid, from)).n; }
   else if (q.kind === "arcade") { need = q.goal; progress = (await one(env, "SELECT COALESCE(SUM(plays), 0) AS n FROM arcade WHERE uid = ? AND day >= ?", u.uid, L.dayId(from))).n; }
@@ -4819,6 +4830,7 @@ async function questView(env, u, q, now) {
     const o = await one(env, "SELECT at FROM quest_open WHERE quest_id = ? AND uid = ?", q.id, u.uid);
     if (o) { opened = true; wait = Math.max(0, o.at + Q.LINK_WAIT - now); }
   }
+  const done = !!(await donePromise);
   if (progress != null) progress = Math.min(progress, need);
   return { id: q.id, title: q.title, descr: q.descr || "", emoji: q.emoji, kind: q.kind, period: q.period, link: q.link || "",
     reward_kind: q.reward_kind, reward: q.reward, ends_at: q.ends_at, done, progress, need, opened, wait };

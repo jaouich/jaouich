@@ -11,7 +11,7 @@
     const el = $("dayCode");
     if (!d || d.error) return el.classList.add("hidden");
     el.classList.remove("hidden");
-    const v = { j: fmtN(d.jry), d: fmtN(d.dates), n: fmtN(d.max || 100), l: fmtN(d.left == null ? 100 : d.left) };
+    const v = { j: fmtN(d.coins || d.jry), d: fmtN(d.dates), n: fmtN(d.max || 100), l: fmtN(d.left == null ? 100 : d.left) };
     if (!d.code) { el.innerHTML = `<b>🎁 ${t("dc.t")}</b><small>${t("dc.taken", v)}</small>`; return; }
     let open = false; try { open = localStorage.getItem("oasis_dc_open") === d.code; } catch (e) {}
     el.classList.toggle("dc-compact", !open);

@@ -9,14 +9,14 @@ const H = async (tok) => ({ Authorization: "Bearer " + (await post("/api/auth", 
 const HB = await H("tokB"), HC = await H("tokC");
 const rr = await fetch(B + "/api/daily-code"); let d = await rr.json();
 ok(rr.headers.get("access-control-allow-origin") === "*", "public, readable from the magazine (CORS)");
-ok(/^DAY-[A-Z0-9]{8}$/.test(d.code) && d.jry === 10000 && d.dates === 5000 && !d.taken && typeof d.app === "string", "today's code: 10,000 JRY + 5,000 dates", d);
+ok(/^DAY-[A-Z0-9]{8}$/.test(d.code) && d.coins === 5000 && d.dates === 5000 && !d.taken && typeof d.app === "string", "today's code: 5,000 coins + 5,000 dates", d);
 ok(Math.abs(d.expiresAt - Date.now() - 86400000) < 60000, "valid for one day");
 ok((await (await fetch(B + "/api/daily-code")).json()).code === d.code, "the same code all day");
 const j0 = (await sql("SELECT jry_pts FROM users WHERE username='bob'"))[0].jry_pts || 0;
 const d0 = (await post("/api/me", {}, HB), (await fetch(B + "/api/me", { headers: HB }).then((r) => r.json())).state.dates);
 let r = await post("/api/code/redeem", { code: d.code }, HB);
-ok(r.ok && r.amount === 10000 && r.amount2 === 5000 && r.kind2 === "dates", "bob redeems: both gifts", r);
-ok((await sql("SELECT jry_pts FROM users WHERE username='bob'"))[0].jry_pts === j0 + 10000, "10,000 JRY added");
+ok(r.ok && r.amount === 5000 && r.kind === "coins" && r.amount2 === 5000 && r.kind2 === "dates", "bob redeems: both gifts", r);
+ok((await sql("SELECT jry_pts FROM users WHERE username='bob'"))[0].jry_pts === j0, "no JRY given");
 ok(r.state.dates === d0 + 5000, "5,000 dates added");
 ok(d.max === 100 && d.left === 100, "100 uses a day", d);
 ok((await post("/api/code/redeem", { code: d.code }, HB)).error === "code.used", "each player only once");

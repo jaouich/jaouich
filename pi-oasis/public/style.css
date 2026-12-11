@@ -1892,3 +1892,5 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .slot-buy small { display: block; margin-top: 2px; }
 .slot-buy input { width: 90px; margin-top: 4px; }
 .slot-buy.slot-full { border-style: solid; border-color: var(--gold, #d4a017); }
+
+.wn ul { margin: 0; padding-inline-start: 18px; font-size: 13px; line-height: 1.6; }

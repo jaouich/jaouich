@@ -1452,7 +1452,7 @@
   // ---------- Guide: first-time tour + help center ----------
   const TOUR = [null, null, "farm", "camels", "city", "stake", "rank", "vip", null];
   const TK = [1, 9, 2, 3, 4, 5, 6, 7, 8]; // text keys: step 2 is the "play free, win Pi" card (tour.s9.*)
-  const HELP = ["basics", "farm", "camels", "city", "granary", "events", "shop", "ranking", "club", "referral", "missions",
+  const HELP = ["basics", "farm", "camels", "city", "granary", "events", "shop", "ranking", "prizes", "club", "referral", "missions",
     "kombat", "kfun", "kboss", "kleague", "kcollect", "ktribes", "kjry", "kp2p", "earn", "quests", "derby", "arcade", "showcase", "pmarket", "wheel", "kvote", "kairdrop", "safety", "faq"];
   const KOMBAT_HELP = HELP.filter((k) => k[0] === "k");
   let tourI = -1;

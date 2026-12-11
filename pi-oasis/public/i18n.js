@@ -1012,6 +1012,8 @@
       "ach.streakN": "{n} days in a row",
       "ach.pend": "{n} badges to claim",
       "ach.day": "Day {n}",
+      "ach.loyal": "Loyalty bonus today: +{p}% dates",
+      "ach.loyalHow": "Streak loyalty: +10% dates for every full week in a row, up to +100%.",
       "ach.streak": "Daily login streak",
       "ach.how": "Claim a gift every day. Miss a day and the streak restarts. Day 7 gives the big prize.",
       "ach.claimDay": "Claim day {d} gift",

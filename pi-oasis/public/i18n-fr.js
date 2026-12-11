@@ -1009,6 +1009,8 @@
       "ach.streakN": "{n} jours d'affilée",
       "ach.pend": "{n} badges à récupérer",
       "ach.day": "Jour {n}",
+      "ach.loyal": "Bonus de fidélité aujourd’hui : +{p} % de dattes",
+      "ach.loyalHow": "Fidélité : +10 % de dattes par semaine complète d’affilée, jusqu’à +100 %.",
       "ach.streak": "Série de connexion quotidienne",
       "ach.how": "Récupère un cadeau chaque jour. Si tu manques un jour, la série repart. Le jour 7 donne le gros lot.",
       "ach.claimDay": "Récupérer le cadeau du jour {d}",

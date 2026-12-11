@@ -350,7 +350,9 @@
   };
 
   // 🔥 Daily login streak and achievements (checked and paid by the server only)
-  const STREAK7 = { DATES: [100, 150, 200, 300, 400, 500, 1000], JRY7: 20, SPINS7: 1 };
+  const STREAK7 = { DATES: [100, 150, 200, 300, 400, 500, 1000], JRY7: 20, SPINS7: 1, LOYAL_STEP: 10, LOYAL_MAX: 100 };
+  // loyalty bonus on the dates: +10% for every full week of the streak, up to +100%
+  const loyalPct = (n) => Math.min(STREAK7.LOYAL_MAX, Math.floor(Math.max(0, n - 1) / 7) * STREAK7.LOYAL_STEP);
   const ACH = [
     { id: "lv5", e: "🌱", t: (f) => f.level >= 5 }, { id: "lv10", e: "🌴", t: (f) => f.level >= 10 }, { id: "lv20", e: "👑", t: (f) => f.level >= 20 },
     { id: "merge1", e: "🐎", t: (f) => f.merges >= 1 }, { id: "merge50", e: "🐴", t: (f) => f.merges >= 50 }, { id: "mbest5", e: "🦄", t: (f) => f.mbest >= 5 }, { id: "mbest10", e: "🐉", t: (f) => f.mbest >= 10 },
@@ -913,6 +915,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { STAKEPI, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { loyalPct, STAKEPI, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

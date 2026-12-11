@@ -26,6 +26,7 @@
     const pend = ac ? ac.list.filter((a) => a.done && !a.claimed).length : 0;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-ach="close">‹ ${t("ct.back")}</button><b>${t("ach.title")}</b><span></span></header>
       <div class="jm-body"><div class="ct-me"><b>🔥 ${t("ach.streak")}</b><small>${t("ach.how")}</small><div class="ach-days">${days}</div>
+      ${st && !st.claimed && st.loyal ? `<small>${t("ach.loyal", { p: st.loyal })}</small>` : `<small>${t("ach.loyalHow")}</small>`}
       ${st && !st.claimed ? `<button class="btn gold" data-ach="streak" ${busy ? "disabled" : ""}>🎁 ${t("ach.claimDay", { d: st.day })}</button>` : `<small>${t("ach.comeBack")}</small>`}</div>
       <h4>🏅 ${t("ach.shelf")}</h4>
       ${pend ? `<button class="btn gold" data-ach="claim" ${busy ? "disabled" : ""}>🎁 ${t("ach.claimAll", { n: pend })}</button>` : ""}

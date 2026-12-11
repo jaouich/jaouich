@@ -1402,7 +1402,7 @@ const routes = {
     const r = await one(env, "SELECT last, n FROM login_streak WHERE uid = ?", u.uid);
     const alive = r && r.last >= today - 1, n = alive ? r.n : 0;
     const claimed = !!(r && r.last === today), next = claimed ? r.n : n + 1;
-    return { n, claimed, day: ((next - 1) % 7) + 1, rewards: L.STREAK7 };
+    return { n, claimed, day: ((next - 1) % 7) + 1, rewards: L.STREAK7, loyal: L.loyalPct(claimed ? r.n : n + 1) };
   },
   "POST /api/streak/claim": async (req, env) => {
     const u = await auth(req, env), now = Date.now(), today = Math.floor(now / DAY);
@@ -1411,7 +1411,7 @@ const routes = {
     const n = r && r.last === today - 1 ? r.n + 1 : 1;
     const g = r ? await run(env, "UPDATE login_streak SET last = ?, n = ? WHERE uid = ? AND last < ?", today, n, u.uid, today) : await run(env, "INSERT OR IGNORE INTO login_streak (uid, last, n) VALUES (?, ?, ?)", u.uid, today, n);
     if (!g.meta.changes) bad("st.done");
-    const d = ((n - 1) % 7) + 1, out = { ok: true, n, day: d, dates: L.STREAK7.DATES[d - 1], jry: 0, spins: 0 };
+    const d = ((n - 1) % 7) + 1, loyal = L.loyalPct(n), out = { ok: true, n, day: d, loyal, dates: Math.floor(L.STREAK7.DATES[d - 1] * (100 + loyal) / 100), jry: 0, spins: 0 };
     await giveReward(env, u.uid, "dates", out.dates, now, "streak");
     if (d === 7) { out.jry = L.STREAK7.JRY7; out.spins = L.STREAK7.SPINS7; await giveReward(env, u.uid, "jry", out.jry, now, "streak"); await giveReward(env, u.uid, "spins", out.spins, now, "streak"); }
     return out;

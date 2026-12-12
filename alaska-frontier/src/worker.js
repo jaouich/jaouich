@@ -34,6 +34,12 @@ async function pi(env, path, init = {}) {
 // the only identity trusted; nothing the browser says about who the user is is used. One exchange per sign-in, done here on the server.
 const PI_AUTH_URL = "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
 async function verifyPiUser(token, env) {
+  if (env && env.AUTH_MODE === "pi") { // Mainnet app (Pi Developers): the Pi Platform itself confirms who the token belongs to
+    const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: `Bearer ${token}` } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d || !d.uid || !d.username) bad("session", r.status >= 500 ? 502 : 401);
+    return { uid: String(d.uid), username: String(d.username) };
+  }
   const r = await fetch((env && env.PI_AUTH_URL) || PI_AUTH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessToken: token }) });
   const d = await r.json().catch(() => ({}));
   const me = d && d.user;

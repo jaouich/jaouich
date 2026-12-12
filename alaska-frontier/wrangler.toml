@@ -39,7 +39,8 @@ binding = "ASSETS"
 ADMIN_USERNAMES = "jaouich"
 PAYMENTS_LIVE = "0"
 VALIDATION_KEY = "FILL_IN_MAINNET_VALIDATION_KEY"
-PUBLIC_URL = "FILL_IN_MAINNET_PINET_URL"
+PUBLIC_URL = "https://alaskafrontiertz6763.pinet.com"
+AUTH_MODE = "pi"   # Mainnet: the Pi Platform confirms the user (App Studio exchange is for the Testnet app only)
 
 # Mainnet has its own clean database: no Test-Pi balances, prize pools or payouts.
 [[env.main.d1_databases]]

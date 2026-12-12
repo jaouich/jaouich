@@ -10,6 +10,7 @@ const pays = {}; let calls = [];
 globalThis.fetch = async (url, o = {}) => {
   const u = String(url), J = (x, s = 200) => new Response(JSON.stringify(x), { status: s });
   if (u.includes("/pi/auth/v1/login")) { const t = JSON.parse(o.body || "{}").accessToken; return users[t] ? J({ sessionToken: "x", user: users[t] }) : J({}, 401); }
+  if (u.endsWith("/v2/me")) { const t = String(o.headers?.Authorization || "").replace("Bearer ", ""); return users[t] ? J(users[t]) : J({}, 401); }
   if (o.headers?.Authorization !== "Key KEY") return J({}, 401);
   let m;
   if ((m = u.match(/payments\/([^/]+)\/approve$/))) { pays[m[1]].status.developer_approved = true; calls.push("approve"); return J(pays[m[1]]); }
@@ -28,6 +29,7 @@ ok((await call("POST", "/api/auth", { accessToken: "bad" })).s === 401, "bad tok
 const A = await login("tA"), B = await login("tB"), BOSS = await login("tBoss");
 ok(A && B, "login");
 ok((await call("GET", "/api/me")).s === 401, "no session refused");
+{ const e0 = { ...env, AUTH_MODE: "pi" }; const r = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "tA" }) }), e0); const j = await r.json(); ok(r.status === 200 && j.user.username === "alice", "Mainnet mode: identity from the Pi Platform"); const r2 = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "bad" }) }), e0); ok(r2.status === 401, "Mainnet mode: bad token refused"); }
 // tapping: server decides
 let r = await call("POST", "/api/tap", { n: 5 }, A);
 ok(r.s === 200 && r.taps >= 1 && r.taps <= 5 && r.state.pts > 0, "tap works");

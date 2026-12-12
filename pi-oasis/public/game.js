@@ -1766,6 +1766,12 @@
     $("learnBar").href = learnHref();
     if (!account || !window.JShare) { $("refShare").innerHTML = ""; return; }
     window.JShare.bar($("refShare"), { url: G_refLink(), text: t("share.text"), labels: { copy: t("js.copy"), copied: t("js.copied"), more: t("js.more") } });
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn secondary"; b.style.marginTop = "8px"; b.textContent = "🖼️ " + t("card.btn");
+    b.addEventListener("click", () => {
+      const url = G_refLink();
+      window.JShare.card({ name: account.username, dates: Math.floor(Number(S && S.dates) || 0).toLocaleString("en-US"), datesLabel: "🌴 " + t("card.dates"), tier: myTier() ? tierName(myTier()) : "", line: t("card.line"), link: url.replace(/^https?:\/\//, ""), foot: t("card.foot"), text: t("share.text"), url, rtl: window.I18N.lang === "ar" });
+    });
+    $("refShare").appendChild(b);
   }
   const G_refLink = () => `${publicUrl || location.origin + location.pathname}?ref=${encodeURIComponent(account.username)}`;
   document.addEventListener("langchange", renderShare);

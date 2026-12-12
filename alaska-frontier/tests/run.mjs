@@ -105,4 +105,21 @@ await call("GET", "/api/transparency"); ok(db.prepare("SELECT COUNT(*) n FROM pa
 ok(L.SHARES.length === 30 && Math.abs(L.RESERVE_PCT - 0.15) < 1e-9, "shares: 30 ranks, 85% paid, 15% reserve");
 ok(L.prizeFor(31, 100) === 0 && L.prizeFor(1, 100) === 20 && L.prizeFor(21, 100) === 0.5, "prize table");
 const s = L.newState(0); L.tap(s, 10, 10000); ok(s.taps === 10 && s.pts === 12, "golden hit on the 10th tap x3");
+// Mainnet: first sign-in carries over Testnet progress, never what was bought with Test-Pi
+{
+  const tdb = new DatabaseSync(":memory:");
+  tdb.exec("CREATE TABLE players (uid TEXT PRIMARY KEY, username TEXT, s TEXT)");
+  tdb.prepare("INSERT INTO players VALUES (?, ?, ?)").run("uC", "carol", JSON.stringify({ pts: 500, crystals: 120, taps: 900, pick: 4, streak: 3, tier: "ROYAL", subUntil: Date.now() + 1e9, huskies: { X: 5 }, spent: 99 }));
+  const mkT = (sql, p = []) => ({ bind: (...b) => mkT(sql, b), first: async () => tdb.prepare(sql).get(...p) ?? null });
+  const env2 = { ...env, TESTNET_DB: { prepare: (q) => mkT(q) }, MAINNET_URL: "https://main.example" };
+  users.tC = { uid: "uC", username: "carol" }; users.tD = { uid: "uD", username: "dave" };
+  const au = async (tok) => (await (await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: tok }) }), env2)).json());
+  const c = await au("tC");
+  ok(c.state.pts === 500 && c.state.crystals === 120 && c.state.pick === 4 && c.state.streak === 3, "mainnet: testnet progress carried over");
+  ok(!c.state.tier && !Object.keys(c.state.huskies).length, "mainnet: Test-Pi cards and huskies are not carried over");
+  const d = await au("tD");
+  ok(d.state.pts === 0 && d.state.crystals === 0, "mainnet: player unknown on testnet starts fresh");
+  const cfg = await (await worker.fetch(new Request("https://x/api/config"), env2)).json();
+  ok(cfg.mainnetUrl === "https://main.example", "config shows the Mainnet link");
+}
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

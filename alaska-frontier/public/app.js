@@ -155,3 +155,6 @@ async function boot() {
   showGate(); if (window.Pi) login();
 }
 boot();
+
+// Testnet build with MAINNET_URL set: a button to the real-Pi (Mainnet) game; progress follows the player.
+fetch("/api/config").then((r) => r.json()).then((c) => { if (c.mainnetUrl && !document.getElementById("goMain")) { const a = document.createElement("a"); a.id = "goMain"; a.className = "btn"; a.href = c.mainnetUrl; a.textContent = t("goMain"); a.style.cssText = "display:block;text-align:center;margin:8px 0"; const v = document.getElementById("v-play"); if (v) v.prepend(a); } }).catch(() => {});

@@ -15,7 +15,43 @@ database_name = "alaska-frontier-db"
 crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
 
 [vars]
+# Once the Mainnet app exists, put its pinet link here: the Testnet game then shows a "Play on Mainnet" button.
+# MAINNET_URL = "https://<mainnet-app>.pinet.com"
 ADMIN_USERNAMES = "jaouich"
 # Filled in after the Pi app exists (Pi Developers shows it): the domain validation key. Never commit the API key:
 #   wrangler secret put PI_API_KEY      (and optionally ADMIN_TOKEN)
 VALIDATION_KEY = ""
+
+# ---------- Mainnet (real Pi) ----------
+# Same setup as Pi Oasis: the file above is the TESTNET app (App Studio); this block is the MAINNET Worker (Pi Developers).
+# Deploy it with:  npx wrangler deploy --env main
+# FILL IN before the first Mainnet deploy: VALIDATION_KEY and PUBLIC_URL of the Mainnet Pi app.
+# Secrets (set by the owner only, never in this file): PI_API_KEY (Mainnet app), ADMIN_TOKEN.
+[env.main]
+name = "alaska-frontier-main"
+workers_dev = true
+
+[env.main.assets]
+directory = "./public"
+binding = "ASSETS"
+
+[env.main.vars]
+ADMIN_USERNAMES = "jaouich"
+PAYMENTS_LIVE = "0"
+VALIDATION_KEY = "FILL_IN_MAINNET_VALIDATION_KEY"
+PUBLIC_URL = "FILL_IN_MAINNET_PINET_URL"
+
+# Mainnet has its own clean database: no Test-Pi balances, prize pools or payouts.
+[[env.main.d1_databases]]
+binding = "DB"
+database_name = "alaska-frontier-live-db"
+database_id = "3a7f515a-e1e5-497b-b2dd-f804ca0cdeb5"
+
+# Read only: a player's first Mainnet sign-in copies their Testnet progress (points, crystals, taps, pick level). Nothing paid with Test-Pi comes along.
+[[env.main.d1_databases]]
+binding = "TESTNET_DB"
+database_name = "alaska-frontier-db"
+database_id = "83483148-a033-4894-845c-f03b28b74a93"
+
+[env.main.triggers]
+crons = ["5 0 * * 1"]

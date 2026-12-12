@@ -29,7 +29,7 @@ ok((await call("POST", "/api/auth", { accessToken: "bad" })).s === 401, "bad tok
 const A = await login("tA"), B = await login("tB"), BOSS = await login("tBoss");
 ok(A && B, "login");
 ok((await call("GET", "/api/me")).s === 401, "no session refused");
-{ const e0 = { ...env, AUTH_MODE: "pi" }; const r = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "tA" }) }), e0); const j = await r.json(); ok(r.status === 200 && j.user.username === "alice", "Mainnet mode: identity from the Pi Platform"); const r2 = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "bad" }) }), e0); ok(r2.status === 401, "Mainnet mode: bad token refused"); }
+{ const e1 = { ...env, PI_AUTH_URL: "https://x.invalid/pi/auth/v1/nope" }; const r1 = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "tB" }) }), e1); ok(r1.status === 200, "falls back to the Pi Platform when App Studio does not know the token"); const e0 = { ...env, AUTH_MODE: "pi" }; const r = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "tA" }) }), e0); const j = await r.json(); ok(r.status === 200 && j.user.username === "alice", "Mainnet mode: identity from the Pi Platform"); const r2 = await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: "bad" }) }), e0); ok(r2.status === 401, "Mainnet mode: bad token refused"); }
 // tapping: server decides
 let r = await call("POST", "/api/tap", { n: 5 }, A);
 ok(r.s === 200 && r.taps >= 1 && r.taps <= 5 && r.state.pts > 0, "tap works");

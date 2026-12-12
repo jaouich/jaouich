@@ -33,18 +33,23 @@ async function pi(env, path, init = {}) {
 // Sign-in: the Pi access token is exchanged with App Studio (it checks it with the Pi Platform). The uid and username it returns are
 // the only identity trusted; nothing the browser says about who the user is is used. One exchange per sign-in, done here on the server.
 const PI_AUTH_URL = "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
-async function verifyPiUser(token, env) {
-  if (env && env.AUTH_MODE === "pi") { // Mainnet app (Pi Developers): the Pi Platform itself confirms who the token belongs to
-    const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: `Bearer ${token}` } });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d || !d.uid || !d.username) bad("session", r.status >= 500 ? 502 : 401);
-    return { uid: String(d.uid), username: String(d.username) };
-  }
+async function viaPlatform(token) { // the Pi Platform itself says who the token belongs to (Mainnet apps)
+  const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: `Bearer ${token}` } });
+  const d = await r.json().catch(() => ({}));
+  return r.ok && d && d.uid && d.username ? { uid: String(d.uid), username: String(d.username) } : null;
+}
+async function viaAppStudio(token, env) { // App Studio (Testnet entry app) exchanges the token
   const r = await fetch((env && env.PI_AUTH_URL) || PI_AUTH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessToken: token }) });
   const d = await r.json().catch(() => ({}));
   const me = d && d.user;
-  if (!r.ok || !me || !me.uid || !me.username) bad("session", r.status >= 500 ? 502 : 401);
-  return { uid: String(me.uid), username: String(me.username) };
+  return r.ok && me && me.uid && me.username ? { uid: String(me.uid), username: String(me.username) } : null;
+}
+// Either source may confirm the user; nothing the browser says about who it is is trusted. AUTH_MODE "pi" = Platform only.
+async function verifyPiUser(token, env) {
+  let u = null;
+  try { u = env && env.AUTH_MODE === "pi" ? await viaPlatform(token) : (await viaAppStudio(token, env)) || (await viaPlatform(token)); } catch (e) {}
+  if (!u) bad("session", 401);
+  return u;
 }
 
 // Mainnet only (TESTNET_DB bound): a player's first sign-in carries over the progress made on Testnet.

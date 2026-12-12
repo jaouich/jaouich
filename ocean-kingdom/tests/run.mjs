@@ -124,4 +124,21 @@ ok(!JSON.stringify(cm.card).includes("uB"), "card never shows the player id");
 const cf = await call("GET", "/api/week/mine", null, BOSS);
 ok(cf.card.tier === null && cf.card.validThru === null && cf.rank === null && cf.estimate === 0, "free member: no tier, no estimate");
 ok((await call("GET", "/api/week/mine", null, null)).s === 401, "card balance needs a session");
+// Mainnet: first sign-in carries over Testnet progress, never what was bought with Test-Pi
+{
+  const tdb = new DatabaseSync(":memory:");
+  tdb.exec("CREATE TABLE players (uid TEXT PRIMARY KEY, username TEXT, s TEXT)");
+  tdb.prepare("INSERT INTO players VALUES (?, ?, ?)").run("uC", "carol", JSON.stringify({ pts: 500, pearls: 120, taps: 900, coll: 4, streak: 3, tier: "ROYAL", subUntil: Date.now() + 1e9, creatures: { SHARK: 5 }, spent: 99 }));
+  const mkT = (sql, p = []) => ({ bind: (...b) => mkT(sql, b), first: async () => tdb.prepare(sql).get(...p) ?? null });
+  const env2 = { ...env, TESTNET_DB: { prepare: (q) => mkT(q) }, MAINNET_URL: "https://main.example" };
+  users.tC = { uid: "uC", username: "carol" }; users.tD = { uid: "uD", username: "dave" };
+  const au = async (tok) => (await (await worker.fetch(new Request("https://x/api/auth", { method: "POST", body: JSON.stringify({ accessToken: tok }) }), env2)).json());
+  const c = await au("tC");
+  ok(c.state.pts === 500 && c.state.pearls === 120 && c.state.coll === 4 && c.state.streak === 3, "mainnet: testnet progress carried over");
+  ok(!c.state.tier && !Object.keys(c.state.creatures).length, "mainnet: Test-Pi cards and sea friends are not carried over");
+  const d = await au("tD");
+  ok(d.state.pts === 0 && d.state.pearls === 0, "mainnet: player unknown on testnet starts fresh");
+  const cfg = await (await worker.fetch(new Request("https://x/api/config"), env2)).json();
+  ok(cfg.mainnetUrl === "https://main.example", "config shows the Mainnet link");
+}
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

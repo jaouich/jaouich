@@ -16,6 +16,8 @@ database_id = "8cb4c67e-7851-4055-be9c-d806d4b53a3c"
 crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
 
 [vars]
+# Once the Mainnet app exists, put its pinet link here: the Testnet game then shows a "Play on Mainnet" button.
+# MAINNET_URL = "https://<mainnet-app>.pinet.com"
 ADMIN_USERNAMES = "jaouich"
 # Pi must approve the app wallet first (Pi Developers > Settings > App wallets). Until then Pi Browser says "App Wallet Misconfigured".
 # Set to "1" (or delete this line) once the wallet is approved and PI_API_KEY is set:
@@ -26,3 +28,38 @@ OASIS_URL = "https://jaouich.jaouich.workers.dev"
 # Filled in after the Pi app exists (Pi Developers shows it): the domain validation key. Never commit the API key:
 #   wrangler secret put PI_API_KEY      (and optionally ADMIN_TOKEN)
 VALIDATION_KEY = "da85e317176f6a4c4e365b8ef3bb7cd25cd6d89d24f41dd9a1800676858c2a2c779a95e7dbfa69b5aa428f60f1547a71b91123a6e1544aeafe3b5f0d50723c79"
+
+# ---------- Mainnet (real Pi) ----------
+# Same setup as Pi Oasis: the file above is the TESTNET app (created in App Studio); this block is the MAINNET Worker
+# (created in Pi Developers). Deploy it with:  npx wrangler deploy --env main
+# FILL IN before the first Mainnet deploy: the Worker name, the Mainnet D1 id, VALIDATION_KEY and PUBLIC_URL of the Mainnet Pi app.
+# Secrets (set by the owner only, never in this file): PI_API_KEY (Mainnet app), LINK_KEY, ADMIN_TOKEN.
+[env.main]
+name = "ocean-kingdom-main"
+workers_dev = true
+
+[env.main.assets]
+directory = "./public"
+binding = "ASSETS"
+
+[env.main.vars]
+ADMIN_USERNAMES = "jaouich"
+PAYMENTS_LIVE = "0"
+OASIS_URL = "https://jaouich.jaouich.workers.dev"
+VALIDATION_KEY = "FILL_IN_MAINNET_VALIDATION_KEY"
+PUBLIC_URL = "FILL_IN_MAINNET_PINET_URL"
+
+# Mainnet has its own clean database: no Test-Pi balances, prize pools or payouts.
+[[env.main.d1_databases]]
+binding = "DB"
+database_name = "ocean-kingdom-live-db"
+database_id = "FILL_IN_AFTER_CREATING_IT"
+
+# Read only: a player's first Mainnet sign-in copies their Testnet progress (points, pearls, taps, collector level). Nothing paid with Test-Pi comes along.
+[[env.main.d1_databases]]
+binding = "TESTNET_DB"
+database_name = "ocean-kingdom-db"
+database_id = "8cb4c67e-7851-4055-be9c-d806d4b53a3c"
+
+[env.main.triggers]
+crons = ["5 0 * * 1"]

@@ -37,6 +37,18 @@ async function verifyPiUser(token) {
   return { uid: String(me.uid), username: String(me.username) };
 }
 
+// Mainnet only (TESTNET_DB bound): a player's first sign-in carries over the progress made on Testnet.
+// Only play progress comes along: nothing bought with Test-Pi (cards, sea friends) and no balances of Pi.
+async function startState(env, uid, now) {
+  const fresh = L.newState(now);
+  if (!env.TESTNET_DB) return fresh;
+  try {
+    const row = await env.TESTNET_DB.prepare("SELECT s FROM players WHERE uid = ?").bind(uid).first();
+    if (!row) return fresh;
+    const o = JSON.parse(row.s), n = (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d);
+    return { ...fresh, pts: Math.max(0, n(o.pts)), pearls: Math.max(0, n(o.pearls)), taps: Math.max(0, n(o.taps)), coll: Math.min(L.BASE.COLL_MAX, Math.max(0, n(o.coll) | 0)), streak: Math.max(0, n(o.streak) | 0) };
+  } catch (e) { return fresh; }
+}
 // ---------- sessions and state ----------
 const rand = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 async function auth(req, env) {
@@ -143,13 +155,13 @@ async function linkWallet(env, u) {
 
 // ---------- routes ----------
 const routes = {
-  "GET /api/config": async (req, env) => ({ payOpen: env.PAYMENTS_LIVE !== "0", tiers: L.TIERS, creatures: L.CREATURES, shares: L.SHARES, treasuryPct: L.TREASURY_PCT, reservePct: L.RESERVE_PCT, topN: L.TOP_N, minWithdraw: L.MIN_WITHDRAW, subDays: L.SUB_DAYS, base: L.BASE }),
+  "GET /api/config": async (req, env) => ({ mainnetUrl: env.MAINNET_URL || null, payOpen: env.PAYMENTS_LIVE !== "0", tiers: L.TIERS, creatures: L.CREATURES, shares: L.SHARES, treasuryPct: L.TREASURY_PCT, reservePct: L.RESERVE_PCT, topN: L.TOP_N, minWithdraw: L.MIN_WITHDRAW, subDays: L.SUB_DAYS, base: L.BASE }),
 
   "POST /api/auth": async (req, env, body) => {
     if (!body.accessToken || typeof body.accessToken !== "string") bad("session", 401);
     const me = await verifyPiUser(body.accessToken), now = Date.now();
     const had = await one(env, "SELECT uid FROM players WHERE uid = ?", me.uid);
-    if (!had) await run(env, "INSERT OR IGNORE INTO players (uid, username, s, created_at) VALUES (?, ?, ?, ?)", me.uid, me.username, JSON.stringify(L.newState(now)), now);
+    if (!had) await run(env, "INSERT OR IGNORE INTO players (uid, username, s, created_at) VALUES (?, ?, ?, ?)", me.uid, me.username, JSON.stringify(await startState(env, me.uid, now)), now);
     else await run(env, "UPDATE players SET username = ? WHERE uid = ?", me.username, me.uid);
     const token = rand();
     await run(env, "INSERT INTO sessions (token, uid, exp) VALUES (?, ?, ?)", token, me.uid, now + 30 * L.DAY);

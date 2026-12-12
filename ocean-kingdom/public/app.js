@@ -89,7 +89,7 @@ function renderCards() {
   $("cre").innerHTML = Object.entries(L.CREATURES).map(([k, x]) => { const n = st.creatures[k] | 0; return `<div class="item"><h3>${CRE_ICON[k] || "🐚"} ${esc(creName(k))} <span class="tag">${n} ${esc(t("owned"))}</span></h3><ul><li>${esc(t("perH", { n: fmt(x.rate) }))}</li></ul><button class="btn" data-buy="creature:${k}" ${n >= L.BASE.CREATURE_MAX ? "disabled" : ""}>${esc(t("buy", { p: x.price }))}</button></div>`; }).join("");
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-buy]"); if (b) pay(b.dataset.buy); });
-let cfgOpen; fetch("/api/config").then((r) => r.json()).then((c) => { cfgOpen = c.payOpen; }).catch(() => {});
+let cfgOpen; fetch("/api/config").then((r) => r.json()).then((c) => { cfgOpen = c.payOpen; if (c.mainnetUrl && !document.getElementById("goMain")) { const a = document.createElement("a"); a.id = "goMain"; a.className = "btn"; a.href = c.mainnetUrl; a.textContent = t("goMain"); a.style.cssText = "display:block;text-align:center;margin:8px 0"; const v = document.getElementById("v-play"); if (v) v.prepend(a); } }).catch(() => {});
 function pay(item) {
   if (demo || !window.Pi) { toast(t("demoNote")); return; }
   if (cfgOpen === false) { toast(errText({ error: "payClosed" })); return; }

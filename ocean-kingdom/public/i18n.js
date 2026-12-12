@@ -1,6 +1,6 @@
 export const T = {
   en: {
-    dir: "ltr", name: "Ocean Kingdom", tag: "Tap the whale. Collect pearls. Climb the weekly ranking.",
+    goMain: "Play on Mainnet (real Pi) — your progress follows you", dir: "ltr", name: "Ocean Kingdom", tag: "Tap the whale. Collect pearls. Climb the weekly ranking.",
     play: "Play", cards: "Cards", rank: "Ranking", card: "My card", owner: "Owner",
     points: "Points (this week)", pearls: "Pearls", energy: "Energy", perTap: "per tap", golden: "Golden hit every 10th tap ×{n}",
     refill: "Refill energy", refillsLeft: "{n} left today", daily: "Daily reward", dailyDone: "Come back tomorrow", streak: "streak {n}",
@@ -24,7 +24,7 @@ export const T = {
     err: { session: "Please sign in again", badAmount: "Wrong amount", notYours: "Not your payment", badItem: "Unknown item", lowerTier: "A higher card is active", maxCards: "You have the maximum of this card", dailyDone: "Already claimed today", refillDone: "No refills left today", energyFull: "Energy is full", needPearls: "Not enough pearls", maxLevel: "Max level", badWallet: "That is not a Pi wallet address", needWallet: "Save your wallet first", minWithdraw: "Minimum is {min} Pi", badTx: "Transaction id must be 64 hex characters", txRequired: "Transaction id required", forbidden: "Owner only", busy: "Busy, try again", server: "Server error", payClosed: "Payments open soon: waiting for Pi to approve the app wallet", piError: "Pi did not answer", badPayment: "Payment not valid" },
   },
   fr: {
-    dir: "ltr", name: "Ocean Kingdom", tag: "Tape la baleine. Récolte des perles. Grimpe au classement hebdomadaire.",
+    goMain: "Jouer sur Mainnet (vrai Pi) — ta progression te suit", dir: "ltr", name: "Ocean Kingdom", tag: "Tape la baleine. Récolte des perles. Grimpe au classement hebdomadaire.",
     play: "Jouer", cards: "Cartes", rank: "Classement", card: "Ma carte", owner: "Admin",
     points: "Points (cette semaine)", pearls: "Perles", energy: "Énergie", perTap: "par tap", golden: "Coup doré tous les 10 taps ×{n}",
     refill: "Recharger l'énergie", refillsLeft: "{n} restant aujourd'hui", daily: "Récompense du jour", dailyDone: "Reviens demain", streak: "série {n}",
@@ -48,7 +48,7 @@ export const T = {
     err: { session: "Reconnecte-toi", badAmount: "Montant incorrect", notYours: "Ce paiement n'est pas le tien", badItem: "Objet inconnu", lowerTier: "Une carte supérieure est active", maxCards: "Tu as le maximum de cette carte", dailyDone: "Déjà récupérée aujourd'hui", refillDone: "Plus de recharge aujourd'hui", energyFull: "Énergie pleine", needPearls: "Pas assez de perles", maxLevel: "Niveau max", badWallet: "Ce n'est pas une adresse Pi", needWallet: "Enregistre d'abord ton portefeuille", minWithdraw: "Minimum {min} Pi", badTx: "L'identifiant doit faire 64 caractères hexadécimaux", txRequired: "Identifiant requis", forbidden: "Réservé à l'admin", busy: "Occupé, réessaie", server: "Erreur du serveur", payClosed: "Paiements bientôt ouverts : en attente de l'approbation du portefeuille de l'app par Pi", piError: "Pi n'a pas répondu", badPayment: "Paiement invalide" },
   },
   ar: {
-    dir: "rtl", name: "مملكة المحيط", tag: "اضغط الحوت، اجمع اللآلئ، واصعد في الترتيب الأسبوعي.",
+    goMain: "العب على Mainnet (Pi حقيقي) — تقدّمك ينتقل معك", dir: "rtl", name: "مملكة المحيط", tag: "اضغط الحوت، اجمع اللآلئ، واصعد في الترتيب الأسبوعي.",
     play: "العب", cards: "البطاقات", rank: "الترتيب", card: "بطاقتي", owner: "المالك",
     points: "النقاط (هذا الأسبوع)", pearls: "اللآلئ", energy: "الطاقة", perTap: "لكل ضغطة", golden: "ضربة ذهبية كل 10 ضغطات ×{n}",
     refill: "إعادة شحن الطاقة", refillsLeft: "متبقٍ اليوم: {n}", daily: "مكافأة اليوم", dailyDone: "عد غدًا", streak: "سلسلة {n}",

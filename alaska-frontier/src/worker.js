@@ -30,10 +30,14 @@ async function pi(env, path, init = {}) {
   if (!r.ok) bad("piError", r.status >= 500 ? 502 : 400);
   return d;
 }
-async function verifyPiUser(token) {
-  const r = await fetch(`${PI_API}/me`, { headers: { Authorization: `Bearer ${token}` } });
-  const me = await r.json().catch(() => ({}));
-  if (!r.ok || !me.uid || !me.username) bad("session", r.status >= 500 ? 502 : 401);
+// Sign-in: the Pi access token is exchanged with App Studio (it checks it with the Pi Platform). The uid and username it returns are
+// the only identity trusted; nothing the browser says about who the user is is used. One exchange per sign-in, done here on the server.
+const PI_AUTH_URL = "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
+async function verifyPiUser(token, env) {
+  const r = await fetch((env && env.PI_AUTH_URL) || PI_AUTH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessToken: token }) });
+  const d = await r.json().catch(() => ({}));
+  const me = d && d.user;
+  if (!r.ok || !me || !me.uid || !me.username) bad("session", r.status >= 500 ? 502 : 401);
   return { uid: String(me.uid), username: String(me.username) };
 }
 
@@ -144,7 +148,7 @@ const routes = {
 
   "POST /api/auth": async (req, env, body) => {
     if (!body.accessToken || typeof body.accessToken !== "string") bad("session", 401);
-    const me = await verifyPiUser(body.accessToken), now = Date.now();
+    const me = await verifyPiUser(body.accessToken, env), now = Date.now();
     const had = await one(env, "SELECT uid FROM players WHERE uid = ?", me.uid);
     if (!had) await run(env, "INSERT OR IGNORE INTO players (uid, username, s, created_at) VALUES (?, ?, ?, ?)", me.uid, me.username, JSON.stringify(await startState(env, me.uid, now)), now);
     else await run(env, "UPDATE players SET username = ? WHERE uid = ?", me.username, me.uid);
@@ -282,7 +286,6 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/validation-key.txt") return new Response(env.VALIDATION_KEY || "", { headers: { "Content-Type": "text/plain" } });
-    if (url.pathname === "/pi-app-validation.txt") return new Response("piappstudio-bZzfP9_bH9n70cwReoDXu0aSDx8Z1IGF", { headers: { "Content-Type": "text/plain" } });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     const handler = routes[`${req.method} ${url.pathname}`];
     if (!handler) return json({ error: "notFound" }, 404);

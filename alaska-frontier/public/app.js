@@ -141,7 +141,7 @@ function enter(u, s) { user = u; $("gate").hidden = true; $("tabs").querySelecto
 async function login() {
   $("gateNote").textContent = t("signing");
   try {
-    window.Pi.init({ version: "2.0" });
+    await window.Pi.init({ version: "2.0" });
     const a = await window.Pi.authenticate(["username", "payments"], (p) => api("/api/payments/incomplete", { payment: p }).catch(() => {}));
     const r = await api("/api/auth", { accessToken: a.accessToken }); token = r.token; store.set("af.token", token); enter(r.user, r.state);
   } catch (e) { showGate(e?.error ? errText(e) : t("err").server); }

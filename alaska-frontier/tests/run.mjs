@@ -9,7 +9,7 @@ const users = { tA: { uid: "uA", username: "alice" }, tB: { uid: "uB", username:
 const pays = {}; let calls = [];
 globalThis.fetch = async (url, o = {}) => {
   const u = String(url), J = (x, s = 200) => new Response(JSON.stringify(x), { status: s });
-  if (u.endsWith("/v2/me")) { const t = (o.headers.Authorization || "").replace("Bearer ", ""); return users[t] ? J(users[t]) : J({}, 401); }
+  if (u.includes("/pi/auth/v1/login")) { const t = JSON.parse(o.body || "{}").accessToken; return users[t] ? J({ sessionToken: "x", user: users[t] }) : J({}, 401); }
   if (o.headers?.Authorization !== "Key KEY") return J({}, 401);
   let m;
   if ((m = u.match(/payments\/([^/]+)\/approve$/))) { pays[m[1]].status.developer_approved = true; calls.push("approve"); return J(pays[m[1]]); }
@@ -121,5 +121,11 @@ const s = L.newState(0); L.tap(s, 10, 10000); ok(s.taps === 10 && s.pts === 12, 
   ok(d.state.pts === 0 && d.state.crystals === 0, "mainnet: player unknown on testnet starts fresh");
   const cfg = await (await worker.fetch(new Request("https://x/api/config"), env2)).json();
   ok(cfg.mainnetUrl === "https://main.example", "config shows the Mainnet link");
+}
+{
+  const r = await worker.fetch(new Request("https://x/pi-app-validation.txt"), env);
+  ok((await r.text()) === "x", "pi-app-validation.txt is served by the static assets, not by a route");
+  const f = (await import("node:fs")).readFileSync(new URL("../public/pi-app-validation.txt", import.meta.url), "utf8");
+  ok(f === "piappstudio-JubrTcSIMqLyAWL3bct4OmiTuLa-dntu", "validation file holds exactly the token");
 }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

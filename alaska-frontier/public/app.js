@@ -141,10 +141,11 @@ function enter(u, s) { user = u; $("gate").hidden = true; $("tabs").querySelecto
 async function login() {
   $("gateNote").textContent = t("signing");
   try {
-    await window.Pi.init({ version: "2.0" });
-    const a = await window.Pi.authenticate(["username", "payments"], (p) => api("/api/payments/incomplete", { payment: p }).catch(() => {}));
+    const lim = (pr) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no({ timeout: true }), 15000))]);
+    await lim(window.Pi.init({ version: "2.0" }));
+    const a = await lim(window.Pi.authenticate(["username", "payments"], (p) => api("/api/payments/incomplete", { payment: p }).catch(() => {})));
     const r = await api("/api/auth", { accessToken: a.accessToken }); token = r.token; store.set("af.token", token); enter(r.user, r.state);
-  } catch (e) { showGate(e?.error ? errText(e) : t("err").server); }
+  } catch (e) { showGate(e?.timeout ? t("piTimeout") : e?.error ? errText(e) : t("err").server); $("bLogin").hidden = false; }
 }
 $("bLogin").onclick = login;
 $("bDemo").onclick = () => { demo = true; ds = L.newState(Date.now()); enter(null, L.view(ds, Date.now())); $("who").textContent = "Demo"; toast(t("demoNote")); };

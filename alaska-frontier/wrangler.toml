@@ -20,7 +20,7 @@ crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
 ADMIN_USERNAMES = "jaouich"
 # Filled in after the Pi app exists (Pi Developers shows it): the domain validation key. Never commit the API key:
 #   wrangler secret put PI_API_KEY      (and optionally ADMIN_TOKEN)
-VALIDATION_KEY = ""
+VALIDATION_KEY = "80b1d519a809300e0925a7d0658e9c600907"
 
 # ---------- Mainnet (real Pi) ----------
 # Same setup as Pi Oasis: the file above is the TESTNET app (App Studio); this block is the MAINNET Worker (Pi Developers).

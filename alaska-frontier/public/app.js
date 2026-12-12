@@ -89,10 +89,11 @@ function pay(item) {
   if (demo || !window.Pi) { toast(t("demoNote")); return; }
   const price = L.priceOf(item);
   toast(t("paying"));
+  const slow = setTimeout(() => toast(t("payWait")), 30000); // Pi did not answer: say so instead of waiting forever
   window.Pi.createPayment({ amount: price, memo: `${t("name")} · ${item}`, metadata: { item } }, {
-    onReadyForServerApproval: (id) => api("/api/payments/approve", { paymentId: id }).catch((e) => { toast(errText(e)); throw e; }),
+    onReadyForServerApproval: (id) => { clearTimeout(slow); return api("/api/payments/approve", { paymentId: id }).catch((e) => { toast(errText(e)); throw e; }); },
     onReadyForServerCompletion: async (id, txid) => { try { const r = await api("/api/payments/complete", { paymentId: id, txid }); setState(r.state); renderCards(); toast(t("payOk")); } catch (e) { toast(errText(e)); } },
-    onCancel: () => toast(t("payFail")), onError: () => toast(t("payFail")),
+    onCancel: () => { clearTimeout(slow); toast(t("payFail")); }, onError: (e) => { clearTimeout(slow); toast(t("payFail") + (e && e.message ? " · " + String(e.message).slice(0, 120) : "")); },
   });
 }
 

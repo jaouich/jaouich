@@ -1,5 +1,6 @@
 export const T = {
   en: {
+    payWait: "Pi has not answered yet. If nothing opens, the Pi app wallet may still be under review.",
     piTimeout: "Sign-in did not answer. Open this game from its Pi Browser link, not from a normal browser.",
     goMain: "Play on Mainnet (real Pi) — your progress follows you", dir: "ltr", name: "Alaska Frontier", tag: "Tap the ice. Build your team. Climb the weekly ranking.",
     play: "Play", cards: "Cards", rank: "Ranking", wallet: "Wallet", owner: "Owner",
@@ -20,6 +21,7 @@ export const T = {
     err: { session: "Please sign in again", badAmount: "Wrong amount", notYours: "Not your payment", badItem: "Unknown item", lowerTier: "A higher card is active", maxCards: "You have the maximum of this card", dailyDone: "Already claimed today", refillDone: "No refills left today", energyFull: "Energy is full", needCrystals: "Not enough crystals", maxLevel: "Max level", badWallet: "That is not a Pi wallet address", needWallet: "Save your wallet first", minWithdraw: "Minimum is {min} Pi", badTx: "Transaction id must be 64 hex characters", txRequired: "Transaction id required", forbidden: "Owner only", busy: "Busy, try again", server: "Server error", payClosed: "Payments are closed", piError: "Pi did not answer", badPayment: "Payment not valid" },
   },
   fr: {
+    payWait: "Pi n'a pas encore répondu. Si rien ne s'ouvre, le portefeuille de l'app est peut-être encore en vérification.",
     piTimeout: "La connexion ne répond pas. Ouvre ce jeu depuis son lien Pi Browser, pas depuis un navigateur normal.",
     goMain: "Jouer sur Mainnet (vrai Pi) — ta progression te suit", dir: "ltr", name: "Alaska Frontier", tag: "Tape la glace. Forme ton équipe. Grimpe au classement hebdomadaire.",
     play: "Jouer", cards: "Cartes", rank: "Classement", wallet: "Portefeuille", owner: "Admin",
@@ -40,6 +42,7 @@ export const T = {
     err: { session: "Reconnecte-toi", badAmount: "Montant incorrect", notYours: "Ce paiement n'est pas le tien", badItem: "Objet inconnu", lowerTier: "Une carte supérieure est active", maxCards: "Tu as le maximum de cette carte", dailyDone: "Déjà récupérée aujourd'hui", refillDone: "Plus de recharge aujourd'hui", energyFull: "Énergie pleine", needCrystals: "Pas assez de cristaux", maxLevel: "Niveau max", badWallet: "Ce n'est pas une adresse Pi", needWallet: "Enregistre d'abord ton portefeuille", minWithdraw: "Minimum {min} Pi", badTx: "L'identifiant doit faire 64 caractères hexadécimaux", txRequired: "Identifiant requis", forbidden: "Réservé à l'admin", busy: "Occupé, réessaie", server: "Erreur du serveur", payClosed: "Paiements fermés", piError: "Pi n'a pas répondu", badPayment: "Paiement invalide" },
   },
   ar: {
+    payWait: "Pi لم يردّ بعد. إذا لم تظهر نافذة الدفع فقد تكون محفظة التطبيق ما تزال قيد المراجعة.",
     piTimeout: "تسجيل الدخول لا يستجيب. افتح اللعبة من رابطها داخل Pi Browser وليس من متصفح عادي.",
     goMain: "العب على Mainnet (Pi حقيقي) — تقدّمك ينتقل معك", dir: "rtl", name: "حدود ألاسكا", tag: "اضرب الجليد، كوّن فريقك، واصعد في الترتيب الأسبوعي.",
     play: "العب", cards: "البطاقات", rank: "الترتيب", wallet: "المحفظة", owner: "المالك",

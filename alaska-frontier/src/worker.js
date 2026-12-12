@@ -296,7 +296,7 @@ const routes = {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (url.pathname === "/validation-key.txt") return new Response(env.VALIDATION_KEY || "", { headers: { "Content-Type": "text/plain" } });
+    if (url.pathname === "/validation-key.txt") return env.VALIDATION_KEY ? new Response(env.VALIDATION_KEY, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } }) : new Response("not found", { status: 404 });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     const handler = routes[`${req.method} ${url.pathname}`];
     if (!handler) return json({ error: "notFound" }, 404);

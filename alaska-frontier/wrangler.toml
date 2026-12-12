@@ -37,7 +37,7 @@ binding = "ASSETS"
 
 [env.main.vars]
 ADMIN_USERNAMES = "jaouich"
-PAYMENTS_LIVE = "0"
+PAYMENTS_LIVE = "1"
 VALIDATION_KEY = "455e101eb2d174b45d4591abe284888b9ff298dd6f9fc07f7ab7593835a042e96032453a3282fa93571bc9aeb3e935f0889cb86ab85bc35c29d7d59ea57f430e"
 PUBLIC_URL = "https://alaskafrontier6389.pinet.com"
 AUTH_MODE = "pi"   # Mainnet: the Pi Platform confirms the user (App Studio exchange is for the Testnet app only)

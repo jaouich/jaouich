@@ -1,6 +1,6 @@
 export const T = {
   en: {
-    piTimeout: "Sign-in did not answer. Open this game from its Pi Browser link: https://alaskafrontiertz6763.pinet.com",
+    piTimeout: "Sign-in did not answer. Open this game from its Pi Browser link, not from a normal browser.",
     goMain: "Play on Mainnet (real Pi) — your progress follows you", dir: "ltr", name: "Alaska Frontier", tag: "Tap the ice. Build your team. Climb the weekly ranking.",
     play: "Play", cards: "Cards", rank: "Ranking", wallet: "Wallet", owner: "Owner",
     points: "Points (this week)", crystals: "Crystals", energy: "Energy", perTap: "per tap", golden: "Golden hit every 10th tap ×{n}",
@@ -20,7 +20,7 @@ export const T = {
     err: { session: "Please sign in again", badAmount: "Wrong amount", notYours: "Not your payment", badItem: "Unknown item", lowerTier: "A higher card is active", maxCards: "You have the maximum of this card", dailyDone: "Already claimed today", refillDone: "No refills left today", energyFull: "Energy is full", needCrystals: "Not enough crystals", maxLevel: "Max level", badWallet: "That is not a Pi wallet address", needWallet: "Save your wallet first", minWithdraw: "Minimum is {min} Pi", badTx: "Transaction id must be 64 hex characters", txRequired: "Transaction id required", forbidden: "Owner only", busy: "Busy, try again", server: "Server error", payClosed: "Payments are closed", piError: "Pi did not answer", badPayment: "Payment not valid" },
   },
   fr: {
-    piTimeout: "La connexion ne répond pas. Ouvre ce jeu depuis son lien Pi Browser : https://alaskafrontiertz6763.pinet.com",
+    piTimeout: "La connexion ne répond pas. Ouvre ce jeu depuis son lien Pi Browser, pas depuis un navigateur normal.",
     goMain: "Jouer sur Mainnet (vrai Pi) — ta progression te suit", dir: "ltr", name: "Alaska Frontier", tag: "Tape la glace. Forme ton équipe. Grimpe au classement hebdomadaire.",
     play: "Jouer", cards: "Cartes", rank: "Classement", wallet: "Portefeuille", owner: "Admin",
     points: "Points (cette semaine)", crystals: "Cristaux", energy: "Énergie", perTap: "par tap", golden: "Coup doré tous les 10 taps ×{n}",
@@ -40,7 +40,7 @@ export const T = {
     err: { session: "Reconnecte-toi", badAmount: "Montant incorrect", notYours: "Ce paiement n'est pas le tien", badItem: "Objet inconnu", lowerTier: "Une carte supérieure est active", maxCards: "Tu as le maximum de cette carte", dailyDone: "Déjà récupérée aujourd'hui", refillDone: "Plus de recharge aujourd'hui", energyFull: "Énergie pleine", needCrystals: "Pas assez de cristaux", maxLevel: "Niveau max", badWallet: "Ce n'est pas une adresse Pi", needWallet: "Enregistre d'abord ton portefeuille", minWithdraw: "Minimum {min} Pi", badTx: "L'identifiant doit faire 64 caractères hexadécimaux", txRequired: "Identifiant requis", forbidden: "Réservé à l'admin", busy: "Occupé, réessaie", server: "Erreur du serveur", payClosed: "Paiements fermés", piError: "Pi n'a pas répondu", badPayment: "Paiement invalide" },
   },
   ar: {
-    piTimeout: "تسجيل الدخول لا يستجيب. افتح اللعبة من رابطها داخل Pi Browser: https://alaskafrontiertz6763.pinet.com",
+    piTimeout: "تسجيل الدخول لا يستجيب. افتح اللعبة من رابطها داخل Pi Browser وليس من متصفح عادي.",
     goMain: "العب على Mainnet (Pi حقيقي) — تقدّمك ينتقل معك", dir: "rtl", name: "حدود ألاسكا", tag: "اضرب الجليد، كوّن فريقك، واصعد في الترتيب الأسبوعي.",
     play: "العب", cards: "البطاقات", rank: "الترتيب", wallet: "المحفظة", owner: "المالك",
     points: "النقاط (هذا الأسبوع)", crystals: "البلورات", energy: "الطاقة", perTap: "لكل ضغطة", golden: "ضربة ذهبية كل 10 ضغطات ×{n}",

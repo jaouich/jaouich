@@ -53,7 +53,7 @@ PUBLIC_URL = "FILL_IN_MAINNET_PINET_URL"
 [[env.main.d1_databases]]
 binding = "DB"
 database_name = "ocean-kingdom-live-db"
-database_id = "FILL_IN_AFTER_CREATING_IT"
+database_id = "314a77b0-9326-4107-8093-6231d768cef4"
 
 # Read only: a player's first Mainnet sign-in copies their Testnet progress (points, pearls, taps, collector level). Nothing paid with Test-Pi comes along.
 [[env.main.d1_databases]]

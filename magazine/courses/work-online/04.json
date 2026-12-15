@@ -1,0 +1,71 @@
+{
+ "course": "Work Online the Smart Way",
+ "n": 4,
+ "title": "Your first client and proposals",
+ "summary": "How to find a first client honestly, write a short proposal, and start small.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 4",
+   "sub": "Your first client and proposals",
+   "scene": "community",
+   "say": "Lesson four. The first client is the hardest. You have no reviews yet, so you must make it easy for someone to trust you and to say yes. Let us see how."
+  },
+  {
+   "k": "points",
+   "h": "Where to look",
+   "pts": [
+    "People you already know",
+    "Local small businesses",
+    "Reputable freelance platforms"
+   ],
+   "scene": "search",
+   "say": "Start with people who already know you, such as friends, family businesses and local shops. Then look at honest freelance platforms and small online communities. Read the rules of each place before you write to anyone."
+  },
+  {
+   "k": "points",
+   "h": "A short proposal",
+   "pts": [
+    "I understood your need",
+    "What you deliver and when",
+    "A clear, fair price"
+   ],
+   "scene": "tech",
+   "say": "Keep your proposal short. Say you understood the need, explain what you will deliver and when, and give a clear price. Avoid copying the same message to everyone. One personal sentence shows you really read the request."
+  },
+  {
+   "k": "statement",
+   "h": "Start small,\ndeliver well",
+   "scene": "oasis",
+   "say": "Your first job can be small. Offer a small task you can finish well and on time. A happy first client gives you a review, a reference, and the confidence to take bigger work."
+  },
+  {
+   "k": "points",
+   "h": "Protect yourself",
+   "pts": [
+    "Agree in writing",
+    "Never pay to get a job",
+    "Never share passwords"
+   ],
+   "scene": "safety",
+   "say": "Agree on the work in writing before you start. Be careful if a client asks you to pay first, to move to a private chat quickly, or to download strange files. Real work never needs your passwords."
+  },
+  {
+   "k": "statement",
+   "h": "Ask for feedback",
+   "scene": "community",
+   "say": "When you finish, thank the client and politely ask for a short review. Ask what went well and what could be better. Honest feedback is the fastest way to improve, and results always depend on your effort and the market."
+  },
+  {
+   "k": "points",
+   "h": "Today's action",
+   "pts": [
+    "List three possible clients",
+    "Draft one proposal",
+    "Keep it honest and simple"
+   ],
+   "scene": "desert",
+   "say": "Write down three people or places where you can offer your skill. Draft one short, personal proposal. Do not rush: quality beats quantity, and there is no guaranteed income, only steady practice."
+  }
+ ]
+}

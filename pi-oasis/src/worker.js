@@ -797,6 +797,11 @@ function rateLimited(env, req, bucket, perMin) {
   return ++h.n > lim;
 }
 class StateConflict extends Error { constructor() { super("busy"); } }
+// D1 sometimes drops the connection for a moment: reading again a moment later works. Only used for READS (never around a write).
+const isTransient = (e) => /network connection lost|connection reset|D1_ERROR.*(timeout|timed out)/i.test((e && e.message) || "");
+async function retryRead(fn, tries = 2) {
+  for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i >= tries || !isTransient(e)) throw e; await new Promise((r) => setTimeout(r, 120 * (i + 1))); } }
+}
 async function loadState(env, uid, now) {
   const row = await one(env, "SELECT json, ver FROM state WHERE uid = ?", uid);
   const st = L.normalize(row ? JSON.parse(row.json) : null, now);
@@ -978,7 +983,7 @@ const routes = {
     for (let attempt = 0; ; attempt++) {
     try {
     // the state and everything the action needs are read at the same time
-    const [state, refs, held, bst] = await Promise.all([stateFor(env, u, now, tier), a.type === "kTask" ? activeRefs(env, u.uid) : 0, jryHeld(env, u), boosts(env, u.uid)]);
+    const [state, refs, held, bst] = await retryRead(() => Promise.all([stateFor(env, u, now, tier), a.type === "kTask" ? activeRefs(env, u.uid) : 0, jryHeld(env, u), boosts(env, u.uid)]));
     let res;
     try {
       res = L.apply(state, a, { now, tier, adVerified, owner: isAdmin(env, u), rand: secureRandom, refs, mult: (multOf(u, now) || { f: 1 }).f, hold: holdBoost(held) + ((multOf(u, now) || { f: 1 }).f - 1) + bst.nft + bst.royal.boost + bst.cat });
@@ -2723,12 +2728,10 @@ const routes = {
   // ---------- 👑 Royal cards ----------
   "GET /api/royal": async (req, env) => {
     const now = Date.now(), R = L.ROYAL;
-    const tiers = [];
-    for (const t of R.TIERS) {
-      const sold = (await one(env, "SELECT COUNT(*) AS n FROM royal_cards WHERE tier = ?", t.id)).n;
-      const next = await royalNext(env, t.id);
-      tiers.push({ id: t.id, sold, next, sig: next ? R.sigOf(t.id, next).id : null });
-    }
+    const tiers = await Promise.all(R.TIERS.map(async (t) => {
+      const [soldRow, next] = await Promise.all([one(env, "SELECT COUNT(*) AS n FROM royal_cards WHERE tier = ?", t.id), royalNext(env, t.id)]);
+      return { id: t.id, sold: soldRow.n, next, sig: next ? R.sigOf(t.id, next).id : null };
+    }));
     let mine = [], day = L.dayId(now);
     try {
       const u = await auth(req, env);
@@ -5321,7 +5324,7 @@ export default {
       const t0 = Date.now();
       for (let attempt = 0; ; attempt++) {
         try { out = await handler(req, env, body); break; }
-        catch (e) { if (e instanceof StateConflict && req.method === "GET" && attempt < 3) continue; throw e; } // reading never fails because of a parallel save
+        catch (e) { if (req.method === "GET" && ((e instanceof StateConflict && attempt < 3) || (isTransient(e) && attempt < 2))) continue; throw e; } // reading never fails because of a parallel save or a dropped D1 connection
       }
       const res = out instanceof Response ? out : json(out), ms = Date.now() - t0;
       try { res.headers.set("Server-Timing", `app;dur=${ms}`); } catch (e) {}

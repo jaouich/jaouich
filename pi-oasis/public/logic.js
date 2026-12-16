@@ -187,6 +187,8 @@
     hitPack: (id) => PALMPI.HIT.find((x) => x.id === id) || null, capPack: (id) => PALMPI.CAP.find((x) => x.id === id) || null };
   // Extra granary slots bought with Pi: 1 Pi each, any number up to MAX, on top of the membership slots. Permanent.
   const STAKEPI = { PRICE: 1, MAX: 200, cost: (n) => Math.round(n * STAKEPI.PRICE * 1e7) / 1e7, ok: (n) => Number.isInteger(n) && n >= 1 && n <= STAKEPI.MAX };
+  // Cap pass: one granary deposit holds at most 1 billion dates; each pass step (5 Pi, permanent, repeatable) adds another billion
+  const STAKECAP = { BASE: 1e9, STEP_PI: 5, MAX_STEPS: 10, ok: (n) => Number.isInteger(n) && n >= 1 && n <= STAKECAP.MAX_STEPS, cost: (n) => n * STAKECAP.STEP_PI, cap: (s) => STAKECAP.BASE * (1 + Math.max(0, Math.floor(Number(s && s.sc) || 0))) };
   const stakeSlots = (s, tier) => TIERS[tier || 0].slots + Math.max(0, Math.floor(Number(s && s.xs) || 0));
   const freshPalm = (now) => ({ lv: 0, energy: P.E_BASE, eAt: now, hits: 0, tapAt: 0 });
   const palmEnergy = (p, now) => Math.min(P.maxEnergy(p.lv, p.ec), p.energy + Math.floor(Math.max(0, now - p.eAt) / P.REGEN_MS));
@@ -219,6 +221,7 @@
       s.plots = Array(C.PLOTS).fill(null);
     }
     s.xs = Math.min(STAKEPI.MAX, Math.max(0, Math.floor(Number(s.xs) || 0)));
+    s.sc = Math.min(STAKECAP.MAX_STEPS, Math.max(0, Math.floor(Number(s.sc) || 0)));
     s.palm.pb = Math.min(PALMPI.HIT_MAX, Math.max(0, Math.floor(Number(s.palm.pb) || 0))); s.palm.ec = Math.max(0, Math.floor(Number(s.palm.ec) || 0));
     if (!s.merge || !Array.isArray(s.merge.grid)) s.merge = MG.fresh(now);
     if (s.merge.wk.id !== weekId(now)) s.merge.wk = { id: weekId(now), n: 0 };
@@ -541,7 +544,8 @@
       }
       case "stake": {
         const o = stakeById(a.opt), amt = int(a.amount);
-        if (!o || !(amt >= C.MIN_STAKE) || amt > C.MAX_STAKE) fail("minStake", { n: C.MIN_STAKE });
+        if (!o || !(amt >= C.MIN_STAKE)) fail("minStake", { n: C.MIN_STAKE });
+        if (!ctx.owner && amt > STAKECAP.cap(s)) fail("stakeCap", { n: STAKECAP.cap(s) });
         if (amt > s.dates) fail("notEnough");
         if (s.stakes.length >= perks.slots + (s.xs || 0)) fail(tier ? "slotsFull" : "slotsFullFree");
         const base = Math.floor(amt * o.rate);
@@ -915,6 +919,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { loyalPct, STAKEPI, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { loyalPct, STAKEPI, STAKECAP, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

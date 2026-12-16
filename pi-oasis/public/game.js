@@ -190,18 +190,31 @@
   });
 
   // ---------- Granary (staking) ----------
+  const isOwnerUser = () => !!(account && account.isAdmin);
+  const myStakeCap = () => isOwnerUser() ? Infinity : L.STAKECAP.cap(S);
   function renderStakeOptions() {
     const b = perks().boost;
     const boost = b ? ` <small>(+${Math.round(b * 100)}% ${esc(tierName(myTier()))})</small>` : "";
+    const cap = myStakeCap(), capTxt = cap === Infinity ? "∞" : cap.toLocaleString("en-US");
     $("stakeOptions").innerHTML = `
       <div class="card"><label for="stakeAmt">${t("stake.ask")}</label>
-        <input id="stakeAmt" type="number" inputmode="numeric" min="${C.MIN_STAKE}" step="1" value="${Math.max(C.MIN_STAKE, Math.floor(S.dates / 2))}">
+        <input id="stakeAmt" type="number" inputmode="numeric" min="${C.MIN_STAKE}" step="1" value="${Math.max(C.MIN_STAKE, Math.floor(Math.min(S.dates, cap) / 2))}">
+        <button class="btn small" type="button" data-stakemax>${t("stake.max")}</button>
+        <small>${t("stake.cap", { n: capTxt })}</small>
       </div>` +
       STAKES.map((o) => `
       <div class="card">
         <div><b>${stakeName(o)}: +${Math.round(o.rate * 100)}%${boost}</b><small>${o.bonus ? t("stake.rare") : "&nbsp;"}</small></div>
         <button class="btn small" data-stake="${o.id}">${t("stake.btn")}</button>
-      </div>`).join("") + slotsCard();
+      </div>`).join("") + capCard() + slotsCard();
+  }
+  // Cap pass: shown only when the player's dates exceed the current cap (never for the owner)
+  function capCard() {
+    const SC = L.STAKECAP, st = Math.floor(S.sc || 0);
+    if (isOwnerUser() || (S.dates <= SC.cap(S) && st === 0)) return "";
+    if (st >= SC.MAX_STEPS) return `<div class="card"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.maxed", { n: SC.cap(S).toLocaleString("en-US") })}</small></div></div>`;
+    return `<div class="card slot-buy"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.d", { c: SC.cap(S).toLocaleString("en-US"), x: (SC.cap(S) + SC.BASE).toLocaleString("en-US") })}</small></div>
+      <button class="btn small gold" data-stakecap>${t("sc.buy", { p: SC.cost(1) })}</button></div>`;
   }
   // Extra slots (1 Pi each): shown under the options, highlighted when every slot is used
   function slotsCard() {
@@ -230,6 +243,23 @@
       toast(t("sl.bought", { n })); render();
     } catch (err) { toast(err.message); }
     sb.disabled = false;
+  });
+  $("stakeOptions").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-stakemax]")) return;
+    $("stakeAmt").value = Math.max(0, Math.floor(Math.min(S.dates, myStakeCap())));
+  });
+  $("stakeOptions").addEventListener("click", async (e) => {
+    const cb = e.target.closest("[data-stakecap]");
+    if (!cb) return;
+    if (!account) return toast(t("t.loginFirst"));
+    if (!confirm(t("sc.confirm", { p: L.STAKECAP.cost(1) }))) return;
+    cb.disabled = true;
+    try {
+      const r = await Pi.buyStakeCap(1);
+      if (r.account) account = r.account; if (r.state) S = r.state;
+      toast(t("sc.bought")); render();
+    } catch (err) { toast(err.message); }
+    cb.disabled = false;
   });
   $("stakeOptions").addEventListener("click", (e) => {
     const b = e.target.closest("[data-stake]");

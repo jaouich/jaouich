@@ -180,6 +180,12 @@
     if (!SP.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: SP.cost(n), memo: `Pi Oasis – ${n} granary slots`, metadata: { type: "slots", n } });
   }
+  // Stake cap pass: 5 Pi per step (+1 billion dates per deposit), the server checks the amount again
+  function buyStakeCap(n) {
+    const SC = window.OasisLogic.STAKECAP;
+    if (!SC.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: SC.cost(n), memo: `Pi Oasis – granary cap x${n}`, metadata: { type: "stakecap", n } });
+  }
   // Lucky wheel: 10 spins for 0.5 Pi
   function buySpins() {
     const W = window.OasisLogic.WHEEL;
@@ -352,7 +358,7 @@
     buyJry,
     buyCoins,
     buyJryPts,
-    buySpins, buyPalm, buySlots,
+    buySpins, buyPalm, buySlots, buyStakeCap,
     setPayOpen: (v) => { payOpen = v !== false; },
     buyMk,
     buyPartner,

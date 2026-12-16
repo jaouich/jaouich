@@ -981,7 +981,7 @@ const routes = {
     const [state, refs, held, bst] = await Promise.all([stateFor(env, u, now, tier), a.type === "kTask" ? activeRefs(env, u.uid) : 0, jryHeld(env, u), boosts(env, u.uid)]);
     let res;
     try {
-      res = L.apply(state, a, { now, tier, adVerified, rand: secureRandom, refs, mult: (multOf(u, now) || { f: 1 }).f, hold: holdBoost(held) + ((multOf(u, now) || { f: 1 }).f - 1) + bst.nft + bst.royal.boost + bst.cat });
+      res = L.apply(state, a, { now, tier, adVerified, owner: isAdmin(env, u), rand: secureRandom, refs, mult: (multOf(u, now) || { f: 1 }).f, hold: holdBoost(held) + ((multOf(u, now) || { f: 1 }).f - 1) + bst.nft + bst.royal.boost + bst.cat });
     } catch (e) {
       if (e instanceof L.GameError) return json({ error: e.code, vars: e.vars, state, now }, 400);
       throw e;
@@ -1009,6 +1009,7 @@ const routes = {
     if (item.car) await carGuard(env, item.car);
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
     if (item.slots) await slotsGuard(env, u, item.slots);
+    if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
     if (item.kup) await kupGuard(env, u, item.kup);
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
@@ -3919,6 +3920,11 @@ function checkPaymentInner(p, uid) {
     if (!SP.ok(n) || Number(p.amount) !== SP.cost(n)) bad("badPayment");
     return { price: SP.cost(n), slots: n };
   }
+  if (p.metadata?.type === "stakecap") {
+    const n = Number(p.metadata.n), SC = L.STAKECAP;
+    if (!SC.ok(n) || Number(p.amount) !== SC.cost(n)) bad("badPayment");
+    return { price: SC.cost(n), stakecap: n };
+  }
   if (p.metadata?.type === "palm") {
     const k = p.metadata.kind, PP = L.PALMPI;
     if (k === "hit") { const pk = PP.hitPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "hit", add: pk.add } }; }
@@ -4083,6 +4089,11 @@ async function slotsGuard(env, u, n) {
   const r = await one(env, "SELECT json_extract(json, '$.xs') AS xs FROM state WHERE uid = ?", u.uid) || {};
   if (Number(r.xs || 0) + n > L.STAKEPI.MAX) bad("slotsMax", { n: L.STAKEPI.MAX });
 }
+// Stake cap pass: refuse BEFORE any Pi moves when the steps would go over the maximum
+async function stakecapGuard(env, u, n) {
+  const r = await one(env, "SELECT json_extract(json, '$.sc') AS sc FROM state WHERE uid = ?", u.uid) || {};
+  if (Number(r.sc || 0) + n > L.STAKECAP.MAX_STEPS) bad("capMax", { n: L.STAKECAP.MAX_STEPS });
+}
 // Kombat upgrades: refuse BEFORE any Pi moves when the level is not the next one (or the tank is full)
 async function kupGuard(env, u, kup) {
   const r = await one(env, "SELECT json_extract(json, '$.kombat.forge') AS forge, json_extract(json, '$.kombat.auto') AS auto, json_extract(json, '$.kombat.ex') AS ex FROM state WHERE uid = ?", u.uid) || {};
@@ -4120,6 +4131,10 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.slots) {
       if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
       stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.xs', MIN(?, COALESCE(CAST(json_extract(json, '$.xs') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.STAKEPI.MAX, item.slots, u.uid));
+    }
+    if (item.stakecap) {
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.sc', MIN(?, COALESCE(CAST(json_extract(json, '$.sc') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.STAKECAP.MAX_STEPS, item.stakecap, u.uid));
     }
     if (item.kup) {
       // the Kombat state must exist before json_set can reach into it

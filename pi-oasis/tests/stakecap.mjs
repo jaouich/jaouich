@@ -1,0 +1,36 @@
+// Granary deposit cap (1 billion) and the 5 Pi cap pass: logic limits, owner unlimited, payment checks, stacking. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, tok) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: typeof b === "string" ? b : JSON.stringify(b) }).then((r) => r.json());
+const get = (p, tok) => fetch(B + p, { headers: tok ? { Authorization: "Bearer " + tok } : {} }).then((r) => r.json());
+const sql = (q) => post("/__test/sql", q);
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+global.window = global; await import("../public/logic.js"); const L = globalThis.OasisLogic, SC = L.STAKECAP;
+const A = (await post("/api/auth", { accessToken: "tokA" })).session;
+const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
+await get("/api/me", A);
+const st = async () => JSON.parse((await sql(`SELECT json FROM state WHERE uid='${uid}'`))[0].json);
+const stake = (x, amount, owner) => L.apply(x, { type: "stake", opt: L.STAKES[0].id, amount }, { now: Date.now(), tier: 0, rand: () => 0.5, owner });
+const code = (f) => { try { f(); return null; } catch (e) { return e.code || String(e.message); } };
+let s = L.fresh(Date.now()); s.dates = 5e9;
+ok(SC.cap(s) === 1e9 && code(() => stake(s, 1e9 + 1)) === "stakeCap", "default cap 1 billion: one over is refused");
+ok(!code(() => stake(s, 1e9)), "exactly 1 billion is allowed");
+s.sc = 1; ok(SC.cap(s) === 2e9 && !code(() => stake(s, 2e9)) && code(() => stake(s, 2e9 + 1)) === "stakeCap", "one pass step: 2 billion");
+s.sc = 0; ok(!code(() => stake(s, 4e9, true)), "owner flag: no cap");
+ok(SC.ok(1) && SC.ok(10) && !SC.ok(0) && !SC.ok(11) && SC.cost(2) === 10, "steps 1..10, 5 Pi per step");
+let n = 0;
+const pay = async (count, amount) => {
+  const id = "sc" + ++n;
+  await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id, uid, amount, type: "stakecap", n: count, txid: "t" + id }) });
+  const a = await post("/api/payments/approve", { paymentId: id }, A); if (a.error) return a;
+  return post("/api/payments/complete", { paymentId: id, txid: "t" + id }, A);
+};
+ok((await pay(1, 4)).error === "badPayment", "wrong amount refused");
+ok((await pay(0, 0)).error === "badPayment", "zero steps refused");
+ok(!(await st()).sc, "nothing granted by refused payments");
+let r = await pay(1, 5); ok(!r.error && (await st()).sc === 1, "5 Pi = step 1", r);
+await post("/api/payments/complete", { paymentId: "sc" + n, txid: "tsc" + n }, A);
+ok((await st()).sc === 1, "completing again grants nothing more");
+r = await pay(2, 10); ok(!r.error && (await st()).sc === 3, "steps stack: 1 + 2 = 3", r);
+ok((await pay(8, 40)).error === "capMax", "over the maximum is refused before any Pi moves");
+console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

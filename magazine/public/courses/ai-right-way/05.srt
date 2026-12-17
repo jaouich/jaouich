@@ -1,0 +1,96 @@
+1
+00:00:00,200 --> 00:00:01,188
+Lesson five.
+
+2
+00:00:01,188 --> 00:00:05,553
+AI can be a patient tutor that is available any time.
+
+3
+00:00:05,553 --> 00:00:14,200
+In this lesson you will learn how to use it to learn faster, without letting it do your thinking for you.
+
+4
+00:00:14,600 --> 00:00:18,789
+The goal is to understand, not just to get an answer.
+
+5
+00:00:18,789 --> 00:00:22,899
+If AI does your homework for you, you learn nothing.
+
+6
+00:00:22,899 --> 00:00:27,800
+If it explains, tests and corrects you, you learn much faster.
+
+7
+00:00:28,200 --> 00:00:31,291
+Ask it to explain in simple words.
+
+8
+00:00:31,291 --> 00:00:39,018
+Say explain it like I am twelve, give me an example, or show me the steps one by one.
+
+9
+00:00:39,018 --> 00:00:42,200
+Then say it back in your own words.
+
+10
+00:00:42,600 --> 00:00:46,636
+Ask it for practice questions on what you just studied.
+
+11
+00:00:46,636 --> 00:00:50,011
+Answer first, before you look at the solution.
+
+12
+00:00:50,011 --> 00:00:52,065
+When you are wrong, ask why.
+
+13
+00:00:52,065 --> 00:00:55,000
+Mistakes are where the learning happens.
+
+14
+00:00:55,400 --> 00:00:57,627
+Remember that AI can be wrong.
+
+15
+00:00:57,627 --> 00:01:05,718
+For anything important, such as health, law or exams, check a trusted book, a teacher or an official website.
+
+16
+00:01:05,718 --> 00:01:09,800
+Use AI to understand, and a reliable source to confirm.
+
+17
+00:01:10,200 --> 00:01:11,823
+Try a simple routine.
+
+18
+00:01:11,823 --> 00:01:14,218
+First read or watch the lesson.
+
+19
+00:01:14,218 --> 00:01:18,159
+Then ask AI to clarify what you did not understand.
+
+20
+00:01:18,159 --> 00:01:21,636
+Finally test yourself, and take a short rest.
+
+21
+00:01:21,636 --> 00:01:23,800
+Small daily steps work best.
+
+22
+00:01:24,200 --> 00:01:29,582
+A simple rule to remember: you do the thinking, AI helps you think better.
+
+23
+00:01:29,582 --> 00:01:34,164
+Next lesson: how to use AI for writing, emails and translation.
+
+24
+00:01:34,164 --> 00:01:37,800
+Follow Jerry Development for the full free course.
+

@@ -1,0 +1,66 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 5,
+ "title": "Use AI to learn faster",
+ "summary": "How to use AI as a patient tutor while keeping your own thinking.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 5",
+   "sub": "Use AI to learn faster",
+   "scene": "tech",
+   "say": "Lesson five. AI can be a patient tutor that is available any time. In this lesson you will learn how to use it to learn faster, without letting it do your thinking for you."
+  },
+  {
+   "k": "statement",
+   "h": "A tutor,\nnot a shortcut",
+   "scene": "oasis",
+   "say": "The goal is to understand, not just to get an answer. If AI does your homework for you, you learn nothing. If it explains, tests and corrects you, you learn much faster."
+  },
+  {
+   "k": "points",
+   "h": "Ask it to explain",
+   "pts": [
+    "Explain it like I am twelve",
+    "Give me a simple example",
+    "Show me the steps, one by one"
+   ],
+   "scene": "search",
+   "say": "Ask it to explain in simple words. Say explain it like I am twelve, give me an example, or show me the steps one by one. Then say it back in your own words."
+  },
+  {
+   "k": "points",
+   "h": "Let it test you",
+   "pts": [
+    "Ask for five practice questions",
+    "Answer before you look",
+    "Ask why when you are wrong"
+   ],
+   "scene": "community",
+   "say": "Ask it for practice questions on what you just studied. Answer first, before you look at the solution. When you are wrong, ask why. Mistakes are where the learning happens."
+  },
+  {
+   "k": "statement",
+   "h": "Check what it says",
+   "scene": "safety",
+   "say": "Remember that AI can be wrong. For anything important, such as health, law or exams, check a trusted book, a teacher or an official website. Use AI to understand, and a reliable source to confirm."
+  },
+  {
+   "k": "points",
+   "h": "A simple routine",
+   "pts": [
+    "Read or watch first",
+    "Ask AI to clarify",
+    "Test yourself, then rest"
+   ],
+   "scene": "desert",
+   "say": "Try a simple routine. First read or watch the lesson. Then ask AI to clarify what you did not understand. Finally test yourself, and take a short rest. Small daily steps work best."
+  },
+  {
+   "k": "statement",
+   "h": "You do the thinking.",
+   "scene": "night",
+   "say": "A simple rule to remember: you do the thinking, AI helps you think better. Next lesson: how to use AI for writing, emails and translation. Follow Jerry Development for the full free course."
+  }
+ ]
+}

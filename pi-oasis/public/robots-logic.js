@@ -14,6 +14,11 @@
       { id: "hosp", max: 5, cost: 3000, mins: 8, loss: 0.08 },      // -8% raid losses per level
       { id: "work", max: 5, cost: 4000, mins: 10, price: 0.03 },    // -3% defender price per level
     ],
+    // work: units go on a shift (they leave the defence until they are back); pay is dates, never ranking points
+    WORK: { HOURS: [1, 4, 8], RATE: 2, JOBS: 3, DAY_MAX: 30000 },
+    // scrap market: one shared price per hour (60%-140% of 40 dates); buying costs +3%, selling pays -3%; holds at most 500, buys at most 1000 a day
+    SCRAP: { BASE: 40, LO: 0.6, HI: 1.4, SPREAD: 0.03, HOLD: 500, BUY_DAY: 1000 },
+    BOSS_EVERY: 10, BOSS_POW: 1.6, BOSS_LOOT: 3, STREAK_MAX: 5, STREAK_STEP: 0.1,
     UNITS: [
       { id: "guard", def: 4, cost: 200 },
       { id: "shooter", def: 15, cost: 900 },
@@ -40,7 +45,7 @@
   function mulberry(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const seedOf = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-  function fresh(now) { return { b: { wall: 0, hosp: 0, work: 0 }, q: null, u: { guard: 0, shooter: 0, tower: 0 }, w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
+  function fresh(now) { return { jobs: [], sc: 0, sb: 0, sd: 0, wd: 0, wp: 0, st: 0, b: { wall: 0, hosp: 0, work: 0 }, q: null, u: { guard: 0, shooter: 0, tower: 0 }, w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
   function normalize(rb, now) {
     if (!rb || typeof rb !== "object") return fresh(now);
     const o = fresh(now);
@@ -49,6 +54,8 @@
     o.win = Math.max(0, int(rb.win)); o.lost = Math.max(0, int(rb.lost)); o.rd = Math.max(0, int(rb.rd)); o.rdAt = Math.max(0, int(rb.rdAt));
     o.b = {}; R.BUILD.forEach((b) => { o.b[b.id] = Math.min(b.max, Math.max(0, int(rb.b && rb.b[b.id]))); });
     o.q = rb.q && bdef(rb.q.id) ? { id: rb.q.id, end: int(rb.q.end) } : null;
+    o.jobs = Array.isArray(rb.jobs) ? rb.jobs.slice(0, R.WORK.JOBS).map((j) => ({ id: unit(j.id) ? j.id : "guard", n: Math.max(0, int(j.n)), end: int(j.end), pay: Math.max(0, int(j.pay)) })) : [];
+    o.sc = Math.min(R.SCRAP.HOLD, Math.max(0, int(rb.sc))); o.sb = Math.max(0, int(rb.sb)); o.sd = int(rb.sd); o.wd = int(rb.wd); o.wp = Math.max(0, int(rb.wp)); o.st = Math.max(0, int(rb.st));
     o.day = int(rb.day); o.loot = Math.max(0, int(rb.loot));
     o.log = Array.isArray(rb.log) ? rb.log.slice(0, R.LOG).map((e) => ({ t: int(e.t), k: e.k === "r" ? "r" : "w", ok: e.ok ? 1 : 0, d: int(e.d), p: int(e.p) })) : [];
     return o;
@@ -66,21 +73,21 @@
     const cur = waveOf(now), out = [];
     let from = Math.max(rb.w + 1, cur - R.CATCHUP + 1);
     for (let w = from; w <= cur; w++) {
-      const n = rb.n + 1, wp = wavePower(n), rnd = mulberry(seedOf(seed + ":" + w))();
+      const n = rb.n + 1, boss = n % R.BOSS_EVERY === 0, wp = Math.round(wavePower(n) * (boss ? R.BOSS_POW : 1)), rnd = mulberry(seedOf(seed + ":" + w))();
       const eff = Math.round(wp * (0.85 + rnd * 0.3));
       rb.n = n; rb.w = w;
       const when = w * R.WAVE_MS;
       if (rb.sh > when) { push(rb, { t: when, k: "w", ok: 1, d: 0, p: 0 }); continue; } // shielded: the wave bounces off
       const def = Math.round(power(rb) * mul);
       if (def >= eff) {
-        const d = addLoot(rb, now, wp * R.LOOT_MUL); s.dates += d; rb.win++; rb.rp += 10;
-        push(rb, { t: when, k: "w", ok: 1, d, p: 10 }); out.push({ ok: 1, d });
+        const d = addLoot(rb, now, Math.round(wp * R.LOOT_MUL * (boss ? R.BOSS_LOOT : 1) * (1 + R.STREAK_STEP * Math.min(R.STREAK_MAX, rb.st)))); s.dates += d; rb.win++; rb.st++; rb.rp += 10 + (boss ? 20 : 0);
+        push(rb, { t: when, k: "w", ok: 1, d, p: 10 + (boss ? 20 : 0), b: boss ? 1 : 0 }); out.push({ ok: 1, d, boss });
       } else if (n <= R.TUTORIAL) {
         push(rb, { t: when, k: "w", ok: 0, d: 0, p: 0 }); out.push({ ok: 0, d: 0 }); // the first waves never cost anything
       } else {
         const room = Math.max(0, s.dates - R.FLOOR);
         const d = Math.min(room, Math.floor(s.dates * R.LOSS_MAX * (1 - def / eff)));
-        s.dates -= d; rb.lost++; rb.rp = Math.max(0, rb.rp - 5); rb.sh = Math.max(rb.sh, when + R.SHIELD_MS);
+        s.dates -= d; rb.lost++; rb.st = 0; rb.rp = Math.max(0, rb.rp - 5); rb.sh = Math.max(rb.sh, when + R.SHIELD_MS);
         push(rb, { t: when, k: "w", ok: 0, d: -d, p: -5 }); out.push({ ok: 0, d: -d });
       }
     }
@@ -114,6 +121,47 @@
     s.dates -= price; rb.q = { id, end: now + bdur(rb, id) };
     return price;
   }
+  // ----- work -----
+  function work(s, rb, now, id, n, hours) {
+    n = int(n); hours = int(hours);
+    const u = unit(id);
+    if (!u || n < 1 || n > rb.u[id] || !R.WORK.HOURS.includes(hours)) fail("badAction");
+    collect(s, rb, now);
+    if (rb.jobs.length >= R.WORK.JOBS) fail("rbJobs", { n: R.WORK.JOBS });
+    const pay = n * u.def * hours * R.WORK.RATE;
+    rb.u[id] -= n; rb.jobs.push({ id, n, end: now + hours * 3600000, pay });
+    return pay;
+  }
+  // brings back every finished shift: the units return and the pay is added (limited per day)
+  function collect(s, rb, now) {
+    let got = 0, back = 0;
+    rb.jobs = rb.jobs.filter((j) => {
+      if (j.end > now) return true;
+      rb.u[j.id] = Math.min(R.MAX_UNITS, rb.u[j.id] + j.n); back += j.n;
+      if (rb.wd !== dayOf(now)) { rb.wd = dayOf(now); rb.wp = 0; }
+      const give = Math.max(0, Math.min(j.pay, R.WORK.DAY_MAX - rb.wp)); rb.wp += give; got += give; return false;
+    });
+    s.dates += got; return { got, back };
+  }
+  // ----- scrap market -----
+  const scrapPrice = (hour) => Math.round(R.SCRAP.BASE * (R.SCRAP.LO + (R.SCRAP.HI - R.SCRAP.LO) * mulberry(seedOf("scrap:" + hour))()));
+  const hourOf = (now) => Math.floor(now / 3600000);
+  function scrapBuy(s, rb, now, n) {
+    n = int(n); const p = scrapPrice(hourOf(now));
+    if (n < 1 || n > R.SCRAP.HOLD) fail("badAction");
+    if (rb.sd !== dayOf(now)) { rb.sd = dayOf(now); rb.sb = 0; }
+    if (rb.sc + n > R.SCRAP.HOLD) fail("rbHold", { n: R.SCRAP.HOLD });
+    if (rb.sb + n > R.SCRAP.BUY_DAY) fail("rbBuyDay", { n: R.SCRAP.BUY_DAY });
+    const price = Math.ceil(n * p * (1 + R.SCRAP.SPREAD));
+    if (s.dates < price) fail("notEnough");
+    s.dates -= price; rb.sc += n; rb.sb += n; return price;
+  }
+  function scrapSell(s, rb, now, n) {
+    n = int(n);
+    if (n < 1 || n > rb.sc) fail("badAction");
+    const got = Math.floor(n * scrapPrice(hourOf(now)) * (1 - R.SCRAP.SPREAD));
+    rb.sc -= n; s.dates += got; return got;
+  }
   function raid(s, rb, k, now, seed, bonus) {
     k = int(k);
     if (k < 1 || k > R.CAMPS) fail("badAction");
@@ -132,9 +180,11 @@
     return { win, d, mine, camp: c.power };
   }
   function view(rb, s, now) {
-    return { b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
-      wave: { n: rb.n + 1, power: wavePower(rb.n + 1), at: (waveOf(now) + 1) * R.WAVE_MS }, shield: rb.sh > now ? rb.sh : 0, rp: rb.rp, win: rb.win, lost: rb.lost, rd: rb.rd,
+    const h = hourOf(now), market = { price: scrapPrice(h), hist: Array.from({ length: 8 }, (_, i) => scrapPrice(h - 7 + i)), hold: rb.sc, holdMax: R.SCRAP.HOLD, buyLeft: Math.max(0, R.SCRAP.BUY_DAY - (rb.sd === dayOf(now) ? rb.sb : 0)), spread: R.SCRAP.SPREAD, next: (h + 1) * 3600000 };
+    const nb = (rb.n + 1) % R.BOSS_EVERY === 0;
+    return { jobs: rb.jobs, market, streak: rb.st, workLeft: Math.max(0, R.WORK.DAY_MAX - (rb.wd === dayOf(now) ? rb.wp : 0)), work: R.WORK, b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
+      wave: { n: rb.n + 1, boss: nb, power: Math.round(wavePower(rb.n + 1) * (nb ? R.BOSS_POW : 1)), at: (waveOf(now) + 1) * R.WAVE_MS }, shield: rb.sh > now ? rb.sh : 0, rp: rb.rp, win: rb.win, lost: rb.lost, rd: rb.rd,
       raidAt: rb.rdAt + R.RAID_CD_MS > now ? rb.rdAt + R.RAID_CD_MS : 0, camps: Array.from({ length: R.CAMPS }, (_, i) => camp(i + 1)), log: rb.log, lootLeft: Math.max(0, R.LOOT_DAY_MAX - (rb.day === dayOf(now) ? rb.loot : 0)), dates: s.dates };
   }
-  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, raid, upgrade, settle, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
+  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, work, collect, scrapBuy, scrapSell, scrapPrice, raid, upgrade, settle, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
 })(typeof globalThis !== "undefined" ? globalThis : this);

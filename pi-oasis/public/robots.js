@@ -40,6 +40,20 @@
       <svg class="rb-map" viewBox="0 0 300 300" role="img"><rect width="300" height="300" rx="14" fill="#2a1d0a"/><path d="M0 200 Q80 160 150 210 T300 180" stroke="#5b4320" stroke-width="2" fill="none"/>${camps}${pins}</svg>
       <p class="jm-note">${o ? `🌴 <b>${esc(o.name)}</b> · ${t("rb.power")} ${fmtN(o.power)} · 🏅 ${fmtN(o.rp)}${o.me ? " · " + t("rb.you") : ""}` : t("rb.mapTap", { r: MAP.rank })}</p>`;
   }
+  function workHtml() {
+    const W = V.work, now = Date.now() + offset, ready = V.jobs.some((j) => j.end <= now);
+    const rows = V.jobs.map((j) => `<p class="jm-note">${ICON[j.id]} ${t("rb.work.row", { n: j.n, u: t("rb.u." + j.id) })} ${j.end <= now ? t("rb.work.ready") : cd(j.end)} · +${fmtN(j.pay)} 🌴</p>`).join("");
+    const go = V.jobs.length < W.JOBS ? V.prices.filter((p) => V.u[p.id] > 0).map((p) => `<div class="ct-row"><i>${ICON[p.id]}</i><span><b>${t("rb.u." + p.id)} × ${V.u[p.id]}</b></span><em>${W.HOURS.map((h) => `<button class="btn small" data-rb="work" data-id="${p.id}" data-h="${h}">${t("rb.work.go", { n: 1, h })}</button>`).join(" ")}</em></div>`).join("") : "";
+    return `<h4>⛏️ ${t("rb.work")}</h4><p class="jm-note">${t("rb.workD", { n: fmtN(W.DAY_MAX) })}</p>${rows}${ready ? `<button class="btn gold" data-rb="collect">${t("rb.work.collect")}</button>` : ""}${go}<p class="jm-note">${t("rb.work.left", { n: fmtN(V.workLeft) })}</p>`;
+  }
+  function marketHtml() {
+    const M = V.market, max = Math.max(...M.hist), min = Math.min(...M.hist);
+    const bars = M.hist.map((p, i) => `<rect x="${i * 20 + 2}" y="${40 - Math.round(36 * (p - min + 1) / (max - min + 1))}" width="16" height="${Math.round(36 * (p - min + 1) / (max - min + 1))}" rx="3" fill="${i === M.hist.length - 1 ? "#ffd23f" : "#6b4f1d"}"/>`).join("");
+    return `<h4>📦 ${t("rb.mkt")}</h4><p class="jm-note">${t("rb.mktD", { s: Math.round(M.spread * 100) })}</p>
+      <svg viewBox="0 0 160 42" class="rb-chart" role="img" style="width:100%;max-width:320px">${bars}</svg>
+      <p class="jm-note">${t("rb.mkt.now", { p: M.price, t: cd(M.next) })}</p><p class="jm-note">${t("rb.mkt.hold", { n: M.hold, m: M.holdMax, b: M.buyLeft })}</p>
+      <button class="btn small gold" data-rb="scrapBuy">${t("rb.mkt.buy")}</button> ${M.hold ? `<button class="btn small" data-rb="scrapSell" data-n="${M.hold}">${t("rb.mkt.sell")}</button>` : ""}`;
+  }
   function allyHtml() {
     if (!ALLY) return "";
     const mine = ALLY.mine ? `<p class="jm-note">${t("rb.ally.in", { n: esc(ALLY.mine.emoji + " " + ALLY.mine.name), b: ALLY.bonus, m: ALLY.max })}</p>` : `<p class="jm-note">${t("rb.ally.none", { m: ALLY.max })}</p>`;
@@ -63,11 +77,13 @@
     else {
       body = `<p class="jm-note">${t("rb.how")}</p>
         <div class="rb-stats"><span>🛡️ <b>${fmtN(V.power)}</b><small>${t("rb.power")}</small></span><span>🤖 <b>${fmtN(V.wave.power)}</b><small>${t("rb.next", { t: cd(V.wave.at) })}</small></span><span>🏅 <b>${fmtN(V.rp)}</b><small>${t("rb.rp")}</small></span></div>
+        ${V.wave.boss ? `<p class="jm-note">${t("rb.boss")}</p>` : ""}${V.streak ? `<p class="jm-note">${t("rb.streak", { n: V.streak, p: Math.round(Math.min(5, V.streak) * 10) })}</p>` : ""}
         ${V.shield ? `<p class="jm-note">🛡️ ${t("rb.shield", { t: cd(V.shield) })}</p>` : ""}
         <p class="jm-note rb-tip">💡 ${advice()}</p>
         ${notes.map((x) => `<p class="jm-note">${x}</p>`).join("")}
         ${mapHtml()}<h4>🏗️ ${t("rb.bld")}</h4><p class="jm-note">${t("rb.bldD")}</p>${V.q ? `<p class="jm-note">⏳ ${t("rb.bld." + V.q.id)} → ${cd(V.q.end)}</p>` : ""}` + V.bld.map((x) => `<div class="ct-row"><i>${{ wall: "🧱", hosp: "🏥", work: "🔧" }[x.id]}</i><span><b>${t("rb.bld." + x.id)} · ${t("rb.lv", { n: x.lv, m: x.max })}</b><small>${t("rb.bld." + x.id + ".d")}</small></span><em>${x.lv >= x.max ? "✅" : `<button class="btn small gold" data-rb="upgrade" data-id="${x.id}" ${V.q ? "disabled" : ""}>${fmtN(x.cost)} 🌴 · ${Math.max(1, Math.round(x.secs / 60))}m</button>`}</em></div>`).join("") + `<h4>🪖 ${t("rb.units")}</h4>` +
         V.prices.map((p) => `<div class="ct-row"><i>${ICON[p.id]}</i><span><b>${t("rb.u." + p.id)} × ${V.u[p.id]}</b><small>+${p.def} ${t("rb.power")} · ${fmtN(p.cost)} 🌴</small></span><em><button class="btn small gold" data-rb="build" data-id="${p.id}">${t("rb.build")}</button> ${V.u[p.id] ? `<button class="btn small" data-rb="sell" data-id="${p.id}">${t("rb.sell", { d: fmtN(p.sell) })}</button>` : ""}</em></div>`).join("") +
+        workHtml() + marketHtml() +
         `<h4>🏕️ ${t("rb.camps")}</h4><p class="jm-note">${t("rb.campsD", { n: fmtN(V.lootLeft) })}</p>` +
         V.camps.map((c) => `<div class="ct-row"><i>🏕️</i><span><b>${t("rb.camp", { k: c.k })}</b><small>${t("rb.power")} ${fmtN(c.power)} · +${fmtN(c.loot)} 🌴</small></span><em><button class="btn small gold" data-rb="raid" data-k="${c.k}" ${V.raidAt ? "disabled" : ""}>${V.raidAt ? cd(V.raidAt) : t("rb.raid")}</button></em></div>`).join("") +
         `<h4>📜 ${t("rb.log")}</h4>` + (V.log.length ? V.log.map((e) => `<p class="jm-note">${e.k === "r" ? "🏕️" : "🤖"} ${e.ok ? "✅" : "❌"} ${e.d ? (e.d > 0 ? "+" : "") + fmtN(e.d) + " 🌴" : ""} ${e.p ? "· " + (e.p > 0 ? "+" : "") + e.p + " 🏅" : ""}</p>`).join("") : `<p class="jm-note">${t("rb.log0")}</p>`) +
@@ -88,6 +104,10 @@
       if (a === "upgrade") await load({ type: "upgrade", id: b.dataset.id });
       else if (a === "build") await load({ type: "build", id: b.dataset.id, n: 1 });
       else if (a === "sell") await load({ type: "sell", id: b.dataset.id, n: 1 });
+      else if (a === "work") await load({ type: "work", id: b.dataset.id, n: 1, hours: Number(b.dataset.h) });
+      else if (a === "collect") await load({ type: "collect" });
+      else if (a === "scrapBuy") await load({ type: "scrapBuy", n: 10 });
+      else if (a === "scrapSell") await load({ type: "scrapSell", n: Number(b.dataset.n) });
       else if (a === "raid") await load({ type: "raid", k: Number(b.dataset.k) });
     } finally { busy = false; }
   });

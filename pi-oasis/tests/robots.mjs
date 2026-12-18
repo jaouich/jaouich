@@ -72,4 +72,25 @@ v = await post("/api/robots/act", { type: "upgrade", id: "wall" }, A); ok(!v.err
 v = await post("/api/robots/act", { type: "upgrade", id: "hosp" }, A); ok(v.error === "rbBusy", "queue busy over the API", v);
 const mp = await get("/api/robots/map", A); ok(mp.oases.length >= 1 && mp.oases[0].me === 1 && mp.oases[0].name === "alice" && mp.rank === 1 && !("uid" in mp.oases[0]), "oasis map lists players without their ids", mp);
 v = await post("/api/robots/act", { type: "sell", id: "tower", n: 1 }, A); ok(!v.error && v.res.back > 0, "sell over the API", v);
+// work shifts, scrap market, streak, boss
+{
+  const w = { dates: 1e6 }, q = R.fresh(0); R.build(w, q, "guard", 10);
+  ok(code(() => R.work(w, q, 0, "guard", 11, 4)) === "badAction" && code(() => R.work(w, q, 0, "guard", 2, 3)) === "badAction", "work: too many units or odd hours refused");
+  const pay = R.work(w, q, 0, "guard", 5, 4); ok(pay === 5 * 4 * 4 * 2 && q.u.guard === 5, "work: units leave the defence", pay);
+  ok(R.collect(w, q, 3600000).got === 0 && q.u.guard === 5, "work: not back before the end");
+  const d0 = w.dates, c = R.collect(w, q, 4 * 3600000); ok(c.got === pay && c.back === 5 && q.u.guard === 10 && w.dates - d0 === pay, "work: units and pay come back");
+  const big = { dates: 1e9 }, bq = R.fresh(0); bq.u.tower = 100; R.work(big, bq, 0, "tower", 100, 8); ok(R.collect(big, bq, 9 * 3600000).got === R.WORK.DAY_MAX, "work: daily pay cap");
+  const j = R.fresh(0); j.u.guard = 9; R.work({ dates: 0 }, j, 0, "guard", 1, 1); R.work({ dates: 0 }, j, 0, "guard", 1, 1); R.work({ dates: 0 }, j, 0, "guard", 1, 1);
+  ok(code(() => R.work({ dates: 0 }, j, 0, "guard", 1, 1)) === "rbJobs", "work: three shifts at most");
+  const m = { dates: 1e6 }, mq = R.fresh(0), now = 5 * 3600000;
+  const p = R.scrapPrice(5); ok(p >= 24 && p <= 56 && R.scrapPrice(5) === p, "market: shared stable price in range", p);
+  const cost = R.scrapBuy(m, mq, now, 100); ok(cost >= 100 * p && mq.sc === 100, "market: buying costs a little more", cost);
+  const got = R.scrapSell(m, mq, now, 100); ok(got <= 100 * p && mq.sc === 0, "market: selling pays a little less", got);
+  ok(code(() => R.scrapBuy(m, mq, now, 501)) === "badAction" && code(() => R.scrapSell(m, mq, now, 1)) === "badAction", "market: bad amounts refused");
+  R.scrapBuy(m, mq, now, 500); ok(code(() => R.scrapBuy(m, mq, now, 1)) === "rbHold", "market: hold limit");
+  const v2 = R.view(mq, m, now); ok(v2.market.hist.length === 8 && v2.market.hist[7] === p, "market: view shows the past hours only", v2.market);
+  const st = { dates: 1e9 }, sq = R.fresh(0); R.build(st, sq, "tower", 50); sq.n = 20; R.catchUp(st, sq, R.WAVE_MS * 3, "s");
+  ok(sq.st >= 1, "streak: wins in a row counted", sq.st);
+  const bs = R.fresh(0); bs.n = 9; ok(R.view(bs, { dates: 0 }, 1).wave.boss === true, "boss: every 10th wave");
+}
 console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

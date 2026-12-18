@@ -1,0 +1,82 @@
+{
+ "course": "Work Online the Smart Way",
+ "n": 5,
+ "title": "Pricing, delivery and communication",
+ "summary": "How to set a fair price, deliver on time, and communicate clearly with clients.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 5",
+   "sub": "Pricing, delivery and communication",
+   "scene": "community",
+   "say": "Lesson five. Once you have a client, three things build your reputation: a fair price, delivery on time, and clear communication. Let us look at each one."
+  },
+  {
+   "k": "points",
+   "h": "Set a fair price",
+   "pts": [
+    "Estimate your time honestly",
+    "Check what others charge",
+    "Start modest, raise slowly"
+   ],
+   "scene": "tech",
+   "say": "Estimate how long the work will really take. Look at what similar freelancers charge. It is fine to start modest while you build reviews, then raise your price slowly as your skills and results grow."
+  },
+  {
+   "k": "points",
+   "h": "Be clear about scope",
+   "pts": [
+    "What is included",
+    "How many revisions",
+    "What costs extra"
+   ],
+   "scene": "search",
+   "say": "Write down exactly what is included, how many revisions you offer, and what would cost extra. Clear scope prevents most misunderstandings and keeps the relationship friendly."
+  },
+  {
+   "k": "statement",
+   "h": "Deliver on time,\nor say early",
+   "scene": "oasis",
+   "say": "Always aim to deliver on the date you promised. If something goes wrong, tell the client early and offer a new date. People forgive delays that are explained, but not silence."
+  },
+  {
+   "k": "points",
+   "h": "Communicate well",
+   "pts": [
+    "Reply within a day",
+    "Short, polite messages",
+    "Confirm key decisions"
+   ],
+   "scene": "community",
+   "say": "Reply within a reasonable time, keep messages short and polite, and confirm important decisions in writing. Good communication often matters as much as the quality of the work itself."
+  },
+  {
+   "k": "points",
+   "h": "Get paid safely",
+   "pts": [
+    "Agree payment terms first",
+    "Use a trusted method",
+    "Keep records"
+   ],
+   "scene": "safety",
+   "say": "Agree on payment terms before starting. Use a trusted payment method, keep a record of your messages and invoices, and be careful with anyone who asks you to pay or to share passwords."
+  },
+  {
+   "k": "statement",
+   "h": "Reputation grows\nstep by step",
+   "scene": "desert",
+   "say": "A fair price, honest delivery and clear messages build trust over time. Results depend on your effort, your market and some patience, and nobody can promise a particular income."
+  },
+  {
+   "k": "points",
+   "h": "Today's action",
+   "pts": [
+    "Write a simple price list",
+    "Write your scope rules",
+    "Draft a polite delay message"
+   ],
+   "scene": "desert",
+   "say": "Today, write a simple price list, a short list of what is included, and a polite message you could send if you ever need more time. Having these ready makes you calm and professional."
+  }
+ ]
+}

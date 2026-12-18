@@ -340,6 +340,8 @@
     chatReport: (msg) => api("/api/chat/report", { msg }),
     adminChat: (o) => api("/api/admin/chat", o),
     mag: () => api("/api/mag"),
+    dplan: () => api("/api/dplan"),
+    dplanClaim: () => api("/api/dplan/claim", {}),
     assist: () => api("/api/assist"),
     assistSet: (o) => api("/api/assist/set", o),
     assistRun: () => api("/api/assist/run", {}),

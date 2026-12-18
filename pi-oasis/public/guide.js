@@ -6,11 +6,22 @@
   const G = window.OasisGame, Pi = window.PiBridge, L = window.OasisLogic;
   if (!G || !L) return;
   const fmtN = (n) => Number(n).toLocaleString("en-US");
-  let open = false, A = null, busy = false, msg = "";
+  let open = false, A = null, D = null, busy = false, msg = "", offset = 0, timer = 0;
   async function load() {
     if (!G.account) { A = null; return render(); }
     try { A = await Pi.assist(); } catch (e) { G.toast(e.message); }
+    try { D = await Pi.dplan(); offset = D.now - Date.now(); } catch (e) {}
     render();
+  }
+  const left = (at) => { const s = Math.max(0, Math.ceil((at - (Date.now() + offset)) / 1000)); return s >= 3600 ? Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
+  const cd = (at) => `<span data-cd="${at}">${left(at)}</span>`;
+  function dailyCard() {
+    if (!D) return "";
+    const n = D.tasks.filter((x) => x.done).length, all = n === D.tasks.length;
+    return `<h4>🗓️ ${t("dp.t")} <small>${n}/${D.tasks.length}</small></h4><p class="jm-note">${t("dp.d", { t: cd(D.resetAt) })}</p>
+      <div class="gd-bar"><i style="width:${Math.round((n / D.tasks.length) * 100)}%"></i></div>` +
+      D.tasks.map((x) => `<div class="ct-row"><i>${x.done ? "✅" : "⬜"}</i><span><b>${t("dp." + x.id)}</b>${x.at && !x.done ? `<small>⏱️ ${cd(x.at)}</small>` : ""}</span><em>${x.done ? "" : `<button class="btn small gold" data-gd="go" data-go="${x.go}">${t("dp.go")}</button>`}</em></div>`).join("") +
+      `<p><button class="btn gold" data-gd="chest" ${all && !D.claimed ? "" : "disabled"}>🎁 ${D.claimed ? t("dp.claimed") : t("dp.chest", { n: fmtN(D.reward) })}</button></p>`;
   }
   function plan() {
     const S = G.S, now = G.now(), tips = [];
@@ -42,7 +53,7 @@
     const el = $("guide");
     if (!open || el.classList.contains("hidden")) return;
     const faq = [1, 2, 3, 4, 5, 6].map((i) => `<details class="gd-q"><summary>${t("gd.q" + i)}</summary><p class="jm-note">${t("gd.a" + i)}</p></details>`).join("");
-    const body = !G.account ? `<p class="jm-note">${t("t.loginFirst")}</p>` : `<h4>📋 ${t("gd.plan")}</h4>${plan().map((x) => `<p class="jm-note">• ${x}</p>`).join("")}${msg ? `<p class="jm-note">${msg}</p>` : ""}<h4>❓ ${t("gd.faq")}</h4>${faq}${assistCard()}`;
+    const body = !G.account ? `<p class="jm-note">${t("t.loginFirst")}</p>` : `<h4>📋 ${t("gd.plan")}</h4>${plan().map((x) => `<p class="jm-note">• ${x}</p>`).join("")}${msg ? `<p class="jm-note">${msg}</p>` : ""}${dailyCard()}<h4>❓ ${t("gd.faq")}</h4>${faq}${assistCard()}`;
     const old = el.querySelector(".jm-body"), sc = old ? old.scrollTop : 0;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-gd="close">‹ ${t("jm.back")}</button><b>🦊 ${t("gd.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
     if (sc) el.querySelector(".jm-body").scrollTop = sc;
@@ -50,14 +61,16 @@
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-gd]"); if (!b || !$("guide").contains(b) || busy) return;
     const a = b.dataset.gd;
-    if (a === "close") { open = false; $("guide").classList.add("hidden"); return; }
+    if (a === "close") { open = false; clearInterval(timer); $("guide").classList.add("hidden"); return; }
+    if (a === "go") { open = false; clearInterval(timer); $("guide").classList.add("hidden"); if (b.dataset.go === "robots") $("robotsOpen").click(); return; }
     busy = true;
     try {
-      if (a === "buy") { if (confirm(t("as.confirm", { p: A.price, d: A.days }))) { await Pi.buyAssist(); msg = t("as.bought"); await load(); } }
+      if (a === "chest") { const r = await Pi.dplanClaim(); D = r; msg = t("dp.got", { n: fmtN(r.gained) }); if (G.S) { G.S.dates += r.gained; G.render(); } render(); }
+      else if (a === "buy") { if (confirm(t("as.confirm", { p: A.price, d: A.days }))) { await Pi.buyAssist(); msg = t("as.bought"); await load(); } }
       else if (a === "save") { const o = { claim: $("asClaim").checked }; ["guard", "shooter", "tower"].forEach((k) => { o[k] = Number($("asU_" + k).value) || 0; }); A = await Pi.assistSet(o); msg = t("as.saved"); render(); }
       else if (a === "run") { A = await Pi.assistRun(); msg = t("as.done", { c: A.done.claimed, b: A.done.built }); render(); if (G.account) { try { const me = await Pi.me(); if (me && me.state) { G.S = me.state; G.render(); } } catch (x) {} } }
     } catch (x) { G.toast(x.message); } finally { busy = false; }
   });
-  $("guideOpen").addEventListener("click", () => { try { localStorage.setItem("oasis_seen_guide", "1"); } catch (e) {} document.querySelectorAll(".hub-new[data-new=guide]").forEach((x) => x.remove()); open = true; msg = ""; $("guide").classList.remove("hidden"); render(); load(); });
+  $("guideOpen").addEventListener("click", () => { try { localStorage.setItem("oasis_seen_guide", "1"); } catch (e) {} document.querySelectorAll(".hub-new[data-new=guide]").forEach((x) => x.remove()); open = true; msg = ""; $("guide").classList.remove("hidden"); render(); load(); clearInterval(timer); timer = setInterval(() => { if (open) document.querySelectorAll("#guide [data-cd]").forEach((x) => { x.textContent = left(Number(x.dataset.cd)); }); }, 1000); });
   document.addEventListener("langchange", render);
 })();

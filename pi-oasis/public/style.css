@@ -1896,3 +1896,6 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .slot-buy.slot-full { border-style: solid; border-color: var(--gold, #d4a017); }
 
 .wn ul { margin: 0; padding-inline-start: 18px; font-size: 13px; line-height: 1.6; }
+
+.gd-bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; margin: 6px 0 10px; }
+.gd-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #ff9f1c); border-radius: 6px; }

@@ -3135,6 +3135,21 @@ const routes = {
   "GET /api/robots": async (req, env) => robotsRun(env, await auth(req, env), null),
   "POST /api/robots/act": async (req, env, body) => robotsRun(env, await auth(req, env), body || {}),
   // ---------- Jerry Assistant (paid helper: chores only, never adds weekly-ranking points) ----------
+  // ---------- Daily plan (a checklist with countdowns; one small chest per day when every task is done) ----------
+  "GET /api/dplan": async (req, env) => { const u = await auth(req, env), now = Date.now(); const st = await loadState(env, u.uid, now); return dplanView(st, now); },
+  "POST /api/dplan/claim": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const st = await loadState(env, u.uid, now), v = dplanView(st, now);
+        if (v.claimed) bad("dplanDone");
+        if (v.tasks.some((x) => !x.done)) bad("dplanOpen");
+        st.dates += DPLAN.REWARD; st.dpc = L.dayId(now); // plain dates: no ranking points
+        await saveState(env, u.uid, st, now);
+        return Object.assign(dplanView(st, now), { gained: DPLAN.REWARD });
+      } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+    }
+  },
   "GET /api/assist": async (req, env) => { const u = await auth(req, env); const st = await loadState(env, u.uid, Date.now()); return assistView(st, Date.now()); },
   "POST /api/assist/set": async (req, env, body) => {
     const u = await auth(req, env), now = Date.now();
@@ -5339,6 +5354,20 @@ async function assistCron(env) {
   }
   return rows.length;
 }
+// Daily plan: the tasks are read from the player's own saved state (nothing the client says is trusted)
+const DPLAN = { REWARD: 3000 };
+function dplanView(st, now) {
+  const day = L.dayId(now), rb = RB.normalize(st.rb, now);
+  const raided = rb.rd > 0 && Math.floor(rb.rdAt / DAY) === day;
+  const tasks = [
+    { id: "daily", done: st.lastDaily === day, go: "farm" },
+    { id: "granary", done: (st.stakes || []).length > 0, go: "farm" },
+    { id: "raid", done: raided, go: "robots", at: raided ? 0 : rb.rdAt + RB.RAID_CD_MS > now ? rb.rdAt + RB.RAID_CD_MS : 0 },
+    { id: "defence", done: RB.power(rb) >= RB.wavePower(rb.n + 1), go: "robots", at: (RB.waveOf(now) + 1) * RB.WAVE_MS },
+  ];
+  return { tasks, claimed: st.dpc === day, reward: DPLAN.REWARD, resetAt: (day + 1) * DAY, now };
+}
+
 async function robotsRun(env, u, act) {
   const now = Date.now();
   for (let attempt = 0; ; attempt++) {

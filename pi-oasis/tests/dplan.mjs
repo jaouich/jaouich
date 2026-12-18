@@ -1,0 +1,22 @@
+// Daily plan checklist: tasks come from the saved state, one chest per day, plain dates only. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, tok) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: typeof b === "string" ? b : JSON.stringify(b) }).then((r) => r.json());
+const get = (p, tok) => fetch(B + p, { headers: tok ? { Authorization: "Bearer " + tok } : {} }).then((r) => r.json());
+const sql = (q) => post("/__test/sql", q);
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const A = (await post("/api/auth", { accessToken: "tokA" })).session;
+const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
+await get("/api/me", A);
+const stj = async () => JSON.parse((await sql(`SELECT json FROM state WHERE uid='${uid}'`))[0].json);
+let v = await get("/api/dplan", A); ok(v.tasks.length === 4 && v.tasks.every((x) => !x.done) && !v.claimed, "four tasks, none done on a fresh account", v);
+v = await post("/api/dplan/claim", {}, A); ok(v.error === "dplanOpen", "chest closed while a task is open");
+const day = Math.floor(Date.now() / 864e5), now = Date.now();
+await sql(`UPDATE state SET json = json_set(json, '$.lastDaily', ${day}, '$.stakes', json('[{"amt":10,"profit":1,"base":1,"opt":"d1","end":${now + 9e6}}]'), '$.rb', json('{"u":{"guard":0,"shooter":0,"tower":50},"w":${Math.floor(now / 216e5)},"n":0,"rd":1,"rdAt":${now - 1000}}')) WHERE uid='${uid}'`);
+v = await get("/api/dplan", A); ok(v.tasks.every((x) => x.done), "all four done from the saved state", v.tasks);
+const before = await stj();
+v = await post("/api/dplan/claim", {}, A); const after = await stj();
+ok(!v.error && v.gained === 3000 && after.dates === before.dates + 3000 && v.claimed, "chest pays 3000 dates once", v);
+ok(after.week.score === before.week.score, "no weekly ranking points");
+v = await post("/api/dplan/claim", {}, A); ok(v.error === "dplanDone", "second claim refused");
+console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

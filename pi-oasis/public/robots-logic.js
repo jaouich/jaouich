@@ -7,7 +7,7 @@
   const R = {
     WAVE_MS: 6 * 3600 * 1000, CATCHUP: 4, SHIELD_MS: 12 * 3600 * 1000, TUTORIAL: 3,
     LOSS_MAX: 0.05, FLOOR: 200, LOOT_MUL: 8, LOOT_DAY_MAX: 20000, SELL_BACK: 0.5, MAX_UNITS: 300,
-    RAID_CD_MS: 3600 * 1000, CAMPS: 6, LOG: 10,
+    RAID_CD_MS: 3600 * 1000, CAMPS: 6, LOG: 10, ALLY_MAX: 10, ALLY_ACTIVE_MS: 3 * 86400000,
     UNITS: [
       { id: "guard", def: 4, cost: 200 },
       { id: "shooter", def: 15, cost: 900 },
@@ -45,7 +45,8 @@
     const give = Math.max(0, Math.min(want, R.LOOT_DAY_MAX - rb.loot)); rb.loot += give; return give;
   }
   // Resolves the waves that came while the player was away (at most CATCHUP). Returns the list of results.
-  function catchUp(s, rb, now, seed) {
+  function catchUp(s, rb, now, seed, bonus) {
+    const mul = 1 + Math.max(0, Math.min(R.ALLY_MAX, int(bonus))) / 100;
     const cur = waveOf(now), out = [];
     let from = Math.max(rb.w + 1, cur - R.CATCHUP + 1);
     for (let w = from; w <= cur; w++) {
@@ -54,7 +55,7 @@
       rb.n = n; rb.w = w;
       const when = w * R.WAVE_MS;
       if (rb.sh > when) { push(rb, { t: when, k: "w", ok: 1, d: 0, p: 0 }); continue; } // shielded: the wave bounces off
-      const def = power(rb);
+      const def = Math.round(power(rb) * mul);
       if (def >= eff) {
         const d = addLoot(rb, now, wp * R.LOOT_MUL); s.dates += d; rb.win++; rb.rp += 10;
         push(rb, { t: when, k: "w", ok: 1, d, p: 10 }); out.push({ ok: 1, d });
@@ -86,13 +87,13 @@
     for (let i = 0; i < n; i++) { tmp.u[id]--; back += Math.floor(cost(tmp, id) * R.SELL_BACK); }
     rb.u[id] -= n; s.dates += back; return back;
   }
-  function raid(s, rb, k, now, seed) {
+  function raid(s, rb, k, now, seed, bonus) {
     k = int(k);
     if (k < 1 || k > R.CAMPS) fail("badAction");
     if (rb.rdAt + R.RAID_CD_MS > now) fail("rbWait", { s: Math.ceil((rb.rdAt + R.RAID_CD_MS - now) / 1000) });
     if (total(rb) < 1) fail("rbNoUnits");
     const c = camp(k), rnd = mulberry(seedOf(seed + ":r:" + now))();
-    const mine = Math.round(power(rb) * (0.85 + rnd * 0.3));
+    const mine = Math.round(power(rb) * (1 + Math.max(0, Math.min(R.ALLY_MAX, int(bonus))) / 100) * (0.85 + rnd * 0.3));
     rb.rdAt = now; rb.rd++;
     const win = mine >= c.power;
     // casualties: 5% of each unit type on a win, 15% on a loss (at least one lost when you have any)

@@ -3182,6 +3182,13 @@ const routes = {
     const rank = (await one(env, "SELECT COUNT(*) AS n FROM robot_rank WHERE rp > (SELECT COALESCE(MAX(rp), 0) FROM robot_rank WHERE uid = ?)", u.uid)).n + 1;
     return { oases: rows.map((r) => ({ name: r.name, rp: r.rp, power: r.power, me: r.uid === u.uid ? 1 : 0 })), rank, now: Date.now() };
   },
+  "GET /api/robots/alliances": async (req, env) => {
+    const u = await auth(req, env);
+    const top = await all(env, `SELECT t.id, t.name, t.emoji, COUNT(*) AS members, COALESCE(SUM(r.power), 0) AS power, COALESCE(SUM(r.rp), 0) AS rp
+      FROM tribes t JOIN tribe_members m ON m.tribe_id = t.id LEFT JOIN robot_rank r ON r.uid = m.uid GROUP BY t.id HAVING power > 0 ORDER BY power DESC, rp DESC LIMIT 10`);
+    const mine = await one(env, "SELECT t.id, t.name, t.emoji FROM tribe_members m JOIN tribes t ON t.id = m.tribe_id WHERE m.uid = ?", u.uid);
+    return { top, mine: mine ? { id: mine.id, name: mine.name, emoji: mine.emoji } : null, bonus: await allyBonus(env, u.uid, Date.now()), max: RB.ALLY_MAX };
+  },
   "GET /api/robots/top": async (req, env) => {
     await auth(req, env);
     return { top: await all(env, "SELECT name, rp, power FROM robot_rank WHERE rp > 0 ORDER BY rp DESC, power DESC LIMIT 20") };
@@ -5374,19 +5381,26 @@ function dplanView(st, now) {
   return { tasks, claimed: st.dpc === day, reward: DPLAN.REWARD, resetAt: (day + 1) * DAY, now };
 }
 
+// Alliance bonus: +1% defence for each ally (same Kombat tribe) whose oasis has defenders and played Robot Invasion in the last 3 days, at most +10%
+async function allyBonus(env, uid, now) {
+  const r = await one(env, `SELECT COUNT(*) AS n FROM tribe_members a JOIN tribe_members b ON b.tribe_id = a.tribe_id AND b.uid != a.uid
+    JOIN robot_rank r ON r.uid = b.uid WHERE a.uid = ? AND r.power > 0 AND r.updated_at > ?`, uid, now - RB.ALLY_ACTIVE_MS);
+  return Math.min(RB.ALLY_MAX, (r && r.n) || 0);
+}
 async function robotsRun(env, u, act) {
   const now = Date.now();
   for (let attempt = 0; ; attempt++) {
     try {
       const st = await retryRead(() => loadState(env, u.uid, now));
       const rb = RB.normalize(st.rb, now);
-      const missed = RB.catchUp(st, rb, now, u.uid);
+      const bonus = await allyBonus(env, u.uid, now);
+      const missed = RB.catchUp(st, rb, now, u.uid, bonus);
       let res = null;
       if (act) {
         try {
           if (act.type === "build") res = { spent: RB.build(st, rb, String(act.id), act.n) };
           else if (act.type === "sell") res = { back: RB.sell(st, rb, String(act.id), act.n) };
-          else if (act.type === "raid") res = RB.raid(st, rb, act.k, now, u.uid);
+          else if (act.type === "raid") res = RB.raid(st, rb, act.k, now, u.uid, bonus);
           else bad("badAction");
         } catch (e) {
           if (e && e.code && !(e instanceof StateConflict)) return json({ error: e.code, vars: e.vars }, 400);
@@ -5397,7 +5411,7 @@ async function robotsRun(env, u, act) {
       await saveState(env, u.uid, st, now);
       await run(env, `INSERT INTO robot_rank (uid, name, rp, power, updated_at) VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(uid) DO UPDATE SET name = excluded.name, rp = excluded.rp, power = excluded.power, updated_at = excluded.updated_at`, u.uid, u.username, rb.rp, RB.power(rb), now);
-      return { robots: RB.view(rb, st, now), missed, res, now };
+      return { robots: Object.assign(RB.view(rb, st, now), { ally: bonus }), missed, res, now };
     } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
   }
 }

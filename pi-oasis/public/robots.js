@@ -8,7 +8,7 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtN = (n) => Number(n).toLocaleString("en-US");
   const ICON = { guard: "🪖", shooter: "🔫", tower: "🗼" };
-  let open = false, V = null, MAP = null, pick = null, top = null, busy = false, timer = 0, offset = 0, notes = [];
+  let open = false, V = null, MAP = null, ALLY = null, pick = null, top = null, busy = false, timer = 0, offset = 0, notes = [];
 
   const seen = (k) => { try { localStorage.setItem("oasis_seen_" + k, "1"); } catch (e) {} document.querySelectorAll(".hub-new[data-new=" + k + "]").forEach((x) => x.remove()); };
   async function load(act) {
@@ -23,6 +23,7 @@
     } catch (e) { G.toast(e.message); }
     try { top = (await Pi.robotsTop()).top; } catch (e) {}
     try { MAP = await Pi.robotsMap(); } catch (e) {}
+    try { ALLY = await Pi.robotsAlliances(); } catch (e) {}
     render();
   }
   const left = (at) => { const s = Math.max(0, Math.ceil((at - (Date.now() + offset)) / 1000)); return s >= 3600 ? Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
@@ -38,6 +39,11 @@
     return `<h4>🗺️ ${t("rb.map")}</h4><p class="jm-note">${t("rb.mapD")}</p>
       <svg class="rb-map" viewBox="0 0 300 300" role="img"><rect width="300" height="300" rx="14" fill="#2a1d0a"/><path d="M0 200 Q80 160 150 210 T300 180" stroke="#5b4320" stroke-width="2" fill="none"/>${camps}${pins}</svg>
       <p class="jm-note">${o ? `🌴 <b>${esc(o.name)}</b> · ${t("rb.power")} ${fmtN(o.power)} · 🏅 ${fmtN(o.rp)}${o.me ? " · " + t("rb.you") : ""}` : t("rb.mapTap", { r: MAP.rank })}</p>`;
+  }
+  function allyHtml() {
+    if (!ALLY) return "";
+    const mine = ALLY.mine ? `<p class="jm-note">${t("rb.ally.in", { n: esc(ALLY.mine.emoji + " " + ALLY.mine.name), b: ALLY.bonus, m: ALLY.max })}</p>` : `<p class="jm-note">${t("rb.ally.none", { m: ALLY.max })}</p>`;
+    return `<h4>🤝 ${t("rb.ally")}</h4><p class="jm-note">${t("rb.allyD", { m: ALLY.max })}</p>${mine}` + (ALLY.top.length ? ALLY.top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.emoji + " " + x.name)}</b><small>${t("rb.power")} ${fmtN(x.power)} · ${x.members} 👥</small></span><em dir="ltr">${fmtN(x.rp)} 🏅</em></div>`).join("") : `<p class="jm-note">${t("rb.top0")}</p>`);
   }
   const cd = (at) => `<span data-cd="${at}">${left(at)}</span>`;
   function tick() { const el = $("robots"); if (!open || el.classList.contains("hidden")) return; el.querySelectorAll("[data-cd]").forEach((x) => { x.textContent = left(Number(x.dataset.cd)); }); }
@@ -65,7 +71,7 @@
         `<h4>🏕️ ${t("rb.camps")}</h4><p class="jm-note">${t("rb.campsD", { n: fmtN(V.lootLeft) })}</p>` +
         V.camps.map((c) => `<div class="ct-row"><i>🏕️</i><span><b>${t("rb.camp", { k: c.k })}</b><small>${t("rb.power")} ${fmtN(c.power)} · +${fmtN(c.loot)} 🌴</small></span><em><button class="btn small gold" data-rb="raid" data-k="${c.k}" ${V.raidAt ? "disabled" : ""}>${V.raidAt ? cd(V.raidAt) : t("rb.raid")}</button></em></div>`).join("") +
         `<h4>📜 ${t("rb.log")}</h4>` + (V.log.length ? V.log.map((e) => `<p class="jm-note">${e.k === "r" ? "🏕️" : "🤖"} ${e.ok ? "✅" : "❌"} ${e.d ? (e.d > 0 ? "+" : "") + fmtN(e.d) + " 🌴" : ""} ${e.p ? "· " + (e.p > 0 ? "+" : "") + e.p + " 🏅" : ""}</p>`).join("") : `<p class="jm-note">${t("rb.log0")}</p>`) +
-        `<h4>🏆 ${t("rb.top")}</h4><p class="jm-note">${t("rb.topD")}</p>` + ((top || []).length ? top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.name)}</b><small>${t("rb.power")} ${fmtN(x.power)}</small></span><em dir="ltr">${fmtN(x.rp)} 🏅</em></div>`).join("") : `<p class="jm-note">${t("rb.top0")}</p>`) +
+        allyHtml() + `<h4>🏆 ${t("rb.top")}</h4><p class="jm-note">${t("rb.topD")}</p>` + ((top || []).length ? top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.name)}</b><small>${t("rb.power")} ${fmtN(x.power)}</small></span><em dir="ltr">${fmtN(x.rp)} 🏅</em></div>`).join("") : `<p class="jm-note">${t("rb.top0")}</p>`) +
         `<p class="jm-note">${t("rb.fair")}</p>`;
     }
     const old = el.querySelector(".jm-body"), sc = old ? old.scrollTop : 0;

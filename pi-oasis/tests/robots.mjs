@@ -32,6 +32,10 @@ ok(code(() => R.raid(t6, R.fresh(0), 1, 1e9, "a")) === "rbNoUnits", "raid needs 
 const rr = R.raid(t6, r7, 1, 1e9, "a"); ok(rr.win && rr.d > 0 && r7.u.tower < 30 && r7.rp === 15, "a raid wins loot, costs a few units, gives points", rr);
 ok(code(() => R.raid(t6, r7, 1, 1e9 + 1000, "a")) === "rbWait", "raid cooldown");
 ok(code(() => R.raid(t6, r7, 9, 2e9, "a")) === "badAction", "bad camp refused");
+// alliance bonus: strengthens the defence, capped at 10%
+ok(R.ALLY_MAX === 10, "alliance bonus is capped at 10%");
+const rbA = R.fresh(0); rbA.u.guard = 50;
+ok(R.raid({ dates: 0 }, JSON.parse(JSON.stringify(rbA)), 1, 1e9, "z", 999).win, "a huge bonus value is clamped, raid still works");
 // ---- server
 const A = (await post("/api/auth", { accessToken: "tokA" })).session;
 const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
@@ -48,7 +52,11 @@ v = await post("/api/robots/act", { type: "raid", k: 1 }, A); ok(v.error === "rb
 ok((await stj()).week.score === wk, "robots never add to the weekly (prize) ranking");
 await sql(`UPDATE state SET json = json_set(json, '$.rb.w', ${R.waveOf(Date.now()) - 3}) WHERE uid='${uid}'`);
 v = await get("/api/robots", A); ok(v.missed.length === 3 && v.robots.log.length >= 3, "missed waves are worked out on opening (3)", v.missed);
-const top = await get("/api/robots/top", A); ok(top.top.length === 1 && top.top[0].name === "alice" && top.top[0].rp >= 15, "Robot War ranking is separate", top);
-const mp = await get("/api/robots/map", A); ok(mp.oases.length === 1 && mp.oases[0].me === 1 && mp.oases[0].name === "alice" && mp.rank === 1 && !("uid" in mp.oases[0]), "oasis map lists players without their ids", mp);
+const al = await get("/api/robots/alliances", A); ok(Array.isArray(al.top) && al.mine === null && al.bonus === 0 && al.max === 10, "alliances route (no tribe yet)", al);
+await sql(`INSERT INTO tribes (name, emoji, owner, created_at) VALUES ('Nomads', '🐪', '${uid}', 1)`); const tid = (await sql("SELECT id FROM tribes"))[0].id; await sql(`INSERT INTO tribe_members (uid, tribe_id, joined_at) VALUES ('${uid}', ${tid}, 1)`); await sql(`INSERT INTO tribe_members (uid, tribe_id, joined_at) VALUES ('friend1', ${tid}, 1)`); await sql(`INSERT INTO robot_rank (uid, name, rp, power, updated_at) VALUES ('friend1', 'friend1', 5, 100, ${Date.now()})`);
+const al2 = await get("/api/robots/alliances", A); ok(al2.mine && al2.mine.name === "Nomads" && al2.bonus === 1 && al2.top.length === 1 && al2.top[0].members === 2, "one active ally = +1%", al2);
+const vv = await get("/api/robots", A); ok(vv.robots.ally === 1, "the bonus is applied on the screen", vv.robots.ally);
+const top = await get("/api/robots/top", A); ok(top.top.length === 2 && top.top[0].name === "alice" && top.top[0].rp >= 15, "Robot War ranking is separate", top);
+const mp = await get("/api/robots/map", A); ok(mp.oases.length >= 1 && mp.oases[0].me === 1 && mp.oases[0].name === "alice" && mp.rank === 1 && !("uid" in mp.oases[0]), "oasis map lists players without their ids", mp);
 v = await post("/api/robots/act", { type: "sell", id: "tower", n: 1 }, A); ok(!v.error && v.res.back > 0, "sell over the API", v);
 console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

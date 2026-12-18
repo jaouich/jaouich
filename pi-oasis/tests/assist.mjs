@@ -1,0 +1,44 @@
+// Jerry Assistant: 5 Pi / 30 days, chores only, never weekly-ranking points. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, tok) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: typeof b === "string" ? b : JSON.stringify(b) }).then((r) => r.json());
+const get = (p, tok) => fetch(B + p, { headers: tok ? { Authorization: "Bearer " + tok } : {} }).then((r) => r.json());
+const sql = (q) => post("/__test/sql", q);
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const A = (await post("/api/auth", { accessToken: "tokA" })).session;
+const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
+await get("/api/me", A);
+const stj = async () => JSON.parse((await sql(`SELECT json FROM state WHERE uid='${uid}'`))[0].json);
+let n = 0;
+const pay = async (amount) => {
+  const id = "as" + ++n;
+  await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id, uid, amount, type: "assist", txid: "t" + id }) });
+  const a = await post("/api/payments/approve", { paymentId: id }, A); if (a.error) return a;
+  return post("/api/payments/complete", { paymentId: id, txid: "t" + id }, A);
+};
+let v = await post("/api/assist/run", {}, A); ok(v.error === "assistOff", "not subscribed: chores refused", v);
+v = await post("/api/assist/set", { guard: 5 }, A); ok(v.error === "assistOff", "not subscribed: settings refused");
+ok((await pay(4)).error === "badPayment", "wrong amount refused");
+let r = await pay(5); const s1 = await stj(); ok(!r.error && s1.as > Date.now() + 29 * 864e5 && s1.as < Date.now() + 31 * 864e5, "5 Pi = 30 days", r);
+await post("/api/payments/complete", { paymentId: "as" + n, txid: "tas" + n }, A);
+ok(Math.abs((await stj()).as - s1.as) < 5, "completing again grants nothing more");
+ok(!(await pay(5)).error && (await stj()).as > Date.now() + 59 * 864e5, "stacks to 60 days");
+ok(!(await pay(5)).error && (await stj()).as > Date.now() + 89 * 864e5, "and to 90 days");
+ok((await pay(5)).error === "assistMax", "more than 90 days refused before any Pi moves");
+// chores: a ready deposit is taken back, the weekly score and XP do not move, robots are rebuilt to the target
+const now = Date.now();
+await sql(`UPDATE state SET json = json_set(json, '$.dates', 100000, '$.stakes', json('[{"amt":1000,"profit":500,"base":500,"opt":"d1","end":${now - 1000}},{"amt":2000,"profit":900,"base":900,"opt":"d1","end":${now + 3600000}}]')) WHERE uid='${uid}'`);
+const before = await stj();
+v = await post("/api/assist/set", { guard: 5, shooter: 1, tower: 0 }, A); ok(!v.error && v.units.guard === 5, "targets saved", v);
+v = await post("/api/assist/run", {}, A); const after = await stj();
+ok(v.done.claimed === 1 && after.stakes.length === 1, "only the READY deposit is taken back", [v.done, after.stakes]);
+ok(after.week.score === before.week.score && (after.xp || 0) === (before.xp || 0), "weekly score and XP unchanged (no ranking points)");
+ok(after.rb.u.guard === 5 && after.rb.u.shooter === 1 && v.done.built === 6, "defenders rebuilt to the targets", after.rb && after.rb.u);
+ok(after.dates >= 1500 && after.dates < 100000 + 1500, "deposit paid back, defenders paid with dates", after.dates);
+v = await post("/api/assist/run", {}, A); ok(v.done.claimed === 0 && v.done.built === 0, "second run: nothing left to do", v.done);
+await post("/api/assist/set", { claim: false, guard: 5 }, A);
+await sql(`UPDATE state SET json = json_set(json, '$.stakes', json('[{"amt":10,"profit":5,"base":5,"opt":"d1","end":${now - 1}}]')) WHERE uid='${uid}'`);
+v = await post("/api/assist/run", {}, A); ok(v.done.claimed === 0, "claiming switched off by the player");
+await sql(`UPDATE state SET json = json_set(json, '$.as', ${now - 1}) WHERE uid='${uid}'`);
+v = await post("/api/assist/run", {}, A); ok(v.error === "assistOff", "expired: refused again");
+console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

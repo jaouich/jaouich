@@ -180,6 +180,11 @@
     if (!SP.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: SP.cost(n), memo: `Pi Oasis – ${n} granary slots`, metadata: { type: "slots", n } });
   }
+  // Jerry Assistant: 5 Pi for 30 days (the server checks the amount again)
+  function buyAssist() {
+    const AS = window.OasisLogic.ASSIST;
+    return pay({ amount: AS.PRICE, memo: "Pi Oasis – Jerry Assistant 30 days", metadata: { type: "assist" } });
+  }
   // Stake cap pass: 5 Pi per step (+1 billion dates per deposit), the server checks the amount again
   function buyStakeCap(n) {
     const SC = window.OasisLogic.STAKECAP;
@@ -335,6 +340,9 @@
     chatReport: (msg) => api("/api/chat/report", { msg }),
     adminChat: (o) => api("/api/admin/chat", o),
     mag: () => api("/api/mag"),
+    assist: () => api("/api/assist"),
+    assistSet: (o) => api("/api/assist/set", o),
+    assistRun: () => api("/api/assist/run", {}),
     robots: () => api("/api/robots"),
     robotsAct: (o) => api("/api/robots/act", o),
     robotsTop: () => api("/api/robots/top"),
@@ -361,7 +369,7 @@
     buyJry,
     buyCoins,
     buyJryPts,
-    buySpins, buyPalm, buySlots, buyStakeCap,
+    buySpins, buyPalm, buySlots, buyStakeCap, buyAssist,
     setPayOpen: (v) => { payOpen = v !== false; },
     buyMk,
     buyPartner,

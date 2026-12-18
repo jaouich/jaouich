@@ -1019,6 +1019,7 @@ const routes = {
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
     if (item.slots) await slotsGuard(env, u, item.slots);
     if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
+    if (item.assist) await assistGuard(env, u);
     if (item.kup) await kupGuard(env, u, item.kup);
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
@@ -3133,6 +3134,33 @@ const routes = {
   // Robot waves are worked out when the player opens the game (the missed ones are limited). Only dates move: never Pi, items or the weekly ranking.
   "GET /api/robots": async (req, env) => robotsRun(env, await auth(req, env), null),
   "POST /api/robots/act": async (req, env, body) => robotsRun(env, await auth(req, env), body || {}),
+  // ---------- Jerry Assistant (paid helper: chores only, never adds weekly-ranking points) ----------
+  "GET /api/assist": async (req, env) => { const u = await auth(req, env); const st = await loadState(env, u.uid, Date.now()); return assistView(st, Date.now()); },
+  "POST /api/assist/set": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const st = await loadState(env, u.uid, now);
+        if (st.as <= now) bad("assistOff");
+        const T = {}; RB.UNITS.forEach((x) => { T[x.id] = Math.min(RB.MAX_UNITS, Math.max(0, Math.floor(Number(body && body[x.id]) || 0))); });
+        st.ast = { claim: body && body.claim === false ? 0 : 1, units: T };
+        await saveState(env, u.uid, st, now);
+        return assistView(st, now);
+      } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+    }
+  },
+  "POST /api/assist/run": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const st = await loadState(env, u.uid, now);
+        if (st.as <= now) bad("assistOff");
+        const r = assistChores(st, now, u.uid);
+        await saveState(env, u.uid, st, now);
+        return Object.assign(assistView(st, now), { done: r });
+      } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+    }
+  },
   "GET /api/robots/top": async (req, env) => {
     await auth(req, env);
     return { top: await all(env, "SELECT name, rp, power FROM robot_rank WHERE rp > 0 ORDER BY rp DESC, power DESC LIMIT 20") };
@@ -3941,6 +3969,10 @@ function checkPaymentInner(p, uid) {
     if (!SC.ok(n) || Number(p.amount) !== SC.cost(n)) bad("badPayment");
     return { price: SC.cost(n), stakecap: n };
   }
+  if (p.metadata?.type === "assist") {
+    if (Number(p.amount) !== L.ASSIST.PRICE) bad("badPayment");
+    return { price: L.ASSIST.PRICE, assist: true };
+  }
   if (p.metadata?.type === "palm") {
     const k = p.metadata.kind, PP = L.PALMPI;
     if (k === "hit") { const pk = PP.hitPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "hit", add: pk.add } }; }
@@ -4110,6 +4142,11 @@ async function stakecapGuard(env, u, n) {
   const r = await one(env, "SELECT json_extract(json, '$.sc') AS sc FROM state WHERE uid = ?", u.uid) || {};
   if (Number(r.sc || 0) + n > L.STAKECAP.MAX_STEPS) bad("capMax", { n: L.STAKECAP.MAX_STEPS });
 }
+// Jerry Assistant: refuse BEFORE any Pi moves when more than 60 days are already paid (the total stays under 90)
+async function assistGuard(env, u) {
+  const r = await one(env, "SELECT json_extract(json, '$.as') AS a FROM state WHERE uid = ?", u.uid) || {};
+  if (Number(r.a || 0) - Date.now() > (L.ASSIST.MAX_DAYS - L.ASSIST.DAYS) * DAY) bad("assistMax", { n: L.ASSIST.MAX_DAYS });
+}
 // Kombat upgrades: refuse BEFORE any Pi moves when the level is not the next one (or the tank is full)
 async function kupGuard(env, u, kup) {
   const r = await one(env, "SELECT json_extract(json, '$.kombat.forge') AS forge, json_extract(json, '$.kombat.auto') AS auto, json_extract(json, '$.kombat.ex') AS ex FROM state WHERE uid = ?", u.uid) || {};
@@ -4151,6 +4188,10 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.stakecap) {
       if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
       stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.sc', MIN(?, COALESCE(CAST(json_extract(json, '$.sc') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.STAKECAP.MAX_STEPS, item.stakecap, u.uid));
+    }
+    if (item.assist) {
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.as', MAX(?, COALESCE(CAST(json_extract(json, '$.as') AS INTEGER), 0)) + ?) WHERE uid = ?").bind(now, L.ASSIST.DAYS * DAY, u.uid));
     }
     if (item.kup) {
       // the Kombat state must exist before json_set can reach into it
@@ -5259,6 +5300,45 @@ async function verifyAd(env, uid, adId, now) {
   }
 }
 
+// The assistant's chores: take back granary deposits that are ready (the profit is paid, but the weekly score and the XP stay exactly
+// as they were: the assistant never earns ranking points), and rebuild robot defenders up to the targets the player set.
+function assistChores(st, now, seed) {
+  const out = { claimed: 0, built: 0 };
+  const tgt = st.ast || { claim: 1, units: {} };
+  if (tgt.claim !== 0) {
+    const sc = st.week.score, xp = st.xp || 0;
+    for (let i = st.stakes.length - 1; i >= 0; i--) {
+      if (st.stakes[i].end > now) continue;
+      try { Object.assign(st, L.apply(st, { type: "claim", index: i }, { now, tier: 0, rand: secureRandom }).s); out.claimed++; } catch (e) { if (!(e instanceof L.GameError)) throw e; }
+    }
+    st.week.score = sc; st.xp = xp;
+  }
+  const rb = RB.normalize(st.rb, now); RB.catchUp(st, rb, now, seed);
+  for (const x of RB.UNITS) {
+    const want = Math.min(RB.MAX_UNITS, Math.floor(Number(tgt.units && tgt.units[x.id]) || 0));
+    while (rb.u[x.id] < want) { try { RB.build(st, rb, x.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; } }
+  }
+  st.rb = rb; st.asr = { at: now, claimed: out.claimed, built: out.built };
+  return out;
+}
+function assistView(st, now) {
+  const tgt = st.ast || { claim: 1, units: {} };
+  return { until: st.as > now ? st.as : 0, claim: tgt.claim !== 0, units: Object.assign({ guard: 0, shooter: 0, tower: 0 }, tgt.units), last: st.asr || null, price: L.ASSIST.PRICE, days: L.ASSIST.DAYS, now };
+}
+// Hourly: the chores of every active subscriber (a failure never stops the others)
+async function assistCron(env) {
+  const now = Date.now();
+  const rows = await all(env, "SELECT uid FROM state WHERE CAST(json_extract(json, '$.as') AS INTEGER) > ? LIMIT 500", now);
+  for (const r of rows) {
+    try {
+      const st = await loadState(env, r.uid, now);
+      if (st.as <= now) continue;
+      assistChores(st, now, r.uid);
+      await saveState(env, r.uid, st, now);
+    } catch (e) { if (!(e instanceof StateConflict)) await logError(env, "assist", 0, e.message); }
+  }
+  return rows.length;
+}
 async function robotsRun(env, u, act) {
   const now = Date.now();
   for (let attempt = 0; ; attempt++) {
@@ -5311,6 +5391,7 @@ export default {
         .then(() => courtCron(env, courtNow(env)))
         .then(() => kombatWeekNotes(env))
         .then(() => dailyReminder(env))
+        .then(() => assistCron(env))
         .catch((e) => logError(env, "notifications", 0, e.message))
         .then(() => runPayouts(env))
         .catch((e) => logError(env, "payouts run", 0, e.message))

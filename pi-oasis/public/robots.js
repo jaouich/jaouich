@@ -8,7 +8,7 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtN = (n) => Number(n).toLocaleString("en-US");
   const ICON = { guard: "🪖", shooter: "🔫", tower: "🗼" };
-  let open = false, V = null, top = null, busy = false, timer = 0, offset = 0, notes = [];
+  let open = false, V = null, MAP = null, pick = null, top = null, busy = false, timer = 0, offset = 0, notes = [];
 
   const seen = (k) => { try { localStorage.setItem("oasis_seen_" + k, "1"); } catch (e) {} document.querySelectorAll(".hub-new[data-new=" + k + "]").forEach((x) => x.remove()); };
   async function load(act) {
@@ -22,9 +22,23 @@
       if (G.S && V) { G.S.dates = V.dates; G.render(); }
     } catch (e) { G.toast(e.message); }
     try { top = (await Pi.robotsTop()).top; } catch (e) {}
+    try { MAP = await Pi.robotsMap(); } catch (e) {}
     render();
   }
   const left = (at) => { const s = Math.max(0, Math.ceil((at - (Date.now() + offset)) / 1000)); return s >= 3600 ? Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
+  // Oasis map: every player who plays Robot Invasion is a pin; the place comes from the name, so it never moves. Robot camps are fixed.
+  const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const spot = (name) => { const h = hash(name); return [20 + (h % 260), 20 + ((h >>> 9) % 260)]; };
+  const CAMPXY = [[60, 60], [240, 70], [150, 40], [50, 230], [250, 230], [150, 150]];
+  function mapHtml() {
+    if (!MAP) return "";
+    const pins = MAP.oases.map((o, i) => { const [x, y] = spot(o.name), r = Math.max(o.me ? 7 : 0, Math.min(11, 4 + Math.log10(1 + o.power) * 2)); return `<circle data-pin="${i}" cx="${x}" cy="${y}" r="${r}" fill="${o.me ? "#34d399" : "#ffd23f"}" stroke="#3a2400" stroke-width="1.5"/>`; }).join("");
+    const camps = CAMPXY.map(([x, y], i) => `<text x="${x}" y="${y}" font-size="16" text-anchor="middle" data-camp="${i + 1}">🏕️</text>`).join("");
+    const o = pick != null ? MAP.oases[pick] : null;
+    return `<h4>🗺️ ${t("rb.map")}</h4><p class="jm-note">${t("rb.mapD")}</p>
+      <svg class="rb-map" viewBox="0 0 300 300" role="img"><rect width="300" height="300" rx="14" fill="#2a1d0a"/><path d="M0 200 Q80 160 150 210 T300 180" stroke="#5b4320" stroke-width="2" fill="none"/>${camps}${pins}</svg>
+      <p class="jm-note">${o ? `🌴 <b>${esc(o.name)}</b> · ${t("rb.power")} ${fmtN(o.power)} · 🏅 ${fmtN(o.rp)}${o.me ? " · " + t("rb.you") : ""}` : t("rb.mapTap", { r: MAP.rank })}</p>`;
+  }
   const cd = (at) => `<span data-cd="${at}">${left(at)}</span>`;
   function tick() { const el = $("robots"); if (!open || el.classList.contains("hidden")) return; el.querySelectorAll("[data-cd]").forEach((x) => { x.textContent = left(Number(x.dataset.cd)); }); }
   function advice() {
@@ -46,7 +60,7 @@
         ${V.shield ? `<p class="jm-note">🛡️ ${t("rb.shield", { t: cd(V.shield) })}</p>` : ""}
         <p class="jm-note rb-tip">💡 ${advice()}</p>
         ${notes.map((x) => `<p class="jm-note">${x}</p>`).join("")}
-        <h4>🪖 ${t("rb.units")}</h4>` +
+        ${mapHtml()}<h4>🪖 ${t("rb.units")}</h4>` +
         V.prices.map((p) => `<div class="ct-row"><i>${ICON[p.id]}</i><span><b>${t("rb.u." + p.id)} × ${V.u[p.id]}</b><small>+${p.def} ${t("rb.power")} · ${fmtN(p.cost)} 🌴</small></span><em><button class="btn small gold" data-rb="build" data-id="${p.id}">${t("rb.build")}</button> ${V.u[p.id] ? `<button class="btn small" data-rb="sell" data-id="${p.id}">${t("rb.sell", { d: fmtN(p.sell) })}</button>` : ""}</em></div>`).join("") +
         `<h4>🏕️ ${t("rb.camps")}</h4><p class="jm-note">${t("rb.campsD", { n: fmtN(V.lootLeft) })}</p>` +
         V.camps.map((c) => `<div class="ct-row"><i>🏕️</i><span><b>${t("rb.camp", { k: c.k })}</b><small>${t("rb.power")} ${fmtN(c.power)} · +${fmtN(c.loot)} 🌴</small></span><em><button class="btn small gold" data-rb="raid" data-k="${c.k}" ${V.raidAt ? "disabled" : ""}>${V.raidAt ? cd(V.raidAt) : t("rb.raid")}</button></em></div>`).join("") +
@@ -58,6 +72,7 @@
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-rb="close">‹ ${t("jm.back")}</button><b>🤖 ${t("rb.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
     if (sc) el.querySelector(".jm-body").scrollTop = sc;
   }
+  document.addEventListener("click", (e) => { const c = e.target.closest ? e.target.closest("[data-pin]") : null; if (c && $("robots").contains(c)) { pick = Number(c.dataset.pin); render(); } });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-rb]"); if (!b || !$("robots").contains(b) || busy) return;
     const a = b.dataset.rb;

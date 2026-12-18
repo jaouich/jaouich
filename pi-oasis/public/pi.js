@@ -348,6 +348,7 @@
     robots: () => api("/api/robots"),
     robotsAct: (o) => api("/api/robots/act", o),
     robotsTop: () => api("/api/robots/top"),
+    robotsMap: () => api("/api/robots/map"),
     castle: () => api("/api/castle"),
     vipc: () => api("/api/vipc"),
     adminVipc: (username, days) => api("/api/admin/vipc", { username, days }),

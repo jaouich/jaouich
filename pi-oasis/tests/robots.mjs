@@ -49,5 +49,6 @@ ok((await stj()).week.score === wk, "robots never add to the weekly (prize) rank
 await sql(`UPDATE state SET json = json_set(json, '$.rb.w', ${R.waveOf(Date.now()) - 3}) WHERE uid='${uid}'`);
 v = await get("/api/robots", A); ok(v.missed.length === 3 && v.robots.log.length >= 3, "missed waves are worked out on opening (3)", v.missed);
 const top = await get("/api/robots/top", A); ok(top.top.length === 1 && top.top[0].name === "alice" && top.top[0].rp >= 15, "Robot War ranking is separate", top);
+const mp = await get("/api/robots/map", A); ok(mp.oases.length === 1 && mp.oases[0].me === 1 && mp.oases[0].name === "alice" && mp.rank === 1 && !("uid" in mp.oases[0]), "oasis map lists players without their ids", mp);
 v = await post("/api/robots/act", { type: "sell", id: "tower", n: 1 }, A); ok(!v.error && v.res.back > 0, "sell over the API", v);
 console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

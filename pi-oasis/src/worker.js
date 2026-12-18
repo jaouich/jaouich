@@ -3176,6 +3176,12 @@ const routes = {
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
     }
   },
+  "GET /api/robots/map": async (req, env) => {
+    const u = await auth(req, env);
+    const rows = await all(env, "SELECT uid, name, rp, power FROM robot_rank WHERE power > 0 OR rp > 0 ORDER BY power DESC, rp DESC LIMIT 60");
+    const rank = (await one(env, "SELECT COUNT(*) AS n FROM robot_rank WHERE rp > (SELECT COALESCE(MAX(rp), 0) FROM robot_rank WHERE uid = ?)", u.uid)).n + 1;
+    return { oases: rows.map((r) => ({ name: r.name, rp: r.rp, power: r.power, me: r.uid === u.uid ? 1 : 0 })), rank, now: Date.now() };
+  },
   "GET /api/robots/top": async (req, env) => {
     await auth(req, env);
     return { top: await all(env, "SELECT name, rp, power FROM robot_rank WHERE rp > 0 ORDER BY rp DESC, power DESC LIMIT 20") };

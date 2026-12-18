@@ -3150,6 +3150,25 @@ const routes = {
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
     }
   },
+  "GET /api/friends/chests": async (req, env) => { const u = await auth(req, env); const st = await loadState(env, u.uid, Date.now()); return fmView(env, u, st); },
+  "POST /api/friends/claim": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now(), n = Number(body && body.n);
+    const step = FM.find((x) => x.n === n); if (!step) bad("badAction");
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const st = await loadState(env, u.uid, now), v = await fmView(env, u, st);
+        const sv = v.steps.find((x) => x.n === n);
+        if (sv.done) bad("fmDone");
+        if (!sv.open) bad("fmNot");
+        const rb = RB.normalize(st.rb, now);
+        st.dates += step.dates;
+        for (const k of Object.keys(step.u || {})) rb.u[k] = Math.min(RB.MAX_UNITS, rb.u[k] + step.u[k]);
+        st.rb = rb; st.fm = (Array.isArray(st.fm) ? st.fm : []).concat(n);
+        await saveState(env, u.uid, st, now);
+        return Object.assign(await fmView(env, u, st), { gained: step.dates, units: step.u || {} });
+      } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+    }
+  },
   "GET /api/assist": async (req, env) => { const u = await auth(req, env); const st = await loadState(env, u.uid, Date.now()); return assistView(st, Date.now()); },
   "POST /api/assist/set": async (req, env, body) => {
     const u = await auth(req, env), now = Date.now();
@@ -5369,6 +5388,16 @@ async function assistCron(env) {
 }
 // Daily plan: the tasks are read from the player's own saved state (nothing the client says is trusted)
 const DPLAN = { REWARD: 3000 };
+// Friend chests: one gift each time the number of friends who really played (paid referrals) reaches a step. Plain dates + free defenders, no JRY, no ranking points.
+const FM = [
+  { n: 1, dates: 5000 }, { n: 3, dates: 10000, u: { guard: 10 } }, { n: 5, dates: 25000, u: { shooter: 5 } },
+  { n: 10, dates: 100000, u: { tower: 2 }, tag: 1 }, { n: 25, dates: 500000, u: { tower: 5 } },
+];
+async function fmView(env, u, st) {
+  const c = (await one(env, "SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter = ? AND paid = 1", u.uid)).n;
+  const got = Array.isArray(st.fm) ? st.fm : [];
+  return { friends: c, steps: FM.map((x) => Object.assign({}, x, { open: c >= x.n && !got.includes(x.n), done: got.includes(x.n) })), tag: got.includes(10) };
+}
 function dplanView(st, now) {
   const day = L.dayId(now), rb = RB.normalize(st.rb, now);
   const raided = rb.rd > 0 && Math.floor(rb.rdAt / DAY) === day;

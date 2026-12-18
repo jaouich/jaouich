@@ -267,3 +267,5 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 - Images are Meta AI concept art supplied by the owner: check Meta's terms before the Mainnet listing; the garage picture has small badge-like marks and some sheets contain text, so only the two pictures above (no text) are used.
 - Proposals not built: gold frame for members, palace that grows each month, a members-only secret caravan route.
 - Checked: i18n, perf, clientbuild, vipc (21), weekwin; screenshots 390x844 en/ar. Needs a look in Pi Browser.
+
+- Robots 2: work shifts (1/4/8 h, daily pay cap 30,000), hourly scrap market (shared price, ±3% spread, hold 500, buy 1,000/day), win streak (+10%/win up to +50%), boss wave every 10th. Friend chests at 1/3/5/10/25 paid referrals (plain dates + free defenders, once each, no ranking points). Numbers are first guesses, tunable.

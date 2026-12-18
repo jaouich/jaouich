@@ -1,0 +1,24 @@
+// Friend chests: only paid referrals open them, once each. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, tok) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: typeof b === "string" ? b : JSON.stringify(b) }).then((r) => r.json());
+const get = (p, tok) => fetch(B + p, { headers: tok ? { Authorization: "Bearer " + tok } : {} }).then((r) => r.json());
+let pass = 0, fail = 0; const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const sql = (q) => post("/__test/sql", q);
+const A = (await post("/api/auth", { accessToken: "tokA" })).session;
+const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
+await get("/api/me", A);
+const stj = async () => JSON.parse((await sql(`SELECT json FROM state WHERE uid='${uid}'`))[0].json);
+const friend = (i, paid) => sql(`INSERT INTO ref_rewards (invitee, inviter, at, paid) VALUES ('f${i}', '${uid}', ${Date.now()}, ${paid})`);
+let v = await get("/api/friends/chests", A); ok(v.friends === 0 && v.steps.length === 5 && v.steps.every((x) => !x.open), "no friends, nothing to open", v);
+v = await post("/api/friends/claim", { n: 1 }, A); ok(v.error === "fmNot", "cannot open without the friend", v);
+await friend(1, 0); v = await get("/api/friends/chests", A); ok(v.friends === 0, "an unpaid referral does not count", v);
+await friend(2, 1); v = await get("/api/friends/chests", A); ok(v.friends === 1 && v.steps[0].open, "a friend who really played opens step 1", v);
+const wk = (await stj()).week.score, d0 = (await stj()).dates;
+v = await post("/api/friends/claim", { n: 1 }, A); ok(!v.error && v.gained === 5000 && (await stj()).dates === d0 + 5000, "chest pays plain dates", v);
+ok((await stj()).week.score === wk, "chest never touches the weekly ranking");
+v = await post("/api/friends/claim", { n: 1 }, A); ok(v.error === "fmDone", "each chest opens once", v);
+v = await post("/api/friends/claim", { n: 7 }, A); ok(v.error === "badAction", "unknown step refused", v);
+await friend(3, 1); await friend(4, 1); v = await post("/api/friends/claim", { n: 3 }, A); ok(!v.error && (await stj()).rb.u.guard === 10, "3 friends: dates + 10 defenders", v);
+for (let i = 5; i <= 11; i++) await friend(i, 1);
+v = await post("/api/friends/claim", { n: 5 }, A); ok(!v.error, "5 friends chest"); v = await post("/api/friends/claim", { n: 10 }, A); ok(!v.error && v.tag && (await stj()).rb.u.tower === 2, "10 friends: towers + Recruiter tag", v);
+console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -640,6 +640,7 @@
       "cs.t": "Jerry Castle",
       "cs.bar.d": "Build towers and stop the army before it reaches your castle",
       "cs.go": "Play",
+      "hub.new": "NEW",
       "gd.t": "Jerry the helper",
       "gd.bar.d": "Your plan for today, answers to questions and an optional assistant",
       "gd.plan": "Your plan for today",

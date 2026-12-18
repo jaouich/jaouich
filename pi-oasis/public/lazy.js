@@ -7,6 +7,8 @@
     ownerOpen: ["owner"], garageOpen: ["garage"], boardOpen: ["board"], supportOpen: ["support"], competeOpen: ["compete"], refRaceOpen: ["compete"],
     castleOpen: ["castle-logic", "castle"], robotsOpen: ["robots-logic", "robots"], guideOpen: ["guide"], derbyOpen: ["derby"], magOpen: ["mag"], mergeOpen: ["merge"], courtOpen: ["court"], vipcOpen: ["vipc"], payOpen: ["pay"],
   };
+  // "NEW" pills on the hub buttons disappear once the player has opened that screen
+  try { document.querySelectorAll(".hub-new[data-new]").forEach((x) => { if (localStorage.getItem("oasis_seen_" + x.dataset.new)) x.remove(); }); } catch (e) {}
   const done = {}, busy = {};
   function one(name) {
     if (done[name]) return Promise.resolve();

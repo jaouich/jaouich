@@ -637,6 +637,7 @@
       "cs.t": "Château de Jerry",
       "cs.bar.d": "Construis des tours et arrête l'armée avant qu'elle n'atteigne ton château",
       "cs.go": "Jouer",
+      "hub.new": "NOUVEAU",
       "gd.t": "Jerry l'assistant",
       "gd.bar.d": "Ton plan du jour, des réponses et un assistant optionnel",
       "gd.plan": "Ton plan du jour",

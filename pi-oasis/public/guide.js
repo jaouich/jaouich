@@ -43,7 +43,9 @@
     if (!open || el.classList.contains("hidden")) return;
     const faq = [1, 2, 3, 4, 5, 6].map((i) => `<details class="gd-q"><summary>${t("gd.q" + i)}</summary><p class="jm-note">${t("gd.a" + i)}</p></details>`).join("");
     const body = !G.account ? `<p class="jm-note">${t("t.loginFirst")}</p>` : `<h4>📋 ${t("gd.plan")}</h4>${plan().map((x) => `<p class="jm-note">• ${x}</p>`).join("")}${msg ? `<p class="jm-note">${msg}</p>` : ""}<h4>❓ ${t("gd.faq")}</h4>${faq}${assistCard()}`;
+    const old = el.querySelector(".jm-body"), sc = old ? old.scrollTop : 0;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-gd="close">‹ ${t("jm.back")}</button><b>🦊 ${t("gd.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
+    if (sc) el.querySelector(".jm-body").scrollTop = sc;
   }
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-gd]"); if (!b || !$("guide").contains(b) || busy) return;
@@ -56,6 +58,6 @@
       else if (a === "run") { A = await Pi.assistRun(); msg = t("as.done", { c: A.done.claimed, b: A.done.built }); render(); if (G.account) { try { const me = await Pi.me(); if (me && me.state) { G.S = me.state; G.render(); } } catch (x) {} } }
     } catch (x) { G.toast(x.message); } finally { busy = false; }
   });
-  $("guideOpen").addEventListener("click", () => { open = true; msg = ""; $("guide").classList.remove("hidden"); render(); load(); });
+  $("guideOpen").addEventListener("click", () => { try { localStorage.setItem("oasis_seen_guide", "1"); } catch (e) {} document.querySelectorAll(".hub-new[data-new=guide]").forEach((x) => x.remove()); open = true; msg = ""; $("guide").classList.remove("hidden"); render(); load(); });
   document.addEventListener("langchange", render);
 })();

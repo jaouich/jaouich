@@ -8,6 +8,7 @@ import "../public/castle-logic.js";
 import "../public/vip-logic.js";
 import "../public/derby-logic.js";
 import "../public/arena-logic.js";
+import "../public/robots-logic.js";
 import { processPayouts } from "./payouts.js";
 import { publicKeyOf, decodeStrKey, assetXdr, opChangeTrust, opPayment, opSetHomeDomain, opCreateAccount, newSeed, submitOp, toStroops, HORIZON } from "./stellar.js";
 
@@ -15,6 +16,7 @@ const KL = globalThis.KombatLogic;
 const L = globalThis.OasisLogic;
 const DL = globalThis.DerbyLogic;
 const AR = globalThis.ArenaLogic;
+const RB = globalThis.RobotsLogic;
 const CAT = globalThis.CatalogLogic;
 const CASTLE = globalThis.CastleLogic;
 const PI_API = "https://api.minepi.com/v2";
@@ -282,6 +284,8 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS arena_stats ( uid TEXT PRIMARY KEY, trophies INTEGER NOT NULL DEFAULT 0, wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0, draws INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS arena_queue ( uid TEXT PRIMARY KEY, mode TEXT NOT NULL, trophies INTEGER NOT NULL, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS arena_week ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
+  // Robot Invasion: separate ranking (never the weekly Pi-prize ranking)
+  "CREATE TABLE IF NOT EXISTS robot_rank ( uid TEXT PRIMARY KEY, name TEXT NOT NULL, rp INTEGER NOT NULL DEFAULT 0, power INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS arena_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS arena_daily ( uid TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, day) )",
   // Personal catalog: goals already claimed (each once per player)
@@ -3125,6 +3129,15 @@ const routes = {
   },
 
   // ---------- ⚔️ Jerry Arena ----------
+  // ---------- Robot Invasion ----------
+  // Robot waves are worked out when the player opens the game (the missed ones are limited). Only dates move: never Pi, items or the weekly ranking.
+  "GET /api/robots": async (req, env) => robotsRun(env, await auth(req, env), null),
+  "POST /api/robots/act": async (req, env, body) => robotsRun(env, await auth(req, env), body || {}),
+  "GET /api/robots/top": async (req, env) => {
+    await auth(req, env);
+    return { top: await all(env, "SELECT name, rp, power FROM robot_rank WHERE rp > 0 ORDER BY rp DESC, power DESC LIMIT 20") };
+  },
+
   "GET /api/arena": async (req, env) => {
     const u = await auth(req, env);
     const now = Date.now();
@@ -5243,6 +5256,34 @@ async function verifyAd(env, uid, adId, now) {
     return s.mediator_ack_status === "granted";
   } catch {
     return false;
+  }
+}
+
+async function robotsRun(env, u, act) {
+  const now = Date.now();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const st = await retryRead(() => loadState(env, u.uid, now));
+      const rb = RB.normalize(st.rb, now);
+      const missed = RB.catchUp(st, rb, now, u.uid);
+      let res = null;
+      if (act) {
+        try {
+          if (act.type === "build") res = { spent: RB.build(st, rb, String(act.id), act.n) };
+          else if (act.type === "sell") res = { back: RB.sell(st, rb, String(act.id), act.n) };
+          else if (act.type === "raid") res = RB.raid(st, rb, act.k, now, u.uid);
+          else bad("badAction");
+        } catch (e) {
+          if (e && e.code && !(e instanceof StateConflict)) return json({ error: e.code, vars: e.vars }, 400);
+          throw e;
+        }
+      }
+      st.rb = rb;
+      await saveState(env, u.uid, st, now);
+      await run(env, `INSERT INTO robot_rank (uid, name, rp, power, updated_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(uid) DO UPDATE SET name = excluded.name, rp = excluded.rp, power = excluded.power, updated_at = excluded.updated_at`, u.uid, u.username, rb.rp, RB.power(rb), now);
+      return { robots: RB.view(rb, st, now), missed, res, now };
+    } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
   }
 }
 

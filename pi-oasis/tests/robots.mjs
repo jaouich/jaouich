@@ -1,0 +1,53 @@
+// Robot Invasion: logic caps and the server routes. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, tok) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: typeof b === "string" ? b : JSON.stringify(b) }).then((r) => r.json());
+const get = (p, tok) => fetch(B + p, { headers: tok ? { Authorization: "Bearer " + tok } : {} }).then((r) => r.json());
+const sql = (q) => post("/__test/sql", q);
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+global.window = global; await import("../public/robots-logic.js"); const R = globalThis.RobotsLogic;
+const code = (f) => { try { f(); return null; } catch (e) { return e.code || String(e.message); } };
+// ---- logic
+let s = { dates: 100000 }, rb = R.fresh(0);
+ok(R.power(rb) === 0 && R.total(rb) === 0, "fresh oasis has no defenders");
+ok(code(() => R.build({ dates: 5 }, R.fresh(0), "guard", 1)) === "notEnough", "cannot build without the dates");
+R.build(s, rb, "guard", 10); ok(rb.u.guard === 10 && s.dates < 100000 && R.cost(rb, "guard") > 200, "building spends dates and raises the next price");
+const back = R.sell(s, rb, "guard", 1); ok(back > 0 && back < 200 * 1.04 ** 9 && rb.u.guard === 9, "selling pays back half the price");
+ok(code(() => R.build(s, rb, "nope", 1)) === "badAction" && code(() => R.build(s, rb, "guard", 0)) === "badAction", "bad unit / amount refused");
+ok(code(() => R.build({ dates: 1e12 }, R.normalize({ u: { guard: 299 } }, 0), "guard", 2)) === "rbMax", "unit limit");
+// waves: tutorial never costs, loss is capped and never below the floor, a shield follows
+let t = { dates: 1000000 }, r2 = R.fresh(0);
+R.catchUp(t, r2, R.WAVE_MS * 3, "x"); ok(t.dates === 1000000 && r2.lost === 0 && r2.n === 3, "the first waves are a tutorial: nothing lost");
+const before = t.dates; R.catchUp(t, r2, R.WAVE_MS * 4, "x");
+ok(before - t.dates > 0 && before - t.dates <= before * 0.05 && r2.lost === 1 && r2.sh > 0, "a lost wave costs at most 5% and gives a shield", { lost: before - t.dates });
+const t2 = { dates: 250 }, r3 = R.fresh(0); r3.n = 10; R.catchUp(t2, r3, R.WAVE_MS * 1, "y"); ok(t2.dates >= 200 || t2.dates === 250, "never below the 200 floor");
+const t3 = { dates: 50 }, r4 = R.fresh(0); r4.n = 10; R.catchUp(t3, r4, R.WAVE_MS, "z"); ok(t3.dates === 50, "a poor oasis loses nothing");
+const t4 = { dates: 10 }, r5 = R.fresh(0); r5.w = 0; R.catchUp(t4, r5, R.WAVE_MS * 100, "m"); ok(r5.n === R.CATCHUP, "only the last 4 missed waves count");
+// winning gives bounded loot
+const t5 = { dates: 1e9 }, r6 = R.fresh(0); R.build(t5, r6, "tower", 50); r6.n = 20; const d0 = t5.dates; R.catchUp(t5, r6, R.WAVE_MS * 2, "w"); ok(t5.dates - d0 > 0 && r6.win >= 1, "a strong defence wins loot");
+ok(r6.loot <= R.LOOT_DAY_MAX, "daily loot cap");
+// raids
+const t6 = { dates: 1e6 }, r7 = R.fresh(0); R.build(t6, r7, "tower", 30);
+ok(code(() => R.raid(t6, R.fresh(0), 1, 1e9, "a")) === "rbNoUnits", "raid needs units");
+const rr = R.raid(t6, r7, 1, 1e9, "a"); ok(rr.win && rr.d > 0 && r7.u.tower < 30 && r7.rp === 15, "a raid wins loot, costs a few units, gives points", rr);
+ok(code(() => R.raid(t6, r7, 1, 1e9 + 1000, "a")) === "rbWait", "raid cooldown");
+ok(code(() => R.raid(t6, r7, 9, 2e9, "a")) === "badAction", "bad camp refused");
+// ---- server
+const A = (await post("/api/auth", { accessToken: "tokA" })).session;
+const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
+await get("/api/me", A);
+await sql(`UPDATE state SET json = json_set(json, '$.dates', 500000) WHERE uid='${uid}'`);
+const stj = async () => JSON.parse((await sql(`SELECT json FROM state WHERE uid='${uid}'`))[0].json);
+let v = await get("/api/robots", A); ok(v.robots && v.robots.power === 0 && v.robots.camps.length === 6, "GET /api/robots works", v);
+const wk = (await stj()).week.score;
+v = await post("/api/robots/act", { type: "build", id: "tower", n: 5 }, A); ok(!v.error && v.robots.power === 350 && v.res.spent > 0, "build over the API", v);
+ok((await stj()).dates === 500000 - v.res.spent, "dates saved in the player's state");
+v = await post("/api/robots/act", { type: "build", id: "tower", n: 5000 }, A); ok(v.error === "badAction", "absurd amount refused", v);
+v = await post("/api/robots/act", { type: "raid", k: 1 }, A); ok(!v.error && v.res.win && v.res.d > 0, "raid over the API", v);
+v = await post("/api/robots/act", { type: "raid", k: 1 }, A); ok(v.error === "rbWait", "second raid waits", v);
+ok((await stj()).week.score === wk, "robots never add to the weekly (prize) ranking");
+await sql(`UPDATE state SET json = json_set(json, '$.rb.w', ${R.waveOf(Date.now()) - 3}) WHERE uid='${uid}'`);
+v = await get("/api/robots", A); ok(v.missed.length === 3 && v.robots.log.length >= 3, "missed waves are worked out on opening (3)", v.missed);
+const top = await get("/api/robots/top", A); ok(top.top.length === 1 && top.top[0].name === "alice" && top.top[0].rp >= 15, "Robot War ranking is separate", top);
+v = await post("/api/robots/act", { type: "sell", id: "tower", n: 1 }, A); ok(!v.error && v.res.back > 0, "sell over the API", v);
+console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

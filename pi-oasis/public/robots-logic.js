@@ -8,16 +8,29 @@
     WAVE_MS: 6 * 3600 * 1000, CATCHUP: 4, SHIELD_MS: 12 * 3600 * 1000, TUTORIAL: 3,
     LOSS_MAX: 0.05, FLOOR: 200, LOOT_MUL: 8, LOOT_DAY_MAX: 20000, SELL_BACK: 0.5, MAX_UNITS: 300,
     RAID_CD_MS: 3600 * 1000, CAMPS: 6, LOG: 10, ALLY_MAX: 10, ALLY_ACTIVE_MS: 3 * 86400000,
+    // oasis buildings: one upgrade at a time (the queue), paid with dates, finished by time only (nothing to buy)
+    BUILD: [
+      { id: "wall", max: 10, cost: 2000, mins: 5, def: 0.03 },      // +3% defence per level
+      { id: "hosp", max: 5, cost: 3000, mins: 8, loss: 0.08 },      // -8% raid losses per level
+      { id: "work", max: 5, cost: 4000, mins: 10, price: 0.03 },    // -3% defender price per level
+    ],
     UNITS: [
       { id: "guard", def: 4, cost: 200 },
       { id: "shooter", def: 15, cost: 900 },
       { id: "tower", def: 70, cost: 4000 },
     ],
   };
+  const bdef = (id) => R.BUILD.find((b) => b.id === id) || null;
+  const blv = (rb, id) => Math.max(0, int(rb.b && rb.b[id]));
+  const bcost = (rb, id) => { const b = bdef(id); return b ? Math.round(b.cost * Math.pow(1.8, blv(rb, id))) : 0; };
+  const bdur = (rb, id) => { const b = bdef(id); return b ? Math.round(b.mins * Math.pow(1.6, blv(rb, id))) * 60000 : 0; };
+  const wallMul = (rb) => 1 + R.BUILD[0].def * blv(rb, "wall");
+  // finishes an upgrade whose time is over
+  function settle(rb, now) { if (rb.q && rb.q.end <= now) { const b = bdef(rb.q.id); if (b) rb.b[b.id] = Math.min(b.max, blv(rb, b.id) + 1); rb.q = null; } }
   const unit = (id) => R.UNITS.find((u) => u.id === id) || null;
   const int = (x) => Math.floor(Number(x) || 0);
   // the price of the next unit grows 4% per unit already owned of that type
-  const cost = (rb, id) => { const u = unit(id); return u ? Math.round(u.cost * Math.pow(1.04, int(rb.u[id]))) : 0; };
+  const cost = (rb, id) => { const u = unit(id); return u ? Math.round(u.cost * Math.pow(1.04, int(rb.u[id])) * (1 - R.BUILD[2].price * blv(rb, "work"))) : 0; };
   const power = (rb) => R.UNITS.reduce((n, u) => n + u.def * Math.max(0, int(rb.u[u.id])), 0);
   const total = (rb) => R.UNITS.reduce((n, u) => n + Math.max(0, int(rb.u[u.id])), 0);
   const waveOf = (now) => Math.floor(now / R.WAVE_MS);
@@ -27,13 +40,15 @@
   function mulberry(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const seedOf = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-  function fresh(now) { return { u: { guard: 0, shooter: 0, tower: 0 }, w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
+  function fresh(now) { return { b: { wall: 0, hosp: 0, work: 0 }, q: null, u: { guard: 0, shooter: 0, tower: 0 }, w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
   function normalize(rb, now) {
     if (!rb || typeof rb !== "object") return fresh(now);
     const o = fresh(now);
     o.u = {}; R.UNITS.forEach((u) => { o.u[u.id] = Math.min(R.MAX_UNITS, Math.max(0, int(rb.u && rb.u[u.id]))); });
     o.w = int(rb.w) || waveOf(now); o.n = Math.max(0, int(rb.n)); o.sh = Math.max(0, int(rb.sh)); o.rp = Math.max(0, int(rb.rp));
     o.win = Math.max(0, int(rb.win)); o.lost = Math.max(0, int(rb.lost)); o.rd = Math.max(0, int(rb.rd)); o.rdAt = Math.max(0, int(rb.rdAt));
+    o.b = {}; R.BUILD.forEach((b) => { o.b[b.id] = Math.min(b.max, Math.max(0, int(rb.b && rb.b[b.id]))); });
+    o.q = rb.q && bdef(rb.q.id) ? { id: rb.q.id, end: int(rb.q.end) } : null;
     o.day = int(rb.day); o.loot = Math.max(0, int(rb.loot));
     o.log = Array.isArray(rb.log) ? rb.log.slice(0, R.LOG).map((e) => ({ t: int(e.t), k: e.k === "r" ? "r" : "w", ok: e.ok ? 1 : 0, d: int(e.d), p: int(e.p) })) : [];
     return o;
@@ -46,7 +61,8 @@
   }
   // Resolves the waves that came while the player was away (at most CATCHUP). Returns the list of results.
   function catchUp(s, rb, now, seed, bonus) {
-    const mul = 1 + Math.max(0, Math.min(R.ALLY_MAX, int(bonus))) / 100;
+    const mul = (1 + Math.max(0, Math.min(R.ALLY_MAX, int(bonus))) / 100) * wallMul(rb);
+    settle(rb, now);
     const cur = waveOf(now), out = [];
     let from = Math.max(rb.w + 1, cur - R.CATCHUP + 1);
     for (let w = from; w <= cur; w++) {
@@ -87,17 +103,28 @@
     for (let i = 0; i < n; i++) { tmp.u[id]--; back += Math.floor(cost(tmp, id) * R.SELL_BACK); }
     rb.u[id] -= n; s.dates += back; return back;
   }
+  function upgrade(s, rb, id, now) {
+    settle(rb, now);
+    const b = bdef(id);
+    if (!b) fail("badAction");
+    if (rb.q) fail("rbBusy", { s: Math.ceil((rb.q.end - now) / 1000) });
+    if (blv(rb, id) >= b.max) fail("rbMaxLv");
+    const price = bcost(rb, id);
+    if (s.dates < price) fail("notEnough");
+    s.dates -= price; rb.q = { id, end: now + bdur(rb, id) };
+    return price;
+  }
   function raid(s, rb, k, now, seed, bonus) {
     k = int(k);
     if (k < 1 || k > R.CAMPS) fail("badAction");
     if (rb.rdAt + R.RAID_CD_MS > now) fail("rbWait", { s: Math.ceil((rb.rdAt + R.RAID_CD_MS - now) / 1000) });
     if (total(rb) < 1) fail("rbNoUnits");
     const c = camp(k), rnd = mulberry(seedOf(seed + ":r:" + now))();
-    const mine = Math.round(power(rb) * (1 + Math.max(0, Math.min(R.ALLY_MAX, int(bonus))) / 100) * (0.85 + rnd * 0.3));
+    const mine = Math.round(power(rb) * (1 + Math.max(0, Math.min(R.ALLY_MAX, int(bonus))) / 100) * wallMul(rb) * (0.85 + rnd * 0.3));
     rb.rdAt = now; rb.rd++;
     const win = mine >= c.power;
     // casualties: 5% of each unit type on a win, 15% on a loss (at least one lost when you have any)
-    const pct = win ? 0.05 : 0.15;
+    const pct = (win ? 0.05 : 0.15) * (1 - R.BUILD[1].loss * blv(rb, "hosp"));
     R.UNITS.forEach((u) => { const n = rb.u[u.id]; if (n > 0) rb.u[u.id] = Math.max(0, n - Math.max(1, Math.floor(n * pct))); });
     let d = 0;
     if (win) { d = addLoot(rb, now, c.loot); s.dates += d; rb.rp += 15; }
@@ -105,9 +132,9 @@
     return { win, d, mine, camp: c.power };
   }
   function view(rb, s, now) {
-    return { u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
+    return { b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
       wave: { n: rb.n + 1, power: wavePower(rb.n + 1), at: (waveOf(now) + 1) * R.WAVE_MS }, shield: rb.sh > now ? rb.sh : 0, rp: rb.rp, win: rb.win, lost: rb.lost, rd: rb.rd,
       raidAt: rb.rdAt + R.RAID_CD_MS > now ? rb.rdAt + R.RAID_CD_MS : 0, camps: Array.from({ length: R.CAMPS }, (_, i) => camp(i + 1)), log: rb.log, lootLeft: Math.max(0, R.LOOT_DAY_MAX - (rb.day === dayOf(now) ? rb.loot : 0)), dates: s.dates };
   }
-  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, raid, view, power, total, cost, camp, wavePower, waveOf, unit });
+  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, raid, upgrade, settle, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
 })(typeof globalThis !== "undefined" ? globalThis : this);

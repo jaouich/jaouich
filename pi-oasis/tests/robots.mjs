@@ -36,6 +36,17 @@ ok(code(() => R.raid(t6, r7, 9, 2e9, "a")) === "badAction", "bad camp refused");
 ok(R.ALLY_MAX === 10, "alliance bonus is capped at 10%");
 const rbA = R.fresh(0); rbA.u.guard = 50;
 ok(R.raid({ dates: 0 }, JSON.parse(JSON.stringify(rbA)), 1, 1e9, "z", 999).win, "a huge bonus value is clamped, raid still works");
+// buildings: queue, effects
+const tb = { dates: 1e6 }, rbb = R.fresh(0); const c0 = R.cost(rbb, "guard");
+R.upgrade(tb, rbb, "work", 1000); ok(rbb.q && rbb.q.id === "work" && tb.dates < 1e6, "upgrade starts and takes dates");
+ok(code(() => R.upgrade(tb, rbb, "wall", 2000)) === "rbBusy", "one upgrade at a time");
+R.settle(rbb, 1000 + 20 * 60000); ok(rbb.b.work === 1 && !rbb.q && R.cost(rbb, "guard") < c0, "finished: workshop level 1 lowers prices");
+ok(code(() => R.upgrade({ dates: 1 }, rbb, "wall", 1e9)) === "notEnough", "not enough dates");
+for (let i = 0; i < 4; i++) { rbb.b.work = 5; }
+ok(code(() => R.upgrade(tb, rbb, "work", 3e9)) === "rbMaxLv", "max level refused");
+ok(code(() => R.upgrade(tb, rbb, "x", 1)) === "badAction", "bad building refused");
+const w10 = R.fresh(0); w10.b.wall = 10; ok(Math.abs(R.wallMul(w10) - 1.3) < 1e-9, "wall level 10 = +30%");
+const h5 = R.fresh(0); h5.b.hosp = 5; h5.u.guard = 100; R.raid({ dates: 0 }, h5, 1, 1e9, "q"); ok(h5.u.guard >= 100 - Math.max(1, Math.floor(100 * 0.15 * 0.6)), "hospital cuts raid losses");
 // ---- server
 const A = (await post("/api/auth", { accessToken: "tokA" })).session;
 const uid = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid;
@@ -57,6 +68,8 @@ await sql(`INSERT INTO tribes (name, emoji, owner, created_at) VALUES ('Nomads',
 const al2 = await get("/api/robots/alliances", A); ok(al2.mine && al2.mine.name === "Nomads" && al2.bonus === 1 && al2.top.length === 1 && al2.top[0].members === 2, "one active ally = +1%", al2);
 const vv = await get("/api/robots", A); ok(vv.robots.ally === 1, "the bonus is applied on the screen", vv.robots.ally);
 const top = await get("/api/robots/top", A); ok(top.top.length === 2 && top.top[0].name === "alice" && top.top[0].rp >= 15, "Robot War ranking is separate", top);
+v = await post("/api/robots/act", { type: "upgrade", id: "wall" }, A); ok(!v.error && v.robots.q && v.robots.q.id === "wall", "upgrade over the API", v);
+v = await post("/api/robots/act", { type: "upgrade", id: "hosp" }, A); ok(v.error === "rbBusy", "queue busy over the API", v);
 const mp = await get("/api/robots/map", A); ok(mp.oases.length >= 1 && mp.oases[0].me === 1 && mp.oases[0].name === "alice" && mp.rank === 1 && !("uid" in mp.oases[0]), "oasis map lists players without their ids", mp);
 v = await post("/api/robots/act", { type: "sell", id: "tower", n: 1 }, A); ok(!v.error && v.res.back > 0, "sell over the API", v);
 console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

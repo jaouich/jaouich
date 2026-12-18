@@ -5399,6 +5399,7 @@ async function robotsRun(env, u, act) {
       if (act) {
         try {
           if (act.type === "build") res = { spent: RB.build(st, rb, String(act.id), act.n) };
+          else if (act.type === "upgrade") res = { spent: RB.upgrade(st, rb, String(act.id), now) };
           else if (act.type === "sell") res = { back: RB.sell(st, rb, String(act.id), act.n) };
           else if (act.type === "raid") res = RB.raid(st, rb, act.k, now, u.uid, bonus);
           else bad("badAction");

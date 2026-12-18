@@ -66,7 +66,7 @@
         ${V.shield ? `<p class="jm-note">🛡️ ${t("rb.shield", { t: cd(V.shield) })}</p>` : ""}
         <p class="jm-note rb-tip">💡 ${advice()}</p>
         ${notes.map((x) => `<p class="jm-note">${x}</p>`).join("")}
-        ${mapHtml()}<h4>🪖 ${t("rb.units")}</h4>` +
+        ${mapHtml()}<h4>🏗️ ${t("rb.bld")}</h4><p class="jm-note">${t("rb.bldD")}</p>${V.q ? `<p class="jm-note">⏳ ${t("rb.bld." + V.q.id)} → ${cd(V.q.end)}</p>` : ""}` + V.bld.map((x) => `<div class="ct-row"><i>${{ wall: "🧱", hosp: "🏥", work: "🔧" }[x.id]}</i><span><b>${t("rb.bld." + x.id)} · ${t("rb.lv", { n: x.lv, m: x.max })}</b><small>${t("rb.bld." + x.id + ".d")}</small></span><em>${x.lv >= x.max ? "✅" : `<button class="btn small gold" data-rb="upgrade" data-id="${x.id}" ${V.q ? "disabled" : ""}>${fmtN(x.cost)} 🌴 · ${Math.max(1, Math.round(x.secs / 60))}m</button>`}</em></div>`).join("") + `<h4>🪖 ${t("rb.units")}</h4>` +
         V.prices.map((p) => `<div class="ct-row"><i>${ICON[p.id]}</i><span><b>${t("rb.u." + p.id)} × ${V.u[p.id]}</b><small>+${p.def} ${t("rb.power")} · ${fmtN(p.cost)} 🌴</small></span><em><button class="btn small gold" data-rb="build" data-id="${p.id}">${t("rb.build")}</button> ${V.u[p.id] ? `<button class="btn small" data-rb="sell" data-id="${p.id}">${t("rb.sell", { d: fmtN(p.sell) })}</button>` : ""}</em></div>`).join("") +
         `<h4>🏕️ ${t("rb.camps")}</h4><p class="jm-note">${t("rb.campsD", { n: fmtN(V.lootLeft) })}</p>` +
         V.camps.map((c) => `<div class="ct-row"><i>🏕️</i><span><b>${t("rb.camp", { k: c.k })}</b><small>${t("rb.power")} ${fmtN(c.power)} · +${fmtN(c.loot)} 🌴</small></span><em><button class="btn small gold" data-rb="raid" data-k="${c.k}" ${V.raidAt ? "disabled" : ""}>${V.raidAt ? cd(V.raidAt) : t("rb.raid")}</button></em></div>`).join("") +
@@ -85,7 +85,8 @@
     if (a === "close") { open = false; clearInterval(timer); $("robots").classList.add("hidden"); return; }
     busy = true;
     try {
-      if (a === "build") await load({ type: "build", id: b.dataset.id, n: 1 });
+      if (a === "upgrade") await load({ type: "upgrade", id: b.dataset.id });
+      else if (a === "build") await load({ type: "build", id: b.dataset.id, n: 1 });
       else if (a === "sell") await load({ type: "sell", id: b.dataset.id, n: 1 });
       else if (a === "raid") await load({ type: "raid", k: Number(b.dataset.k) });
     } finally { busy = false; }

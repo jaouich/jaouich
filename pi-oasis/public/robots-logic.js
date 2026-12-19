@@ -23,7 +23,18 @@
       { id: "guard", def: 4, cost: 200 },
       { id: "shooter", def: 15, cost: 900 },
       { id: "tower", def: 70, cost: 4000 },
+      { id: "drone", def: 30, cost: 1500, need: { steel: 2, engine: 1 } },   // built with factory goods
+      { id: "mech", def: 120, cost: 6000, need: { steel: 8, engine: 4 } },
     ],
+    // factories: farm -> grain, arms -> steel (eats grain), car -> engines (eats grain), trade -> market slots and a lower tax
+    FACT: [
+      { id: "farm", max: 5, good: "grain", rate: 10, store: 200 },
+      { id: "arms", max: 5, good: "steel", rate: 6, store: 100, eats: 0.5 },
+      { id: "car", max: 5, good: "engine", rate: 2, store: 40, eats: 1 },
+      { id: "trade", max: 5 },
+    ],
+    GOODS: ["grain", "steel", "engine"], STOCK_MAX: 2000, FOFF_H: 12, FCOST: 5000, FSTEEL: 20, FMIN: 20,
+    REF: { grain: 8, steel: 30, engine: 120 }, BAND: [0.5, 3], TAX0: 0.05, TAX_STEP: 0.005, CONVOY: 1.5,
   };
   const bdef = (id) => R.BUILD.find((b) => b.id === id) || null;
   const blv = (rb, id) => Math.max(0, int(rb.b && rb.b[id]));
@@ -45,7 +56,7 @@
   function mulberry(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const seedOf = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-  function fresh(now) { return { jobs: [], sc: 0, sb: 0, sd: 0, wd: 0, wp: 0, st: 0, b: { wall: 0, hosp: 0, work: 0 }, q: null, u: { guard: 0, shooter: 0, tower: 0 }, w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
+  function fresh(now) { return { f: { farm: 0, arms: 0, car: 0, trade: 0 }, r: { grain: 0, steel: 0, engine: 0 }, ft: 0, fq: null, jobs: [], sc: 0, sb: 0, sd: 0, wd: 0, wp: 0, st: 0, b: { wall: 0, hosp: 0, work: 0 }, q: null, u: Object.fromEntries(R.UNITS.map((x) => [x.id, 0])), w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
   function normalize(rb, now) {
     if (!rb || typeof rb !== "object") return fresh(now);
     const o = fresh(now);
@@ -56,6 +67,9 @@
     o.q = rb.q && bdef(rb.q.id) ? { id: rb.q.id, end: int(rb.q.end) } : null;
     o.jobs = Array.isArray(rb.jobs) ? rb.jobs.slice(0, R.WORK.JOBS).map((j) => ({ id: unit(j.id) ? j.id : "guard", n: Math.max(0, int(j.n)), end: int(j.end), pay: Math.max(0, int(j.pay)) })) : [];
     o.sc = Math.min(R.SCRAP.HOLD, Math.max(0, int(rb.sc))); o.sb = Math.max(0, int(rb.sb)); o.sd = int(rb.sd); o.wd = int(rb.wd); o.wp = Math.max(0, int(rb.wp)); o.st = Math.max(0, int(rb.st));
+    o.f = {}; R.FACT.forEach((f) => { o.f[f.id] = Math.min(f.max, Math.max(0, int(rb.f && rb.f[f.id]))); });
+    o.r = {}; R.GOODS.forEach((g) => { o.r[g] = Math.min(R.STOCK_MAX, Math.max(0, int(rb.r && rb.r[g]))); });
+    o.ft = Math.max(0, int(rb.ft)); o.fq = rb.fq && fdef(rb.fq.id) ? { id: rb.fq.id, end: int(rb.fq.end) } : null;
     o.day = int(rb.day); o.loot = Math.max(0, int(rb.loot));
     o.log = Array.isArray(rb.log) ? rb.log.slice(0, R.LOG).map((e) => ({ t: int(e.t), k: e.k === "r" ? "r" : "w", ok: e.ok ? 1 : 0, d: int(e.d), p: int(e.p) })) : [];
     return o;
@@ -93,14 +107,55 @@
     }
     return out;
   }
+  // ----- factories -----
+  const fdef = (id) => R.FACT.find((f) => f.id === id) || null;
+  const flv = (rb, id) => Math.max(0, int(rb.f && rb.f[id]));
+  const fcost = (rb, id) => { const n = flv(rb, id) + 1; return { dates: R.FCOST * n * n, steel: n > 1 ? R.FSTEEL * (n - 1) : 0, ms: R.FMIN * n * 60000 }; };
+  const taxOf = (rb) => (flv(rb, "trade") ? R.TAX0 - R.TAX_STEP * (flv(rb, "trade") - 1) : R.TAX0);
+  const slotsOf = (rb) => (flv(rb, "trade") ? 2 + flv(rb, "trade") : 0);
+  // produces whole hours only (offline for at most FOFF_H); farm first, so the others can eat its grain
+  function settleF(rb, now) {
+    if (rb.fq && rb.fq.end <= now) { const f = fdef(rb.fq.id); if (f) rb.f[f.id] = Math.min(f.max, flv(rb, f.id) + 1); rb.fq = null; }
+    if (!rb.ft) { rb.ft = now; return; }
+    const whole = Math.floor((now - rb.ft) / 3600000), hrs = Math.min(R.FOFF_H, whole);
+    if (whole < 1) return;
+    rb.ft += whole * 3600000;
+    for (let h = 0; h < hrs; h++) {
+      ["farm", "arms", "car"].forEach((id) => {
+        const f = fdef(id), lv = flv(rb, id); if (!lv) return;
+        const room = Math.max(0, f.store * lv - rb.r[f.good]);
+        let n = Math.min(f.rate * lv, room);
+        if (f.eats) n = Math.min(n, Math.floor(rb.r.grain / f.eats));
+        if (n <= 0) return;
+        if (f.eats) rb.r.grain -= Math.ceil(n * f.eats);
+        rb.r[f.good] = Math.min(R.STOCK_MAX, rb.r[f.good] + n);
+      });
+    }
+  }
+  function factory(s, rb, now, id) {
+    settleF(rb, now);
+    const f = fdef(id); if (!f) fail("badAction");
+    if (rb.fq) fail("rbBusy", { s: Math.ceil((rb.fq.end - now) / 1000) });
+    if (flv(rb, id) >= f.max) fail("rbMaxLv");
+    const c = fcost(rb, id);
+    if (s.dates < c.dates) fail("notEnough");
+    if (rb.r.steel < c.steel) fail("rbGoods", { g: "steel", n: c.steel });
+    s.dates -= c.dates; rb.r.steel -= c.steel; rb.fq = { id, end: now + c.ms };
+    return c;
+  }
+  function takeGoods(rb, need, n) { // checks, then removes the goods a unit order needs
+    Object.keys(need || {}).forEach((g) => { if (rb.r[g] < need[g] * n) fail("rbGoods", { g, n: need[g] * n }); });
+    Object.keys(need || {}).forEach((g) => { rb.r[g] -= need[g] * n; });
+  }
   function fail(code, vars) { const e = new Error(code); e.code = code; e.vars = vars; throw e; }
-  function build(s, rb, id, n) {
+  function build(s, rb, id, n, now) {
     const u = unit(id); n = int(n);
     if (!u || n < 1 || n > 50) fail("badAction");
     if (rb.u[id] + n > R.MAX_UNITS) fail("rbMax", { n: R.MAX_UNITS });
     let price = 0; const tmp = { u: Object.assign({}, rb.u) };
     for (let i = 0; i < n; i++) { price += cost(tmp, id); tmp.u[id]++; }
     if (s.dates < price) fail("notEnough");
+    if (u.need) { settleF(rb, now || Date.now()); takeGoods(rb, u.need, n); }
     s.dates -= price; rb.u[id] += n; return price;
   }
   function sell(s, rb, id, n) {
@@ -122,13 +177,14 @@
     return price;
   }
   // ----- work -----
-  function work(s, rb, now, id, n, hours) {
+  function work(s, rb, now, id, n, hours, convoy) {
     n = int(n); hours = int(hours);
     const u = unit(id);
     if (!u || n < 1 || n > rb.u[id] || !R.WORK.HOURS.includes(hours)) fail("badAction");
     collect(s, rb, now);
     if (rb.jobs.length >= R.WORK.JOBS) fail("rbJobs", { n: R.WORK.JOBS });
-    const pay = n * u.def * hours * R.WORK.RATE;
+    let pay = n * u.def * hours * R.WORK.RATE;
+    if (convoy) { settleF(rb, now); if (rb.r.engine < 1) fail("rbGoods", { g: "engine", n: 1 }); rb.r.engine--; pay = Math.round(pay * R.CONVOY); }
     rb.u[id] -= n; rb.jobs.push({ id, n, end: now + hours * 3600000, pay });
     return pay;
   }
@@ -182,9 +238,9 @@
   function view(rb, s, now) {
     const h = hourOf(now), market = { price: scrapPrice(h), hist: Array.from({ length: 8 }, (_, i) => scrapPrice(h - 7 + i)), hold: rb.sc, holdMax: R.SCRAP.HOLD, buyLeft: Math.max(0, R.SCRAP.BUY_DAY - (rb.sd === dayOf(now) ? rb.sb : 0)), spread: R.SCRAP.SPREAD, next: (h + 1) * 3600000 };
     const nb = (rb.n + 1) % R.BOSS_EVERY === 0;
-    return { jobs: rb.jobs, market, streak: rb.st, workLeft: Math.max(0, R.WORK.DAY_MAX - (rb.wd === dayOf(now) ? rb.wp : 0)), work: R.WORK, b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
+    return { fac: R.FACT.map((f) => Object.assign({ id: f.id, lv: flv(rb, f.id), max: f.max, good: f.good || null, next: flv(rb, f.id) < f.max ? fcost(rb, f.id) : null }, f.good ? { rate: f.rate * flv(rb, f.id), store: f.store * flv(rb, f.id) } : {})), fq: rb.fq && rb.fq.end > now ? rb.fq : null, stock: rb.r, tax: taxOf(rb), slots: slotsOf(rb), jobs: rb.jobs, market, streak: rb.st, workLeft: Math.max(0, R.WORK.DAY_MAX - (rb.wd === dayOf(now) ? rb.wp : 0)), work: R.WORK, b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
       wave: { n: rb.n + 1, boss: nb, power: Math.round(wavePower(rb.n + 1) * (nb ? R.BOSS_POW : 1)), at: (waveOf(now) + 1) * R.WAVE_MS }, shield: rb.sh > now ? rb.sh : 0, rp: rb.rp, win: rb.win, lost: rb.lost, rd: rb.rd,
       raidAt: rb.rdAt + R.RAID_CD_MS > now ? rb.rdAt + R.RAID_CD_MS : 0, camps: Array.from({ length: R.CAMPS }, (_, i) => camp(i + 1)), log: rb.log, lootLeft: Math.max(0, R.LOOT_DAY_MAX - (rb.day === dayOf(now) ? rb.loot : 0)), dates: s.dates };
   }
-  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, work, collect, scrapBuy, scrapSell, scrapPrice, raid, upgrade, settle, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
+  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, work, collect, scrapBuy, scrapSell, scrapPrice, raid, upgrade, settle, settleF, factory, fcost, flv, taxOf, slotsOf, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
 })(typeof globalThis !== "undefined" ? globalThis : this);

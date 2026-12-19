@@ -5376,7 +5376,7 @@ function assistChores(st, now, seed) {
     st.week.score = sc; st.xp = xp;
   }
   const rb = RB.normalize(st.rb, now); RB.catchUp(st, rb, now, seed);
-  for (const x of RB.UNITS) {
+  for (const x of RB.UNITS.filter((y) => !y.need)) {
     const want = Math.min(RB.MAX_UNITS, Math.floor(Number(tgt.units && tgt.units[x.id]) || 0));
     while (rb.u[x.id] < want) { try { RB.build(st, rb, x.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; } }
   }
@@ -5384,7 +5384,7 @@ function assistChores(st, now, seed) {
   if (tgt.auto) {
     const target = Math.ceil(RB.view(rb, st, now).wave.power * 1.1);
     for (let i = 0; i < 80 && RB.power(rb) < target; i++) {
-      const pick = RB.UNITS.filter((x) => rb.u[x.id] < RB.MAX_UNITS).sort((a, b) => RB.cost(rb, a.id) / a.def - RB.cost(rb, b.id) / b.def)[0];
+      const pick = RB.UNITS.filter((x) => !x.need && rb.u[x.id] < RB.MAX_UNITS).sort((a, b) => RB.cost(rb, a.id) / a.def - RB.cost(rb, b.id) / b.def)[0];
       if (!pick) break;
       try { RB.build(st, rb, pick.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; }
     }
@@ -5448,11 +5448,13 @@ async function robotsRun(env, u, act) {
       const rb = RB.normalize(st.rb, now);
       const bonus = await allyBonus(env, u.uid, now);
       const missed = RB.catchUp(st, rb, now, u.uid, bonus);
+      RB.settleF(rb, now);
       let res = null;
       if (act) {
         try {
-          if (act.type === "build") res = { spent: RB.build(st, rb, String(act.id), act.n) };
-          else if (act.type === "work") res = { pay: RB.work(st, rb, now, String(act.id), act.n, act.hours) };
+          if (act.type === "build") res = { spent: RB.build(st, rb, String(act.id), act.n, now) };
+          else if (act.type === "fbuild") res = RB.factory(st, rb, now, String(act.id));
+          else if (act.type === "work") res = { pay: RB.work(st, rb, now, String(act.id), act.n, act.hours, !!act.convoy) };
           else if (act.type === "collect") res = RB.collect(st, rb, now);
           else if (act.type === "scrapBuy") res = { spent: RB.scrapBuy(st, rb, now, act.n) };
           else if (act.type === "scrapSell") res = { got: RB.scrapSell(st, rb, now, act.n) };

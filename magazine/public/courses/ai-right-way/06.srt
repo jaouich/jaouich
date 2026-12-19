@@ -1,0 +1,84 @@
+1
+00:00:00,200 --> 00:00:01,126
+Lesson six.
+
+2
+00:00:01,126 --> 00:00:04,916
+Writing is one of the most common uses of AI.
+
+3
+00:00:04,916 --> 00:00:09,800
+It can draft emails, improve sentences and translate text.
+
+4
+00:00:09,800 --> 00:00:14,600
+But you stay the author, so let us see how to do it well.
+
+5
+00:00:15,000 --> 00:00:22,399
+AI is great for a first draft, for fixing grammar and tone, and for translating simple text.
+
+6
+00:00:22,399 --> 00:00:30,200
+It saves time on the blank page, so you can spend your energy on the ideas and the final choices.
+
+7
+00:00:30,600 --> 00:00:39,114
+Tell the AI who will read the text, what you want to achieve and which tone you prefer, formal or friendly.
+
+8
+00:00:39,114 --> 00:00:45,400
+The clearer your request, the closer the draft will be to what you really need.
+
+9
+00:00:45,800 --> 00:00:48,978
+Never send an AI draft without reading it.
+
+10
+00:00:48,978 --> 00:00:52,081
+Check names, dates, numbers and promises.
+
+11
+00:00:52,081 --> 00:00:59,800
+The AI can sound confident and still be wrong, and the message goes out under your name, not its name.
+
+12
+00:01:00,200 --> 00:01:05,504
+For translation, use short and clear sentences, and check the important words.
+
+13
+00:01:05,504 --> 00:01:13,800
+For legal, medical or very important texts, ask a fluent person to review it, because small errors can change the meaning.
+
+14
+00:01:14,200 --> 00:01:21,188
+Do not paste passwords, identity numbers or private information about other people into an AI tool.
+
+15
+00:01:21,188 --> 00:01:26,200
+If you need help with a sensitive text, remove names and details first.
+
+16
+00:01:26,600 --> 00:01:28,103
+Add your own voice.
+
+17
+00:01:28,103 --> 00:01:33,798
+Change a few words, add a personal detail, and keep what is true to you.
+
+18
+00:01:33,798 --> 00:01:40,600
+People trust messages that feel real, and your style is something no tool can replace.
+
+19
+00:01:41,000 --> 00:01:44,967
+Today, choose one real message you need to write.
+
+20
+00:01:44,967 --> 00:01:51,038
+Ask an AI for a draft, then edit it in your own words and check every fact.
+
+21
+00:01:51,038 --> 00:01:54,600
+Small, careful practice builds a good habit.
+

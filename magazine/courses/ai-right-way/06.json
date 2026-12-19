@@ -1,0 +1,82 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 6,
+ "title": "AI for writing, emails and translation",
+ "summary": "How to use AI to draft and translate text, then check and personalise it before sending.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 6",
+   "sub": "AI for writing, emails and translation",
+   "scene": "tech",
+   "say": "Lesson six. Writing is one of the most common uses of AI. It can draft emails, improve sentences and translate text. But you stay the author, so let us see how to do it well."
+  },
+  {
+   "k": "points",
+   "h": "Good uses",
+   "pts": [
+    "Draft a first version",
+    "Fix grammar and tone",
+    "Translate simple text"
+   ],
+   "scene": "story",
+   "say": "AI is great for a first draft, for fixing grammar and tone, and for translating simple text. It saves time on the blank page, so you can spend your energy on the ideas and the final choices."
+  },
+  {
+   "k": "points",
+   "h": "Give clear context",
+   "pts": [
+    "Who is the reader",
+    "What is the goal",
+    "What tone you want"
+   ],
+   "scene": "search",
+   "say": "Tell the AI who will read the text, what you want to achieve and which tone you prefer, formal or friendly. The clearer your request, the closer the draft will be to what you really need."
+  },
+  {
+   "k": "statement",
+   "h": "Always read\nbefore sending",
+   "scene": "oasis",
+   "say": "Never send an AI draft without reading it. Check names, dates, numbers and promises. The AI can sound confident and still be wrong, and the message goes out under your name, not its name."
+  },
+  {
+   "k": "points",
+   "h": "Translation tips",
+   "pts": [
+    "Keep sentences short",
+    "Check key terms",
+    "Ask a native speaker if important"
+   ],
+   "scene": "community",
+   "say": "For translation, use short and clear sentences, and check the important words. For legal, medical or very important texts, ask a fluent person to review it, because small errors can change the meaning."
+  },
+  {
+   "k": "points",
+   "h": "Protect privacy",
+   "pts": [
+    "No passwords or IDs",
+    "No private client data",
+    "Remove names when possible"
+   ],
+   "scene": "safety",
+   "say": "Do not paste passwords, identity numbers or private information about other people into an AI tool. If you need help with a sensitive text, remove names and details first."
+  },
+  {
+   "k": "statement",
+   "h": "Make it sound\nlike you",
+   "scene": "desert",
+   "say": "Add your own voice. Change a few words, add a personal detail, and keep what is true to you. People trust messages that feel real, and your style is something no tool can replace."
+  },
+  {
+   "k": "points",
+   "h": "Today's action",
+   "pts": [
+    "Pick one real email",
+    "Ask for a draft",
+    "Edit it in your own words"
+   ],
+   "scene": "desert",
+   "say": "Today, choose one real message you need to write. Ask an AI for a draft, then edit it in your own words and check every fact. Small, careful practice builds a good habit."
+  }
+ ]
+}

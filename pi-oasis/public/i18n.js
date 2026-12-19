@@ -809,6 +809,7 @@
       "rb.tags": "Titles: 🎖️ Recruiter · 🐲 Boss Slayer · 🌾 Farm master · 🏪 Trader",
       "e.rbGoalOpen": "Win {n} waves this week first.",
       "e.rbGoalDone": "This week's goal is already claimed.",
+      "ec.top": "Trader of the day: {n} ({d} deals in 24 h)",
       "gd.t": "Jerry the helper",
       "gd.bar.d": "Your plan for today, answers to questions and an optional assistant",
       "gd.plan": "Your plan for today",

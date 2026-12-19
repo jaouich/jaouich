@@ -86,7 +86,7 @@
     else if (!V) body = `<p class="jm-note">…</p>`;
     else {
       body = `<p class="jm-note">${t("rb.how")}</p>
-        <div class="rb-stats"><span>🛡️ <b>${fmtN(V.power)}</b><small>${t("rb.power")}</small></span><span>🤖 <b>${fmtN(V.wave.power)}</b><small>${t("rb.next", { t: cd(V.wave.at) })}</small></span><span>🏅 <b>${fmtN(V.rp)}</b><small>${t("rb.rp")}</small></span></div>
+        <div class="rb-stats"><span>🛡️ <b data-count="${V.power}" data-ck="rb.power">${fmtN(V.power)}</b><small>${t("rb.power")}</small></span><span>🤖 <b>${fmtN(V.wave.power)}</b><small>${t("rb.next", { t: cd(V.wave.at) })}</small></span><span>🏅 <b data-count="${V.rp}" data-ck="rb.rp">${fmtN(V.rp)}</b><small>${t("rb.rp")}</small></span></div>
         ${V.rush ? `<p class="jm-note rb-tip">🔥 ${t("rb.rush")}</p>` : ""}${goalHtml()}
         ${V.wave.boss ? `<p class="jm-note">${t("rb.boss")}</p>` : ""}${V.streak ? `<p class="jm-note">${t("rb.streak", { n: V.streak, p: Math.round(Math.min(5, V.streak) * 10) })}</p>` : ""}
         ${V.shield ? `<p class="jm-note">🛡️ ${t("rb.shield", { t: cd(V.shield) })}</p>` : ""}
@@ -105,6 +105,7 @@
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-rb="close">‹ ${t("jm.back")}</button><b>🤖 ${t("rb.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
     if (sc) el.querySelector(".jm-body").scrollTop = sc;
     if (window.RobotsEco) window.RobotsEco.mount(el.querySelector("#ecoBox"));
+    if (window.Joy) window.Joy.countUp(el);
   }
   document.addEventListener("click", (e) => { const c = e.target.closest ? e.target.closest("[data-pin]") : null; if (c && $("robots").contains(c)) { pick = Number(c.dataset.pin); render(); } });
   document.addEventListener("click", async (e) => {

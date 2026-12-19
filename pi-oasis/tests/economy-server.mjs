@@ -57,6 +57,7 @@ v = await post("/api/robots/swap/new", { give: "steel", gq: 5, want: "grain", wq
 const sid2 = v.market.swaps[0].id; v = await post("/api/robots/swap/accept", { id: sid2 }, Bt); ok(v.error === "mktNotYou", "named swap only for that player", v);
 v = await post("/api/robots/swap/cancel", { id: sid2 }, A); ok(!v.error, "owner can cancel a swap");
 v = await get("/api/robots/market", Bt); ok(v.market.deals.length >= 2, "deal log shows names only", v.market.deals);
+v = await get("/api/robots/market", Bt); ok(v.market.top && v.market.top.n >= 2, "trader of the day shown", v.market.top);
 // weekly goal + tags
 await put(uidA, (s) => { s.rb.mg = { wk: Math.floor((Math.floor(Date.now() / 86400000) + 3) / 7), w: 5, c: 0 }; s.rb.bw = 5; });
 const g0 = (await stj(uidA)).dates; v = await post("/api/robots/act", { type: "goal" }, A);

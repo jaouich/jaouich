@@ -806,6 +806,7 @@
       "rb.tags": "Titres : 🎖️ Recruteur · 🐲 Tueur de boss · 🌾 Maître fermier · 🏪 Marchand",
       "e.rbGoalOpen": "Gagnez d'abord {n} vagues cette semaine.",
       "e.rbGoalDone": "L'objectif de cette semaine est déjà récupéré.",
+      "ec.top": "Marchand du jour : {n} ({d} affaires en 24 h)",
       "gd.t": "Jerry l'assistant",
       "gd.bar.d": "Ton plan du jour, des réponses et un assistant optionnel",
       "gd.plan": "Ton plan du jour",

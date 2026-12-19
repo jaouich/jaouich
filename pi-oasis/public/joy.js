@@ -29,5 +29,19 @@
   }
   // a cheerful line from Jerry, picked by day so it does not change on every redraw
   function say(kind) { const t = window.I18N.t, d = Math.floor(Date.now() / 86400000); return "🦊 " + t("jy." + kind + "." + (d % 3)); }
-  window.Joy = { burst, say, soundOn, toggle: () => { try { localStorage.setItem("oasis_sound", soundOn() ? "0" : "1"); } catch (e) {} return soundOn(); } };
+  // numbers marked data-count count up from their last shown value (data-ck keeps it between redraws)
+  const last = {};
+  function countUp(root) {
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (root || document).querySelectorAll("[data-count]").forEach((el) => {
+      const to = Number(el.dataset.count) || 0, k = el.dataset.ck || "", from = k in last ? last[k] : to;
+      if (k) last[k] = to;
+      const fmt = (n) => Math.round(n).toLocaleString("en-US");
+      if (calm || from === to) { el.textContent = fmt(to); return; }
+      const t0 = performance.now();
+      const step = (now) => { const p = Math.min(1, (now - t0) / 600); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+  window.Joy = { burst, say, countUp, soundOn, toggle: () => { try { localStorage.setItem("oasis_sound", soundOn() ? "0" : "1"); } catch (e) {} return soundOn(); } };
 })();

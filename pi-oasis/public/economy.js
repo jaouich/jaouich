@@ -13,7 +13,7 @@
   const opts = (sel) => RL.GOODS.map((g) => `<option value="${g}" ${g === sel ? "selected" : ""}>${good(g)}</option>`).join("");
   const cdw = (at) => `<span data-cd="${at}">${S() ? S().left(at) : ""}</span>`;
   function factHtml(V) {
-    const stock = RL.GOODS.map((g) => `<span>${GI[g]} <b>${fmtN(V.stock[g])}</b><small>${t("ec.g." + g)}</small></span>`).join("");
+    const stock = RL.GOODS.map((g) => `<span>${GI[g]} <b data-count="${V.stock[g]}" data-ck="ec.${g}">${fmtN(V.stock[g])}</b><small>${t("ec.g." + g)}</small></span>`).join("");
     const rows = V.fac.map((f) => {
       const d = f.good ? t("ec.f." + f.id + ".d", { r: f.lv ? f.rate : "—", s: f.store || "—" }) : t("ec.f.trade.d", { s: V.slots, x: (V.tax * 100).toFixed(1).replace(/\.0$/, "") });
       const c = f.next, busyQ = !!V.fq;
@@ -36,13 +36,14 @@
         <input id="swTo" type="text" maxlength="40" placeholder="${t("ec.swapTo")}" style="width:110px"></span><em><button class="btn small gold" data-eco="swapNew">${t("ec.swapNew")}</button></em></div>` : "";
     const swaps = M.swaps.length ? M.swaps.map((x) => `<div class="ct-row"><i>⇄</i><span><b>${x.gq} ${GI[x.give]} ⇄ ${x.wq} ${GI[x.want]}</b><small>${esc(x.name)}${x.to ? " → @" + esc(x.to) : ""} · ${cdw(x.left)}</small></span><em>${x.mine ? `<button class="btn small" data-eco="swapCancel" data-id="${x.id}">${t("ec.cancel")}</button>` : `<button class="btn small gold" data-eco="swapAccept" data-id="${x.id}">${t("ec.accept")}</button>`}</em></div>`).join("") : "";
     const deals = M.deals.length ? M.deals.slice(0, 8).map((d) => `<p class="jm-note">${d.kind === "m" ? "🛒" : "⇄"} ${esc(d.bname)} ⇐ ${esc(d.sname)} · ${d.qty} ${GI[d.item]}${d.value ? " · " + fmtN(d.value) + " 🌴" : ""}</p>`).join("") : `<p class="jm-note">${t("ec.deals0")}</p>`;
-    return `<h4>🛒 ${t("ec.mkt")}</h4><p class="jm-note">${t("ec.mktD", { q: M.buyLeft.q, v: fmtN(M.buyLeft.v) })}</p>${msg ? `<p class="jm-note">${msg}</p>` : ""}${inbox}${form}${offers}${swapForm}${swaps}<h4>🧾 ${t("ec.deals")}</h4>${deals}<p class="jm-note">${t("ec.fair")}</p>`;
+    return `<h4>🛒 ${t("ec.mkt")}</h4><p class="jm-note">${t("ec.mktD", { q: M.buyLeft.q, v: fmtN(M.buyLeft.v) })}</p>${M.top ? `<p class="jm-note">🏆 ${t("ec.top", { n: esc(M.top.name), d: M.top.n })}</p>` : ""}${msg ? `<p class="jm-note">${msg}</p>` : ""}${inbox}${form}${offers}${swapForm}${swaps}<h4>🧾 ${t("ec.deals")}</h4>${deals}<p class="jm-note">${t("ec.fair")}</p>`;
   }
   function paint() {
     if (!box || !S() || !S().V) return;
     const keep = box.closest(".jm-body"), sc = keep ? keep.scrollTop : 0;
     box.innerHTML = factHtml(S().V) + marketHtml(S().V);
     if (keep && sc) keep.scrollTop = sc;
+    if (window.Joy) window.Joy.countUp(box);
   }
   async function refresh() {
     if (loading || !G.account) return; loading = true;

@@ -3169,6 +3169,21 @@ const routes = {
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
     }
   },
+  // Jerry's daily surprise: one small plain gift a day (dates only, never the weekly ranking)
+  "GET /api/surprise": async (req, env) => { const u = await auth(req, env), now = Date.now(); const st = await loadState(env, u.uid, now); return { ready: st.sup !== L.dayId(now), now }; },
+  "POST /api/surprise": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const st = await loadState(env, u.uid, now);
+        if (st.sup === L.dayId(now)) bad("surpriseDone");
+        const r = secureRandom(), lucky = r < 0.01, d = Math.floor((lucky ? 5 : 1) * (1000 + secureRandom() * 9000));
+        st.dates += d; st.sup = L.dayId(now);
+        await saveState(env, u.uid, st, now);
+        return { gained: d, lucky, ready: false, now };
+      } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+    }
+  },
   "GET /api/assist": async (req, env) => { const u = await auth(req, env); const st = await loadState(env, u.uid, Date.now()); return assistView(st, Date.now()); },
   "POST /api/assist/set": async (req, env, body) => {
     const u = await auth(req, env), now = Date.now();
@@ -3177,7 +3192,7 @@ const routes = {
         const st = await loadState(env, u.uid, now);
         if (st.as <= now) bad("assistOff");
         const T = {}; RB.UNITS.forEach((x) => { T[x.id] = Math.min(RB.MAX_UNITS, Math.max(0, Math.floor(Number(body && body[x.id]) || 0))); });
-        st.ast = { claim: body && body.claim === false ? 0 : 1, units: T };
+        st.ast = { claim: body && body.claim === false ? 0 : 1, units: T, auto: body && body.auto ? 1 : 0 };
         await saveState(env, u.uid, st, now);
         return assistView(st, now);
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
@@ -5365,12 +5380,21 @@ function assistChores(st, now, seed) {
     const want = Math.min(RB.MAX_UNITS, Math.floor(Number(tgt.units && tgt.units[x.id]) || 0));
     while (rb.u[x.id] < want) { try { RB.build(st, rb, x.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; } }
   }
+  // smart defence: keep the oasis 10% above the next wave using the cheapest power per date
+  if (tgt.auto) {
+    const target = Math.ceil(RB.view(rb, st, now).wave.power * 1.1);
+    for (let i = 0; i < 80 && RB.power(rb) < target; i++) {
+      const pick = RB.UNITS.filter((x) => rb.u[x.id] < RB.MAX_UNITS).sort((a, b) => RB.cost(rb, a.id) / a.def - RB.cost(rb, b.id) / b.def)[0];
+      if (!pick) break;
+      try { RB.build(st, rb, pick.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; }
+    }
+  }
   st.rb = rb; st.asr = { at: now, claimed: out.claimed, built: out.built };
   return out;
 }
 function assistView(st, now) {
   const tgt = st.ast || { claim: 1, units: {} };
-  return { until: st.as > now ? st.as : 0, claim: tgt.claim !== 0, units: Object.assign({ guard: 0, shooter: 0, tower: 0 }, tgt.units), last: st.asr || null, price: L.ASSIST.PRICE, days: L.ASSIST.DAYS, now };
+  return { until: st.as > now ? st.as : 0, claim: tgt.claim !== 0, auto: tgt.auto ? 1 : 0, units: Object.assign({ guard: 0, shooter: 0, tower: 0 }, tgt.units), last: st.asr || null, price: L.ASSIST.PRICE, days: L.ASSIST.DAYS, now };
 }
 // Hourly: the chores of every active subscriber (a failure never stops the others)
 async function assistCron(env) {

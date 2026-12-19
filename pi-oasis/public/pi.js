@@ -343,6 +343,8 @@
     dplan: () => api("/api/dplan"),
     fm: () => api("/api/friends/chests"),
     fmClaim: (n) => api("/api/friends/claim", { n }),
+    surprise: () => api("/api/surprise"),
+    surpriseOpen: () => api("/api/surprise", {}),
     dplanClaim: () => api("/api/dplan/claim", {}),
     assist: () => api("/api/assist"),
     assistSet: (o) => api("/api/assist/set", o),

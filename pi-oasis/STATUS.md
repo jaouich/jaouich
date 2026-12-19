@@ -269,3 +269,5 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 - Checked: i18n, perf, clientbuild, vipc (21), weekwin; screenshots 390x844 en/ar. Needs a look in Pi Browser.
 
 - Robots 2: work shifts (1/4/8 h, daily pay cap 30,000), hourly scrap market (shared price, ±3% spread, hold 500, buy 1,000/day), win streak (+10%/win up to +50%), boss wave every 10th. Friend chests at 1/3/5/10/25 paid referrals (plain dates + free defenders, once each, no ranking points). Numbers are first guesses, tunable.
+
+- Joy + smarter assistant: joy.js (confetti + chime, sound switch), daily surprise (`/api/surprise`, plain dates 1,000-9,000, 1% x5), "Do this next" advice list in the Jerry screen, assistant smart defence (keeps 10% above next wave). Tests: tests/surprise.mjs.

@@ -6,12 +6,14 @@
   const G = window.OasisGame, Pi = window.PiBridge, L = window.OasisLogic;
   if (!G || !L) return;
   const fmtN = (n) => Number(n).toLocaleString("en-US");
-  let open = false, F = null, A = null, D = null, busy = false, msg = "", offset = 0, timer = 0;
+  let open = false, SU = null, RV = null, F = null, A = null, D = null, busy = false, msg = "", offset = 0, timer = 0;
   async function load() {
     if (!G.account) { A = null; return render(); }
     try { A = await Pi.assist(); } catch (e) { G.toast(e.message); }
     try { D = await Pi.dplan(); offset = D.now - Date.now(); } catch (e) {}
     try { F = await Pi.fm(); } catch (e) {}
+    try { SU = await Pi.surprise(); } catch (e) {}
+    try { RV = (await Pi.robots()).robots; } catch (e) {}
     render();
   }
   const left = (at) => { const s = Math.max(0, Math.ceil((at - (Date.now() + offset)) / 1000)); return s >= 3600 ? Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
@@ -30,6 +32,30 @@
     return `<h4>🤝 ${t("fm.t")} <small>${F.friends} 👥</small></h4><p class="jm-note">${t("fm.d")}</p>` + F.steps.map((x) => `<div class="ct-row"><i>${x.done ? "✅" : x.open ? "🎁" : "🔒"}</i><span><b>${t("fm.step", { n: x.n })}</b><small>+${fmtN(x.dates)} 🌴${Object.keys(x.u || {}).map((k) => " · " + x.u[k] + "× " + t("rb.u." + k)).join("")}${x.tag ? " · 🏷️ " + t("fm.tag") : ""}</small></span><em>${x.done ? "" : `<button class="btn small gold" data-gd="fm" data-n="${x.n}" ${x.open ? "" : "disabled"}>${x.open ? t("fm.claim") : F.friends + "/" + x.n}</button>`}</em></div>`).join("") +
       (F.tag ? `<p class="jm-note">🏷️ ${t("fm.tagOn")}</p>` : "") + `<p class="jm-note">${t("fm.fair")}</p>` + (link ? `<button class="btn" data-gd="fmcopy">📋 ${t("fm.copy")}</button>` : "");
   }
+  // "Do this next": the three most useful things right now, best first, each with a button
+  function next() {
+    const S = G.S, now = G.now(), out = [];
+    if (!S) return out;
+    if ((S.stakes || []).some((x) => x.end <= now)) out.push({ k: "stake", go: "" });
+    if (SU && SU.ready) out.push({ k: "surprise", act: "surprise" });
+    if (S.lastDaily !== L.dayId(now)) out.push({ k: "daily", go: "" });
+    if (RV) {
+      if (RV.power < RV.wave.power) out.push({ k: "low", go: "robots", a: fmtN(RV.power), b: fmtN(RV.wave.power) });
+      if ((RV.jobs || []).some((j) => j.end <= now)) out.push({ k: "collect", go: "robots" });
+      if (!RV.raidAt) out.push({ k: "raid", go: "robots" });
+    }
+    if (F && F.steps.some((x) => x.open)) out.push({ k: "fm", act: "fmopen" });
+    if (D && !D.claimed && D.tasks.every((x) => x.done)) out.push({ k: "chest", act: "chest" });
+    return out;
+  }
+  function nextCard() {
+    const n = next().slice(0, 3);
+    return `<h4>🎯 ${t("gd.next")}</h4>` + (n.length ? n.map((x) => `<div class="ct-row"><i>👉</i><span><b>${t("gd.nx." + x.k, x)}</b></span><em>${x.act ? `<button class="btn small gold" data-gd="${x.act}">OK</button>` : x.go ? `<button class="btn small gold" data-gd="go" data-go="${x.go}">${t("dp.go")}</button>` : ""}</em></div>`).join("") : `<p class="jm-note">🎉 ${t("gd.nx.ok")}</p>`);
+  }
+  function surpriseCard() {
+    if (!SU) return "";
+    return `<h4>🎁 ${t("jy.sur.t")}</h4><p class="jm-note">${t("jy.sur.d")}</p>` + (SU.ready ? `<p><button class="btn gold" data-gd="surprise">${t("jy.sur.open")}</button></p>` : `<p class="jm-note">${t("jy.sur.done")}</p>`) + `<p><button class="btn small" data-gd="sound">${window.Joy && window.Joy.soundOn() ? t("jy.soundOn") : t("jy.soundOff")}</button></p>`;
+  }
   function plan() {
     const S = G.S, now = G.now(), tips = [];
     if (!S) return tips;
@@ -47,6 +73,7 @@
     let h = `<h4>🤖 ${t("as.title")}</h4><p class="jm-note">${t("as.d", { p: A.price, d: A.days })}</p><p class="jm-note">${t("as.fair")}</p>`;
     if (on) {
       h += `<p class="jm-note">✅ ${t("as.active", { d: until(A.until) })}</p>
+        <label class="jm-note"><input type="checkbox" id="asAuto" ${A.auto ? "checked" : ""}> ${t("as.auto")}</label>
         <label class="jm-note"><input type="checkbox" id="asClaim" ${A.claim ? "checked" : ""}> ${t("as.claim")}</label>
         <p class="jm-note">${t("as.targets")}</p>
         <div class="rb-stats">${["guard", "shooter", "tower"].map((k) => `<span><input id="asU_${k}" type="number" inputmode="numeric" min="0" max="300" value="${U[k]}" style="width:70px"><small>${t("rb.u." + k)}</small></span>`).join("")}</div>
@@ -60,7 +87,7 @@
     const el = $("guide");
     if (!open || el.classList.contains("hidden")) return;
     const faq = [1, 2, 3, 4, 5, 6].map((i) => `<details class="gd-q"><summary>${t("gd.q" + i)}</summary><p class="jm-note">${t("gd.a" + i)}</p></details>`).join("");
-    const body = !G.account ? `<p class="jm-note">${t("t.loginFirst")}</p>` : `<h4>📋 ${t("gd.plan")}</h4>${plan().map((x) => `<p class="jm-note">• ${x}</p>`).join("")}${msg ? `<p class="jm-note">${msg}</p>` : ""}${dailyCard()}${friendsCard()}<h4>❓ ${t("gd.faq")}</h4>${faq}${assistCard()}`;
+    const body = !G.account ? `<p class="jm-note">${t("t.loginFirst")}</p>` : `<h4>📋 ${t("gd.plan")}</h4>${plan().map((x) => `<p class="jm-note">• ${x}</p>`).join("")}${msg ? `<p class="jm-note">${msg}</p>` : ""}${nextCard()}${surpriseCard()}${dailyCard()}${friendsCard()}<h4>❓ ${t("gd.faq")}</h4>${faq}${assistCard()}`;
     const old = el.querySelector(".jm-body"), sc = old ? old.scrollTop : 0;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-gd="close">‹ ${t("jm.back")}</button><b>🦊 ${t("gd.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
     if (sc) el.querySelector(".jm-body").scrollTop = sc;
@@ -72,11 +99,14 @@
     if (a === "go") { open = false; clearInterval(timer); $("guide").classList.add("hidden"); if (b.dataset.go === "robots") $("robotsOpen").click(); return; }
     busy = true;
     try {
-      if (a === "fm") { const r = await Pi.fmClaim(Number(b.dataset.n)); F = r; msg = t("fm.got", { n: fmtN(r.gained) }); if (G.S) { G.S.dates += r.gained; G.render(); } render(); }
+      if (a === "surprise") { const r = await Pi.surpriseOpen(); SU = r; msg = t(r.lucky ? "jy.sur.lucky" : "jy.sur.got", { n: fmtN(r.gained) }); if (G.S) { G.S.dates += r.gained; G.render(); } window.Joy && window.Joy.burst(r.lucky ? "big" : "small"); render(); }
+      else if (a === "sound") { window.Joy && window.Joy.toggle(); render(); }
+      else if (a === "fmopen") { const st = F.steps.find((x) => x.open); if (st) { const r = await Pi.fmClaim(st.n); F = r; msg = t("fm.got", { n: fmtN(r.gained) }) + " " + window.Joy.say("friend"); if (G.S) { G.S.dates += r.gained; G.render(); } window.Joy.burst("big"); render(); } }
+      else if (a === "fm") { const r = await Pi.fmClaim(Number(b.dataset.n)); F = r; msg = t("fm.got", { n: fmtN(r.gained) }); if (G.S) { G.S.dates += r.gained; G.render(); } render(); }
       else if (a === "fmcopy") { const txt = t("fm.share", { link: G.refLink() }); try { await navigator.clipboard.writeText(txt); G.toast(t("t.copied")); } catch (x) { prompt("", txt); } }
-      else if (a === "chest") { const r = await Pi.dplanClaim(); D = r; msg = t("dp.got", { n: fmtN(r.gained) }); if (G.S) { G.S.dates += r.gained; G.render(); } render(); }
+      else if (a === "chest") { const r = await Pi.dplanClaim(); D = r; msg = t("dp.got", { n: fmtN(r.gained) }) + " " + window.Joy.say("chest"); window.Joy.burst("big"); if (G.S) { G.S.dates += r.gained; G.render(); } render(); }
       else if (a === "buy") { if (confirm(t("as.confirm", { p: A.price, d: A.days }))) { await Pi.buyAssist(); msg = t("as.bought"); await load(); } }
-      else if (a === "save") { const o = { claim: $("asClaim").checked }; ["guard", "shooter", "tower"].forEach((k) => { o[k] = Number($("asU_" + k).value) || 0; }); A = await Pi.assistSet(o); msg = t("as.saved"); render(); }
+      else if (a === "save") { const o = { claim: $("asClaim").checked, auto: $("asAuto").checked }; ["guard", "shooter", "tower"].forEach((k) => { o[k] = Number($("asU_" + k).value) || 0; }); A = await Pi.assistSet(o); msg = t("as.saved"); render(); }
       else if (a === "run") { A = await Pi.assistRun(); msg = t("as.done", { c: A.done.claimed, b: A.done.built }); render(); if (G.account) { try { const me = await Pi.me(); if (me && me.state) { G.S = me.state; G.render(); } } catch (x) {} } }
     } catch (x) { G.toast(x.message); } finally { busy = false; }
   });

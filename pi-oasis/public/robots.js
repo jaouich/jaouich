@@ -17,8 +17,11 @@
       const r = act ? await Pi.robotsAct(act) : await Pi.robots();
       V = r.robots; offset = r.now - Date.now();
       notes = [];
+      const J = window.Joy, wins = (r.missed || []).filter((m) => m.ok).length;
+      if (J && wins) { notes.push(J.say("win")); J.burst((r.missed || []).some((m) => m.boss && m.ok) ? "big" : "small"); } else if (J && (r.missed || []).some((m) => !m.ok && m.d)) notes.push(J.say("lose"));
+      if (J && act && act.type === "collect" && r.res && r.res.got) { notes.push(J.say("work")); J.burst("small"); }
       (r.missed || []).forEach((m) => notes.push(m.ok ? t("rb.n.win", { d: fmtN(m.d) }) : m.d ? t("rb.n.lose", { d: fmtN(-m.d) }) : t("rb.n.safe")));
-      if (r.res && act && act.type === "raid") notes.push(r.res.win ? t("rb.n.rwin", { d: fmtN(r.res.d) }) : t("rb.n.rlose"));
+      if (r.res && act && act.type === "raid") { notes.push(r.res.win ? t("rb.n.rwin", { d: fmtN(r.res.d) }) : t("rb.n.rlose")); if (J) { if (r.res.win) J.burst("small"); notes.push(J.say(r.res.win ? "win" : "lose")); } }
       if (G.S && V) { G.S.dates = V.dates; G.render(); }
     } catch (e) { G.toast(e.message); }
     try { top = (await Pi.robotsTop()).top; } catch (e) {}

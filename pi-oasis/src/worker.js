@@ -293,6 +293,8 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS robot_inbox ( uid TEXT PRIMARY KEY, dates INTEGER NOT NULL DEFAULT 0, grain INTEGER NOT NULL DEFAULT 0, steel INTEGER NOT NULL DEFAULT 0, engine INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS robot_deals ( id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL, value INTEGER NOT NULL, buyer TEXT NOT NULL, seller TEXT NOT NULL, bname TEXT NOT NULL, sname TEXT NOT NULL )",
   "CREATE INDEX IF NOT EXISTS robot_deals_b ON robot_deals(buyer, at)",
+  "CREATE INDEX IF NOT EXISTS robot_deals_s ON robot_deals(seller)",
+  "CREATE TABLE IF NOT EXISTS robot_tags ( uid TEXT PRIMARY KEY, tags TEXT NOT NULL DEFAULT '' )",
   "CREATE TABLE IF NOT EXISTS arena_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS arena_daily ( uid TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, day) )",
   // Personal catalog: goals already claimed (each once per player)
@@ -3343,7 +3345,7 @@ const routes = {
   },
   "GET /api/robots/top": async (req, env) => {
     await auth(req, env);
-    return { top: await all(env, "SELECT name, rp, power FROM robot_rank WHERE rp > 0 ORDER BY rp DESC, power DESC LIMIT 20") };
+    return { top: await all(env, "SELECT r.name, r.rp, r.power, COALESCE(t.tags, '') AS tags FROM robot_rank r LEFT JOIN robot_tags t ON t.uid = r.uid WHERE r.rp > 0 ORDER BY r.rp DESC, r.power DESC LIMIT 20") };
   },
 
   "GET /api/arena": async (req, env) => {
@@ -5692,6 +5694,7 @@ async function robotsRun(env, u, act) {
           else if (act.type === "fbuild") res = RB.factory(st, rb, now, String(act.id));
           else if (act.type === "work") res = { pay: RB.work(st, rb, now, String(act.id), act.n, act.hours, !!act.convoy) };
           else if (act.type === "collect") res = RB.collect(st, rb, now);
+          else if (act.type === "goal") res = { got: RB.goal(st, rb, now) };
           else if (act.type === "scrapBuy") res = { spent: RB.scrapBuy(st, rb, now, act.n) };
           else if (act.type === "scrapSell") res = { got: RB.scrapSell(st, rb, now, act.n) };
           else if (act.type === "upgrade") res = { spent: RB.upgrade(st, rb, String(act.id), now) };
@@ -5707,6 +5710,8 @@ async function robotsRun(env, u, act) {
       await saveState(env, u.uid, st, now);
       await run(env, `INSERT INTO robot_rank (uid, name, rp, power, updated_at) VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(uid) DO UPDATE SET name = excluded.name, rp = excluded.rp, power = excluded.power, updated_at = excluded.updated_at`, u.uid, u.username, rb.rp, RB.power(rb), now);
+      const tg = (Array.isArray(st.fm) && st.fm.includes(10) ? "r" : "") + (rb.bw >= 5 ? "b" : "") + (rb.f.farm >= 5 ? "f" : "") + ((await one(env, "SELECT COUNT(*) AS n FROM robot_deals WHERE buyer = ? OR seller = ?", u.uid, u.uid)).n >= 10 ? "t" : "");
+      await run(env, "INSERT INTO robot_tags (uid, tags) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET tags = excluded.tags", u.uid, tg);
       return { robots: Object.assign(RB.view(rb, st, now), { ally: bonus }), missed, res, now };
     } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
   }

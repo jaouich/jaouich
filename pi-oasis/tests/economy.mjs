@@ -49,4 +49,21 @@ t("view exposes factories and stock", () => {
 t("normalize keeps goods inside limits", () => {
   const o = R.normalize({ r: { steel: 99999, grain: -5 }, f: { farm: 99 } }, T0); assert.equal(o.r.steel, 2000); assert.equal(o.r.grain, 0); assert.equal(o.f.farm, 5);
 });
+t("Friday rush: +50% loot, daily cap unchanged", () => {
+  const FRI = 86400000 + 12 * 3600000; // 1970-01-02 was a Friday
+  assert.equal(R.rushDay(FRI), true); assert.equal(R.rushDay(FRI + 86400000), false);
+  const s = { dates: 0 }, rb = R.normalize(null, FRI); rb.u.tower = 100; rb.rdAt = 0;
+  const w = R.raid(s, rb, 1, FRI, "x", 0); assert.ok(w.win); assert.equal(w.d, Math.round(R.camp(1).loot * 1.5));
+});
+t("weekly goal: 5 wins then 3,000 dates once", () => {
+  const { s, rb } = mk(); assert.throws(() => R.goal(s, rb, T0), /rbGoalOpen/);
+  rb.mg = { wk: Math.floor((Math.floor(T0 / 86400000) + 3) / 7), w: 5, c: 0 };
+  const d0 = s.dates; R.goal(s, rb, T0); assert.equal(s.dates, d0 + 3000); assert.throws(() => R.goal(s, rb, T0), /rbGoalDone/);
+  assert.equal(R.goal && R.view(rb, s, T0).goal.c, 1);
+});
+t("wall/hospital level 4+ needs steel", () => {
+  const { s, rb } = mk(); rb.b.wall = 3; assert.throws(() => R.upgrade(s, rb, "wall", T0), /rbGoals|rbGoods/);
+  rb.r.steel = 10; R.upgrade(s, rb, "wall", T0); assert.equal(rb.r.steel, 0);
+  const w = mk(); w.rb.b.work = 4; w.s.dates = 1e7; R.upgrade(w.s, w.rb, "work", T0); assert.equal(w.rb.q.id, "work");
+});
 console.log(n + " passed");

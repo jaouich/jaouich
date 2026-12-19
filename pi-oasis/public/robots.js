@@ -57,6 +57,13 @@
       <p class="jm-note">${t("rb.mkt.now", { p: M.price, t: cd(M.next) })}</p><p class="jm-note">${t("rb.mkt.hold", { n: M.hold, m: M.holdMax, b: M.buyLeft })}</p>
       <button class="btn small gold" data-rb="scrapBuy">${t("rb.mkt.buy")}</button> ${M.hold ? `<button class="btn small" data-rb="scrapSell" data-n="${M.hold}">${t("rb.mkt.sell")}</button>` : ""}`;
   }
+  function goalHtml() {
+    const g = V.goal; if (!g) return "";
+    const w = Math.min(g.n, g.w), pct = Math.round(100 * w / g.n);
+    return `<div class="ct-row"><i>🎯</i><span><b>${t("rb.goal", { n: g.n })}</b><small>${w}/${g.n} · +${fmtN(g.d)} 🌴</small><i style="display:block;height:6px;border-radius:3px;background:#6b4f1d"><i style="display:block;height:6px;border-radius:3px;width:${pct}%;background:#ffd23f"></i></i></span><em>${g.c ? "✅" : g.w >= g.n ? `<button class="btn small gold" data-rb="goal">${t("rb.goal.claim")}</button>` : ""}</em></div>`;
+  }
+  const TAGS = { r: "🎖️", b: "🐲", f: "🌾", t: "🏪" };
+  const tagHtml = (x) => (x.tags ? ` <span title="${[...x.tags].map((c) => t("rb.tag." + c)).join(", ")}">${[...x.tags].map((c) => TAGS[c] || "").join("")}</span>` : "");
   function allyHtml() {
     if (!ALLY) return "";
     const mine = ALLY.mine ? `<p class="jm-note">${t("rb.ally.in", { n: esc(ALLY.mine.emoji + " " + ALLY.mine.name), b: ALLY.bonus, m: ALLY.max })}</p>` : `<p class="jm-note">${t("rb.ally.none", { m: ALLY.max })}</p>`;
@@ -80,18 +87,19 @@
     else {
       body = `<p class="jm-note">${t("rb.how")}</p>
         <div class="rb-stats"><span>🛡️ <b>${fmtN(V.power)}</b><small>${t("rb.power")}</small></span><span>🤖 <b>${fmtN(V.wave.power)}</b><small>${t("rb.next", { t: cd(V.wave.at) })}</small></span><span>🏅 <b>${fmtN(V.rp)}</b><small>${t("rb.rp")}</small></span></div>
+        ${V.rush ? `<p class="jm-note rb-tip">🔥 ${t("rb.rush")}</p>` : ""}${goalHtml()}
         ${V.wave.boss ? `<p class="jm-note">${t("rb.boss")}</p>` : ""}${V.streak ? `<p class="jm-note">${t("rb.streak", { n: V.streak, p: Math.round(Math.min(5, V.streak) * 10) })}</p>` : ""}
         ${V.shield ? `<p class="jm-note">🛡️ ${t("rb.shield", { t: cd(V.shield) })}</p>` : ""}
         <p class="jm-note rb-tip">💡 ${advice()}</p>
         ${notes.map((x) => `<p class="jm-note">${x}</p>`).join("")}
-        ${mapHtml()}<h4>🏗️ ${t("rb.bld")}</h4><p class="jm-note">${t("rb.bldD")}</p>${V.q ? `<p class="jm-note">⏳ ${t("rb.bld." + V.q.id)} → ${cd(V.q.end)}</p>` : ""}` + V.bld.map((x) => `<div class="ct-row"><i>${{ wall: "🧱", hosp: "🏥", work: "🔧" }[x.id]}</i><span><b>${t("rb.bld." + x.id)} · ${t("rb.lv", { n: x.lv, m: x.max })}</b><small>${t("rb.bld." + x.id + ".d")}</small></span><em>${x.lv >= x.max ? "✅" : `<button class="btn small gold" data-rb="upgrade" data-id="${x.id}" ${V.q ? "disabled" : ""}>${fmtN(x.cost)} 🌴 · ${Math.max(1, Math.round(x.secs / 60))}m</button>`}</em></div>`).join("") + `<h4>🪖 ${t("rb.units")}</h4>` +
+        ${mapHtml()}<h4>🏗️ ${t("rb.bld")}</h4><p class="jm-note">${t("rb.bldD")}</p>${V.q ? `<p class="jm-note">⏳ ${t("rb.bld." + V.q.id)} → ${cd(V.q.end)}</p>` : ""}` + V.bld.map((x) => `<div class="ct-row"><i>${{ wall: "🧱", hosp: "🏥", work: "🔧" }[x.id]}</i><span><b>${t("rb.bld." + x.id)} · ${t("rb.lv", { n: x.lv, m: x.max })}</b><small>${t("rb.bld." + x.id + ".d")}</small></span><em>${x.lv >= x.max ? "✅" : `<button class="btn small gold" data-rb="upgrade" data-id="${x.id}" ${V.q ? "disabled" : ""}>${fmtN(x.cost)} 🌴${x.steel ? " + " + x.steel + " ⚙️" : ""} · ${Math.max(1, Math.round(x.secs / 60))}m</button>`}</em></div>`).join("") + `<h4>🪖 ${t("rb.units")}</h4>` +
         V.prices.map((p) => `<div class="ct-row"><i>${ICON[p.id]}</i><span><b>${t("rb.u." + p.id)} × ${V.u[p.id]}</b><small>+${p.def} ${t("rb.power")} · ${fmtN(p.cost)} 🌴${p.need ? " + " + Object.keys(p.need).map((g) => p.need[g] + " " + ({ steel: "⚙️", engine: "🔧", grain: "🌾" }[g])).join(" ") : ""}</small></span><em><button class="btn small gold" data-rb="build" data-id="${p.id}">${t("rb.build")}</button> ${V.u[p.id] ? `<button class="btn small" data-rb="sell" data-id="${p.id}">${t("rb.sell", { d: fmtN(p.sell) })}</button>` : ""}</em></div>`).join("") +
         `<div id="ecoBox"></div>` + workHtml() + marketHtml() +
         `<h4>🏕️ ${t("rb.camps")}</h4><p class="jm-note">${t("rb.campsD", { n: fmtN(V.lootLeft) })}</p>` +
         V.camps.map((c) => `<div class="ct-row"><i>🏕️</i><span><b>${t("rb.camp", { k: c.k })}</b><small>${t("rb.power")} ${fmtN(c.power)} · +${fmtN(c.loot)} 🌴</small></span><em><button class="btn small gold" data-rb="raid" data-k="${c.k}" ${V.raidAt ? "disabled" : ""}>${V.raidAt ? cd(V.raidAt) : t("rb.raid")}</button></em></div>`).join("") +
         `<h4>📜 ${t("rb.log")}</h4>` + (V.log.length ? V.log.map((e) => `<p class="jm-note">${e.k === "r" ? "🏕️" : "🤖"} ${e.ok ? "✅" : "❌"} ${e.d ? (e.d > 0 ? "+" : "") + fmtN(e.d) + " 🌴" : ""} ${e.p ? "· " + (e.p > 0 ? "+" : "") + e.p + " 🏅" : ""}</p>`).join("") : `<p class="jm-note">${t("rb.log0")}</p>`) +
-        allyHtml() + `<h4>🏆 ${t("rb.top")}</h4><p class="jm-note">${t("rb.topD")}</p>` + ((top || []).length ? top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.name)}</b><small>${t("rb.power")} ${fmtN(x.power)}</small></span><em dir="ltr">${fmtN(x.rp)} 🏅</em></div>`).join("") : `<p class="jm-note">${t("rb.top0")}</p>`) +
-        `<p class="jm-note">${t("rb.fair")}</p>`;
+        allyHtml() + `<h4>🏆 ${t("rb.top")}</h4><p class="jm-note">${t("rb.topD")}</p>` + ((top || []).length ? top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.name)}${tagHtml(x)}</b><small>${t("rb.power")} ${fmtN(x.power)}</small></span><em dir="ltr">${fmtN(x.rp)} 🏅</em></div>`).join("") : `<p class="jm-note">${t("rb.top0")}</p>`) +
+        `<p class="jm-note">${t("rb.tags")}</p><p class="jm-note">${t("rb.fair")}</p>`;
     }
     const old = el.querySelector(".jm-body"), sc = old ? old.scrollTop : 0;
     el.innerHTML = `<header class="jm-head"><button class="jm-back" data-rb="close">‹ ${t("jm.back")}</button><b>🤖 ${t("rb.t")}</b><span></span></header><div class="jm-body">${body}</div>`;
@@ -110,6 +118,7 @@
       else if (a === "sell") await load({ type: "sell", id: b.dataset.id, n: 1 });
       else if (a === "work") await load({ type: "work", id: b.dataset.id, n: 1, hours: Number(b.dataset.h), convoy: !!b.dataset.cv });
       else if (a === "collect") await load({ type: "collect" });
+      else if (a === "goal") { await load({ type: "goal" }); if (window.Joy) { window.Joy.burst("big"); notes.push(window.Joy.say("chest")); render(); } }
       else if (a === "scrapBuy") await load({ type: "scrapBuy", n: 10 });
       else if (a === "scrapSell") await load({ type: "scrapSell", n: Number(b.dataset.n) });
       else if (a === "raid") await load({ type: "raid", k: Number(b.dataset.k) });

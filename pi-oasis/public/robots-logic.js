@@ -35,10 +35,12 @@
     ],
     GOODS: ["grain", "steel", "engine"], STOCK_MAX: 2000, FOFF_H: 12, FCOST: 5000, FSTEEL: 20, FMIN: 20,
     REF: { grain: 8, steel: 30, engine: 120 }, BAND: [0.5, 3], TAX0: 0.05, TAX_STEP: 0.005, CONVOY: 1.5,
+    RUSH: 1.5, GOAL: { N: 5, D: 3000 }, BSTEEL: 10, BSTEEL_FROM: 3,
   };
   const bdef = (id) => R.BUILD.find((b) => b.id === id) || null;
   const blv = (rb, id) => Math.max(0, int(rb.b && rb.b[id]));
   const bcost = (rb, id) => { const b = bdef(id); return b ? Math.round(b.cost * Math.pow(1.8, blv(rb, id))) : 0; };
+  const bsteel = (rb, id) => (blv(rb, id) >= R.BSTEEL_FROM && id !== "work" ? R.BSTEEL * (blv(rb, id) - R.BSTEEL_FROM + 1) : 0);
   const bdur = (rb, id) => { const b = bdef(id); return b ? Math.round(b.mins * Math.pow(1.6, blv(rb, id))) * 60000 : 0; };
   const wallMul = (rb) => 1 + R.BUILD[0].def * blv(rb, "wall");
   // finishes an upgrade whose time is over
@@ -56,7 +58,7 @@
   function mulberry(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const seedOf = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-  function fresh(now) { return { f: { farm: 0, arms: 0, car: 0, trade: 0 }, r: { grain: 0, steel: 0, engine: 0 }, ft: 0, fq: null, jobs: [], sc: 0, sb: 0, sd: 0, wd: 0, wp: 0, st: 0, b: { wall: 0, hosp: 0, work: 0 }, q: null, u: Object.fromEntries(R.UNITS.map((x) => [x.id, 0])), w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
+  function fresh(now) { return { f: { farm: 0, arms: 0, car: 0, trade: 0 }, r: { grain: 0, steel: 0, engine: 0 }, ft: 0, fq: null, jobs: [], bw: 0, mg: { wk: 0, w: 0, c: 0 }, sc: 0, sb: 0, sd: 0, wd: 0, wp: 0, st: 0, b: { wall: 0, hosp: 0, work: 0 }, q: null, u: Object.fromEntries(R.UNITS.map((x) => [x.id, 0])), w: waveOf(now), n: 0, sh: 0, rp: 0, win: 0, lost: 0, rd: 0, rdAt: 0, day: 0, loot: 0, log: [] }; }
   function normalize(rb, now) {
     if (!rb || typeof rb !== "object") return fresh(now);
     const o = fresh(now);
@@ -70,11 +72,15 @@
     o.f = {}; R.FACT.forEach((f) => { o.f[f.id] = Math.min(f.max, Math.max(0, int(rb.f && rb.f[f.id]))); });
     o.r = {}; R.GOODS.forEach((g) => { o.r[g] = Math.min(R.STOCK_MAX, Math.max(0, int(rb.r && rb.r[g]))); });
     o.ft = Math.max(0, int(rb.ft)); o.fq = rb.fq && fdef(rb.fq.id) ? { id: rb.fq.id, end: int(rb.fq.end) } : null;
+    o.bw = Math.max(0, int(rb.bw)); o.mg = { wk: int(rb.mg && rb.mg.wk), w: Math.max(0, int(rb.mg && rb.mg.w)), c: rb.mg && rb.mg.c ? 1 : 0 };
     o.day = int(rb.day); o.loot = Math.max(0, int(rb.loot));
     o.log = Array.isArray(rb.log) ? rb.log.slice(0, R.LOG).map((e) => ({ t: int(e.t), k: e.k === "r" ? "r" : "w", ok: e.ok ? 1 : 0, d: int(e.d), p: int(e.p) })) : [];
     return o;
   }
   const dayOf = (t) => Math.floor(t / 86400000);
+  const rushDay = (t) => (dayOf(t) + 4) % 7 === 5;           // Friday: robot camps and waves drop 50% more (daily cap unchanged)
+  const weekOf = (t) => Math.floor((dayOf(t) + 3) / 7);       // weeks start on Monday
+  const goalOf = (rb, t) => { const w = weekOf(t); if (rb.mg.wk !== w) rb.mg = { wk: w, w: 0, c: 0 }; return rb.mg; };
   const push = (rb, e) => { rb.log.unshift(e); if (rb.log.length > R.LOG) rb.log.length = R.LOG; };
   function addLoot(rb, now, want) { // daily cap on what robots can drop
     if (rb.day !== dayOf(now)) { rb.day = dayOf(now); rb.loot = 0; }
@@ -94,7 +100,7 @@
       if (rb.sh > when) { push(rb, { t: when, k: "w", ok: 1, d: 0, p: 0 }); continue; } // shielded: the wave bounces off
       const def = Math.round(power(rb) * mul);
       if (def >= eff) {
-        const d = addLoot(rb, now, Math.round(wp * R.LOOT_MUL * (boss ? R.BOSS_LOOT : 1) * (1 + R.STREAK_STEP * Math.min(R.STREAK_MAX, rb.st)))); s.dates += d; rb.win++; rb.st++; rb.rp += 10 + (boss ? 20 : 0);
+        const d = addLoot(rb, now, Math.round(wp * R.LOOT_MUL * (boss ? R.BOSS_LOOT : 1) * (1 + R.STREAK_STEP * Math.min(R.STREAK_MAX, rb.st)) * (rushDay(when) ? R.RUSH : 1))); s.dates += d; rb.win++; rb.st++; if (boss) rb.bw++; goalOf(rb, when).w++; rb.rp += 10 + (boss ? 20 : 0);
         push(rb, { t: when, k: "w", ok: 1, d, p: 10 + (boss ? 20 : 0), b: boss ? 1 : 0 }); out.push({ ok: 1, d, boss });
       } else if (n <= R.TUTORIAL) {
         push(rb, { t: when, k: "w", ok: 0, d: 0, p: 0 }); out.push({ ok: 0, d: 0 }); // the first waves never cost anything
@@ -171,8 +177,9 @@
     if (!b) fail("badAction");
     if (rb.q) fail("rbBusy", { s: Math.ceil((rb.q.end - now) / 1000) });
     if (blv(rb, id) >= b.max) fail("rbMaxLv");
-    const price = bcost(rb, id);
+    const price = bcost(rb, id), steel = bsteel(rb, id);
     if (s.dates < price) fail("notEnough");
+    if (steel) { settleF(rb, now); if (rb.r.steel < steel) fail("rbGoods", { n: steel }); rb.r.steel -= steel; }
     s.dates -= price; rb.q = { id, end: now + bdur(rb, id) };
     return price;
   }
@@ -231,16 +238,22 @@
     const pct = (win ? 0.05 : 0.15) * (1 - R.BUILD[1].loss * blv(rb, "hosp"));
     R.UNITS.forEach((u) => { const n = rb.u[u.id]; if (n > 0) rb.u[u.id] = Math.max(0, n - Math.max(1, Math.floor(n * pct))); });
     let d = 0;
-    if (win) { d = addLoot(rb, now, c.loot); s.dates += d; rb.rp += 15; }
+    if (win) { d = addLoot(rb, now, Math.round(c.loot * (rushDay(now) ? R.RUSH : 1))); s.dates += d; rb.rp += 15; }
     push(rb, { t: now, k: "r", ok: win ? 1 : 0, d, p: win ? 15 : 0 });
     return { win, d, mine, camp: c.power };
+  }
+  function goal(s, rb, now) {
+    const g = goalOf(rb, now);
+    if (g.c) fail("rbGoalDone");
+    if (g.w < R.GOAL.N) fail("rbGoalOpen", { n: R.GOAL.N });
+    g.c = 1; s.dates += R.GOAL.D; return R.GOAL.D;
   }
   function view(rb, s, now) {
     const h = hourOf(now), market = { price: scrapPrice(h), hist: Array.from({ length: 8 }, (_, i) => scrapPrice(h - 7 + i)), hold: rb.sc, holdMax: R.SCRAP.HOLD, buyLeft: Math.max(0, R.SCRAP.BUY_DAY - (rb.sd === dayOf(now) ? rb.sb : 0)), spread: R.SCRAP.SPREAD, next: (h + 1) * 3600000 };
     const nb = (rb.n + 1) % R.BOSS_EVERY === 0;
-    return { fac: R.FACT.map((f) => Object.assign({ id: f.id, lv: flv(rb, f.id), max: f.max, good: f.good || null, next: flv(rb, f.id) < f.max ? fcost(rb, f.id) : null }, f.good ? { rate: f.rate * flv(rb, f.id), store: f.store * flv(rb, f.id) } : {})), fq: rb.fq && rb.fq.end > now ? rb.fq : null, stock: rb.r, tax: taxOf(rb), slots: slotsOf(rb), jobs: rb.jobs, market, streak: rb.st, workLeft: Math.max(0, R.WORK.DAY_MAX - (rb.wd === dayOf(now) ? rb.wp : 0)), work: R.WORK, b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, need: u.need || null, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
+    return { rush: rushDay(now), goal: Object.assign({ n: R.GOAL.N, d: R.GOAL.D }, { w: goalOf(rb, now).w, c: goalOf(rb, now).c }), bw: rb.bw, fac: R.FACT.map((f) => Object.assign({ id: f.id, lv: flv(rb, f.id), max: f.max, good: f.good || null, next: flv(rb, f.id) < f.max ? fcost(rb, f.id) : null }, f.good ? { rate: f.rate * flv(rb, f.id), store: f.store * flv(rb, f.id) } : {})), fq: rb.fq && rb.fq.end > now ? rb.fq : null, stock: rb.r, tax: taxOf(rb), slots: slotsOf(rb), jobs: rb.jobs, market, streak: rb.st, workLeft: Math.max(0, R.WORK.DAY_MAX - (rb.wd === dayOf(now) ? rb.wp : 0)), work: R.WORK, b: rb.b, q: rb.q && rb.q.end > now ? rb.q : null, bld: R.BUILD.map((b) => ({ id: b.id, lv: blv(rb, b.id), max: b.max, cost: bcost(rb, b.id), steel: bsteel(rb, b.id), secs: Math.round(bdur(rb, b.id) / 1000) })), u: rb.u, power: power(rb), units: total(rb), prices: R.UNITS.map((u) => ({ id: u.id, def: u.def, need: u.need || null, cost: cost(rb, u.id), sell: Math.floor(cost({ u: Object.assign({}, rb.u, { [u.id]: Math.max(0, rb.u[u.id] - 1) }) }, u.id) * R.SELL_BACK) })),
       wave: { n: rb.n + 1, boss: nb, power: Math.round(wavePower(rb.n + 1) * (nb ? R.BOSS_POW : 1)), at: (waveOf(now) + 1) * R.WAVE_MS }, shield: rb.sh > now ? rb.sh : 0, rp: rb.rp, win: rb.win, lost: rb.lost, rd: rb.rd,
       raidAt: rb.rdAt + R.RAID_CD_MS > now ? rb.rdAt + R.RAID_CD_MS : 0, camps: Array.from({ length: R.CAMPS }, (_, i) => camp(i + 1)), log: rb.log, lootLeft: Math.max(0, R.LOOT_DAY_MAX - (rb.day === dayOf(now) ? rb.loot : 0)), dates: s.dates };
   }
-  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, work, collect, scrapBuy, scrapSell, scrapPrice, raid, upgrade, settle, settleF, factory, fcost, flv, taxOf, slotsOf, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
+  root.RobotsLogic = Object.assign({}, R, { R, fresh, normalize, catchUp, build, sell, work, collect, scrapBuy, scrapSell, scrapPrice, raid, upgrade, goal, rushDay, settle, settleF, factory, fcost, flv, taxOf, slotsOf, wallMul, view, power, total, cost, camp, wavePower, waveOf, unit });
 })(typeof globalThis !== "undefined" ? globalThis : this);

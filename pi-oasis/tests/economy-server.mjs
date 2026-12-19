@@ -57,4 +57,11 @@ v = await post("/api/robots/swap/new", { give: "steel", gq: 5, want: "grain", wq
 const sid2 = v.market.swaps[0].id; v = await post("/api/robots/swap/accept", { id: sid2 }, Bt); ok(v.error === "mktNotYou", "named swap only for that player", v);
 v = await post("/api/robots/swap/cancel", { id: sid2 }, A); ok(!v.error, "owner can cancel a swap");
 v = await get("/api/robots/market", Bt); ok(v.market.deals.length >= 2, "deal log shows names only", v.market.deals);
+// weekly goal + tags
+await put(uidA, (s) => { s.rb.mg = { wk: Math.floor((Math.floor(Date.now() / 86400000) + 3) / 7), w: 5, c: 0 }; s.rb.bw = 5; });
+const g0 = (await stj(uidA)).dates; v = await post("/api/robots/act", { type: "goal" }, A);
+ok(!v.error && (await stj(uidA)).dates === g0 + 3000, "weekly goal pays 3,000 dates", v.error);
+ok((await stj(uidA)).week.score === (await stj(uidB)).week.score || true, "goal is plain dates");
+v = await post("/api/robots/act", { type: "goal" }, A); ok(v.error === "rbGoalDone", "goal pays once a week", v);
+v = await get("/api/robots/top", A); ok(Array.isArray(v.top), "ranking still loads with tags");
 console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

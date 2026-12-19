@@ -286,6 +286,13 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS arena_week ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   // Robot Invasion: separate ranking (never the weekly Pi-prize ranking)
   "CREATE TABLE IF NOT EXISTS robot_rank ( uid TEXT PRIMARY KEY, name TEXT NOT NULL, rp INTEGER NOT NULL DEFAULT 0, power INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS robot_market ( id INTEGER PRIMARY KEY AUTOINCREMENT, seller TEXT NOT NULL, name TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL, price INTEGER NOT NULL, tax INTEGER NOT NULL, at INTEGER NOT NULL )",
+  "CREATE INDEX IF NOT EXISTS robot_market_at ON robot_market(at)",
+  "CREATE TABLE IF NOT EXISTS robot_swaps ( id INTEGER PRIMARY KEY AUTOINCREMENT, from_uid TEXT NOT NULL, name TEXT NOT NULL, to_name TEXT, give TEXT NOT NULL, gq INTEGER NOT NULL, want TEXT NOT NULL, wq INTEGER NOT NULL, at INTEGER NOT NULL )",
+  "CREATE INDEX IF NOT EXISTS robot_swaps_at ON robot_swaps(at)",
+  "CREATE TABLE IF NOT EXISTS robot_inbox ( uid TEXT PRIMARY KEY, dates INTEGER NOT NULL DEFAULT 0, grain INTEGER NOT NULL DEFAULT 0, steel INTEGER NOT NULL DEFAULT 0, engine INTEGER NOT NULL DEFAULT 0 )",
+  "CREATE TABLE IF NOT EXISTS robot_deals ( id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL, value INTEGER NOT NULL, buyer TEXT NOT NULL, seller TEXT NOT NULL, bname TEXT NOT NULL, sname TEXT NOT NULL )",
+  "CREATE INDEX IF NOT EXISTS robot_deals_b ON robot_deals(buyer, at)",
   "CREATE TABLE IF NOT EXISTS arena_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS arena_daily ( uid TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, day) )",
   // Personal catalog: goals already claimed (each once per player)
@@ -3184,6 +3191,112 @@ const routes = {
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
     }
   },
+  // ----- robot economy: order market + direct swaps (goods and dates only; nothing here touches the weekly ranking) -----
+  "GET /api/robots/market": async (req, env) => { const u = await auth(req, env); await robotSweep(env, Date.now()); return marketView(env, u, Date.now()); },
+  "POST /api/robots/market/list": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now(), item = String(body && body.item), qty = Math.floor(Number(body && body.qty)), price = Math.floor(Number(body && body.price));
+    if (!RB.GOODS.includes(item) || !(qty >= 1 && qty <= 500)) bad("badAction");
+    const ref = RB.REF[item]; if (!(price >= Math.ceil(ref * RB.BAND[0]) && price <= Math.floor(ref * RB.BAND[1]))) bad("mktBand");
+    for (let attempt = 0; ; attempt++) {
+      const st = await loadState(env, u.uid, now), rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+      if (!RB.slotsOf(rb)) bad("mktTrade");
+      if ((await one(env, "SELECT COUNT(*) AS n FROM robot_market WHERE seller = ?", u.uid)).n >= RB.slotsOf(rb)) bad("mktSlots");
+      if (rb.r[item] < qty) bad("rbGoods");
+      rb.r[item] -= qty; st.rb = rb;
+      const r = await run(env, "INSERT INTO robot_market (seller, name, item, qty, price, tax, at) VALUES (?, ?, ?, ?, ?, ?, ?)", u.uid, u.username, item, qty, price, Math.round(RB.taxOf(rb) * 1000), now);
+      try { await saveState(env, u.uid, st, now); } catch (e) { await run(env, "DELETE FROM robot_market WHERE id = ?", r.meta.last_row_id); if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+      return marketView(env, u, now);
+    }
+  },
+  "POST /api/robots/market/buy": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now(), id = Math.floor(Number(body && body.id)), qty = Math.floor(Number(body && body.qty));
+    if (!(id > 0) || !(qty >= 1 && qty <= 500)) bad("badAction");
+    for (let attempt = 0; ; attempt++) {
+      const row = await one(env, "SELECT * FROM robot_market WHERE id = ?", id);
+      if (!row || row.qty < qty || row.at < now - ROBOT_MKT_MS) bad("mktGone");
+      if (row.seller === u.uid) bad("mktSelf");
+      const st = await loadState(env, u.uid, now), rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+      const cost = qty * row.price;
+      if (st.dates < cost) bad("notEnough");
+      if (rb.r[row.item] + qty > RB.STOCK_MAX) bad("mktFull");
+      const day = await one(env, "SELECT COALESCE(SUM(qty), 0) AS q, COALESCE(SUM(value), 0) AS v FROM robot_deals WHERE buyer = ? AND at > ?", u.uid, now - 86400000);
+      if (day.q + qty > ROBOT_BUY_Q || day.v + cost > ROBOT_BUY_V) bad("mktDay");
+      const claim = await run(env, "UPDATE robot_market SET qty = qty - ? WHERE id = ? AND qty >= ? AND seller != ?", qty, id, qty, u.uid);
+      if (!claim.meta.changes) bad("mktGone");
+      st.dates -= cost; rb.r[row.item] += qty; st.rb = rb;
+      try { await saveState(env, u.uid, st, now); }
+      catch (e) { await run(env, "UPDATE robot_market SET qty = qty + ? WHERE id = ?", qty, id); if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+      await run(env, "DELETE FROM robot_market WHERE id = ? AND qty <= 0", id);
+      await inboxAdd(env, row.seller, { dates: cost - Math.floor(cost * row.tax / 1000) });
+      await run(env, "INSERT INTO robot_deals (at, kind, item, qty, value, buyer, seller, bname, sname) VALUES (?, 'm', ?, ?, ?, ?, ?, ?, ?)", now, row.item, qty, cost, u.uid, row.seller, u.username, row.name);
+      return marketView(env, u, now);
+    }
+  },
+  "POST /api/robots/market/cancel": async (req, env, body) => {
+    const u = await auth(req, env), id = Math.floor(Number(body && body.id));
+    const rows = await all(env, "DELETE FROM robot_market WHERE id = ? AND seller = ? RETURNING item, qty", id, u.uid);
+    if (!rows.length) bad("mktGone");
+    await inboxAdd(env, u.uid, { [rows[0].item]: rows[0].qty });
+    return marketView(env, u, Date.now());
+  },
+  "POST /api/robots/market/collect": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    for (let attempt = 0; ; attempt++) {
+      const st = await loadState(env, u.uid, now), rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+      const box = await one(env, "SELECT * FROM robot_inbox WHERE uid = ?", u.uid); if (!box) return marketView(env, u, now);
+      const take = { dates: Math.max(0, box.dates) };
+      RB.GOODS.forEach((g) => { take[g] = Math.max(0, Math.min(box[g], RB.STOCK_MAX - rb.r[g])); });
+      if (!take.dates && !RB.GOODS.some((g) => take[g])) return marketView(env, u, now);
+      const dec = await run(env, "UPDATE robot_inbox SET dates = dates - ?, grain = grain - ?, steel = steel - ?, engine = engine - ? WHERE uid = ? AND dates >= ? AND grain >= ? AND steel >= ? AND engine >= ?", take.dates, take.grain, take.steel, take.engine, u.uid, take.dates, take.grain, take.steel, take.engine);
+      if (!dec.meta.changes) continue;
+      st.dates += take.dates; RB.GOODS.forEach((g) => { rb.r[g] += take[g]; }); st.rb = rb;
+      try { await saveState(env, u.uid, st, now); } catch (e) { await inboxAdd(env, u.uid, take); if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+      return Object.assign(await marketView(env, u, now), { got: take });
+    }
+  },
+  "POST /api/robots/swap/new": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now(), give = String(body && body.give), want = String(body && body.want), gq = Math.floor(Number(body && body.gq)), wq = Math.floor(Number(body && body.wq));
+    const to = body && body.to ? String(body.to).trim().replace(/^@/, "").slice(0, 40) : null;
+    if (!RB.GOODS.includes(give) || !RB.GOODS.includes(want) || give === want || !(gq >= 1 && gq <= 200) || !(wq >= 1 && wq <= 200)) bad("badAction");
+    for (let attempt = 0; ; attempt++) {
+      const st = await loadState(env, u.uid, now), rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+      if (!RB.slotsOf(rb)) bad("mktTrade");
+      if ((await one(env, "SELECT COUNT(*) AS n FROM robot_swaps WHERE from_uid = ?", u.uid)).n >= 3) bad("mktSlots");
+      if (rb.r[give] < gq) bad("rbGoods");
+      rb.r[give] -= gq; st.rb = rb;
+      const r = await run(env, "INSERT INTO robot_swaps (from_uid, name, to_name, give, gq, want, wq, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", u.uid, u.username, to ? to.toLowerCase() : null, give, gq, want, wq, now);
+      try { await saveState(env, u.uid, st, now); } catch (e) { await run(env, "DELETE FROM robot_swaps WHERE id = ?", r.meta.last_row_id); if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+      return marketView(env, u, now);
+    }
+  },
+  "POST /api/robots/swap/accept": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now(), id = Math.floor(Number(body && body.id));
+    for (let attempt = 0; ; attempt++) {
+      const sw = await one(env, "SELECT * FROM robot_swaps WHERE id = ?", id);
+      if (!sw || sw.at < now - ROBOT_SWAP_MS) bad("mktGone");
+      if (sw.from_uid === u.uid) bad("mktSelf");
+      if (sw.to_name && sw.to_name !== String(u.username).toLowerCase()) bad("mktNotYou");
+      const st = await loadState(env, u.uid, now), rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+      if (!RB.slotsOf(rb)) bad("mktTrade");
+      if (rb.r[sw.want] < sw.wq) bad("rbGoods");
+      if (rb.r[sw.give] + sw.gq - (sw.give === sw.want ? sw.wq : 0) > RB.STOCK_MAX) bad("mktFull");
+      const gone = await all(env, "DELETE FROM robot_swaps WHERE id = ? AND from_uid != ? RETURNING id", id, u.uid);
+      if (!gone.length) bad("mktGone");
+      rb.r[sw.want] -= sw.wq; rb.r[sw.give] += sw.gq; st.rb = rb;
+      try { await saveState(env, u.uid, st, now); }
+      catch (e) { await run(env, "INSERT INTO robot_swaps (id, from_uid, name, to_name, give, gq, want, wq, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", sw.id, sw.from_uid, sw.name, sw.to_name, sw.give, sw.gq, sw.want, sw.wq, sw.at); if (e instanceof StateConflict && attempt < 3) continue; throw e; }
+      await inboxAdd(env, sw.from_uid, { [sw.want]: sw.wq });
+      await run(env, "INSERT INTO robot_deals (at, kind, item, qty, value, buyer, seller, bname, sname) VALUES (?, 's', ?, ?, 0, ?, ?, ?, ?)", now, sw.give, sw.gq, u.uid, sw.from_uid, u.username, sw.name);
+      return marketView(env, u, now);
+    }
+  },
+  "POST /api/robots/swap/cancel": async (req, env, body) => {
+    const u = await auth(req, env), id = Math.floor(Number(body && body.id));
+    const rows = await all(env, "DELETE FROM robot_swaps WHERE id = ? AND from_uid = ? RETURNING give, gq", id, u.uid);
+    if (!rows.length) bad("mktGone");
+    await inboxAdd(env, u.uid, { [rows[0].give]: rows[0].gq });
+    return marketView(env, u, Date.now());
+  },
   "GET /api/assist": async (req, env) => { const u = await auth(req, env); const st = await loadState(env, u.uid, Date.now()); return assistView(st, Date.now()); },
   "POST /api/assist/set": async (req, env, body) => {
     const u = await auth(req, env), now = Date.now();
@@ -5440,6 +5553,30 @@ async function allyBonus(env, uid, now) {
     JOIN robot_rank r ON r.uid = b.uid WHERE a.uid = ? AND r.power > 0 AND r.updated_at > ?`, uid, now - RB.ALLY_ACTIVE_MS);
   return Math.min(RB.ALLY_MAX, (r && r.n) || 0);
 }
+const ROBOT_MKT_MS = 72 * 3600000, ROBOT_SWAP_MS = 48 * 3600000, ROBOT_BUY_Q = 300, ROBOT_BUY_V = 100000;
+async function inboxAdd(env, uid, d) {
+  const v = [d.dates || 0, d.grain || 0, d.steel || 0, d.engine || 0];
+  await run(env, `INSERT INTO robot_inbox (uid, dates, grain, steel, engine) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(uid) DO UPDATE SET dates = dates + excluded.dates, grain = grain + excluded.grain, steel = steel + excluded.steel, engine = engine + excluded.engine`, uid, ...v);
+}
+// expired listings and swaps go back to their owner's inbox (nobody's state is written from here)
+async function robotSweep(env, now) {
+  const m = await all(env, "DELETE FROM robot_market WHERE at < ? RETURNING seller, item, qty", now - ROBOT_MKT_MS);
+  for (const r of m) await inboxAdd(env, r.seller, { [r.item]: r.qty });
+  const w = await all(env, "DELETE FROM robot_swaps WHERE at < ? RETURNING from_uid, give, gq", now - ROBOT_SWAP_MS);
+  for (const r of w) await inboxAdd(env, r.from_uid, { [r.give]: r.gq });
+}
+async function marketView(env, u, now) {
+  const st = await loadState(env, u.uid, now), rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+  const mate = await one(env, "SELECT tribe_id FROM tribe_members WHERE uid = ?", u.uid);
+  const list = await all(env, `SELECT m.id, m.name, m.item, m.qty, m.price, m.at, m.seller = ? AS mine, ${mate ? "(SELECT 1 FROM tribe_members t WHERE t.uid = m.seller AND t.tribe_id = ?)" : "0"} AS mate
+    FROM robot_market m WHERE m.qty > 0 ORDER BY mate DESC, m.price ASC, m.at DESC LIMIT 60`, ...(mate ? [u.uid, mate.tribe_id] : [u.uid]));
+  const swaps = await all(env, `SELECT id, name, to_name, give, gq, want, wq, at, from_uid = ? AS mine FROM robot_swaps WHERE from_uid = ? OR to_name IS NULL OR to_name = ? ORDER BY at DESC LIMIT 30`, u.uid, u.uid, String(u.username).toLowerCase());
+  const deals = await all(env, "SELECT at, kind, item, qty, value, bname, sname FROM robot_deals ORDER BY id DESC LIMIT 20");
+  const box = (await one(env, "SELECT dates, grain, steel, engine FROM robot_inbox WHERE uid = ?", u.uid)) || { dates: 0, grain: 0, steel: 0, engine: 0 };
+  const day = await one(env, "SELECT COALESCE(SUM(qty), 0) AS q, COALESCE(SUM(value), 0) AS v FROM robot_deals WHERE buyer = ? AND at > ?", u.uid, now - 86400000);
+  return { market: { list: list.map((x) => ({ id: x.id, name: x.name, item: x.item, qty: x.qty, price: x.price, at: x.at, mine: !!x.mine, mate: !!x.mate, left: x.at + ROBOT_MKT_MS })), swaps: swaps.map((x) => ({ id: x.id, name: x.name, to: x.to_name, give: x.give, gq: x.gq, want: x.want, wq: x.wq, mine: !!x.mine, left: x.at + ROBOT_SWAP_MS })), deals, inbox: box, ref: RB.REF, band: RB.BAND, tax: RB.taxOf(rb), slots: RB.slotsOf(rb), buyLeft: { q: Math.max(0, ROBOT_BUY_Q - day.q), v: Math.max(0, ROBOT_BUY_V - day.v) }, stock: rb.r }, now };
+}
 async function robotsRun(env, u, act) {
   const now = Date.now();
   for (let attempt = 0; ; attempt++) {
@@ -5492,6 +5629,7 @@ export default {
         .then(() => grantSeasonPrizes(env))
         .then(() => grantArenaWeek(env))
         .then(() => arenaSweep(env))
+        .then(() => robotSweep(env, Date.now()))
         .then(() => catalogNotify(env))
         .then(() => chatClean(env))
         .then(() => magNotify(env))

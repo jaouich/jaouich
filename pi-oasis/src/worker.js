@@ -3305,7 +3305,13 @@ const routes = {
         const st = await loadState(env, u.uid, now);
         if (st.as <= now) bad("assistOff");
         const T = {}; RB.UNITS.forEach((x) => { T[x.id] = Math.min(RB.MAX_UNITS, Math.max(0, Math.floor(Number(body && body[x.id]) || 0))); });
-        st.ast = { claim: body && body.claim === false ? 0 : 1, units: T, auto: body && body.auto ? 1 : 0 };
+        const nn = (x, hi) => Math.max(0, Math.min(hi, Math.floor(Number(x) || 0)));
+        const sl = body && body.sell || {}, sc = body && body.scrap || {}, rs = body && body.stake || {};
+        const keep = {}; RB.GOODS.forEach((g) => { keep[g] = nn(sl.keep && sl.keep[g], RB.STOCK_MAX); });
+        st.ast = { claim: body && body.claim === false ? 0 : 1, units: T, auto: body && body.auto ? 1 : 0, chores: body && body.chores === false ? 0 : 1, work: body && body.work ? 1 : 0,
+          sell: { on: sl.on ? 1 : 0, feed: sl.feed ? 1 : 0, keep, reserve: nn(sl.reserve, 1e9) },
+          scrap: { buy: nn(sc.buy, 100), sell: nn(sc.sell, 300), keep: nn(sc.keep, 1e9) },
+          stake: { opt: rs.opt && L.stakeById(String(rs.opt)) ? String(rs.opt) : "", amt: nn(rs.amt, 1e9), keep: nn(rs.keep, 1e9) } };
         await saveState(env, u.uid, st, now);
         return assistView(st, now);
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
@@ -3317,8 +3323,7 @@ const routes = {
       try {
         const st = await loadState(env, u.uid, now);
         if (st.as <= now) bad("assistOff");
-        const r = assistChores(st, now, u.uid);
-        await saveState(env, u.uid, st, now);
+        const r = await assistRun(env, u, st, now);
         return Object.assign(assistView(st, now), { done: r });
       } catch (e) { if (e instanceof StateConflict && attempt < 3) continue; throw e; }
     }
@@ -4438,6 +4443,7 @@ const MK = L.MARKET;
 // ---------- Pi Notification Center ----------
 // Messages in the player's language (saved at sign-in). {x} are filled from vars.
 const NOTE = {
+  assist: { go: "guide", en: ["🤖 Jerry Assistant worked for you", "While you were away: +{d} dates and {n} chores done."], ar: ["🤖 المساعد جيري اشتغل لك", "أثناء غيابك: +{d} تمرة و{n} مهام أُنجزت."], fr: ["🤖 L'assistant Jerry a travaillé pour vous", "Pendant votre absence : +{d} dattes et {n} tâches faites."] },
   mangaNew: { go: "mag", en: ["🎨 New manga chapter", "{s}: {t}. Read it now in Pi Oasis."], ar: ["🎨 فصل مانغا جديد", "{s}: {t}. اقرأه الآن في واحة باي."], fr: ["🎨 Nouveau chapitre de manga", "{s} : {t}. Lis-le maintenant dans Pi Oasis."] },
   refplay: { go: "farm", en: ["🤝 {u} is playing!", "Your friend came back to Pi Oasis: +{d} dates and +{j} JRY points for you."], ar: ["🤝 ‎{u} يلعب الآن!", "عاد صديقك إلى واحة باي: لك +{d} تمرة و+{j} نقطة JRY."], fr: ["🤝 {u} joue !", "Ton ami est revenu sur Pi Oasis : +{d} dattes et +{j} points JRY pour toi."] },
   chatdm: { go: "chat", en: ["💬 {u} sent you a message", "Open the chat to reply."], ar: ["💬 رسالة من ‎{u}", "افتح الدردشة لتردّ."], fr: ["💬 Message de {u}", "Ouvrez le chat pour répondre."] },
@@ -5488,7 +5494,21 @@ function assistChores(st, now, seed) {
     }
     st.week.score = sc; st.xp = xp;
   }
-  const rb = RB.normalize(st.rb, now); RB.catchUp(st, rb, now, seed);
+  if (tgt.chores !== 0 && st.lastDaily !== L.dayId(now)) { // daily gift, without its ranking points
+    const sc = st.week.score, xp = st.xp || 0;
+    try { Object.assign(st, L.apply(st, { type: "daily" }, { now, tier: 0, rand: secureRandom }).s); out.daily = 1; } catch (e) { if (!(e instanceof L.GameError)) throw e; }
+    st.week.score = sc; st.xp = xp;
+  }
+  const rb = RB.normalize(st.rb, now); RB.catchUp(st, rb, now, seed); RB.settleF(rb, now);
+  if (tgt.work) { // finished shifts come back; spare units go out again as long as the defence stays above the next wave
+    try { const c = RB.collect(st, rb, now); out.collected = c.got; } catch (e) { if (!(e && e.code)) throw e; }
+    const need = Math.ceil(RB.view(rb, st, now).wave.power * 1.15);
+    for (const x of RB.UNITS.slice().sort((a, b) => a.def - b.def)) {
+      if (rb.jobs.length >= RB.WORK.JOBS || rb.u[x.id] < 1) continue;
+      const k = Math.min(rb.u[x.id], Math.floor((RB.power(rb) - need) / x.def));
+      if (k >= 1) { try { RB.work(st, rb, now, x.id, k, 8, false); out.sent = (out.sent || 0) + k; } catch (e) { if (!(e && e.code)) throw e; } }
+    }
+  }
   for (const x of RB.UNITS.filter((y) => !y.need)) {
     const want = Math.min(RB.MAX_UNITS, Math.floor(Number(tgt.units && tgt.units[x.id]) || 0));
     while (rb.u[x.id] < want) { try { RB.build(st, rb, x.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; } }
@@ -5502,12 +5522,90 @@ function assistChores(st, now, seed) {
       try { RB.build(st, rb, pick.id, 1); out.built++; } catch (e) { if (e && e.code) break; throw e; }
     }
   }
-  st.rb = rb; st.asr = { at: now, claimed: out.claimed, built: out.built };
+  const sc = tgt.scrap; // scrap rules: buy when the hourly price is low, sell when high, never below the date reserve
+  if (sc && (sc.buy || sc.sell)) {
+    const p = RB.scrapPrice(Math.floor(now / 3600000)), base = RB.SCRAP.BASE;
+    try {
+      if (sc.sell && p >= base * sc.sell / 100 && rb.sc > 0) { out.scrapSold = rb.sc; RB.scrapSell(st, rb, now, rb.sc); }
+      else if (sc.buy && p <= base * sc.buy / 100) {
+        const n = Math.min(100, RB.SCRAP.HOLD - rb.sc, Math.floor(Math.max(0, st.dates - (sc.keep || 0)) / Math.ceil(p * (1 + RB.SCRAP.SPREAD))));
+        if (n >= 1) { RB.scrapBuy(st, rb, now, n); out.scrapBought = n; }
+      }
+    } catch (e) { if (!(e && e.code)) throw e; }
+  }
+  st.rb = rb;
+  const rs = tgt.stake; // re-stake the same amount while a granary slot is free (off unless the player sets it)
+  if (rs && rs.opt && rs.amt > 0 && st.dates - rs.amt >= (rs.keep || 0)) {
+    const sc2 = st.week.score, xp2 = st.xp || 0;
+    try { Object.assign(st, L.apply(st, { type: "stake", opt: rs.opt, amount: rs.amt }, { now, tier: 0, rand: secureRandom }).s); out.staked = 1; } catch (e) { if (!(e instanceof L.GameError)) throw e; }
+    st.week.score = sc2; st.xp = xp2;
+  }
+  if (tgt.chores !== 0) { const v = dplanView(st, now); if (!v.claimed && v.tasks.every((x) => x.done)) { st.dates += DPLAN.REWARD; st.dpc = L.dayId(now); out.chest = 1; } }
+  return out;
+}
+// Assistant economy: inbox, friend chests, surplus selling and grain feeding. DB steps that must not repeat come with an undo (run if the state save fails) or a post step (run after it succeeds).
+async function assistEconomy(env, u, st, now, out) {
+  const tgt = st.ast || {}, acts = [], rb = RB.normalize(st.rb, now); RB.settleF(rb, now);
+  if (tgt.chores !== 0) { // friend chests that are open
+    const v = await fmView(env, u, st);
+    for (const x of v.steps.filter((y) => y.open)) {
+      const step = FM.find((y) => y.n === x.n); st.dates += step.dates;
+      for (const k of Object.keys(step.u || {})) rb.u[k] = Math.min(RB.MAX_UNITS, rb.u[k] + step.u[k]);
+      st.fm = (Array.isArray(st.fm) ? st.fm : []).concat(x.n); out.chests = (out.chests || 0) + 1;
+    }
+  }
+  const box = await one(env, "SELECT * FROM robot_inbox WHERE uid = ?", u.uid);
+  if (box) {
+    const take = { dates: Math.max(0, box.dates) }; RB.GOODS.forEach((g) => { take[g] = Math.max(0, Math.min(box[g], RB.STOCK_MAX - rb.r[g])); });
+    if (take.dates || RB.GOODS.some((g) => take[g])) {
+      const dec = await run(env, "UPDATE robot_inbox SET dates = dates - ?, grain = grain - ?, steel = steel - ?, engine = engine - ? WHERE uid = ? AND dates >= ? AND grain >= ? AND steel >= ? AND engine >= ?", take.dates, take.grain, take.steel, take.engine, u.uid, take.dates, take.grain, take.steel, take.engine);
+      if (dec.meta.changes) { st.dates += take.dates; RB.GOODS.forEach((g) => { rb.r[g] += take[g]; }); out.inbox = take.dates; acts.push({ undo: () => inboxAdd(env, u.uid, take) }); }
+    }
+  }
+  const sell = tgt.sell;
+  if (sell && sell.on && RB.slotsOf(rb)) {
+    const mine = (await one(env, "SELECT COUNT(*) AS n FROM robot_market WHERE seller = ?", u.uid)).n;
+    let free = RB.slotsOf(rb) - mine;
+    for (const g of RB.GOODS) {
+      const keep = Math.max(0, Math.floor(Number(sell.keep && sell.keep[g]) || 0), g === "grain" && (RB.flv(rb, "arms") || RB.flv(rb, "car")) ? 100 : 0), qty = Math.min(500, rb.r[g] - keep);
+      if (free < 1 || qty < 5) continue;
+      free--; rb.r[g] -= qty; out.listed = (out.listed || 0) + 1; const tax = Math.round(RB.taxOf(rb) * 1000);
+      acts.push({ post: async () => { try { await run(env, "INSERT INTO robot_market (seller, name, item, qty, price, tax, at) VALUES (?, ?, ?, ?, ?, ?, ?)", u.uid, u.username, g, qty, RB.REF[g], tax, now); } catch (e) { await inboxAdd(env, u.uid, { [g]: qty }); } } });
+    }
+  }
+  if (sell && sell.feed && (RB.flv(rb, "arms") || RB.flv(rb, "car")) && rb.r.grain < 20) { // keep the factories fed with cheap grain from other players
+    const row = await one(env, "SELECT * FROM robot_market WHERE item = 'grain' AND seller != ? AND qty > 0 AND price <= ? AND at > ? ORDER BY price ASC LIMIT 1", u.uid, RB.REF.grain, now - ROBOT_MKT_MS);
+    if (row) {
+      const day = await one(env, "SELECT COALESCE(SUM(qty), 0) AS q, COALESCE(SUM(value), 0) AS v FROM robot_deals WHERE buyer = ? AND at > ?", u.uid, now - 86400000);
+      const qty = Math.min(row.qty, 60, RB.STOCK_MAX - rb.r.grain, ROBOT_BUY_Q - day.q, Math.floor(Math.max(0, st.dates - (sell.reserve || 0)) / row.price));
+      if (qty >= 1 && day.v + qty * row.price <= ROBOT_BUY_V) {
+        const claim = await run(env, "UPDATE robot_market SET qty = qty - ? WHERE id = ? AND qty >= ?", qty, row.id, qty);
+        if (claim.meta.changes) {
+          const cost = qty * row.price; st.dates -= cost; rb.r.grain += qty; out.bought = qty;
+          acts.push({ undo: () => run(env, "UPDATE robot_market SET qty = qty + ? WHERE id = ?", qty, row.id), post: async () => {
+            await run(env, "DELETE FROM robot_market WHERE id = ? AND qty <= 0", row.id);
+            await inboxAdd(env, row.seller, { dates: cost - Math.floor(cost * row.tax / 1000) });
+            await run(env, "INSERT INTO robot_deals (at, kind, item, qty, value, buyer, seller, bname, sname) VALUES (?, 'm', 'grain', ?, ?, ?, ?, ?, ?)", now, qty, cost, u.uid, row.seller, u.username, row.name);
+          } });
+        }
+      }
+    }
+  }
+  st.rb = rb; return acts;
+}
+// runs chores + economy, saves the state, then settles the DB steps (or undoes them if the save is refused)
+async function assistRun(env, u, st, now) {
+  const d0 = st.dates, out = assistChores(st, now, u.uid), acts = await assistEconomy(env, u, st, now, out);
+  const e = { at: now, claimed: out.claimed || 0, built: out.built || 0, listed: out.listed || 0, bought: out.bought || 0, inbox: out.inbox || 0, sent: out.sent || 0, daily: out.daily || 0, chests: out.chests || 0, chest: out.chest || 0, dates: st.dates - d0 };
+  st.asl = [e].concat(Array.isArray(st.asl) ? st.asl : []).slice(0, 10); st.asr = e;
+  try { await saveState(env, u.uid, st, now); } catch (x) { for (const a of acts) if (a.undo) await a.undo().catch(() => {}); throw x; }
+  for (const a of acts) if (a.post) await a.post().catch((x) => logError(env, "assist post", 0, x.message));
   return out;
 }
 function assistView(st, now) {
   const tgt = st.ast || { claim: 1, units: {} };
-  return { until: st.as > now ? st.as : 0, claim: tgt.claim !== 0, auto: tgt.auto ? 1 : 0, units: Object.assign({ guard: 0, shooter: 0, tower: 0 }, tgt.units), last: st.asr || null, price: L.ASSIST.PRICE, days: L.ASSIST.DAYS, now };
+  const sl = tgt.sell || {}, sc = tgt.scrap || {}, rs = tgt.stake || {};
+  return { until: st.as > now ? st.as : 0, claim: tgt.claim !== 0, auto: tgt.auto ? 1 : 0, chores: tgt.chores !== 0, work: tgt.work ? 1 : 0, sell: { on: sl.on ? 1 : 0, feed: sl.feed ? 1 : 0, keep: Object.assign({ grain: 0, steel: 0, engine: 0 }, sl.keep), reserve: sl.reserve || 0 }, scrap: { buy: sc.buy || 0, sell: sc.sell || 0, keep: sc.keep || 0 }, stake: { opt: rs.opt || "", amt: rs.amt || 0, keep: rs.keep || 0 }, log: Array.isArray(st.asl) ? st.asl : [], units: Object.assign({ guard: 0, shooter: 0, tower: 0 }, tgt.units), last: st.asr || null, price: L.ASSIST.PRICE, days: L.ASSIST.DAYS, now };
 }
 // Hourly: the chores of every active subscriber (a failure never stops the others)
 async function assistCron(env) {
@@ -5517,8 +5615,9 @@ async function assistCron(env) {
     try {
       const st = await loadState(env, r.uid, now);
       if (st.as <= now) continue;
-      assistChores(st, now, r.uid);
-      await saveState(env, r.uid, st, now);
+      const un = await one(env, "SELECT username FROM users WHERE uid = ?", r.uid);
+      await assistRun(env, { uid: r.uid, username: (un && un.username) || "" }, st, now);
+      const e = st.asr; if (e && (e.dates > 0 || e.listed || e.inbox)) await notify(env, [{ uid: r.uid, kind: "assist", ref: L.dayId(now), vars: { d: Math.max(0, e.dates), n: (e.listed || 0) + (e.claimed || 0) + (e.sent || 0) } }]).catch(() => {});
     } catch (e) { if (!(e instanceof StateConflict)) await logError(env, "assist", 0, e.message); }
   }
   return rows.length;

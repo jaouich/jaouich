@@ -39,6 +39,24 @@ v = await post("/api/assist/run", {}, A); ok(v.done.claimed === 0 && v.done.buil
 await post("/api/assist/set", { claim: false, guard: 5 }, A);
 await sql(`UPDATE state SET json = json_set(json, '$.stakes', json('[{"amt":10,"profit":5,"base":5,"opt":"d1","end":${now - 1}}]')) WHERE uid='${uid}'`);
 v = await post("/api/assist/run", {}, A); ok(v.done.claimed === 0, "claiming switched off by the player");
+// economy chores: inbox, surplus selling, grain feeding, work crews, daily gift
+const putSt = async (f) => { const x = await stj(); f(x); await sql(`UPDATE state SET json='${JSON.stringify(x).replace(/'/g, "''")}' WHERE uid='${uid}'`); };
+await putSt((x) => { x.dates = 50000; x.lastDaily = 0; x.stakes = []; x.rb = Object.assign(x.rb || {}, { f: { farm: 0, arms: 1, car: 0, trade: 1 }, r: { grain: 0, steel: 40, engine: 0 }, ft: Date.now(), u: { guard: 60, shooter: 0, tower: 0, drone: 0, mech: 0 }, jobs: [], fq: null }); });
+await sql(`DELETE FROM robot_market; DELETE FROM robot_inbox; DELETE FROM robot_deals`);
+await sql(`INSERT INTO robot_inbox (uid, dates, grain, steel, engine) VALUES ('${uid}', 200, 0, 0, 0)`);
+await sql(`INSERT INTO robot_market (seller, name, item, qty, price, tax, at) VALUES ('uB', 'bob', 'grain', 100, 8, 50, ${Date.now()})`);
+await post("/api/assist/set", { guard: 0, auto: false, work: true, sell: { on: true, feed: true, keep: { steel: 10 } } }, A);
+const e0 = await stj(); v = await post("/api/assist/run", {}, A); const e1 = await stj();
+ok(e1.week.score === e0.week.score && (e1.xp || 0) === (e0.xp || 0), "economy chores never touch ranking points");
+ok(v.done.inbox === 200 && v.done.daily === 1, "inbox collected and daily gift taken", v.done);
+const lst = await sql("SELECT item, qty, price FROM robot_market WHERE seller='" + uid + "'");
+ok(lst.length === 1 && lst[0].item === "steel" && lst[0].qty === 30 && lst[0].price === 30 && e1.rb.r.steel === 10, "surplus steel listed once at the reference price, reserve kept", [lst, e1.rb.r]);
+ok(v.done.bought === 60 && e1.rb.r.grain === 60, "factory fed with cheap grain from another player", [v.done, e1.rb.r]);
+ok(e1.rb.jobs.length > 0 && e1.rb.u.guard < 60, "spare defenders sent to work", e1.rb.jobs);
+v = await post("/api/assist/run", {}, A); const lst2 = await sql("SELECT id FROM robot_market WHERE seller='" + uid + "'");
+ok(lst2.length === 1 && !v.done.listed, "second run lists nothing more", v.done);
+const seller = await sql("SELECT dates FROM robot_inbox WHERE uid='uB'"); ok(seller.length && seller[0].dates === 480 - 24, "seller gets the dates minus tax", seller);
+v = await get("/api/assist", A); ok(Array.isArray(v.log) && v.log.length >= 2 && v.sell.on === 1, "report log and settings visible", v.log);
 await sql(`UPDATE state SET json = json_set(json, '$.as', ${now - 1}) WHERE uid='${uid}'`);
 v = await post("/api/assist/run", {}, A); ok(v.error === "assistOff", "expired: refused again");
 console.log(`\n== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

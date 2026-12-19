@@ -75,9 +75,20 @@
       h += `<p class="jm-note">✅ ${t("as.active", { d: until(A.until) })}</p>
         <label class="jm-note"><input type="checkbox" id="asAuto" ${A.auto ? "checked" : ""}> ${t("as.auto")}</label>
         <label class="jm-note"><input type="checkbox" id="asClaim" ${A.claim ? "checked" : ""}> ${t("as.claim")}</label>
+        <label class="jm-note"><input type="checkbox" id="asChores" ${A.chores ? "checked" : ""}> ${t("as.chores")}</label>
+        <label class="jm-note"><input type="checkbox" id="asWork" ${A.work ? "checked" : ""}> ${t("as.work")}</label>
+        <label class="jm-note"><input type="checkbox" id="asSell" ${A.sell.on ? "checked" : ""}> ${t("as.sell")}</label>
+        <label class="jm-note"><input type="checkbox" id="asFeed" ${A.sell.feed ? "checked" : ""}> ${t("as.feed")}</label>
+        <p class="jm-note">${t("as.keep")}</p>
+        <div class="rb-stats">${["grain", "steel", "engine"].map((k) => `<span><input id="asK_${k}" type="number" inputmode="numeric" min="0" value="${A.sell.keep[k]}" style="width:70px"><small>${t("ec.g." + k)}</small></span>`).join("")}<span><input id="asRes" type="number" inputmode="numeric" min="0" value="${A.sell.reserve}" style="width:80px"><small>${t("as.reserve")}</small></span></div>
+        <p class="jm-note">${t("as.scrap")}</p>
+        <div class="rb-stats"><span><input id="asScB" type="number" inputmode="numeric" min="0" max="100" value="${A.scrap.buy}" style="width:60px"><small>${t("as.scBuy")}</small></span><span><input id="asScS" type="number" inputmode="numeric" min="0" max="300" value="${A.scrap.sell}" style="width:60px"><small>${t("as.scSell")}</small></span></div>
+        <p class="jm-note">${t("as.restake")}</p>
+        <div class="rb-stats"><span><select id="asStO"><option value="">—</option>${["h1", "d1", "w1"].map((o) => `<option value="${o}" ${A.stake.opt === o ? "selected" : ""}>${o}</option>`).join("")}</select><small>${t("as.stOpt")}</small></span><span><input id="asStA" type="number" inputmode="numeric" min="0" value="${A.stake.amt}" style="width:90px"><small>${t("as.stAmt")}</small></span></div>
         <p class="jm-note">${t("as.targets")}</p>
         <div class="rb-stats">${["guard", "shooter", "tower"].map((k) => `<span><input id="asU_${k}" type="number" inputmode="numeric" min="0" max="300" value="${U[k]}" style="width:70px"><small>${t("rb.u." + k)}</small></span>`).join("")}</div>
         <p><button class="btn small gold" data-gd="save">${t("as.save")}</button> <button class="btn small" data-gd="run">${t("as.run")}</button></p>`;
+      if (A.log && A.log.length) h += `<h4>📰 ${t("as.report")}</h4>` + A.log.slice(0, 5).map((e) => `<p class="jm-note">${new Date(e.at).toLocaleString()} · +${fmtN(Math.max(0, e.dates))} 🌴 · ${t("as.rep", { c: e.claimed, l: e.listed, b: e.bought, s: e.sent })}</p>`).join("");
       if (A.last) h += `<p class="jm-note">${t("as.last", { c: A.last.claimed, b: A.last.built, d: new Date(A.last.at).toLocaleString() })}</p>`;
     }
     if (!on || A.until - A.now < 60 * 86400000) h += `<p><button class="btn small gold" data-gd="buy">${t(on ? "as.more" : "as.buy", { p: A.price })}</button></p>`;
@@ -106,7 +117,7 @@
       else if (a === "fmcopy") { const txt = t("fm.share", { link: G.refLink() }); try { await navigator.clipboard.writeText(txt); G.toast(t("t.copied")); } catch (x) { prompt("", txt); } }
       else if (a === "chest") { const r = await Pi.dplanClaim(); D = r; msg = t("dp.got", { n: fmtN(r.gained) }) + " " + window.Joy.say("chest"); window.Joy.burst("big"); if (G.S) { G.S.dates += r.gained; G.render(); } render(); }
       else if (a === "buy") { if (confirm(t("as.confirm", { p: A.price, d: A.days }))) { await Pi.buyAssist(); msg = t("as.bought"); await load(); } }
-      else if (a === "save") { const o = { claim: $("asClaim").checked, auto: $("asAuto").checked }; ["guard", "shooter", "tower"].forEach((k) => { o[k] = Number($("asU_" + k).value) || 0; }); A = await Pi.assistSet(o); msg = t("as.saved"); render(); }
+      else if (a === "save") { const num = (id) => Number($(id).value) || 0, o = { claim: $("asClaim").checked, auto: $("asAuto").checked, chores: $("asChores").checked, work: $("asWork").checked, sell: { on: $("asSell").checked, feed: $("asFeed").checked, keep: { grain: num("asK_grain"), steel: num("asK_steel"), engine: num("asK_engine") }, reserve: num("asRes") }, scrap: { buy: num("asScB"), sell: num("asScS") }, stake: { opt: $("asStO").value, amt: num("asStA") } }; ["guard", "shooter", "tower"].forEach((k) => { o[k] = Number($("asU_" + k).value) || 0; }); A = await Pi.assistSet(o); msg = t("as.saved"); render(); }
       else if (a === "run") { A = await Pi.assistRun(); msg = t("as.done", { c: A.done.claimed, b: A.done.built }); render(); if (G.account) { try { const me = await Pi.me(); if (me && me.state) { G.S = me.state; G.render(); } } catch (x) {} } }
     } catch (x) { G.toast(x.message); } finally { busy = false; }
   });

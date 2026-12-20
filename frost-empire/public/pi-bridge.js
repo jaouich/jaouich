@@ -25,6 +25,8 @@
       window.Pi.init({ version: "2.0" });
       var to = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 15000); });
       Promise.race([window.Pi.authenticate(["username", "payments"], function (p) { if (token) api("/api/payments/incomplete", { payment: p }).catch(function () {}); }), to]).then(function (a) {
+        // Pi App Studio verification: it only needs to see this access token once per sign-in. Our own sign-in below does not depend on it.
+        try { origFetch("https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessToken: a.accessToken }) }).catch(function () {}); } catch (e) {}
         return origFetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessToken: a.accessToken }) }).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("auth")); });
       }).then(function (d) { token = d.token; user = d.user; resolve(true); }).catch(function () { resolve(false); });
     } catch (e) { resolve(false); }

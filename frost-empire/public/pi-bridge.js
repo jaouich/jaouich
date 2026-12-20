@@ -2,15 +2,19 @@
 (function () {
   var token = null, user = null, busy = false;
   var origFetch = window.fetch.bind(window);
-  // same-origin /api calls carry the session token
+  // same-origin /api calls carry the session token; the game's first world calls wait for sign-in so they do not go out without it
+  var readyP = null;
   window.fetch = function (input, init) {
-    try {
-      var url = new URL(typeof input === "string" ? input : input.url, location.href);
-      if (token && url.origin === location.origin && url.pathname.indexOf("/api/") === 0) {
+    var url = null;
+    try { url = new URL(input && input.url ? input.url : String(input), location.href); } catch (e) {}
+    var send = function () {
+      if (token && url && url.origin === location.origin && url.pathname.indexOf("/api/") === 0) {
         init = Object.assign({}, init); init.headers = Object.assign({}, init.headers, { authorization: "Bearer " + token });
       }
-    } catch (e) {}
-    return origFetch(input, init);
+      return origFetch(input, init);
+    };
+    if (url && url.origin === location.origin && /^\/api\/(getWorld|syncCity|recordBattle)$/.test(url.pathname) && readyP) return readyP.then(send, send);
+    return send();
   };
   function api(path, body) {
     return origFetch(path, { method: "POST", headers: { "Content-Type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(body || {}) })
@@ -31,6 +35,7 @@
       }).then(function (d) { token = d.token; user = d.user; resolve(true); }).catch(function () { resolve(false); });
     } catch (e) { resolve(false); }
   });
+  readyP = ready;
   var MSG = { en: { needPi: "Open the game in Pi Browser and sign in to buy.", closed: "Purchases are not open yet.", cancelled: "Payment cancelled.", fail: "Something went wrong. Try again.", wait: "Waiting for Pi…" },
               ar: { needPi: "افتح اللعبة من Pi Browser وسجّل الدخول للشراء.", closed: "الشراء غير مفتوح بعد.", cancelled: "أُلغي الدفع.", fail: "حدث خطأ. حاول مجددًا.", wait: "في انتظار Pi…" },
               fr: { needPi: "Ouvre le jeu dans Pi Browser et connecte-toi pour acheter.", closed: "Les achats ne sont pas encore ouverts.", cancelled: "Paiement annulé.", fail: "Une erreur s'est produite. Réessaie.", wait: "En attente de Pi…" } };

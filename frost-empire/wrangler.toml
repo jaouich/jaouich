@@ -1,0 +1,20 @@
+name = "frost-empire"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# D1 id is filled in once the database exists.
+[[d1_databases]]
+binding = "DB"
+database_name = "frost-empire-db"
+database_id = "c27750c9-6a29-4d08-988a-74d40bce36d3"
+
+[vars]
+# Pi Develop Validation Key goes here (a public value). PI_API_KEY is a secret set only in Cloudflare.
+VALIDATION_KEY = ""
+# Purchases stay closed until the app wallet is active and a 1 Pi test passes.
+PAYMENTS_LIVE = "0"

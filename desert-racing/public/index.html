@@ -1,0 +1,9 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'><title>Desert Racing 3D</title><link rel=stylesheet href=style.css></head><body>
+<canvas id=c></canvas><div class=hud><span id=hud></span><span><button id=boostBtn class=sm>⚡</button> <button id=mute class=sm>🔊</button> <button id=pauseBtn class=sm>⏸</button></span></div>
+<div class=controls><button id=left>◀</button><button id=right>▶</button></div>
+<div id=menu class=panel><h1 id=title></h1><p id=who class=who></p><select id=lang><option value=en>English</option><option value=ar>العربية</option><option value=fr>Français</option></select><button id=play></button><button id=shopBtn></button><p id=note class=small></p></div>
+<div id=shop class='panel hidden'><h2 id=shopTitle></h2><p id=shopMsg class=small></p><div id=items style='overflow:auto'></div><button id=closeShop></button></div>
+<div id=pause class='panel hidden'><h2 id=pauseTitle></h2><button id=resume></button><button id=restart></button></div>
+<div id=over class='panel hidden'><h2 id=overTitle></h2><p id=overText></p><button id=again></button><button id=overMenu></button></div>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script type=module src=game.js></script></body></html>

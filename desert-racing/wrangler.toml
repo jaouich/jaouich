@@ -1,0 +1,20 @@
+name = "desert-racing"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# D1 id is filled in once the database exists.
+[[d1_databases]]
+binding = "DB"
+database_name = "desert-racing-db"
+database_id = "738e2f1c-8f56-412c-903b-a03b586a926c"
+
+[vars]
+# Pi Develop Validation Key goes here (a public value). PI_API_KEY is a secret set only in Cloudflare.
+VALIDATION_KEY = ""
+# Purchases stay closed until the app wallet is active and a 1 Pi test passes.
+PAYMENTS_LIVE = "0"

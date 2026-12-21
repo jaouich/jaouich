@@ -1,0 +1,80 @@
+1
+00:00:00,200 --> 00:00:01,200
+Lesson seven.
+
+2
+00:00:01,200 --> 00:00:08,123
+AI is powerful, but it makes mistakes and can repeat unfair patterns it learned from data.
+
+3
+00:00:08,123 --> 00:00:12,200
+Let us see the common problems and how to avoid them.
+
+4
+00:00:12,600 --> 00:00:20,129
+AI can invent facts, mix up names and dates, or give outdated answers, all in a very confident tone.
+
+5
+00:00:20,129 --> 00:00:25,400
+Sounding sure does not mean being right, so always check what matters.
+
+6
+00:00:25,800 --> 00:00:29,475
+AI learns from text and images written by people.
+
+7
+00:00:29,475 --> 00:00:35,400
+If the data is unbalanced or contains stereotypes, the answers can repeat them.
+
+8
+00:00:35,400 --> 00:00:40,200
+The AI has no bad intention, but the effect can still be unfair.
+
+9
+00:00:40,600 --> 00:00:42,873
+A smooth answer is not proof.
+
+10
+00:00:42,873 --> 00:00:45,538
+Ask yourself, would I bet on this?
+
+11
+00:00:45,538 --> 00:00:52,200
+If the answer affects money, health or other people, verify it with a trusted source.
+
+12
+00:00:52,600 --> 00:00:56,098
+Ask for sources and then open them yourself.
+
+13
+00:00:56,098 --> 00:00:59,278
+Ask the same question in different ways.
+
+14
+00:00:59,278 --> 00:01:05,400
+Compare with a second source, and ask the AI to list what it is unsure about.
+
+15
+00:01:05,800 --> 00:01:13,196
+When you use AI for decisions about people, such as hiring or grading, do not let it decide alone.
+
+16
+00:01:13,196 --> 00:01:17,800
+Keep a human review, and avoid sending private personal data.
+
+17
+00:01:18,200 --> 00:01:19,587
+The AI is a tool.
+
+18
+00:01:19,587 --> 00:01:23,095
+You choose what to trust and what to share.
+
+19
+00:01:23,095 --> 00:01:28,071
+Check, correct, and take responsibility for the final result.
+
+20
+00:01:28,071 --> 00:01:30,600
+That is using AI the right way.
+

@@ -1,0 +1,36 @@
+Use AI the Right Way · Lesson 7: Mistakes, bias and fairness
+Length: 91 seconds (1:31)
+
+=== TITLE (YouTube / Facebook) ===
+Use AI the Right Way | Lesson 7: Mistakes, bias and fairness
+
+=== DESCRIPTION ===
+Why AI makes mistakes and shows bias, and simple habits to check results and stay fair.
+
+Part of the free course "Use AI the Right Way" by Jerry Development. More lessons: https://jerry-magazine.jaouich.workers.dev/courses/
+
+This video was produced with the help of AI (script, slides and illustrations). The information is general and not financial, legal or professional advice.
+
+#AI #ArtificialIntelligence #LearnAI #OnlineWork #Freelance #FreeCourse #JerryDevelopment
+
+=== VOICE-OVER SCRIPT (read it, or paste it into a text-to-speech tool; slides are timed for a calm pace of about 150 words per minute) ===
+[Slide 1 · 12.4s]
+Lesson seven. AI is powerful, but it makes mistakes and can repeat unfair patterns it learned from data. Let us see the common problems and how to avoid them.
+
+[Slide 2 · 13.2s]
+AI can invent facts, mix up names and dates, or give outdated answers, all in a very confident tone. Sounding sure does not mean being right, so always check what matters.
+
+[Slide 3 · 14.8s]
+AI learns from text and images written by people. If the data is unbalanced or contains stereotypes, the answers can repeat them. The AI has no bad intention, but the effect can still be unfair.
+
+[Slide 4 · 12s]
+A smooth answer is not proof. Ask yourself, would I bet on this? If the answer affects money, health or other people, verify it with a trusted source.
+
+[Slide 5 · 13.2s]
+Ask for sources and then open them yourself. Ask the same question in different ways. Compare with a second source, and ask the AI to list what it is unsure about.
+
+[Slide 6 · 12.4s]
+When you use AI for decisions about people, such as hiring or grading, do not let it decide alone. Keep a human review, and avoid sending private personal data.
+
+[Slide 7 · 12.8s]
+The AI is a tool. You choose what to trust and what to share. Check, correct, and take responsibility for the final result. That is using AI the right way.

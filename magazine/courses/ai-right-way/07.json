@@ -1,0 +1,71 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 7,
+ "title": "Mistakes, bias and fairness",
+ "summary": "Why AI makes mistakes and shows bias, and simple habits to check results and stay fair.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 7",
+   "sub": "Mistakes, bias and fairness",
+   "scene": "tech",
+   "say": "Lesson seven. AI is powerful, but it makes mistakes and can repeat unfair patterns it learned from data. Let us see the common problems and how to avoid them."
+  },
+  {
+   "k": "points",
+   "h": "Common mistakes",
+   "scene": "search",
+   "say": "AI can invent facts, mix up names and dates, or give outdated answers, all in a very confident tone. Sounding sure does not mean being right, so always check what matters.",
+   "pts": [
+    "Invented facts",
+    "Wrong dates or numbers",
+    "Outdated information"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Where bias comes from",
+   "scene": "community",
+   "say": "AI learns from text and images written by people. If the data is unbalanced or contains stereotypes, the answers can repeat them. The AI has no bad intention, but the effect can still be unfair.",
+   "pts": [
+    "Unbalanced data",
+    "Stereotypes in examples",
+    "Missing voices and languages"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Confident is not\nthe same as correct",
+   "scene": "oasis",
+   "say": "A smooth answer is not proof. Ask yourself, would I bet on this? If the answer affects money, health or other people, verify it with a trusted source."
+  },
+  {
+   "k": "points",
+   "h": "How to reduce the risk",
+   "scene": "tech",
+   "say": "Ask for sources and then open them yourself. Ask the same question in different ways. Compare with a second source, and ask the AI to list what it is unsure about.",
+   "pts": [
+    "Ask for sources, then check them",
+    "Rephrase and compare",
+    "Use a second trusted source"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Fairness in your own use",
+   "scene": "safety",
+   "say": "When you use AI for decisions about people, such as hiring or grading, do not let it decide alone. Keep a human review, and avoid sending private personal data.",
+   "pts": [
+    "Keep a human in charge",
+    "Review results for unfairness",
+    "Do not share private data"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "You are\nresponsible",
+   "scene": "story",
+   "say": "The AI is a tool. You choose what to trust and what to share. Check, correct, and take responsibility for the final result. That is using AI the right way."
+  }
+ ]
+}

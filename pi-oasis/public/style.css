@@ -2061,3 +2061,8 @@ html body .tabs .dot { border-color: #082b21; }
 .tier .head .ic { display: inline-block; animation: shopFloat 3.6s ease-in-out infinite; }
 .tier .btn.gold, .pack .btn.gold { position: relative; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pack, .tier, .pack .pk-ic, .tier .head .ic, .pack.pop::after, .tier.t3::before, .tier.t4::before, .coin-rain { animation: none !important; } }
+
+/* Live counts: always above the dunes, and the hero grows if the phone uses big text */
+.hero { height: auto; min-height: 232px; padding-bottom: 38px; }
+.hero-top, .hero-stats, .hero-live { z-index: 3; }
+.hero-live { justify-content: center; padding-top: 12px; }

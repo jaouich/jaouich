@@ -1960,3 +1960,67 @@ h2, h3 { text-wrap: balance; }
 .tour p { font-size: .92rem; line-height: 1.7; }
 
 @media (prefers-reduced-motion: reduce) { .coin-pill::after, .btn.gold::after, .hero.night::after { animation: none !important; } }
+
+/* ======================================================================
+   Look v2 ("Zellige night"): taller living hero, Moroccan star pattern,
+   glass cards with gold edge, dark emerald tab bar with a gold active pill.
+   CSS only. Motion respects reduced-motion.
+   ====================================================================== */
+:root { --zel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c9962b' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M28 4l6 14 14-6-6 14 14 6-14 6 6 14-14-6-6 14-6-14-14 6 6-14-14-6 14-6-6-14 14 6z'/%3E%3C/g%3E%3C/svg%3E"); }
+body {
+  background:
+    var(--zel),
+    radial-gradient(circle at 15% 0%, #fff7df 0, transparent 45%),
+    radial-gradient(circle at 90% 30%, #fde9c2 0, transparent 40%),
+    var(--sand-100);
+  background-attachment: scroll, fixed, fixed, fixed;
+}
+
+/* Hero: taller, with layered depth, drifting clouds / fireflies, glowing title */
+.hero { height: 232px; border-radius: 0 0 36px 36px; box-shadow: 0 14px 34px rgba(30, 20, 60, .28); }
+.dunes { height: 150px; filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, .12)); }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .9;
+  background:
+    radial-gradient(60px 18px at 20% 34%, rgba(255, 255, 255, .55), transparent 70%),
+    radial-gradient(90px 22px at 72% 26%, rgba(255, 255, 255, .42), transparent 70%),
+    radial-gradient(70px 16px at 48% 44%, rgba(255, 255, 255, .3), transparent 70%);
+  animation: drift 38s linear infinite alternate;
+}
+.hero.night::before, .hero.dusk::before { opacity: .35; }
+@keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(8%); } }
+.sky::after {
+  content: ""; position: absolute; left: 12%; bottom: 64px; width: 3px; height: 3px; border-radius: 50%; opacity: 0;
+  background: #ffe28a; box-shadow: 40px -18px 0 #ffe28a, 110px 8px 0 #ffe28a, 190px -26px 0 #ffe28a, 250px 4px 0 #ffe28a, 300px -14px 0 #ffe28a;
+  animation: flies 5s ease-in-out infinite;
+}
+.hero.day .sky::after { display: none; }
+@keyframes flies { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: .95; transform: translateY(-10px); } }
+.dunes .palm { transform-origin: 50% 100%; }
+.hero .brand { text-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 0 18px rgba(255, 224, 138, .55); font-size: 1.35rem; }
+.hero-stats { padding-top: 22px; }
+.coin-pill { border: 2px solid var(--gold); background: linear-gradient(#fffdf3, #ffefbd); font-size: 1.3rem; }
+
+/* Cards: glass with a gold edge and an inner highlight */
+.panel, .card, .list > li, .list > div, .login-bar, .hub-tile, .hsec {
+  background: linear-gradient(180deg, #fffefa, #fff4dc); border: 1px solid rgba(226, 169, 24, .38); border-radius: 22px;
+  box-shadow: 0 10px 26px rgba(90, 60, 10, .12), inset 0 1px 0 #fff;
+}
+.login-bar { margin-top: -26px; position: relative; z-index: 2; }
+.tier { border-radius: 26px; box-shadow: 0 14px 30px rgba(58, 38, 20, .16); }
+
+/* Chunkier buttons */
+.btn { border-radius: 18px; box-shadow: 0 5px 0 var(--emerald-d), 0 12px 20px rgba(15, 107, 74, .28), inset 0 1px 0 rgba(255, 255, 255, .4); letter-spacing: .2px; }
+.btn.gold { box-shadow: 0 5px 0 var(--gold-d), 0 12px 22px rgba(226, 169, 24, .38), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.btn.small { border-radius: 14px; }
+
+/* Tab bar: dark emerald glass, cream labels, gold active pill */
+html body .tabs {
+  background: linear-gradient(#10493a, #082b21); border: 1px solid rgba(226, 169, 24, .55); border-radius: 28px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+html body .tabs button { color: #e9dcb4; }
+html body .tabs button.active { background: linear-gradient(#ffe58a, #e9b322); color: #3a2600; box-shadow: 0 3px 0 var(--gold-d), 0 0 18px rgba(255, 209, 77, .55); }
+html body .tabs .dot { border-color: #082b21; }
+
+@media (prefers-reduced-motion: reduce) { .hero::before, .sky::after { animation: none !important; } }

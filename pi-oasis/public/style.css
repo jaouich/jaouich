@@ -2024,3 +2024,11 @@ html body .tabs button.active { background: linear-gradient(#ffe58a, #e9b322); c
 html body .tabs .dot { border-color: #082b21; }
 
 @media (prefers-reduced-motion: reduce) { .hero::before, .sky::after { animation: none !important; } }
+
+/* Prize Pass card (Ranking tab) */
+.pass-card { margin: 12px 0; padding: 14px; border-radius: 22px; border: 1px solid rgba(226, 169, 24, .5); background: linear-gradient(180deg, #fffefa, #fff1cf); box-shadow: 0 8px 20px rgba(90, 60, 10, .12); }
+.pass-card b { font-family: var(--display); font-size: 1.05rem; }
+.pass-card p { margin: 6px 0 4px; line-height: 1.6; }
+.pass-card small { display: block; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+.pass-card.on { border-color: var(--emerald-l); background: linear-gradient(180deg, #f4fff8, #dff7ea); }
+.pass-card .btn { width: auto; }

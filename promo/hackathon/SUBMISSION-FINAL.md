@@ -37,7 +37,7 @@ Three games in one app:
 - **Jerry Kombat:** tap battles, upgrade cards, community bosses, leagues, tribes and limited collectible cards.
 - **Camel Derby:** train racing camels (speed, stamina, start), choose a tactic and race real players; free races every day and weekly cups.
 
-Every week the top players of the ranking share a prize pool that comes from part of what the app receives from players' Pi purchases. Only playing counts in the ranking: bought items and membership bonuses never do, so free players compete on equal terms. Prizes depend on rank and the pool size and are never guaranteed.
+Every week the top players of the ranking share a prize pool that comes from part of what the app receives from players' Pi purchases. Only playing counts in the ranking: bought items and membership bonuses never do, so everyone competes on equal terms. Playing and ranking are free; to be paid the weekly Pi prizes a player needs an active **Prize Pass** (1 Pi for 30 days), which never changes score or rank. Prizes depend on rank and the pool size and are never guaranteed.
 
 ## 5. Who it is for
 Pioneers of every level who want a fun, fair game in their own language, where Pi has a simple everyday use, from a 0.1 Pi pack to optional memberships.

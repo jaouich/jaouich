@@ -24,7 +24,9 @@ export async function queuePayouts(env, d) {
     // Up to 100 winners share the pool by place (d.share). A share too small to send
     // (under MIN_PAYOUT) stays in the pool and rolls into this week's prize.
     const top = await d.all(env, "SELECT uid, score FROM week_scores WHERE week_id = ? AND score > 0 ORDER BY score DESC, updated_at ASC LIMIT 100", lastWeek);
-    const prizes = top.map((r, i) => ({ uid: r.uid, place: i + 1, amount: round(w.prize_pool * d.share(i + 1)) })).filter((p) => p.amount >= MIN_PAYOUT);
+    // Prize Pass: a share is only paid to players with an active pass; the others keep their place but their share rolls over
+    const okMain = d.eligible ? await d.eligible(top.map((r) => r.uid), lastWeek + 7 * 86400000) : null;
+    const prizes = top.map((r, i) => ({ uid: r.uid, place: i + 1, amount: round(w.prize_pool * d.share(i + 1)) })).filter((p) => p.amount >= MIN_PAYOUT && (!okMain || okMain.has(p.uid)));
     const paid = prizes.reduce((a, p) => a + p.amount, 0);
     const left = Math.max(0, round(w.prize_pool - paid));
     const stmts = prizes.map((p) =>
@@ -44,7 +46,8 @@ export async function queuePayouts(env, d) {
     const kp = await d.one(env, "SELECT * FROM kombat_pool WHERE week_id = ? AND paid = 0", kLast);
     if (kp) {
       const top = await d.all(env, "SELECT uid, earned FROM kombat_weeks WHERE week_id = ? AND earned > 0 ORDER BY earned DESC, updated_at ASC LIMIT ?", kLast, d.kN);
-      const prizes = top.map((r, i) => ({ uid: r.uid, place: i + 1, amount: round(kp.pool * d.kShare(i + 1)) })).filter((p) => p.amount >= MIN_PAYOUT);
+      const okK = d.eligible ? await d.eligible(top.map((r) => r.uid), kLast + 7 * 86400000) : null;
+      const prizes = top.map((r, i) => ({ uid: r.uid, place: i + 1, amount: round(kp.pool * d.kShare(i + 1)) })).filter((p) => p.amount >= MIN_PAYOUT && (!okK || okK.has(p.uid)));
       const left = Math.max(0, round(kp.pool - prizes.reduce((a, p) => a + p.amount, 0)));
       const stmts = prizes.map((p) =>
         env.DB.prepare("INSERT OR IGNORE INTO payouts (id, kind, ref, uid, amount, memo, status, created_at, updated_at) VALUES (?, 'prize', ?, ?, ?, ?, 'new', ?, ?)")

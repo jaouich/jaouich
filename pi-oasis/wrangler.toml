@@ -78,6 +78,10 @@ PAYMENTS_LIVE = "1"
 # the outgoing app wallet GAW5E…KPAT3. Then: set it to "1" (or remove it) and push.
 A2U_LIVE = "0"
 ADMIN_USERNAMES = "jaouich"
+# Prize Pass (1 Pi / 30 days): Pi prizes are paid only to players with an active pass. Players already here
+# keep all prizes until 2027-01-20 23:59:59 UTC (PASS_GRACE_UNTIL, ms). Set PASS_REQUIRED to "0" to switch it off.
+PASS_REQUIRED = "1"
+PASS_GRACE_UNTIL = "1800489599000"
 
 # Mainnet (real Pi) has its own clean database: no Test-Pi balances, prize pools or payouts.
 [[env.main.d1_databases]]

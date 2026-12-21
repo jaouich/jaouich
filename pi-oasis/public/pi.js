@@ -127,6 +127,10 @@
   function buyVipc() {
     return pay({ amount: window.VipLogic.VIPC.PRICE, memo: "Pi Oasis VIP Club - 30 days", metadata: { type: "vipclub" } });
   }
+  // Prize Pass: 1 Pi for 30 days (needed to be paid Pi prizes; playing and ranking stay free)
+  function buyPass(price) {
+    return pay({ amount: price, memo: "Pi Oasis Prize Pass - 30 days", metadata: { type: "prizepass" } });
+  }
   // Yield multiplier: x2 / x3 / x10 for a fixed number of days
   function buyMult(id) {
     const m = window.OasisLogic.multById(id);
@@ -391,6 +395,7 @@
     buyPartner,
     buyMult,
     buyVipc,
+    buyPass,
     buyCar,
     cars: () => api("/api/cars"),
     crypto: () => api("/api/crypto"),

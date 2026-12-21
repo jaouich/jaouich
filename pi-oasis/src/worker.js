@@ -24,6 +24,21 @@ const PI_API = "https://api.minepi.com/v2";
 // the Pi Platform. Only the identity it returns is trusted.
 const APP_STUDIO_LOGIN = "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
 const VIP_PRICE = 0.25;
+// Prize Pass: 1 Pi for 30 days. Only players with an active pass (or in the grace period) are paid
+// Pi prizes; everyone still plays and ranks for free, and a prize share that is not paid rolls into the pool.
+// Off unless PASS_REQUIRED = "1". PASS_GRACE_UNTIL (ms) keeps all prizes open until that time.
+const PASS = { PRICE: 1, DAYS: 30 };
+const passRequired = (env) => env.PASS_REQUIRED === "1";
+const passActive = (u, at) => !!(u && u.pass_until && u.pass_until >= at);
+const passGraceUntil = (env) => Number(env.PASS_GRACE_UNTIL) || 0;
+// Which of these players may be paid Pi for a week that ended at weekEnd (ms)
+async function passEligible(env, uids, weekEnd) {
+  if (!passRequired(env)) return new Set(uids);
+  if (weekEnd <= passGraceUntil(env)) return new Set(uids);
+  if (!uids.length) return new Set();
+  const rows = await all(env, `SELECT uid, pass_until FROM users WHERE uid IN (${uids.map(() => "?").join(",")})`, ...uids);
+  return new Set(rows.filter((r) => passActive(r, weekEnd)).map((r) => r.uid));
+}
 const VIP_DAYS = 30;
 // On Mainnet Pi keeps 30% of App Studio item sales, so the app receives 70%.
 // Referral and prize shares are taken from what the app actually receives.
@@ -329,6 +344,7 @@ const ALTERS = [
   "ALTER TABLE codes ADD COLUMN kind2 TEXT",
   "ALTER TABLE codes ADD COLUMN amount2 INTEGER",
   "ALTER TABLE users ADD COLUMN vipc_until INTEGER",
+  "ALTER TABLE users ADD COLUMN pass_until INTEGER",
   "ALTER TABLE users ADD COLUMN mult_until INTEGER",
   "ALTER TABLE users ADD COLUMN net TEXT",
   "ALTER TABLE users ADD COLUMN jry_wallet TEXT",
@@ -701,6 +717,7 @@ async function account(env, u, pre) {
     vipUntil: u.vip_until,
     mult: multOf(u, now),
     vipcUntil: isVipc(u, now) ? u.vipc_until : 0,
+    pass: { required: passRequired(env), price: PASS.PRICE, days: PASS.DAYS, until: u.pass_until > now ? u.pass_until : 0, graceUntil: passGraceUntil(env) },
     piWaiting: Math.round(((waitRow && waitRow.n) || 0) * 1e7) / 1e7,
     piRequested: Math.round(((reqRow && reqRow.n) || 0) * 1e7) / 1e7,
     piHeld: env.A2U_LIVE === "0", piMinWithdraw: L.PI_WITHDRAW_MIN,
@@ -4081,7 +4098,7 @@ async function admin(req, env) {
 }
 
 const runPayouts = (env) =>
-  ensureSchema(env).then(() => processPayouts(env, { pi, logError, one, all, run, notify, weekId: L.weekId, share: L.WEEK100.share, kWeekId: KL.weekId, kShare: KL.piShare, kN: KL.PIPRIZE.N }));
+  ensureSchema(env).then(() => processPayouts(env, { pi, logError, one, all, run, notify, eligible: (uids, weekEnd) => passEligible(env, uids, weekEnd), weekId: L.weekId, share: L.WEEK100.share, kWeekId: KL.weekId, kShare: KL.piShare, kN: KL.PIPRIZE.N }));
 
 // Checks a Pi payment against what this app sells, at the server's prices. Browser input is never trusted.
 // Products: { type: "vip_month", tier } (30 days of a membership) or { type: "dates", pack } (date shop).
@@ -4136,6 +4153,10 @@ function checkPaymentInner(p, uid) {
     const tier = Number(p.metadata.tier);
     if (!Number.isInteger(tier) || !L.BBOX.of(tier) || Number(p.amount) !== tier) bad("badPayment");
     return { price: tier, bbox: tier };
+  }
+  if (p.metadata?.type === "prizepass") {
+    if (Number(p.amount) !== PASS.PRICE) bad("badPayment");
+    return { price: PASS.PRICE, pass: true };
   }
   if (p.metadata?.type === "vipclub") {
     if (Number(p.amount) !== VC.VIPC.PRICE) bad("badPayment");
@@ -4385,6 +4406,7 @@ async function grantItem(env, u, item, id, now, internal) {
       else if (k.kind === "forge") stmts.push(env.DB.prepare(W + "'" + K + "forge', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "forge') AS INTEGER), 0))) WHERE uid = ?").bind(k.lv, u.uid));
       else stmts.push(env.DB.prepare(W + "'" + K + "passUntil', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "passUntil') AS INTEGER), 0)) + ?) WHERE uid = ?").bind(now, KL.KUP.PASS.days * DAY, u.uid));
     }
+    if (item.pass) stmts.push(env.DB.prepare("UPDATE users SET pass_until = MAX(?, COALESCE(pass_until, 0)) + ? WHERE uid = ?").bind(now, PASS.DAYS * DAY, u.uid));
     if (item.vipc) stmts.push(env.DB.prepare("UPDATE users SET vipc_until = ? WHERE uid = ?").bind(Math.max(now, u.vipc_until || 0) + VC.VIPC.DAYS * DAY, u.uid));
     if (item.supFree) {
       const F = L.SUPPORT_FREE, n = item.supFree;

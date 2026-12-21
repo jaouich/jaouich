@@ -326,6 +326,27 @@
 
   // ---------- Ranking ----------
   const chip = (tierId) => (tierId && tierId !== "free" ? `<span class="chip ${tierId}">${esc(t("tier." + tierId))}</span>` : "");
+
+  // Prize Pass card: Pi prizes are paid only with an active pass; ranking and playing stay free
+  function renderPass() {
+    const el = $("passCard"); if (!el) return;
+    const p = account && account.pass;
+    if (!p || !p.required) { el.classList.add("hidden"); return; }
+    const now = Date.now(), active = p.until > now, grace = p.graceUntil > now;
+    const days = (ms) => Math.max(1, Math.ceil((ms - now) / 86400000));
+    const msg = active ? t("pass.on", { d: days(p.until) }) : grace ? t("pass.grace", { d: days(p.graceUntil) }) : t("pass.off");
+    el.className = "pass-card " + (active ? "on" : grace ? "grace" : "off");
+    el.innerHTML = `<b>🎟️ ${t("pass.title")}</b><p>${esc(msg)}</p><small>${esc(t("pass.how", { p: p.price }))}</small>` +
+      (account ? `<button class="btn gold small" data-pass>${esc(t(active ? "pass.renew" : "pass.buy", { p: p.price }))}</button>` : "");
+    const b = el.querySelector("[data-pass]");
+    if (b) b.onclick = async () => {
+      if (!confirm(t("pass.confirm", { p: p.price }))) return;
+      b.disabled = true;
+      try { const r = await Pi.buyPass(p.price); if (r && r.account) { account = r.account; } toast(t("pass.done")); burst(); renderPass(); }
+      catch (e) { toast((e && e.code && errText(e.code, e.vars)) || (e && e.message) || "Error"); b.disabled = false; }
+    };
+  }
+
   async function renderRank() {
     $("weekLeft").textContent = fmt((L.weekId(now()) + 7 * 86400000 - now()) / 1000);
     if (!account) {
@@ -338,6 +359,7 @@
     try {
       const lb = await Pi.leaderboard();
       $("prizePool").textContent = (+lb.prizePool).toFixed(3);
+      renderPass();
       const medal = (b) => (b.from === b.to ? ["🥇", "🥈", "🥉"][b.from - 1] || "#" + b.from : `${b.from}-${b.to}`);
       $("prizeTable").innerHTML = `<b>${t("rank.bands")}</b>` + (lb.bands || []).map((b) => `<div><span>${medal(b)}</span><span dir="ltr">${+(b.share * 100).toFixed(2)}% · ≈${+(lb.prizePool * b.share).toFixed(3)} π</span><span dir="ltr">+${fmtN(b.dates)} 🌴 +${b.jry} 💠</span></div>`).join("");
       const me = account.username;

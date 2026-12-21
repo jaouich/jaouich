@@ -342,7 +342,7 @@
     if (b) b.onclick = async () => {
       if (!confirm(t("pass.confirm", { p: p.price }))) return;
       b.disabled = true;
-      try { const r = await Pi.buyPass(p.price); if (r && r.account) { account = r.account; } toast(t("pass.done")); burst(); renderPass(); }
+      try { const r = await Pi.buyPass(p.price); if (r && r.account) { account = r.account; } toast(t("pass.done")); burst(); if (window.Joy) { Joy.sfx("royal"); Joy.rain(["🎟️", "✨", "🪙"]); } renderPass(); }
       catch (e) { toast((e && e.code && errText(e.code, e.vars)) || (e && e.message) || "Error"); b.disabled = false; }
     };
   }
@@ -394,6 +394,7 @@
     return `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
   function renderClub() {
+    if (!window.Joy && window.JLazy) window.JLazy.load("joy").catch(() => {}); // shop sounds and coin rain
     const tier = myTier();
     const badge = $("tierBadge");
     badge.className = "tier-pill tp" + tier;
@@ -468,6 +469,7 @@
       account = res.account;
       toast(t("t.memberOk", { tier: tierName(myTier()) }));
       burst();
+      if (window.Joy) { Joy.sfx("royal"); Joy.rain(["👑", "✨", "💎", "🪙"]); }
     } catch (err) { toast(err.message); }
     render();
   });
@@ -626,6 +628,8 @@
       if (res.state) S = res.state;
       toast(t("shop.ok", { n: pack.dates.toLocaleString("en-US") }));
       burst();
+      if (window.Joy) { Joy.sfx("coin"); Joy.rain(); }
+      b.closest(".pack")?.classList.add("bought"); setTimeout(() => b.closest(".pack")?.classList.remove("bought"), 900);
       if (S.dates > before) fly(S.dates - before);
     } catch (err) { toast(err.message); }
     render();

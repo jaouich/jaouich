@@ -2039,3 +2039,25 @@ html body .tabs .dot { border-color: #082b21; }
 .hero-live b { font-family: var(--display); font-size: .86rem; }
 .hero-live i { font-style: normal; opacity: .85; font-weight: 600; }
 .hero-live .on b { color: #7dffb0; }
+
+/* Shop life: staggered entrance, floating icons, shine sweep, coin rain, purchase pop */
+@keyframes shopIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes shopFloat { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes shopShine { 0% { transform: translateX(-130%) skewX(-18deg); } 55%, 100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes shopPop { 0% { transform: scale(1); } 35% { transform: scale(1.09); box-shadow: 0 0 0 6px rgba(255, 210, 63, .45), 0 0 28px rgba(255, 210, 63, .7); } 100% { transform: scale(1); } }
+@keyframes coinFall { from { transform: translateY(-8vh) rotate(0); opacity: 1; } to { transform: translateY(108vh) rotate(540deg); opacity: .85; } }
+.coin-rain { position: fixed; top: 0; z-index: 9998; pointer-events: none; animation: coinFall 1.6s cubic-bezier(.4, .1, .6, 1) forwards; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
+.pack { overflow: hidden; animation: shopIn .5s both; transition: transform .15s, box-shadow .2s; }
+.pack:nth-child(2) { animation-delay: .08s; } .pack:nth-child(3) { animation-delay: .16s; } .pack:nth-child(4) { animation-delay: .24s; }
+.pack:active { transform: scale(.96); }
+.pack .pk-ic { display: inline-block; animation: shopFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(120, 80, 0, .35)); }
+.pack:nth-child(2) .pk-ic { animation-delay: -.8s; } .pack:nth-child(3) .pk-ic { animation-delay: -1.6s; } .pack:nth-child(4) .pk-ic { animation-delay: -2.4s; }
+.pack.pop { box-shadow: 0 6px 22px rgba(255, 190, 40, .45); }
+.pack.pop::after, .tier.t3::before, .tier.t4::before { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: shopShine 4.2s ease-in-out infinite; }
+.pack.bought, .tier.bought { animation: shopPop .8s; }
+.tier { animation: shopIn .55s both; transition: transform .15s; }
+.tier:nth-child(2) { animation-delay: .06s; } .tier:nth-child(3) { animation-delay: .12s; } .tier:nth-child(4) { animation-delay: .18s; } .tier:nth-child(5) { animation-delay: .24s; }
+.tier .head .ic { display: inline-block; animation: shopFloat 3.6s ease-in-out infinite; }
+.tier .btn.gold, .pack .btn.gold { position: relative; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .pack, .tier, .pack .pk-ic, .tier .head .ic, .pack.pop::after, .tier.t3::before, .tier.t4::before, .coin-rain { animation: none !important; } }

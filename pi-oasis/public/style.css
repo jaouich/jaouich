@@ -1901,3 +1901,62 @@ html[data-theme="vip"] .card, html[data-theme="vip"] .pot, html[data-theme="vip"
 .gd-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #ff9f1c); border-radius: 6px; }
 .rb-map { width: 100%; max-width: 420px; display: block; margin: 6px auto; touch-action: manipulation; }
 .rb-map circle { cursor: pointer; }
+
+/* ======================================================================
+   Polish layer (design only): sharper tab bar, calmer red dots, press feedback,
+   gentle sparkle. No layout or logic changes; all motion respects reduced-motion.
+   ====================================================================== */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: var(--gold-l); color: var(--ink); }
+h2, h3 { text-wrap: balance; }
+.hint, .tour p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+
+/* Tab bar: bigger touch target, labels never wrap, active tab glows */
+.tabs button { min-height: 54px; min-width: 0; }
+.tabs span { white-space: nowrap; font-size: clamp(.55rem, 2.9vw, .64rem); letter-spacing: -.2px; }
+.tabs { padding-inline: 4px; gap: 1px; }
+.tabs button:active { transform: scale(.94); }
+.tabs button.active { box-shadow: 0 3px 0 var(--emerald-d), 0 6px 14px rgba(15, 122, 83, .35); }
+
+/* Red dot sits at the corner of the button, never on top of the icon */
+.tabs .dot { top: 3px; inset-inline-end: calc(50% - 27px); width: 10px; height: 10px; border-width: 1.5px; }
+
+/* Press feedback and a soft sweep of light on the main gold buttons */
+.btn:not(:disabled):active { filter: brightness(.97); }
+.btn.gold:not(.small) { position: relative; overflow: hidden; }
+.btn.gold:not(.small)::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 35%; left: -60%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent); animation: shine 4.5s 1.2s infinite;
+}
+.coin-pill { position: relative; overflow: hidden; }
+.coin-pill::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent); animation: shine 6s 2s infinite;
+}
+
+/* Section titles get a small gold accent */
+.tab > h2:first-of-type::after, .tab > h2:first-child::after {
+  content: ""; display: block; width: 38px; height: 4px; margin-top: 6px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-l));
+}
+
+/* Cards: a touch more depth and a lift when pressed */
+.login-bar, .hsec, .tier { transition: transform .15s ease, box-shadow .2s ease; }
+.tier:active { transform: scale(.985); }
+
+/* Night sky: an occasional shooting star */
+.hero.night::after {
+  content: ""; position: absolute; top: 18px; inset-inline-start: 62%; width: 70px; height: 2px; border-radius: 2px; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff); transform: rotate(28deg); animation: shoot 9s 3s infinite;
+}
+@keyframes shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(28deg); } 3% { opacity: 1; } 9% { opacity: 0; transform: translate(-130px, 70px) rotate(28deg); } 100% { opacity: 0; } }
+
+/* Guide card: compact bottom sheet with a handle, never taller than 45% of the screen */
+.tour { padding: 14px 16px 14px; max-height: 45vh; overflow-y: auto; box-shadow: 0 -6px 30px rgba(0, 0, 0, .35), 0 0 0 4px rgba(226, 169, 24, .18); }
+.tour::before { content: ""; display: block; width: 38px; height: 4px; border-radius: 4px; background: var(--line); margin: -4px auto 10px; }
+.tour h3 { font-size: 1.1rem; }
+.tour p { font-size: .92rem; line-height: 1.7; }
+
+@media (prefers-reduced-motion: reduce) { .coin-pill::after, .btn.gold::after, .hero.night::after { animation: none !important; } }

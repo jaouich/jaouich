@@ -345,6 +345,7 @@ const ALTERS = [
   "ALTER TABLE codes ADD COLUMN amount2 INTEGER",
   "ALTER TABLE users ADD COLUMN vipc_until INTEGER",
   "ALTER TABLE users ADD COLUMN pass_until INTEGER",
+  "ALTER TABLE users ADD COLUMN last_seen INTEGER",
   "ALTER TABLE users ADD COLUMN mult_until INTEGER",
   "ALTER TABLE users ADD COLUMN net TEXT",
   "ALTER TABLE users ADD COLUMN jry_wallet TEXT",
@@ -1638,11 +1639,18 @@ const routes = {
   // Community goal: total players vs the airdrop goal (cached for a minute)
   "GET /api/stats": async (req, env) => {
     const now = Date.now();
-    if (!statsCache || now - statsCache.at > 60000) {
-      const r = await one(env, "SELECT COUNT(*) AS n FROM users");
-      statsCache = { at: now, players: r.n };
+    // Counts only (no names): total players, online = seen in the last 3 minutes, offline = the rest
+    if (!statsCache || now - statsCache.at > 20000) {
+      const r = await one(env, "SELECT COUNT(*) AS n, SUM(CASE WHEN last_seen > ? THEN 1 ELSE 0 END) AS on_ FROM users", now - 180000);
+      statsCache = { at: now, players: r.n, online: Number(r.on_) || 0 };
     }
-    return { players: statsCache.players, goal: KL.AIRDROP_GOAL };
+    return { players: statsCache.players, online: statsCache.online, offline: Math.max(0, statsCache.players - statsCache.online), goal: KL.AIRDROP_GOAL };
+  },
+  // Presence: the open app pings about once a minute
+  "POST /api/ping": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    await run(env, "UPDATE users SET last_seen = ? WHERE uid = ? AND (last_seen IS NULL OR last_seen < ?)", now, u.uid, now - 30000);
+    return { ok: true };
   },
 
   // Community boss: current boss, best hitters, my damage and rewards waiting

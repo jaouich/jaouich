@@ -1923,6 +1923,19 @@
   } catch {}
   setSky();
   setInterval(setSky, 60000);
+
+  // Live counts at the top: total / online (seen in the last 3 min) / offline. Signed-in players ping once a minute.
+  async function refreshLive() {
+    if (document.hidden) return;
+    try {
+      if (account) await Pi.ping().catch(() => {});
+      const s = await Pi.stats();
+      if (typeof s.players !== "number") return;
+      $("liveTotal").textContent = nf(s.players); $("liveOn").textContent = nf(s.online || 0); $("liveOff").textContent = nf(s.offline || 0); // nf: the shared number formatter
+    } catch (e) {}
+  }
+  refreshLive(); setInterval(refreshLive, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLive(); });
   renderSeeds();
   render();
   setInterval(() => {

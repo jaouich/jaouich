@@ -495,6 +495,7 @@
     kombatWeekClaim: () => api("/api/kombat/week/claim", {}),
     kombatBoss: () => api("/api/kombat/boss"),
     stats: () => api("/api/stats"),
+    ping: () => api("/api/ping", {}),
     kombatBossClaim: () => api("/api/kombat/boss/claim", {}),
     players: () => api("/api/admin/players", {}),
     airdrop: () => api("/api/admin/airdrop", {}),

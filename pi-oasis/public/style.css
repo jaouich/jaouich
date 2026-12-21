@@ -2032,3 +2032,10 @@ html body .tabs .dot { border-color: #082b21; }
 .pass-card small { display: block; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
 .pass-card.on { border-color: var(--emerald-l); background: linear-gradient(180deg, #f4fff8, #dff7ea); }
 .pass-card .btn { width: auto; }
+
+/* Live player counts (top of the hero) */
+.hero-live { position: relative; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; font-size: .74rem; }
+.hero-live span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .28); backdrop-filter: blur(4px); color: #fff; font-weight: 700; white-space: nowrap; }
+.hero-live b { font-family: var(--display); font-size: .86rem; }
+.hero-live i { font-style: normal; opacity: .85; font-weight: 600; }
+.hero-live .on b { color: #7dffb0; }

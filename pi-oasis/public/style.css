@@ -2066,3 +2066,40 @@ html body .tabs .dot { border-color: #082b21; }
 .hero { height: auto; min-height: 232px; padding-bottom: 38px; }
 .hero-top, .hero-stats, .hero-live { z-index: 3; }
 .hero-live { justify-content: center; padding-top: 12px; }
+
+/* Quick start card */
+.qs { margin: 10px 0; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, #0f4c3a, #14332f); color: #fff; box-shadow: 0 8px 20px rgba(10, 60, 45, .3); border: 1px solid rgba(245, 197, 66, .55); animation: shopIn .5s both; }
+.qs-top { display: flex; align-items: center; gap: 8px; }
+.qs-top b { flex: 1; font-family: var(--display); }
+.qs-top span { font-weight: 800; color: #f5c542; }
+.qs-x { background: rgba(255, 255, 255, .15); color: #fff; border: 0; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font: inherit; }
+.qs-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .18); margin: 8px 0; overflow: hidden; }
+.qs-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f5c542, #fff1a8); transition: width .5s; }
+.qs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.qs li { display: flex; align-items: center; gap: 8px; font-size: .92rem; opacity: .95; }
+.qs li i { font-style: normal; width: 24px; text-align: center; }
+.qs li.done { opacity: .65; text-decoration: line-through; }
+.qs-ok { margin: 8px 0 0; font-weight: 700; color: #ffe08a; }
+
+/* Ranking podium life */
+@keyframes podRise { from { opacity: 0; transform: translateY(28px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes podGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, .0); } 50% { box-shadow: 0 0 22px 4px rgba(245, 197, 66, .55); } }
+.podium .pod { animation: podRise .6s both; }
+.podium .pod.p1 { animation: podRise .6s .12s both, podGlow 3s 1s infinite; border-radius: 18px; }
+.podium .pod.p3 { animation-delay: .24s; }
+.podium .pod.me { outline: 2px solid #f5c542; border-radius: 18px; }
+.btn:active { transform: translateY(2px) scale(.98); }
+@media (prefers-reduced-motion: reduce) { .podium .pod, .qs { animation: none !important; } }
+
+/* Starter pack card */
+.starter-card { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, #fff8e1, #ffe9a8); border: 2px solid var(--gold); box-shadow: 0 6px 18px rgba(255, 190, 40, .35); animation: shopIn .5s both; }
+.starter-card > div { flex: 1; min-width: 0; }
+.starter-card b { font-family: var(--display); }
+.starter-card p { margin: 2px 0; font-weight: 700; }
+.starter-card small { opacity: .75; display: block; line-height: 1.35; }
+.st-ic { font-size: 2.2rem; display: inline-block; animation: shopFloat 3s ease-in-out infinite; }
+.starter-card .btn { direction: ltr; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .starter-card, .st-ic { animation: none !important; } }
+.starter-card .btn { flex: 0 0 auto; width: auto; min-width: 86px; padding-inline: 14px; }
+.starter-card > div { flex: 1 1 0; }
+.starter-card .st-ic { flex: 0 0 auto; }

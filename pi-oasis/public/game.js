@@ -96,7 +96,9 @@
     const before = S.dates;
     const done = (state, msg) => {
       S = state; render(); toast(msgText(msg));
-      if (msg && (msg.key === "t.levelUp" || msg.key === "t.streakBonus")) burst();
+      if (action && action.type !== "daily") qsMark("farm");
+      if (msg && (msg.key === "t.levelUp" || msg.key === "t.streakBonus")) { burst(); if (window.Joy) Joy.sfx("royal"); }
+      else if (S.dates > before && window.Joy) Joy.sfx("coin");
       if (S.dates > before) fly(S.dates - before);
     };
     if (!account) {
@@ -373,6 +375,12 @@
       $("leaderboard").innerHTML = lb.top.length
         ? lb.top.slice(3).map((r, i) => `<li class="${r.username === me ? "me" : ""}"><span><span class="pos">${i + 4}</span>${esc(r.username)}${r.sup ? " " + SUPN[r.sup] : ""}${r.cm ? " 📚" : ""}${chip(r.tier)}</span><b>${r.score} 🪙</b></li>`).join("")
         : `<li class="hint">${t("rank.empty")}</li>`;
+      // "Share my result": a picture with my place in this week's ranking (no prize or income promise on it)
+      const idx = lb.top.findIndex((r) => r.username === me), sb = $("shareRank");
+      if (sb && window.JShare && idx >= 0) {
+        sb.classList.remove("hidden"); sb.textContent = "📤 " + t("rank.share");
+        sb.onclick = () => { const url = G_refLink(); window.JShare.card({ name: account.username, dates: "#" + (idx + 1), datesLabel: "🏆 " + t("rank.shareLabel", { n: lb.top[idx].score }), tier: "", line: t("rank.shareLine"), link: url.replace(/^https?:\/\//, ""), foot: t("card.foot"), text: t("rank.shareText", { n: idx + 1 }), url, rtl: window.I18N.lang === "ar" }); if (window.Joy) Joy.sfx("tap"); };
+      } else if (sb) sb.classList.add("hidden");
     } catch (e) { toast(e.message); }
   }
 
@@ -393,6 +401,28 @@
     if (p.id === "partner") items.push(t("perk.gift"));
     return `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
+  // 🎁 Beginner offer: 0.1 Pi, once per player. Plain in-game items; they never count toward the ranking.
+  function renderStarter() {
+    const el = $("starterCard"); if (!el) return;
+    const st = account && account.starter;
+    if (!st || !st.available || oldApp) { el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    el.innerHTML = `<span class="st-ic">🎁</span><div><b>${t("starter.title")}</b><p>${t("starter.items", { d: fmtN(st.dates), s: st.spins })}</p><small>${t("starter.note")}</small></div><button class="btn gold" type="button" data-starter="1">${st.price} Pi</button>`;
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-starter]"); if (!b) return;
+    if (!account) return toast(t("t.loginFirst"));
+    b.disabled = true;
+    try {
+      const r = await Pi.buyStarter(account.starter.price);
+      if (r && r.account) account = r.account;
+      if (r && r.state) S = r.state;
+      toast(t("starter.done")); burst();
+      if (window.Joy) { Joy.sfx("coin"); Joy.rain(); }
+    } catch (err) { toast(err.message); }
+    try { const me = await Pi.me(); if (me && me.account) account = me.account; } catch (x) {}
+    render();
+  });
   function renderClub() {
     if (!window.Joy && window.JLazy) window.JLazy.load("joy").catch(() => {}); // shop sounds and coin rain
     const tier = myTier();
@@ -434,6 +464,7 @@
       </div>`;
     }).join("");
 
+    renderStarter();
     $("shop").innerHTML = L.PACKS.map((p, i) => `<div class="pack ${i === 1 ? "pop" : ""}">
         ${i === 1 ? `<span class="tag">${t("shop.popular")}</span>` : ""}
         <span class="pk-ic">${["🧺", "🪙", "💰", "🏺"][i]}</span>
@@ -1740,11 +1771,46 @@
     $("dates").textContent = S.dates.toLocaleString("en-US");
     if (account) Pi.setPayOpen(account.payOpen);
     $("payBanner").classList.toggle("hidden", !account || account.payOpen !== false);
-    renderFarm(); renderStakes(); renderClub(); renderCamels(); renderCity(); renderMissions(); renderBadges(); renderFunBadges();
+    if (!window.Joy && window.JLazy && !render.__joy) { render.__joy = 1; window.JLazy.load("joy").catch(() => {}); }
+    renderQuickStart(); renderFarm(); renderStakes(); renderClub(); renderCamels(); renderCity(); renderMissions(); renderBadges(); renderFunBadges();
     if (jmOpen && !jmBusy) renderMedia();
     if (selTile >= 0 && !$("sheet").classList.contains("hidden")) renderSheet();
     if (!document.activeElement || document.activeElement.id !== "stakeAmt") renderStakeOptions();
   }
+
+
+  // ---------- 🚀 Quick start: three small steps for the first minute (progress stays on this phone) ----------
+  const QS_KEY = "oasis_qs";
+  const qsLoad = () => { try { return JSON.parse(localStorage.getItem(QS_KEY) || "{}"); } catch (e) { return {}; } };
+  const qsSave = (o) => { try { localStorage.setItem(QS_KEY, JSON.stringify(o)); } catch (e) {} };
+  function qsMark(step) {
+    const o = qsLoad(); if (o[step]) return;
+    o[step] = 1; qsSave(o);
+    if (window.Joy) Joy.sfx("coin");
+    renderQuickStart(true);
+  }
+  function renderQuickStart(cheer) {
+    const box = $("quickStart"); if (!box) return;
+    const o = qsLoad();
+    if (o.hide) { box.classList.add("hidden"); return; }
+    const steps = [
+      { id: "daily", on: S.lastDaily === L.dayId(now()), ic: "🎁", tx: t("qs.daily") },
+      { id: "farm", on: !!o.farm, ic: "🌴", tx: t("qs.farm") },
+      { id: "invite", on: !!o.invite, ic: "🤝", tx: t("qs.invite") },
+    ];
+    const n = steps.filter((x) => x.on).length;
+    box.classList.remove("hidden");
+    box.classList.toggle("all", n === 3);
+    box.innerHTML = `<div class="qs-top"><b>🚀 ${t("qs.title")}</b><span dir="ltr">${n}/3</span><button class="qs-x" type="button" data-qs="hide" aria-label="${t("qs.hide")}">✕</button></div>
+      <div class="qs-bar"><i style="width:${Math.round((n / 3) * 100)}%"></i></div>
+      <ul>${steps.map((x) => `<li class="${x.on ? "done" : ""}"><i>${x.on ? "✅" : x.ic}</i><span>${x.tx}</span></li>`).join("")}</ul>
+      ${n === 3 ? `<p class="qs-ok">${t("qs.done")}</p>` : ""}`;
+    if (cheer && n === 3 && window.Joy) { Joy.sfx("royal"); Joy.rain(["⭐", "✨", "🌴"]); }
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#quickStart [data-qs=hide]")) { const o = qsLoad(); o.hide = 1; qsSave(o); renderQuickStart(); return; }
+    if (e.target.closest("#copyRef, #copyPiRef, #shareRef, .share-b a, .share-b button")) qsMark("invite");
+  }, true);
 
   // The sky follows the player's clock: day, sunset, night
   function setSky() {

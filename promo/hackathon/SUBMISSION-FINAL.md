@@ -39,6 +39,13 @@ Three games in one app:
 
 Every week the top players of the ranking share a prize pool that comes from part of what the app receives from players' Pi purchases. Only playing counts in the ranking: bought items and membership bonuses never do, so everyone competes on equal terms. Playing and ranking are free; to be paid the weekly Pi prizes a player needs an active **Prize Pass** (1 Pi for 30 days), which never changes score or rank. Prizes depend on rank and the pool size and are never guaranteed.
 
+**Made to be easy to start and easy to share:**
+- A "Quick start" card guides a new player through three steps in the first minute (daily gift, first farm action, first invite), with sound and animation feedback.
+- Players can share a picture of their weekly rank with their invite link (WhatsApp, Facebook, Telegram, X or the phone's share sheet). Invites reward both friends with in-game dates.
+- Live counters at the top show how many players exist, online and offline.
+- A one-time **Starter pack** (0.1 Pi: 3,000 dates and 2 wheel spins) lets a new player support the project with the smallest possible payment. Bought items never change score or rank.
+- Shop and ranking screens have light sounds and animations that respect the sound switch and the "reduce motion" setting.
+
 ## 5. Who it is for
 Pioneers of every level who want a fun, fair game in their own language, where Pi has a simple everyday use, from a 0.1 Pi pack to optional memberships.
 
@@ -47,7 +54,7 @@ Many Pioneers hold Pi but have few simple, enjoyable places to use it, and many 
 
 ## 7. How Pi is part of the experience
 - **Pi Authentication:** one-tap sign-in, no password. The server verifies every access token with the Pi Platform API (`/v2/me`).
-- **Pi payments (User-to-App):** memberships, level-up packs (from 0.1 Pi), in-game items, founding supporter badges and showcase listings. Every payment is checked on our server (item, price, user) before it is approved and completed, and granted exactly once.
+- **Pi payments (User-to-App):** memberships, a one-time 0.1 Pi Starter pack, level-up packs, in-game items, founding supporter badges and showcase listings. Every payment is checked on our server (item, price, user) before it is approved and completed, and granted exactly once.
 - **App-to-User payments (prepared):** weekly prizes, market sales and refunds are computed and queued by the server. Releasing them requires the Mainnet app wallet to be activated by Pi; we are not switching payouts on before it is ready, so no player is paid from an unprepared wallet.
 - **Pi Ad Network:** rewarded ads, verified on our server with the Platform API, each ad usable once.
 - **Notification Center:** weekly results, offers and a daily reminder in the player's language, with deep links.

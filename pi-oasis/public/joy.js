@@ -43,7 +43,7 @@
   }
   // tapping any shop button gives a soft click and a small press ripple
   document.addEventListener("pointerdown", (e) => {
-    const b = e.target.closest && e.target.closest("#shop [data-pack], #tiers [data-buy], .pass-card .btn");
+    const b = e.target.closest && e.target.closest("#shop [data-pack], #tiers [data-buy], .pass-card .btn, .tabs [data-tab], #dailyBtn, #quickStart, #shareRank, .seed, .tile");
     if (!b || b.disabled) return;
     sfx("tap");
   }, true);

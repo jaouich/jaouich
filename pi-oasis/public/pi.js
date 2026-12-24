@@ -131,6 +131,10 @@
   function buyPass(price) {
     return pay({ amount: price, memo: "Pi Oasis Prize Pass - 30 days", metadata: { type: "prizepass" } });
   }
+  // Beginner offer: 0.1 Pi once per player (plain in-game items)
+  function buyStarter(price) {
+    return pay({ amount: price, memo: "Pi Oasis Starter pack", metadata: { type: "starter" } });
+  }
   // Yield multiplier: x2 / x3 / x10 for a fixed number of days
   function buyMult(id) {
     const m = window.OasisLogic.multById(id);
@@ -396,6 +400,7 @@
     buyMult,
     buyVipc,
     buyPass,
+    buyStarter,
     buyCar,
     cars: () => api("/api/cars"),
     crypto: () => api("/api/crypto"),

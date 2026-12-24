@@ -28,6 +28,8 @@ const VIP_PRICE = 0.25;
 // Pi prizes; everyone still plays and ranks for free, and a prize share that is not paid rolls into the pool.
 // Off unless PASS_REQUIRED = "1". PASS_GRACE_UNTIL (ms) keeps all prizes open until that time.
 const PASS = { PRICE: 1, DAYS: 30 };
+// Beginner offer: one time per player, plain in-game items (dates go to the balance only; wheel spins never pay Pi)
+const STARTER = { PRICE: 0.1, DATES: 3000, SPINS: 2 };
 const passRequired = (env) => env.PASS_REQUIRED === "1";
 const passActive = (u, at) => !!(u && u.pass_until && u.pass_until >= at);
 const passGraceUntil = (env) => Number(env.PASS_GRACE_UNTIL) || 0;
@@ -345,6 +347,7 @@ const ALTERS = [
   "ALTER TABLE codes ADD COLUMN amount2 INTEGER",
   "ALTER TABLE users ADD COLUMN vipc_until INTEGER",
   "ALTER TABLE users ADD COLUMN pass_until INTEGER",
+  "ALTER TABLE users ADD COLUMN starter_at INTEGER",
   "ALTER TABLE users ADD COLUMN last_seen INTEGER",
   "ALTER TABLE users ADD COLUMN mult_until INTEGER",
   "ALTER TABLE users ADD COLUMN net TEXT",
@@ -718,6 +721,7 @@ async function account(env, u, pre) {
     vipUntil: u.vip_until,
     mult: multOf(u, now),
     vipcUntil: isVipc(u, now) ? u.vipc_until : 0,
+    starter: { price: STARTER.PRICE, dates: STARTER.DATES, spins: STARTER.SPINS, available: !u.starter_at },
     pass: { required: passRequired(env), price: PASS.PRICE, days: PASS.DAYS, until: u.pass_until > now ? u.pass_until : 0, graceUntil: passGraceUntil(env) },
     piWaiting: Math.round(((waitRow && waitRow.n) || 0) * 1e7) / 1e7,
     piRequested: Math.round(((reqRow && reqRow.n) || 0) * 1e7) / 1e7,
@@ -1048,6 +1052,7 @@ const routes = {
     if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
     if (item.assist) await assistGuard(env, u);
     if (item.kup) await kupGuard(env, u, item.kup);
+    if (item.starter && u.starter_at) bad("starterDone");
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
     if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
     if (item.jry) {
@@ -4162,6 +4167,10 @@ function checkPaymentInner(p, uid) {
     if (!Number.isInteger(tier) || !L.BBOX.of(tier) || Number(p.amount) !== tier) bad("badPayment");
     return { price: tier, bbox: tier };
   }
+  if (p.metadata?.type === "starter") {
+    if (Number(p.amount) !== STARTER.PRICE) bad("badPayment");
+    return { price: STARTER.PRICE, starter: true };
+  }
   if (p.metadata?.type === "prizepass") {
     if (Number(p.amount) !== PASS.PRICE) bad("badPayment");
     return { price: PASS.PRICE, pass: true };
@@ -4413,6 +4422,12 @@ async function grantItem(env, u, item, id, now, internal) {
       else if (k.kind === "auto") stmts.push(env.DB.prepare(W + "'" + K + "auto', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "auto') AS INTEGER), 0))) WHERE uid = ?").bind(k.lv, u.uid));
       else if (k.kind === "forge") stmts.push(env.DB.prepare(W + "'" + K + "forge', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "forge') AS INTEGER), 0))) WHERE uid = ?").bind(k.lv, u.uid));
       else stmts.push(env.DB.prepare(W + "'" + K + "passUntil', MAX(?, COALESCE(CAST(json_extract(json, '" + K + "passUntil') AS INTEGER), 0)) + ?) WHERE uid = ?").bind(now, KL.KUP.PASS.days * DAY, u.uid));
+    }
+    if (item.starter) {
+      // dates only go to the balance (never the ranking); the flag is set in the same batch so it can be bought once
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.dates', json_extract(json, '$.dates') + ?, '$.bought', COALESCE(json_extract(json, '$.bought'), 0) + ?) WHERE uid = ?").bind(STARTER.DATES, STARTER.DATES, u.uid));
+      stmts.push(env.DB.prepare("UPDATE users SET wheel_spins = COALESCE(wheel_spins, 0) + ?, starter_at = ? WHERE uid = ? AND starter_at IS NULL").bind(STARTER.SPINS, now, u.uid));
     }
     if (item.pass) stmts.push(env.DB.prepare("UPDATE users SET pass_until = MAX(?, COALESCE(pass_until, 0)) + ? WHERE uid = ?").bind(now, PASS.DAYS * DAY, u.uid));
     if (item.vipc) stmts.push(env.DB.prepare("UPDATE users SET vipc_until = ? WHERE uid = ?").bind(Math.max(now, u.vipc_until || 0) + VC.VIPC.DAYS * DAY, u.uid));

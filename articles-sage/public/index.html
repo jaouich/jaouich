@@ -165,6 +165,10 @@ async function download(url, name) {   // télécharge l'image avec un nom clair
   if (!url) return;
   try {
     const blob = await (await fetch(url)).blob();
+    if (window.claude?.use) {           // dans la page Claude : téléchargement via la plateforme
+      const dl = await window.claude.use("downloads");
+      if (dl) { await dl.save({ filename: name, data: blob }); return; }
+    }
     const u = URL.createObjectURL(blob), l = document.createElement("a");
     l.href = u; l.download = name; document.body.append(l); l.click(); l.remove();
     setTimeout(() => URL.revokeObjectURL(u), 4000);

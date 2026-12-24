@@ -1,0 +1,52 @@
+{
+ "date": "2026-11-23",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-004",
+   "title": "Déclaration de TVA au Maroc : préparer ses montants avec Sage",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "Déclaration de TVA : préparez-la avec Sage",
+   "image_points": [
+    "Codes de taxes bien paramétrés",
+    "Règlements fournisseurs lettrés",
+    "Contrôles avant SIMPL-TVA"
+   ],
+   "slug": "declaration-tva-maroc-sage",
+   "meta_title": "Déclaration de TVA au Maroc avec Sage : la méthode",
+   "meta_description": "Déclaration de TVA au Maroc : paramétrez vos codes de taxes dans Sage, préparez le relevé des déductions et contrôlez vos montants avant SIMPL-TVA.",
+   "keyword": "déclaration de TVA Maroc Sage",
+   "keywords": [
+    "TVA Maroc",
+    "SIMPL-TVA",
+    "relevé des déductions",
+    "Sage 100 Comptabilité",
+    "codes de taxes Sage",
+    "DGI"
+   ],
+   "excerpt": "Préparer sa déclaration de TVA devient beaucoup plus simple quand la comptabilité Sage est bien tenue. Paramétrage des taxes, relevé des déductions et check-list de contrôle avant SIMPL-TVA.",
+   "html": "<p>Chaque mois ou chaque trimestre, la même question revient dans les PME marocaines : les montants de TVA que l'on s'apprête à télédéclarer sur SIMPL sont-ils justes ? Une facture oubliée, un code de taxe mal choisi ou un achat non justifié, et c'est la déclaration entière qui devient fragile, avec le risque de régularisations et de pénalités à la clé.</p>\n<p>La bonne nouvelle, c'est que si votre comptabilité est tenue dans Sage, l'essentiel du travail est déjà fait. Dans cet article, vous allez voir comment organiser votre dossier Sage pour sortir des montants de TVA fiables, quels contrôles faire avant de remplir votre déclaration, et quelles erreurs éviter.</p>\n<h2>Rappel : ce que la déclaration de TVA vous demande au Maroc</h2>\n<p>La TVA marocaine se déclare selon deux régimes. Le régime mensuel concerne en principe les entreprises dont le chiffre d'affaires de l'année précédente atteint 1 million de dirhams ; en dessous, et pour les entreprises nouvelles, c'est le régime trimestriel. Dans les deux cas, la déclaration et le paiement se font en ligne, sur le portail SIMPL-TVA de la Direction Générale des Impôts (DGI).</p>\n<p>Concrètement, vous devez fournir :</p>\n<ul>\n<li>le chiffre d'affaires imposable de la période, ventilé par taux (taux normal de 20 % et taux réduits selon vos activités) ;</li>\n<li>les opérations exonérées ou hors champ, le cas échéant ;</li>\n<li>la TVA déductible sur les achats et sur les immobilisations ;</li>\n<li>le relevé détaillé des déductions, facture par facture (fournisseur, identifiant fiscal, ICE, montants, mode et date de paiement).</li>\n</ul>\n<p>Les dates limites et les taux applicables sont fixés par le Code Général des Impôts : vérifiez toujours le calendrier fiscal publié par la DGI avant chaque échéance.</p>\n<h2>Étape 1 : un paramétrage des taxes propre dans Sage</h2>\n<p>Tout part de la table des codes de taxes. Chaque code doit correspondre à un taux réellement appliqué par votre entreprise et pointer vers le bon compte de TVA du plan comptable marocain (CGNC) : TVA facturée d'un côté, TVA récupérable sur charges et sur immobilisations de l'autre.</p>\n<ul>\n<li>Créez un code distinct par taux et par nature (ventes, achats de biens et services, immobilisations).</li>\n<li>Associez à chaque compte de charge ou de produit le code de taxe le plus fréquent : la TVA se calculera automatiquement lors de la saisie.</li>\n<li>Supprimez ou mettez en sommeil les codes qui ne servent plus, pour éviter les erreurs de sélection.</li>\n</ul>\n<p>Si votre activité mélange opérations taxables et exonérées, faites valider la logique du prorata par votre expert-comptable avant de figer le paramétrage.</p>\n<h2>Étape 2 : saisir avec les informations utiles au relevé des déductions</h2>\n<p>Le relevé des déductions est souvent l'étape la plus longue, car il exige des informations que l'on ne saisit pas toujours. Prenez l'habitude, dans Sage, de renseigner dans la fiche de chaque fournisseur son identifiant fiscal et son ICE, et de lettrer les règlements fournisseurs au fil de l'eau. Le droit à déduction étant lié au paiement effectif de la facture, un compte fournisseur bien lettré vous indique immédiatement quelles factures peuvent être prises en compte sur la période.</p>\n<p>Pensez aussi à conserver le mode de paiement : les règlements en espèces au-delà de certains montants peuvent limiter la déduction. En cas de doute, rapprochez-vous de votre conseiller fiscal.</p>\n<h2>Étape 3 : les contrôles à faire avant de télédéclarer</h2>\n<p>Avant de reporter le moindre chiffre sur SIMPL, prenez vingt minutes pour cette check-list dans Sage :</p>\n<ol>\n<li><strong>Toutes les pièces de la période sont saisies</strong> : ventes, achats, notes de frais, avoirs.</li>\n<li><strong>Le rapprochement bancaire est à jour</strong> : il confirme les règlements fournisseurs et clients de la période.</li>\n<li><strong>La balance des comptes de TVA est cohérente</strong> : comparez la TVA facturée au chiffre d'affaires multiplié par les taux appliqués ; un écart doit s'expliquer.</li>\n<li><strong>Le grand livre des comptes 4455 et 3455</strong> ne contient pas d'écritures sans pièce ou mal codifiées.</li>\n<li><strong>Le crédit de TVA de la période précédente</strong> est bien reporté.</li>\n</ol>\n<p>Les états de TVA de Sage vous donnent ensuite une base de travail claire, que vous pouvez exporter vers Excel pour préparer le relevé des déductions au format attendu par la DGI.</p>\n<blockquote><strong>Bon à savoir :</strong> une déclaration déposée hors délai, même sans TVA à payer, peut entraîner des majorations et des amendes. Bloquez dans votre agenda une date de préparation fixe, quelques jours avant l'échéance, plutôt que de tout faire la veille.</blockquote>\n<h2>Les erreurs fréquentes (et comment les éviter)</h2>\n<ul>\n<li><strong>Déduire une facture non payée</strong> : contrôlez le lettrage fournisseur avant d'intégrer une facture au relevé.</li>\n<li><strong>Oublier les avoirs clients</strong> : ils réduisent la TVA collectée et doivent être saisis dans la bonne période.</li>\n<li><strong>Utiliser un code de taxe « fourre-tout »</strong> : il fausse la ventilation par taux et complique les contrôles.</li>\n<li><strong>Corriger directement sur SIMPL</strong> sans corriger la comptabilité : votre déclaration et vos comptes ne concordent plus.</li>\n<li><strong>Ne pas archiver</strong> : conservez à chaque période l'état de TVA, le relevé et l'accusé de dépôt dans un même dossier.</li>\n</ul>\n<h2>Questions fréquentes</h2>\n<h3>Sage peut-il déposer ma déclaration directement sur SIMPL ?</h3>\n<p>La déclaration se fait sur le portail de la DGI. Sage vous sert à produire des montants fiables et les données du relevé des déductions, que vous reportez ou importez ensuite selon le format demandé par SIMPL.</p>\n<h3>Dois-je tenir compte de la date de facture ou de la date de paiement ?</h3>\n<p>Pour la déduction, c'est le paiement qui ouvre le droit. Pour la TVA collectée, cela dépend du régime de votre entreprise (encaissements ou débits) : vérifiez-le avec votre comptable et paramétrez Sage en conséquence.</p>\n<h3>Que faire si je découvre une erreur après le dépôt ?</h3>\n<p>Corrigez d'abord l'écriture dans Sage, puis voyez avec votre conseiller la procédure de régularisation la plus adaptée. Plus la correction est rapide, plus les conséquences sont limitées.</p>\n<h2>En conclusion</h2>\n<p>Une déclaration de TVA sereine se prépare tout au long du mois : codes de taxes bien paramétrés, fiches fournisseurs complètes, règlements lettrés et contrôles systématiques avant le dépôt. Avec ces réflexes, Sage devient votre meilleur allié pour respecter vos obligations sans stress.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Votre prochaine déclaration de TVA est-elle vraiment prête ?\n\nAu Maroc, la TVA se télédéclare sur SIMPL-TVA, avec le relevé détaillé des déductions. Une facture oubliée ou un code de taxe mal choisi, et c'est toute la déclaration qui devient fragile.\n\nAvec Sage, la préparation se joue en amont :\n• des codes de taxes propres, un par taux et par nature\n• des fiches fournisseurs complètes (IF, ICE) pour le relevé des déductions\n• des règlements fournisseurs lettrés : la déduction dépend du paiement\n• une check-list de contrôle avant chaque dépôt\n\nNous avons réuni la méthode et les erreurs à éviter dans notre nouvel article.\n\nEt vous, combien de temps vous prend la préparation de votre déclaration de TVA ?\n\n#Sage #TVA #Maroc #Comptabilité #PME #Fiscalité",
+   "facebook": "Déclaration de TVA : et si vous la prépariez sans stress ? 📊\nAvec Sage, des codes de taxes bien paramétrés, des fournisseurs à jour et quelques contrôles simples suffisent pour sortir des montants fiables avant de télédéclarer sur SIMPL-TVA.\nLisez notre guide pratique, et contactez Magiscom Tech pour paramétrer votre dossier Sage : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Visuel Magiscom Tech : préparer sa déclaration de TVA au Maroc avec Sage",
+   "sources": [
+    {
+     "title": "Obligations déclaratives TVA Maroc 2026 – Upsilon Consulting",
+     "url": "https://upsilon-consulting.com/obligations-declaratives-tva-maroc/"
+    },
+    {
+     "title": "TVA Maroc : taux 2026 – Wafir.ma",
+     "url": "https://wafir.ma/fr/guide/tva-maroc-taux-2026"
+    },
+    {
+     "title": "Paramétrage des codes de taxes et des taux de TVA (Sage 100) – Elephorm",
+     "url": "https://www.elephorm.com/formation/apprendre-sage-ligne-100/parametrage-des-codes-de-taxes-et-des-taux-de-tva"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-11-23-sage-cover.jpg",
+    "square": "img/2026-11-23-sage-square.jpg"
+   }
+  }
+ ]
+}

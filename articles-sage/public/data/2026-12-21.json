@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-21",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-025",
+   "title": "Migrer vers Sage : les étapes d'un projet de migration réussi",
+   "kicker": "Projet Sage",
+   "image_title": "Migrer vers Sage sans mauvaise surprise",
+   "image_points": [
+    "Nettoyer les données d'abord",
+    "Paramétrer selon votre activité",
+    "Contrôler la balance d'ouverture"
+   ],
+   "slug": "migrer-vers-sage-etapes-projet",
+   "meta_title": "Migrer vers Sage : les étapes d'un projet réussi",
+   "meta_description": "Migrer vers Sage sans perdre de données : périmètre, nettoyage, paramétrage, reprise et contrôles. La méthode complète pour réussir votre projet au Maroc.",
+   "keyword": "migration vers Sage",
+   "keywords": [
+    "changer de logiciel comptable",
+    "reprise des données Sage",
+    "Sage 100 Maroc",
+    "paramétrage Sage",
+    "balance d'ouverture"
+   ],
+   "excerpt": "Passer à Sage sans perdre de données ni bloquer la comptabilité, c'est possible avec une méthode claire. Voici les étapes d'une migration réussie pour une PME marocaine, de la préparation au démarrage.",
+   "html": "<p>Vous travaillez encore sur des fichiers Excel, sur un ancien logiciel qui n'évolue plus ou sur une version de Sage devenue trop limitée ? Tôt ou tard, la question se pose : comment passer à Sage sans perdre de données, sans bloquer la comptabilité et sans démotiver les équipes ? Une migration mal préparée se traduit souvent par des soldes qui ne correspondent pas, des clients en double et des semaines de corrections.</p>\n<p>Bonne nouvelle : un projet de migration réussi suit presque toujours les mêmes étapes. Dans cet article, nous vous présentons une méthode claire, adaptée aux PME marocaines, pour organiser votre passage à Sage, de la préparation jusqu'au démarrage, avec les points de contrôle à ne pas oublier.</p>\n\n<h2>1. Définir le périmètre et le bon moment</h2>\n<p>Avant de parler technique, commencez par répondre à quelques questions simples :</p>\n<ul>\n<li><strong>Quels modules ?</strong> Comptabilité seule, ou aussi gestion commerciale, paie, immobilisations, trésorerie.</li>\n<li><strong>Quelles données reprendre ?</strong> Les tiers, les articles, les soldes, l'historique détaillé ou seulement les à-nouveaux.</li>\n<li><strong>Combien d'utilisateurs et de postes ?</strong> Le choix entre une installation monoposte, en réseau ou une offre en ligne en dépend.</li>\n<li><strong>Quelle date de bascule ?</strong> Le début d'un exercice est le moment le plus simple : on reprend une balance d'ouverture propre et l'on évite de mélanger deux systèmes sur une même année.</li>\n</ul>\n<p>Si un démarrage en cours d'année est inévitable, prévoyez une date de fin de mois et une reprise des soldes à cette date, contrôlée par votre expert-comptable.</p>\n\n<h2>2. Nettoyer les données avant de les déplacer</h2>\n<p>Une migration n'est pas l'occasion de transférer les erreurs du passé. Prenez le temps de faire le ménage dans l'ancien système :</p>\n<ul>\n<li>supprimer ou fusionner les clients et fournisseurs en double ;</li>\n<li>compléter les informations obligatoires : raison sociale, adresse, ICE, identifiant fiscal ;</li>\n<li>désactiver les articles qui ne sont plus vendus ;</li>\n<li>lettrer les comptes de tiers pour ne reprendre que les factures réellement ouvertes ;</li>\n<li>vérifier que la balance de l'ancien logiciel est équilibrée et justifiée.</li>\n</ul>\n<p>Ce travail représente souvent la plus grande partie de l'effort, mais c'est lui qui garantit un démarrage serein.</p>\n\n<h2>3. Paramétrer Sage selon votre organisation</h2>\n<p>Le paramétrage est le cœur du projet. Il s'agit de créer le dossier de la société, puis d'adapter Sage à votre activité :</p>\n<ul>\n<li>le <strong>plan comptable</strong> conforme au CGNC, avec vos sous-comptes ;</li>\n<li>les <strong>journaux</strong> (achats, ventes, banques, caisse, opérations diverses) ;</li>\n<li>les <strong>taux de TVA</strong> applicables à votre activité et leurs comptes associés ;</li>\n<li>les <strong>familles d'articles</strong>, les dépôts de stock et les modèles de documents si vous utilisez la gestion commerciale ;</li>\n<li>les <strong>utilisateurs et leurs droits d'accès</strong>.</li>\n</ul>\n<p>Documentez chaque choix : ce document servira lors de la formation et des évolutions futures.</p>\n\n<blockquote><strong>Bon à savoir :</strong> gardez l'ancien logiciel accessible en consultation pendant au moins un exercice après la bascule. Vous en aurez besoin pour retrouver une pièce, répondre à une question de votre comptable ou à un contrôle. Pensez aussi à archiver une sauvegarde complète de l'ancien dossier.</blockquote>\n\n<h2>4. Reprendre les données et les contrôler</h2>\n<p>La reprise se fait généralement par import de fichiers (tiers, articles, écritures) ou par saisie pour les volumes faibles. Selon l'outil d'origine, Sage et ses partenaires disposent d'outils ou de formats d'import qui facilitent ce transfert. Quelle que soit la méthode, la règle d'or est la même : <strong>contrôler, puis contrôler encore</strong>.</p>\n<ol>\n<li>Comparez la balance d'ouverture dans Sage avec la balance de l'ancien système, compte par compte.</li>\n<li>Vérifiez le solde des comptes clients et fournisseurs et le détail des factures ouvertes.</li>\n<li>Rapprochez les soldes bancaires avec les relevés à la date de bascule.</li>\n<li>Contrôlez les quantités et la valeur du stock repris.</li>\n<li>Faites valider ces états par votre expert-comptable avant d'aller plus loin.</li>\n</ol>\n\n<h2>5. Tester, former, puis démarrer</h2>\n<p>Avant la mise en production, organisez une période de tests sur un dossier d'essai : saisie de quelques factures, d'un règlement, d'un rapprochement bancaire, édition d'une déclaration de TVA. Les utilisateurs découvrent ainsi le logiciel sans risque.</p>\n<p>La formation doit être adaptée à chaque profil : le comptable n'a pas les mêmes besoins que l'assistante commerciale ou le dirigeant qui consulte ses tableaux de bord. Des sessions courtes et pratiques, sur vos propres données, sont plus efficaces qu'une longue présentation générale.</p>\n<p>Le jour du démarrage, prévoyez un accompagnement de proximité pendant les premières semaines : c'est à ce moment que surgissent les questions concrètes.</p>\n\n<h2>6. Les erreurs à éviter</h2>\n<ul>\n<li>Démarrer sans avoir validé la balance d'ouverture.</li>\n<li>Reprendre tout l'historique « au cas où », au risque d'alourdir le dossier.</li>\n<li>Faire tourner deux logiciels en parallèle trop longtemps.</li>\n<li>Négliger les sauvegardes dès le premier jour.</li>\n<li>Oublier d'impliquer les utilisateurs dans les choix de paramétrage.</li>\n</ul>\n\n<h2>Questions fréquentes</h2>\n<h3>Combien de temps dure une migration vers Sage ?</h3>\n<p>Cela dépend du nombre de modules, du volume de données et de leur qualité. Une petite structure peut démarrer rapidement, tandis qu'un projet multi-modules demande plusieurs semaines de préparation.</p>\n<h3>Peut-on reprendre l'historique des années précédentes ?</h3>\n<p>C'est possible, mais rarement indispensable. Reprendre les soldes d'ouverture et les pièces ouvertes suffit souvent, l'ancien logiciel restant consultable pour l'historique.</p>\n<h3>Faut-il arrêter l'activité pendant la bascule ?</h3>\n<p>Non. Avec une date de bascule bien choisie et une reprise préparée à l'avance, la facturation et la saisie peuvent continuer presque sans interruption.</p>\n\n<p>Une migration vers Sage réussie repose sur trois piliers : des données propres, un paramétrage réfléchi et des utilisateurs formés. En suivant ces étapes, vous transformez un changement de logiciel en véritable occasion de mieux organiser votre gestion. Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Changer de logiciel de gestion fait peur à beaucoup de PME. Soldes qui ne collent pas, clients en double, équipes perdues… Pourtant, une migration vers Sage bien préparée se déroule sans drame.\n\nLes étapes qui font la différence :\n• Choisir la bonne date de bascule, idéalement en début d'exercice\n• Nettoyer les données avant de les transférer (doublons, ICE, comptes non lettrés)\n• Paramétrer Sage selon votre organisation : plan comptable CGNC, journaux, TVA, droits d'accès\n• Contrôler la balance d'ouverture avec votre expert-comptable avant de démarrer\n\nEt surtout : former chaque utilisateur sur ses propres tâches, avec vos vraies données.\n\nVous envisagez de passer à Sage cette année ? Quelle est votre principale crainte ?\n\n#Sage #Migration #Comptabilité #PME #Maroc #Casablanca",
+   "facebook": "Vous voulez passer à Sage mais vous avez peur de perdre vos données ? 🔄 Une migration réussie, c'est une bonne date de bascule, des données nettoyées, un paramétrage adapté et une balance d'ouverture contrôlée. Découvrez notre méthode étape par étape. Magiscom Tech vous accompagne à Casablanca : 06 63 33 37 26.",
+   "alt_cover": "Illustration Magiscom Tech : migrer vers Sage, les étapes d'un projet réussi",
+   "sources": [
+    {
+     "title": "Sage Community Hub – Migration Compta 1000 vers Sage 100c",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/255915/migration-compta-1000-vers-sage-100c-v12"
+    },
+    {
+     "title": "Sage Community Hub – Migration Sage 30 vers Sage 100",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/226229/migration-sage-30-version-2017-vers-sage-100"
+    },
+    {
+     "title": "Upsilon Consulting – Clôture comptable au Maroc : checklist",
+     "url": "https://upsilon-consulting.com/cloture-comptable-annuelle-maroc/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-21-sage-cover.jpg",
+    "square": "img/2026-12-21-sage-square.jpg"
+   }
+  }
+ ]
+}

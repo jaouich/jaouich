@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-23",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-027",
+   "title": "Comptabilité Sage : 7 erreurs fréquentes et comment les éviter",
+   "kicker": "Sage Comptabilité",
+   "image_title": "7 erreurs comptables à éviter sur Sage",
+   "image_points": [
+    "Lettrer clients et fournisseurs",
+    "Rapprocher la banque chaque mois",
+    "Sauvegarder et tester la restauration"
+   ],
+   "slug": "erreurs-frequentes-comptabilite-sage",
+   "meta_title": "7 erreurs fréquentes en comptabilité sur Sage | Magiscom",
+   "meta_description": "Lettrage oublié, rapprochement bancaire tardif, TVA mal paramétrée : découvrez 7 erreurs comptables fréquentes sur Sage et nos conseils pour les éviter.",
+   "keyword": "erreurs comptabilité Sage",
+   "keywords": [
+    "Sage 100 Comptabilité",
+    "rapprochement bancaire Sage",
+    "lettrage Sage",
+    "clôture mensuelle",
+    "comptabilité PME Maroc"
+   ],
+   "excerpt": "Soldes bancaires faux, comptes tiers illisibles, TVA à reprendre : la plupart des problèmes comptables sur Sage viennent de quelques mauvaises habitudes. Voici les 7 erreurs les plus fréquentes et une check-list pour les éviter.",
+   "html": "<p>Vous utilisez Sage pour tenir votre comptabilité, mais chaque fin de mois ressemble à une course contre la montre : soldes bancaires qui ne collent pas, comptes clients illisibles, déclarations de TVA qu'il faut reprendre à la main. Bien souvent, le logiciel n'est pas en cause. Ce sont quelques mauvaises habitudes de saisie et de paramétrage qui, accumulées, finissent par fausser les états financiers.</p>\n<p>Dans cet article, nous passons en revue les sept erreurs que nous rencontrons le plus souvent chez les PME marocaines qui travaillent sur Sage, et surtout la manière simple de les éviter. Vous repartirez avec une check-list concrète à appliquer dès votre prochaine clôture mensuelle.</p>\n<h2>Erreurs 1 et 2 : un plan comptable mal structuré et des tiers en double</h2>\n<p>La première erreur se commet dès la création du dossier : ouvrir des comptes généraux « à la volée », sans logique, au lieu de partir d'un plan comptable conforme au Code général de normalisation comptable (CGNC). Résultat : des comptes de charges qui se chevauchent, des intitulés flous et des états de synthèse difficiles à produire.</p>\n<p>La deuxième erreur concerne les comptes tiers. Un même client créé deux fois, sous deux orthographes différentes, et c'est tout le suivi des encours qui devient faux.</p>\n<ul>\n<li><strong>Validez le plan comptable</strong> avec votre expert-comptable avant la première saisie et limitez les droits de création de comptes.</li>\n<li><strong>Renseignez systématiquement l'ICE</strong> et les coordonnées de chaque client ou fournisseur : c'est le meilleur moyen de repérer un doublon.</li>\n<li><strong>Faites une revue trimestrielle</strong> de la liste des tiers pour fusionner ou mettre en sommeil les fiches inutiles.</li>\n</ul>\n<h2>Erreur 3 : saisir dans le mauvais journal ou à la mauvaise date</h2>\n<p>Une facture d'achat passée dans le journal des ventes, un règlement daté du mois suivant, une écriture de banque saisie dans la caisse : ces erreurs semblent mineures, mais elles décalent la TVA, faussent la trésorerie et compliquent les contrôles.</p>\n<p>Prenez l'habitude de vérifier trois éléments avant de valider une pièce : le journal, la date de la pièce et la période comptable ouverte. Dans Sage, il est possible de clôturer les périodes passées une fois contrôlées, ce qui empêche toute saisie rétroactive involontaire. Utilisez cette possibilité chaque mois.</p>\n<h2>Erreur 4 : oublier le lettrage des comptes clients et fournisseurs</h2>\n<p>Sans lettrage, impossible de savoir rapidement quelles factures sont réellement payées. Les relances partent chez des clients qui ont déjà réglé, et les fournisseurs se plaignent de retards que vous ne voyez pas.</p>\n<ol>\n<li>Lettrez chaque règlement avec la ou les factures correspondantes dès sa saisie.</li>\n<li>Utilisez le lettrage automatique proposé par Sage pour les cas simples (montant identique, même référence), puis traitez les cas restants à la main.</li>\n<li>Éditez chaque mois une balance âgée ou un échéancier pour repérer les écritures non lettrées depuis longtemps.</li>\n</ol>\n<h2>Erreur 5 : négliger le rapprochement bancaire</h2>\n<p>C'est l'erreur la plus coûteuse en temps. Repousser le rapprochement bancaire à la fin de l'exercice, c'est se retrouver avec des centaines de lignes à justifier : frais bancaires non comptabilisés, chèques jamais encaissés, virements saisis deux fois.</p>\n<p>La bonne pratique consiste à rapprocher chaque compte bancaire au moins une fois par mois, à partir du relevé de la banque. Comptabilisez immédiatement les frais, agios et commissions qui apparaissent sur le relevé, et notez l'origine de chaque écart restant. Un compte rapproché chaque mois se justifie en quelques minutes ; un compte abandonné pendant un an peut demander plusieurs jours.</p>\n<blockquote><p><strong>Bon à savoir :</strong> au Maroc, le Code général des impôts (article 211) impose de conserver les documents comptables et les pièces justificatives pendant dix ans. Une comptabilité rapprochée, lettrée et bien archivée dans Sage vous fait gagner un temps précieux en cas de contrôle fiscal.</p></blockquote>\n<h2>Erreurs 6 et 7 : TVA mal paramétrée et sauvegardes absentes</h2>\n<p>La sixième erreur touche la TVA. Des codes de taxe mal associés aux comptes, ou une écriture saisie sans code de TVA, et la déclaration préparée à partir de Sage ne correspond plus à la réalité. Vérifiez que chaque taux de TVA utilisé par votre entreprise dispose de son code, rattaché aux bons comptes, et contrôlez l'état de TVA avant chaque déclaration sur le portail de la DGI.</p>\n<p>La septième erreur est la plus dangereuse : ne pas sauvegarder ses données. Panne de disque, virus, fausse manipulation… sans sauvegarde récente, c'est parfois plusieurs mois de saisie qui disparaissent.</p>\n<ul>\n<li>Programmez une sauvegarde automatique quotidienne de la base Sage.</li>\n<li>Conservez une copie hors de vos locaux (cloud ou support externe).</li>\n<li>Testez une restauration au moins une fois par trimestre, pour vérifier que la sauvegarde est exploitable.</li>\n</ul>\n<h2>Votre check-list de fin de mois sur Sage</h2>\n<p>Pour éviter ces sept erreurs, voici une routine simple à suivre à chaque fin de mois :</p>\n<ul>\n<li>Toutes les pièces du mois sont saisies dans le bon journal et à la bonne date.</li>\n<li>Les comptes clients et fournisseurs sont lettrés.</li>\n<li>Chaque compte bancaire est rapproché avec le relevé.</li>\n<li>L'état de TVA est contrôlé avant la déclaration.</li>\n<li>La période est clôturée et une sauvegarde est réalisée.</li>\n</ul>\n<h2>Questions fréquentes</h2>\n<h3>Peut-on corriger une écriture dans une période déjà clôturée ?</h3>\n<p>Une période clôturée ne peut plus être modifiée directement. La correction se fait par une écriture de régularisation sur une période ouverte, ce qui garde une trace claire de la modification.</p>\n<h3>À quelle fréquence faut-il faire le rapprochement bancaire ?</h3>\n<p>Au minimum une fois par mois, à réception du relevé. Les entreprises qui ont beaucoup de mouvements gagnent à le faire chaque semaine.</p>\n<h3>Le lettrage automatique suffit-il ?</h3>\n<p>Il traite rapidement les cas simples, mais les règlements partiels ou groupés demandent toujours une vérification manuelle. Combinez les deux.</p>\n<h2>Conclusion</h2>\n<p>La plupart des erreurs comptables sur Sage ne viennent pas d'un manque de fonctionnalités, mais d'une organisation à mettre en place une bonne fois pour toutes : un plan comptable propre, des tiers uniques, une saisie rigoureuse, un lettrage et un rapprochement réguliers, une TVA bien paramétrée et des sauvegardes testées. Avec cette discipline, vos clôtures deviennent plus rapides et vos chiffres plus fiables.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Votre clôture mensuelle sur Sage prend des jours ? Le logiciel n'est souvent pas en cause.\n\nChez les PME marocaines que nous accompagnons, les mêmes erreurs reviennent régulièrement :\n• Des clients créés en double, sans ICE renseigné\n• Des règlements jamais lettrés avec leurs factures\n• Un rapprochement bancaire repoussé à la fin de l'exercice\n• Des codes TVA mal rattachés et des sauvegardes jamais testées\n\nLa bonne nouvelle : une routine simple de fin de mois suffit à les éviter. Saisie dans le bon journal, lettrage, rapprochement, contrôle de la TVA, clôture de la période et sauvegarde.\n\nDans notre nouvel article, nous détaillons les 7 erreurs les plus fréquentes et la check-list à appliquer dès votre prochaine clôture.\n\nEt vous, quelle est l'étape qui vous prend le plus de temps chaque mois ?\n\n#Sage #Comptabilité #PME #Maroc #Casablanca #MagiscomTech",
+   "facebook": "Votre comptabilité Sage vous donne du fil à retordre chaque fin de mois ? Lettrage oublié, banque non rapprochée, TVA à reprendre… Découvrez les 7 erreurs les plus fréquentes et notre check-list simple pour les éviter. Besoin d'un coup de main ? Magiscom Tech vous accompagne : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Visuel Magiscom Tech : 7 erreurs comptables à éviter sur Sage",
+   "sources": [
+    {
+     "title": "Sage 100 Comptabilité – Sage Maroc",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/comptabilite/"
+    },
+    {
+     "title": "Rapprochement bancaire et trésorerie – Blog Sage Maroc",
+     "url": "https://www.sage.com/fr-ma/blog/rapprochement-bancaire-tresorerie/"
+    },
+    {
+     "title": "Article 211 – Conservation des documents comptables (CGI) – Fiscamaroc",
+     "url": "https://www.fiscamaroc.com/dispositions-communes-208/conservation-documents-comptables-316.htm"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-23-sage-cover.jpg",
+    "square": "img/2026-12-23-sage-square.jpg"
+   }
+  }
+ ]
+}

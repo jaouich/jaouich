@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-14",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-018",
+   "title": "Sage et Excel : exporter ses états comptables pour mieux analyser",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "Sage et Excel : exporter ses états",
+   "image_points": [
+    "Balance et grand livre",
+    "Tableaux croisés dynamiques",
+    "Totaux toujours contrôlés"
+   ],
+   "slug": "sage-excel-exporter-etats-comptables",
+   "meta_title": "Sage et Excel : exporter ses états pour mieux analyser",
+   "meta_description": "Exportez balance, grand livre et comptes tiers de Sage 100 vers Excel : méthodes, analyses utiles et erreurs à éviter pour piloter votre PME au Maroc.",
+   "keyword": "Sage export Excel",
+   "keywords": [
+    "Sage 100 Excel",
+    "exporter balance Sage",
+    "grand livre Excel",
+    "tableau croisé dynamique comptabilité",
+    "reporting PME Maroc"
+   ],
+   "excerpt": "Balance, grand livre, comptes tiers : Sage 100 peut envoyer ses états vers Excel pour vos analyses. Voici les méthodes, les bons réflexes et les erreurs à éviter.",
+   "html": "<p>Votre balance est juste, votre grand livre est à jour, mais dès qu'il faut comparer deux périodes, isoler un client ou préparer un tableau pour la direction, vous recopiez des chiffres à la main dans Excel. C'est long, et chaque ressaisie est une occasion de se tromper.</p>\n<p>Bonne nouvelle : Sage 100 sait envoyer ses états vers Excel. Dans cet article, vous verrez quels états exporter en priorité, comment préparer l'export, comment exploiter les données une fois dans le tableur, et quelles erreurs éviter pour que vos analyses restent fiables.</p>\n<h2>Pourquoi exporter ses états Sage vers Excel</h2>\n<p>Sage reste la référence pour la saisie, les contrôles et les états officiels. Excel, lui, est l'outil idéal pour l'analyse libre : filtres, tableaux croisés dynamiques, graphiques, comparaisons entre périodes. Les deux se complètent.</p>\n<ul>\n<li><strong>Gagner du temps</strong> : plus de ressaisie des montants de la balance ou du grand livre.</li>\n<li><strong>Réduire les erreurs</strong> : les chiffres viennent directement de la comptabilité.</li>\n<li><strong>Mieux communiquer</strong> : un tableau clair pour la direction, un associé ou votre banque.</li>\n<li><strong>Préparer les échéances</strong> : vérifier les bases de TVA, suivre les encours clients avant une relance ou analyser les charges avant la clôture.</li>\n</ul>\n<h2>Les états à exporter en priorité</h2>\n<p>Inutile de tout exporter. Concentrez-vous sur les états qui répondent à une vraie question de gestion :</p>\n<ul>\n<li><strong>La balance générale</strong> : pour comparer les soldes d'un mois à l'autre ou d'un exercice à l'autre, et repérer les comptes qui bougent anormalement.</li>\n<li><strong>Le grand livre</strong> : pour analyser en détail un compte de charges (loyers, carburant, honoraires) ou justifier un solde.</li>\n<li><strong>La balance et le grand livre des tiers</strong> : pour suivre les encours clients et fournisseurs et préparer vos relances.</li>\n<li><strong>Les journaux</strong> : pour contrôler un journal de banque ou de ventes sur une période donnée.</li>\n</ul>\n<p>Pour chaque export, notez la question à laquelle il doit répondre. Cela vous évite de crouler sous des fichiers que personne ne regarde.</p>\n<h2>Comment exporter : les méthodes courantes</h2>\n<p>Selon votre version et votre poste de travail, plusieurs méthodes sont possibles :</p>\n<ol>\n<li><strong>La sortie vers Excel à l'impression</strong> : au moment de lancer l'impression d'un état, choisissez une sortie vers un classeur Excel plutôt que vers l'imprimante ou l'aperçu. L'état s'ouvre directement dans le tableur.</li>\n<li><strong>L'export dans un format de fichier lisible par Excel</strong> : certains utilisateurs passent par un format d'échange (comme le format SYLK) puis ouvrent le fichier dans Excel. La présentation est plus brute : les lignes se suivent, sans les sous-totaux de l'état imprimé.</li>\n<li><strong>Les outils de reporting et d'extraction</strong> : pour des besoins réguliers, des solutions de reporting connectées à la base Sage permettent de construire des tableaux qui se mettent à jour. C'est un projet à cadrer avec votre intégrateur.</li>\n</ol>\n<p>Avant d'exporter, réglez soigneusement les critères de l'état : période, plage de comptes, tiers concernés, écritures validées ou non. Un export n'est jamais meilleur que les filtres qui le produisent.</p>\n<blockquote><strong>Bon à savoir</strong> : selon des retours d'utilisateurs sur la communauté Sage, les fonctions d'export direct vers Excel peuvent dépendre de la version de Microsoft Office installée sur le poste (32 ou 64 bits). Si l'export vers Excel ne fonctionne pas chez vous, faites vérifier la compatibilité de votre poste avant de chercher une autre solution.</blockquote>\n<h2>Exploiter les données dans Excel</h2>\n<p>Une fois les données dans Excel, quelques réflexes changent tout :</p>\n<ul>\n<li><strong>Transformez la plage en tableau</strong> pour profiter des filtres et des totaux automatiques.</li>\n<li><strong>Utilisez un tableau croisé dynamique</strong> pour regrouper les charges par compte, par mois ou par tiers en quelques clics.</li>\n<li><strong>Ajoutez une colonne de période</strong> (mois, trimestre) à partir de la date d'écriture pour suivre les évolutions.</li>\n<li><strong>Créez un graphique simple</strong> : l'évolution du chiffre d'affaires ou des principales charges parle plus qu'une longue liste de chiffres.</li>\n<li><strong>Gardez un onglet « source »</strong> intact, et faites vos calculs dans d'autres onglets.</li>\n</ul>\n<h2>Les erreurs à éviter</h2>\n<ul>\n<li><strong>Modifier les chiffres dans Excel</strong> au lieu de corriger l'écriture dans Sage : la comptabilité et le tableau ne concordent plus.</li>\n<li><strong>Oublier les critères de l'export</strong> : notez toujours la date d'extraction, la période et les filtres utilisés dans le fichier.</li>\n<li><strong>Mélanger des exports de dates différentes</strong> dans une même analyse.</li>\n<li><strong>Laisser circuler des fichiers sensibles</strong> : un grand livre contient des informations confidentielles (salaires, clients, marges). Rangez-les dans un dossier protégé.</li>\n<li><strong>Négliger le contrôle</strong> : vérifiez qu'un total clé (par exemple le total de la balance) est identique dans Sage et dans Excel.</li>\n</ul>\n<h2>Mettre en place une routine d'analyse mensuelle</h2>\n<p>L'export prend tout son intérêt quand il devient régulier. Une routine simple : après le rapprochement bancaire et la saisie du mois, exportez la balance, mettez à jour votre tableau de suivi et comparez avec le mois précédent. En une heure, vous disposez d'un tableau de bord fiable pour décider, au lieu d'attendre la clôture annuelle pour découvrir les écarts.</p>\n<h2>Questions fréquentes</h2>\n<h3>Les données exportées vers Excel restent-elles liées à Sage ?</h3>\n<p>Non, un export classique est une photo des données au moment de l'extraction. Si vous modifiez une écriture dans Sage, il faut refaire l'export.</p>\n<h3>Puis-je réimporter dans Sage un fichier modifié dans Excel ?</h3>\n<p>Sage propose des fonctions d'import d'écritures, mais elles obéissent à un format précis. Ne réimportez jamais un état modifié sans procédure validée.</p>\n<h3>L'export vers Excel remplace-t-il les états officiels ?</h3>\n<p>Non. Les états imprimés depuis Sage restent la référence pour votre comptable et vos obligations fiscales. Excel sert à analyser.</p>\n<h2>Conclusion</h2>\n<p>Bien utilisé, le duo Sage et Excel transforme votre comptabilité en véritable outil de pilotage : des chiffres fiables, sans ressaisie, présentés clairement. Commencez par un ou deux états, fixez une routine mensuelle et contrôlez systématiquement vos totaux.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Vous ressaisissez encore les chiffres de Sage dans Excel ?\n\nLa comptabilité est juste, mais chaque tableau pour la direction demande des heures de copier-coller. Et chaque ressaisie est un risque d'erreur.\n\nDans notre nouvel article, nous expliquons comment exporter vos états Sage 100 vers Excel et les exploiter efficacement :\n• Les états à exporter en priorité : balance, grand livre, comptes tiers\n• Les méthodes d'export courantes et les réglages à vérifier\n• Les réflexes Excel : tableaux, tableaux croisés dynamiques, graphiques\n• Les erreurs qui faussent vos analyses (et comment les éviter)\n\nUne routine mensuelle d'une heure suffit pour disposer d'un tableau de bord fiable.\n\nEt vous, quel état Sage analysez-vous le plus souvent dans Excel ?\n\n#Sage #Sage100 #Excel #Comptabilité #PME #Maroc",
+   "facebook": "Sage + Excel = des analyses sans ressaisie 📊\nBalance, grand livre, encours clients : découvrez comment exporter vos états Sage 100 vers Excel, les exploiter avec des tableaux croisés dynamiques et éviter les erreurs courantes.\nBesoin d'aide ? Magiscom Tech, intégrateur Sage à Casablanca : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Visuel Magiscom Tech : exporter ses états Sage vers Excel pour mieux analyser",
+   "sources": [
+    {
+     "title": "Communauté Sage : export du grand livre tiers vers Excel",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/272181/export-du-grand-livre-tiers-vers-excel-avec-le-nom-des-tiers-et-les-sous-totaux/653424"
+    },
+    {
+     "title": "Communauté Sage : export Sage 100 i7 et extraction de données",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/sage-100-i7-discussion-generale/109351/export----sage-100-i7-et-extraction-de-donnees"
+    },
+    {
+     "title": "Sage Maroc : Sage 100 Suite Comptable et Financière",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/suite-comptable-et-financiere/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-14-sage-cover.jpg",
+    "square": "img/2026-12-14-sage-square.jpg"
+   }
+  }
+ ]
+}

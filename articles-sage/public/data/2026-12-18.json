@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-18",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-022",
+   "title": "Écritures d'à-nouveaux dans Sage : comprendre et bien les vérifier",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "À-nouveaux dans Sage : bien les vérifier",
+   "image_points": [
+    "Reporter les comptes de bilan",
+    "Comparer balance N-1 et N",
+    "Régénérer après l'inventaire"
+   ],
+   "slug": "ecritures-a-nouveaux-sage-verifier",
+   "meta_title": "Écritures d'à-nouveaux dans Sage 100 : le guide",
+   "meta_description": "À-nouveaux dans Sage 100 : comprendre leur génération, contrôler balance N-1 et soldes de départ, éviter les erreurs d'ouverture d'exercice au Maroc.",
+   "keyword": "à-nouveaux Sage",
+   "keywords": [
+    "report à nouveau Sage 100",
+    "ouverture exercice Sage",
+    "journal d'à-nouveaux",
+    "clôture Sage Comptabilité",
+    "CGNC Maroc"
+   ],
+   "excerpt": "Les écritures d'à-nouveaux reprennent au 1er janvier les soldes de bilan de l'exercice précédent. Voici comment Sage 100 les génère et la check-list pour les contrôler en quelques minutes.",
+   "html": "<p>Le nouvel exercice est ouvert, les premières factures de l'année arrivent… mais le solde de la banque dans Sage ne correspond pas au relevé, et le compte client d'un grossiste affiche un montant que personne ne reconnaît. Dans la grande majorité des cas, le problème vient des écritures d'à-nouveaux : mal générées, générées trop tôt, ou jamais vérifiées.</p>\n<p>Les à-nouveaux sont le pont entre deux exercices. Ils reprennent, au premier jour de l'année, les soldes de fin d'exercice précédent. Dans cet article, vous allez comprendre ce qu'ils contiennent, comment Sage 100 Comptabilité les produit et, surtout, comment les contrôler en quelques minutes avant de continuer à travailler.</p>\n<h2>Les à-nouveaux, c'est quoi exactement ?</h2>\n<p>Une écriture d'à-nouveaux (ou « report à nouveau ») reporte dans le nouvel exercice le solde des comptes qui doivent survivre au 31 décembre. Selon le Code général de normalisation comptable (CGNC), il s'agit des <strong>comptes de bilan</strong> :</p>\n<ul>\n<li>classe 1 : financement permanent (capital, réserves, dettes de financement) ;</li>\n<li>classe 2 : actif immobilisé ;</li>\n<li>classe 3 : actif circulant (stocks, clients, État débiteur…) ;</li>\n<li>classe 4 : passif circulant (fournisseurs, organismes sociaux, État créditeur…) ;</li>\n<li>classe 5 : trésorerie (banques, caisse).</li>\n</ul>\n<p>Les comptes de <strong>gestion</strong> (classes 6 et 7, charges et produits) ne sont pas reportés : ils repartent de zéro. Leur différence constitue le résultat de l'exercice, qui doit apparaître dans les capitaux propres en attendant la décision d'affectation de l'assemblée générale.</p>\n<h2>Comment Sage 100 génère les à-nouveaux</h2>\n<p>Dans Sage 100 Comptabilité, les à-nouveaux sont produits automatiquement lors de l'ouverture du nouvel exercice ou de la clôture de l'ancien, dans un journal dédié de type à-nouveaux. Deux paramètres déterminent le résultat :</p>\n<ul>\n<li><strong>Le mode de report de chaque compte général</strong> : un compte peut être reporté en solde (une seule ligne), en détail (les lignes non lettrées sont reprises une par une) ou ne pas être reporté. Le report en détail est très utile pour les comptes de tiers, car il permet de continuer le lettrage des factures et règlements dans le nouvel exercice.</li>\n<li><strong>Le journal d'à-nouveaux</strong> défini dans les paramètres de la société : il doit exister et être bien du bon type avant de lancer le traitement.</li>\n</ul>\n<p>Tant que l'exercice précédent n'est pas définitivement clôturé, les à-nouveaux peuvent être régénérés pour tenir compte des écritures d'inventaire passées tardivement (provisions, régularisations, écritures du commissaire aux comptes). C'est un point fort de Sage, à condition de penser à relancer la génération après chaque correction.</p>\n<h2>La check-list de contrôle en 6 points</h2>\n<ol>\n<li><strong>Total du journal d'à-nouveaux équilibré</strong> : le total débit doit être égal au total crédit. Un écart signale un compte mal paramétré ou une écriture incomplète.</li>\n<li><strong>Balance N-1 = à-nouveaux N</strong> : imprimez la balance de clôture de l'exercice précédent (classes 1 à 5) et comparez-la, compte par compte, avec le journal d'à-nouveaux. Les montants doivent être identiques.</li>\n<li><strong>Résultat bien positionné</strong> : vérifiez que le bénéfice ou la perte de l'année précédente apparaît dans le compte de résultat en instance d'affectation prévu par votre plan, et non dispersé dans les comptes de charges.</li>\n<li><strong>Aucun compte de gestion reporté</strong> : aucun compte de classe 6 ou 7 ne doit figurer dans le journal d'à-nouveaux. Si c'est le cas, corrigez le paramétrage du compte.</li>\n<li><strong>Trésorerie</strong> : le solde de chaque compte bancaire au 1er janvier doit correspondre au solde rapproché du relevé au 31 décembre, compte tenu des opérations en suspens.</li>\n<li><strong>Tiers</strong> : pour les clients et fournisseurs reportés en détail, contrôlez que la balance âgée au 1er janvier reprend bien les factures non réglées de l'année précédente.</li>\n</ol>\n<blockquote><strong>Bon à savoir :</strong> avant toute régénération des à-nouveaux ou toute clôture définitive, faites une sauvegarde complète du dossier Sage et conservez-la à part. Une clôture définitive ne se défait pas simplement : la sauvegarde est votre seul filet de sécurité.</blockquote>\n<h2>Les erreurs les plus fréquentes</h2>\n<ul>\n<li><strong>Ouvrir l'exercice puis oublier de régénérer</strong> : le comptable passe ses écritures d'inventaire en février, mais les à-nouveaux datent de janvier. Résultat : la balance N ne colle plus avec le bilan publié.</li>\n<li><strong>Saisir des à-nouveaux à la main</strong> en plus de ceux générés par Sage : les soldes sont alors comptés deux fois.</li>\n<li><strong>Reporter en solde des comptes de tiers</strong> : le lettrage devient impossible, et les relances clients se basent sur des montants globaux difficiles à justifier.</li>\n<li><strong>Clôturer définitivement trop tôt</strong>, avant la validation des comptes par l'expert-comptable, ce qui oblige à passer des corrections dans le nouvel exercice.</li>\n</ul>\n<h2>Astuces pour gagner du temps</h2>\n<p>Préparez un modèle d'état de contrôle (balance des classes 1 à 5 de l'exercice précédent) que vous réutiliserez chaque année. Exportez-le vers Excel avec le journal d'à-nouveaux : une simple colonne d'écart suffit pour repérer immédiatement un compte qui ne colle pas. Notez aussi, dans un document interne, la date de chaque régénération et la raison : votre expert-comptable et votre auditeur apprécieront cette traçabilité.</p>\n<h2>Questions fréquentes</h2>\n<h3>Peut-on travailler sur le nouvel exercice avant la clôture de l'ancien ?</h3>\n<p>Oui. Sage permet de saisir sur deux exercices ouverts en parallèle. Il faut simplement régénérer les à-nouveaux une fois les écritures d'inventaire terminées.</p>\n<h3>Pourquoi mon journal d'à-nouveaux est-il déséquilibré ?</h3>\n<p>Le plus souvent, un compte de bilan n'a pas de mode de report, ou le résultat n'a pas été dirigé vers un compte de capitaux propres. Comparez la balance N-1 et le journal pour trouver l'écart.</p>\n<h3>Faut-il reporter les comptes clients en détail ?</h3>\n<p>C'est recommandé pour les comptes de tiers que vous lettrez : vous gardez la trace de chaque facture non réglée et vous pouvez continuer le lettrage dans le nouvel exercice.</p>\n<h2>En conclusion</h2>\n<p>Des à-nouveaux justes, c'est une année qui démarre sur des bases saines : une trésorerie fiable, des comptes clients exploitables et un bilan qui se raccorde sans surprise. Prenez trente minutes en début d'exercice pour dérouler la check-list : vous éviterez des heures de recherche d'écarts en fin d'année.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Votre solde bancaire du 1er janvier ne colle pas au relevé ? Regardez d'abord vos à-nouveaux.\n\nLes écritures d'à-nouveaux font le lien entre deux exercices. Mal générées ou jamais vérifiées, elles faussent toute l'année qui commence.\n\nLes contrôles à faire dans Sage 100 Comptabilité :\n• Journal d'à-nouveaux équilibré (débit = crédit)\n• Balance N-1 des classes 1 à 5 identique aux à-nouveaux N\n• Aucun compte de classe 6 ou 7 reporté\n• Régénération après les écritures d'inventaire\n\nEt un réflexe : sauvegarder le dossier avant toute clôture définitive.\n\nNotre guide complet explique comment Sage génère ces écritures et les erreurs fréquentes à éviter.\n\nEt chez vous, qui vérifie les à-nouveaux à l'ouverture de l'exercice ?\n\n#Sage #Sage100 #Comptabilité #Maroc #PME #Clôture",
+   "facebook": "Nouvel exercice = nouvelles écritures d'à-nouveaux dans Sage ! 📒 Si votre banque ou vos comptes clients ne collent pas au 1er janvier, le problème vient souvent de là. Dans notre guide : comment Sage les génère, la check-list de contrôle en 6 points et les erreurs à éviter. Besoin d'un coup de main ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Illustration Magiscom Tech : vérifier les écritures d'à-nouveaux dans Sage 100 Comptabilité",
+   "sources": [
+    {
+     "title": "Sage 100 Comptabilité — présentation (Sage France)",
+     "url": "https://www.sage.com/fr-fr/produits/sage-100/comptabilite/"
+    },
+    {
+     "title": "Formation Sage 100 Comptabilité – Le processus de clôture comptable (Absys Cyborg)",
+     "url": "https://www.absyscyborg.com/fr/services/centre-de-formation-absys-cyborg/formation-sage-100-comptabilite-le-processus-de-cloture-comptable"
+    },
+    {
+     "title": "Protection du journal des reports à nouveaux sous Sage 100 Comptabilité (Sage Community Hub)",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/262216/protection-du-journal-des-reports-a-nouveaux-sous-sage-100-comptabilite/628178"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-18-sage-cover.jpg",
+    "square": "img/2026-12-18-sage-square.jpg"
+   }
+  }
+ ]
+}

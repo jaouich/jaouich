@@ -1,0 +1,52 @@
+{
+ "date": "2026-12-17",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-021",
+   "title": "Ouvrir un nouvel exercice dans Sage 100 Comptabilité sans erreur",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "Ouvrir un nouvel exercice sans erreur",
+   "image_points": [
+    "Sauvegarder avant toute opération",
+    "Paramétrer les reports à nouveau",
+    "Contrôler avec la balance"
+   ],
+   "slug": "nouvel-exercice-sage-100-comptabilite",
+   "meta_title": "Nouvel exercice Sage 100 : la méthode sans erreur",
+   "meta_description": "Créez votre nouvel exercice dans Sage 100 Comptabilité sans erreur : préparation, reports à nouveau, contrôles et clôture. La méthode pas à pas.",
+   "keyword": "nouvel exercice Sage",
+   "keywords": [
+    "Sage 100 Comptabilité",
+    "report à nouveau Sage",
+    "clôture exercice Sage",
+    "à-nouveaux",
+    "comptabilité Maroc",
+    "CGNC"
+   ],
+   "excerpt": "Créer le nouvel exercice dès janvier, générer des à-nouveaux justes et ne clôturer qu'au bon moment : voici la méthode pas à pas dans Sage 100 Comptabilité. Avec les contrôles à faire et les erreurs à éviter.",
+   "html": "<p>Le 31 décembre approche et, avec lui, une question qui revient chaque année dans les services comptables : comment démarrer le nouvel exercice dans Sage sans bloquer la saisie de janvier, sans perdre les soldes et sans fausser le bilan d'ouverture ? Beaucoup d'entreprises attendent la clôture définitive de l'exercice précédent, alors que les factures de janvier arrivent déjà.</p>\n<p>Bonne nouvelle : dans Sage 100 Comptabilité, ouvrir un nouvel exercice et clôturer l'ancien sont deux opérations distinctes. Dans cet article, vous allez voir dans quel ordre procéder, quels contrôles faire avant et après, et quelles erreurs éviter pour que vos à-nouveaux soient justes du premier coup.</p>\n\n<h2>Comprendre la logique : créer, reporter, puis clôturer</h2>\n<p>Un exercice comptable se vit en trois temps dans Sage 100 Comptabilité :</p>\n<ul>\n<li><strong>La création du nouvel exercice</strong> : elle permet de saisir dès janvier les écritures de la nouvelle année, même si l'année précédente n'est pas terminée.</li>\n<li><strong>Le report à nouveau</strong> : Sage génère les écritures d'ouverture à partir des soldes des comptes de bilan de l'exercice précédent. Les comptes de charges et de produits, eux, repartent à zéro.</li>\n<li><strong>La clôture</strong> : elle fige l'exercice précédent une fois les travaux d'inventaire terminés et les comptes validés.</li>\n</ul>\n<p>Au Maroc, la plupart des PME clôturent au 31 décembre, mais la date de fin d'exercice est celle définie dans vos statuts. Vérifiez-la avant toute manipulation : c'est elle qui détermine les dates du nouvel exercice.</p>\n\n<h2>Étape 1 : préparer le dossier avant de créer l'exercice</h2>\n<p>Quelques minutes de préparation évitent des heures de correction :</p>\n<ol>\n<li><strong>Faites une sauvegarde complète du dossier</strong> et conservez-la à part, avec la date dans le nom du fichier.</li>\n<li><strong>Vérifiez que tous les utilisateurs sont sortis du dossier</strong>, surtout si Sage est installé en réseau.</li>\n<li><strong>Contrôlez les journaux</strong> : pas d'écritures en brouillard oubliées, pas de pièces déséquilibrées.</li>\n<li><strong>Imprimez ou exportez la balance générale</strong> de l'exercice en cours : elle servira de référence pour contrôler les à-nouveaux.</li>\n<li><strong>Vérifiez la version de votre logiciel</strong> : si une mise à jour est prévue, faites-la avant ou après l'opération, jamais pendant.</li>\n</ol>\n\n<h2>Étape 2 : créer le nouvel exercice</h2>\n<p>La création se fait depuis le menu Traitement, dans la rubrique consacrée à la fin d'exercice. Un assistant vous propose la création du nouvel exercice : vérifiez attentivement la date de début et la date de fin proposées avant de valider. Un exercice de 12 mois est la règle générale ; un exercice plus court ou plus long ne se justifie que dans des cas précis (création de société, changement de date de clôture) et doit correspondre à vos décisions juridiques.</p>\n<p>Le nombre d'exercices ouverts en même temps dans un dossier est limité. Si vous avez gardé de nombreux exercices anciens actifs, il faudra peut-être clôturer, archiver ou supprimer le plus ancien, toujours après une sauvegarde. Demandez conseil avant de supprimer quoi que ce soit : un exercice supprimé ne se récupère qu'à partir d'une sauvegarde.</p>\n\n<h2>Étape 3 : vérifier le paramétrage des reports à nouveau</h2>\n<p>Avant de lancer le report, ouvrez les paramètres de la société et contrôlez l'onglet consacré aux exercices. Trois points comptent :</p>\n<ul>\n<li><strong>Le journal d'à-nouveaux</strong> : un journal dédié, distinct des journaux d'opérations diverses, facilite les contrôles.</li>\n<li><strong>Les comptes de résultat</strong> : les comptes qui recevront le bénéfice ou la perte doivent correspondre à votre plan comptable marocain (classe 1 du CGNC).</li>\n<li><strong>Le détail des comptes de tiers</strong> : reporter les soldes clients et fournisseurs par facture non lettrée, plutôt qu'en un solde global, vous permettra de continuer le lettrage et les relances sans interruption.</li>\n</ul>\n<p>Lancez ensuite l'assistant de report : il vous demande le journal de destination, les options pour l'analytique si vous l'utilisez, et le traitement du résultat. Vous pouvez relancer le report plus tard, une fois les écritures d'inventaire passées : c'est normal, les à-nouveaux provisoires évoluent jusqu'à la clôture.</p>\n\n<blockquote><strong>Bon à savoir :</strong> vous n'êtes pas obligé d'attendre le bilan définitif pour travailler sur la nouvelle année. Créez l'exercice dès le début de janvier, saisissez normalement, puis régénérez les à-nouveaux une fois l'exercice précédent arrêté. La seule règle : comparer les soldes d'ouverture avec la balance de clôture à chaque fois.</blockquote>\n\n<h2>Étape 4 : contrôler les à-nouveaux</h2>\n<p>Le contrôle est rapide si vous avez gardé la balance de l'étape 1 :</p>\n<ul>\n<li>Le total débit des à-nouveaux doit être égal au total crédit.</li>\n<li>Les soldes de trésorerie (banques, caisse) doivent correspondre exactement aux soldes de clôture et à vos relevés bancaires.</li>\n<li>Les soldes clients et fournisseurs doivent être identiques aux balances âgées de fin d'année.</li>\n<li>Aucun compte de charges (classe 6) ou de produits (classe 7) ne doit apparaître dans les à-nouveaux.</li>\n</ul>\n\n<h2>Les erreurs fréquentes à éviter</h2>\n<ul>\n<li><strong>Saisir des écritures de janvier dans l'ancien exercice</strong> parce que le nouveau n'est pas créé : elles faussent le résultat et la TVA.</li>\n<li><strong>Clôturer trop tôt</strong> : une fois l'exercice clôturé, les corrections deviennent plus lourdes. Attendez la validation des comptes.</li>\n<li><strong>Oublier la sauvegarde</strong> avant la création ou la clôture.</li>\n<li><strong>Négliger l'archivage</strong> : la loi marocaine sur les obligations comptables impose de conserver les documents comptables pendant dix ans. Gardez une archive de chaque exercice clôturé.</li>\n</ul>\n\n<h2>Questions fréquentes</h2>\n<h3>Puis-je saisir en janvier si l'exercice précédent n'est pas clôturé ?</h3>\n<p>Oui. Il suffit de créer le nouvel exercice : les deux exercices restent ouverts en parallèle jusqu'à la clôture de l'ancien.</p>\n<h3>Que faire si j'ai passé une écriture d'inventaire après le report à nouveau ?</h3>\n<p>Relancez le report à nouveau : Sage met à jour les écritures d'ouverture. Contrôlez ensuite à nouveau les soldes avec la balance.</p>\n<h3>Faut-il une sauvegarde même si l'opération semble simple ?</h3>\n<p>Toujours. La création, le report et la clôture modifient la structure du dossier : une sauvegarde datée est votre seule marche arrière.</p>\n\n<p>En résumé : préparez, créez l'exercice dès janvier, paramétrez soigneusement les à-nouveaux, contrôlez-les avec la balance, et ne clôturez qu'une fois les comptes validés. Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Janvier arrive et les factures de la nouvelle année aussi. Faut-il attendre la clôture pour les saisir dans Sage ? Non.\n\nDans Sage 100 Comptabilité, créer le nouvel exercice et clôturer l'ancien sont deux opérations distinctes. La bonne méthode :\n\n• Sauvegarder le dossier et garder la balance de fin d'année\n• Créer le nouvel exercice dès début janvier\n• Paramétrer les reports à nouveau (journal dédié, tiers en détail)\n• Contrôler les à-nouveaux avec la balance, puis clôturer une fois les comptes validés\n\nRésultat : la saisie de janvier ne s'arrête pas, et le bilan d'ouverture reste juste.\n\nDans votre entreprise, à quel moment créez-vous le nouvel exercice ?\n\n#Sage #Sage100 #Comptabilité #Maroc #PME #ClôtureAnnuelle",
+   "facebook": "Nouvel exercice dans Sage : pas besoin d'attendre la clôture pour saisir vos factures de janvier ! Sauvegardez, créez l'exercice, paramétrez les reports à nouveau et contrôlez-les avec la balance. Notre guide pas à pas, avec les contrôles et les erreurs à éviter, est en ligne. Besoin d'aide ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Visuel Magiscom Tech : ouvrir un nouvel exercice dans Sage 100 Comptabilité sans erreur",
+   "sources": [
+    {
+     "title": "Créer un nouvel exercice et passage des reports à nouveau sur Sage 100 (tutoriel Absys Cyborg)",
+     "url": "https://videohighlight.com/v/xRLVvjJ_zL4"
+    },
+    {
+     "title": "Sage Community Hub : création d'un exercice sur Sage 100 Comptabilité",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/244379/creation-d-un-exercice-anterieur-sur-sage-100-comptabilite"
+    },
+    {
+     "title": "Loi 9-88 : obligations comptables des commerçants au Maroc (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/loi-9-88-obligations-comptables-commercants-maroc/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-17-sage-cover.jpg",
+    "square": "img/2026-12-17-sage-square.jpg"
+   }
+  }
+ ]
+}

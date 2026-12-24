@@ -1,0 +1,51 @@
+{
+ "date": "2026-11-21",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-002",
+   "title": "Lettrage des comptes clients dans Sage 100 : la méthode simple",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "Lettrage clients dans Sage 100",
+   "image_points": [
+    "Préparer une saisie propre",
+    "Lettrer en manuel ou auto",
+    "Suivre les vrais impayés"
+   ],
+   "slug": "lettrage-comptes-clients-sage-100",
+   "meta_title": "Lettrage des comptes clients dans Sage 100 : la méthode",
+   "meta_description": "Lettrage manuel ou automatique, paiements partiels, avoirs : la méthode simple pour un suivi fiable de vos comptes clients dans Sage 100 Comptabilité.",
+   "keyword": "lettrage comptes clients Sage",
+   "keywords": [
+    "Sage 100 Comptabilité",
+    "lettrage automatique",
+    "suivi des impayés",
+    "balance âgée",
+    "comptabilité Maroc"
+   ],
+   "excerpt": "Factures relancées à tort, impayés mal connus : le lettrage des comptes clients règle ces problèmes. Voici la méthode simple pour l'organiser dans Sage 100 Comptabilité, au quotidien comme en fin de mois.",
+   "html": "<p>Un client affirme avoir tout réglé, alors que votre balance âgée indique encore plusieurs factures ouvertes. Votre commercial relance une facture déjà payée, et le dirigeant ne sait plus quel chiffre croire. Dans beaucoup de PME marocaines, ce désordre vient d'une seule habitude oubliée : le lettrage des comptes clients.</p>\n<p>Dans cet article, vous allez voir ce qu'est le lettrage, pourquoi il est indispensable pour suivre vos encaissements, et comment l'organiser simplement dans Sage 100 Comptabilité, au quotidien comme en fin de mois.</p>\n\n<h2>Le lettrage, c'est quoi exactement ?</h2>\n<p>Lettrer un compte, c'est rapprocher les écritures qui se compensent : une facture au débit du compte client et le règlement correspondant au crédit. Le logiciel leur attribue un même code (des lettres, d'où le nom). Une fois lettrées, ces lignes sont considérées comme soldées.</p>\n<p>Résultat : sur le compte de chaque client, seules restent visibles les factures réellement impayées. C'est la base d'un suivi fiable des créances, d'une relance juste et d'une trésorerie prévisionnelle crédible. En comptabilité marocaine (CGNC), les comptes clients sont rattachés au compte 3421 « Clients » et à ses sous-comptes ; le principe du lettrage reste le même quel que soit votre plan de comptes.</p>\n\n<h2>Préparer le terrain avant de lettrer</h2>\n<p>Un lettrage efficace commence par une saisie propre. Avant de vous lancer, vérifiez quelques points :</p>\n<ul>\n<li><strong>Un compte tiers par client</strong> : évitez les comptes « clients divers » fourre-tout pour vos clients réguliers.</li>\n<li><strong>Des références claires</strong> : saisissez le numéro de facture dans la pièce ou le libellé, aussi bien sur la facture que sur le règlement.</li>\n<li><strong>Des règlements imputés au bon tiers</strong> : un virement mal affecté rend tout lettrage impossible.</li>\n<li><strong>Un relevé bancaire à jour</strong> : les encaissements doivent être saisis avant d'être lettrés.</li>\n</ul>\n<p>Ces bonnes pratiques prennent quelques secondes à la saisie et vous font gagner des heures au moment du contrôle.</p>\n\n<h2>Lettrage manuel : la méthode pas à pas</h2>\n<p>Le lettrage manuel reste la méthode la plus sûre pour les cas particuliers. Dans Sage 100 Comptabilité, il se fait depuis l'interrogation du compte tiers :</p>\n<ol>\n<li>Ouvrez l'interrogation et le lettrage du compte du client concerné.</li>\n<li>Affichez uniquement les écritures non lettrées pour y voir clair.</li>\n<li>Sélectionnez la facture et le ou les règlements qui la soldent.</li>\n<li>Vérifiez que le solde de la sélection est bien égal à zéro.</li>\n<li>Validez le lettrage : un code commun est attribué aux lignes.</li>\n</ol>\n<p>Si un client règle plusieurs factures en un seul virement, sélectionnez toutes les factures concernées avec ce règlement : tant que le total s'équilibre, le lettrage est possible.</p>\n\n<h2>Lettrage automatique : gagner du temps chaque mois</h2>\n<p>Lorsque vous avez beaucoup de clients et de règlements, le lettrage automatique de Sage 100 devient votre meilleur allié. Le logiciel propose de rapprocher les écritures selon des critères que vous choisissez, par exemple un montant identique ou une même référence de pièce.</p>\n<p>Quelques conseils pour l'utiliser sans risque :</p>\n<ul>\n<li>Commencez par un critère strict (montant et référence) avant d'élargir.</li>\n<li>Lancez-le sur une plage de comptes et une période précises plutôt que sur tout le dossier.</li>\n<li>Contrôlez ensuite les comptes qui restent non soldés : ce sont souvent eux qui révèlent les vraies anomalies.</li>\n</ul>\n<p>L'automatique traite le volume, le manuel traite les exceptions : les deux méthodes se complètent.</p>\n\n<h2>Paiements partiels, écarts et avoirs : les cas délicats</h2>\n<p>Tous les règlements ne tombent pas juste. Voici les situations les plus fréquentes :</p>\n<ul>\n<li><strong>Le paiement partiel</strong> : le client règle une partie de la facture. Selon votre version et votre paramétrage, Sage permet un lettrage partiel, qui garde la trace du reste dû. Sinon, laissez les lignes non lettrées jusqu'au solde.</li>\n<li><strong>Les petits écarts</strong> : frais bancaires ou arrondis empêchent l'équilibre. Passez l'écriture d'écart sur le compte approprié, validé avec votre comptable, puis lettrez.</li>\n<li><strong>Les avoirs</strong> : un avoir se lettre avec la facture qu'il corrige, et éventuellement avec le règlement du solde.</li>\n<li><strong>Les retenues ou effets en portefeuille</strong> : faites-vous confirmer le schéma d'écriture par votre expert-comptable avant de lettrer.</li>\n</ul>\n\n<blockquote><strong>Bon à savoir :</strong> le lettrage ne modifie pas vos écritures, il les relie. En cas d'erreur, vous pouvez délettrer les lignes concernées puis recommencer. Prenez simplement l'habitude de le faire avant toute clôture de période, car une écriture située sur une période clôturée devient plus difficile à corriger.</blockquote>\n\n<h2>Une routine mensuelle simple pour un suivi fiable</h2>\n<p>Le lettrage n'est utile que s'il est régulier. Voici une routine que vous pouvez adopter dès ce mois-ci :</p>\n<ol>\n<li>Saisissez tous les encaissements du mois à partir des relevés bancaires.</li>\n<li>Lancez le lettrage automatique sur les comptes clients.</li>\n<li>Traitez manuellement les comptes restés non soldés.</li>\n<li>Éditez la balance âgée ou l'échéancier clients pour repérer les retards.</li>\n<li>Transmettez la liste des impayés réels au service commercial pour les relances.</li>\n</ol>\n<p>Avec cette routine, vos relances deviennent justes, vos clients ne reçoivent plus de rappels injustifiés, et votre dirigeant dispose enfin d'un chiffre de créances fiable.</p>\n\n<h2>Questions fréquentes</h2>\n<h3>Faut-il lettrer aussi les comptes fournisseurs ?</h3>\n<p>Oui. Le principe est identique et permet de savoir précisément ce que vous devez à chaque fournisseur, ce qui évite les doubles paiements.</p>\n<h3>À quelle fréquence faut-il lettrer ?</h3>\n<p>Idéalement chaque mois, après la saisie des relevés bancaires. Les entreprises avec beaucoup de flux peuvent le faire chaque semaine.</p>\n<h3>Le lettrage automatique peut-il se tromper ?</h3>\n<p>Il peut rapprocher deux montants identiques qui ne concernent pas la même facture. C'est pourquoi un critère strict et un contrôle rapide après traitement sont recommandés.</p>\n\n<h2>Conclusion</h2>\n<p>Le lettrage des comptes clients est un geste simple qui transforme la qualité de votre suivi : moins d'erreurs de relance, une vision claire des impayés et une clôture plus sereine. Avec une saisie rigoureuse et une routine mensuelle, Sage 100 Comptabilité fait l'essentiel du travail pour vous.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Vos relances clients sont-elles toujours justes ?\n\nDans beaucoup de PME, un client reçoit un rappel pour une facture déjà payée. La cause est presque toujours la même : des comptes clients non lettrés.\n\nLe lettrage dans Sage 100 Comptabilité, c'est relier chaque facture à son règlement pour ne garder visibles que les vrais impayés. Notre méthode en 4 points :\n• Saisir les références de facture sur les factures et les règlements\n• Lancer le lettrage automatique avec un critère strict\n• Traiter à la main les paiements partiels, écarts et avoirs\n• Éditer la balance âgée chaque mois avant les relances\n\nRésultat : un chiffre de créances fiable et des clients qui ne sont plus relancés à tort.\n\nEt chez vous, le lettrage est-il fait chaque mois ou seulement à la clôture ?\n\n#Sage #Sage100 #Comptabilité #Maroc #PME #Casablanca",
+   "facebook": "Un client relancé pour une facture déjà payée ? C'est souvent un problème de lettrage.\n\nDans Sage 100 Comptabilité, lettrer ses comptes clients chaque mois permet de voir uniquement les vrais impayés et de relancer au bon moment. Découvrez notre méthode simple, du lettrage automatique aux cas délicats.\n\nBesoin d'aide ? Magiscom Tech, intégrateur Sage à Casablanca : 06 63 33 37 26.",
+   "alt_cover": "Illustration : lettrage des comptes clients dans Sage 100 Comptabilité, Magiscom Tech",
+   "sources": [
+    {
+     "title": "Sage – Lettrage comptable : définition",
+     "url": "https://www.sage.com/fr-fr/blog/glossaire/lettrage-comptable-definition/"
+    },
+    {
+     "title": "Sage Maroc – Sage 100 Comptabilité",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/comptabilite/"
+    },
+    {
+     "title": "Sage Community Hub – Lettrage automatique et échéances non lettrées",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/252279/lettrage-automatique-tenir-compte-des-dates-des-echeances-non-lettrees/605212"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-11-21-sage-cover.jpg",
+    "square": "img/2026-11-21-sage-square.jpg"
+   }
+  }
+ ]
+}

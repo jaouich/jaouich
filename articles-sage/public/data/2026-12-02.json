@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-02",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-010",
+   "title": "Déclarations CNSS avec Sage Paie : les points à vérifier",
+   "kicker": "Sage Paie",
+   "image_title": "Déclaration CNSS avec Sage Paie",
+   "image_points": [
+    "Fiches salariés complètes",
+    "Jours et rubriques contrôlés",
+    "Déclarer avant le 10"
+   ],
+   "slug": "declaration-cnss-sage-paie-points-a-verifier",
+   "meta_title": "Déclaration CNSS avec Sage Paie : les points à vérifier",
+   "meta_description": "Déclaration CNSS avec Sage Paie : fiches salariés, jours travaillés, rubriques, plafond de 6 000 MAD et délai du 10. La check-list pour éviter les erreurs.",
+   "keyword": "déclaration CNSS Sage Paie",
+   "keywords": [
+    "Damancom",
+    "bordereau de déclaration des salaires",
+    "plafond CNSS 6000 dirhams",
+    "Sage Paie Maroc",
+    "cotisations AMO"
+   ],
+   "excerpt": "Avant chaque déclaration CNSS, quelques contrôles dans Sage Paie évitent erreurs et majorations. Voici la check-list : salariés, jours, rubriques, plafonds et délais Damancom.",
+   "html": "<p>Chaque mois, la même échéance revient : déclarer les salaires à la CNSS et régler les cotisations. Quand la paie est faite dans Sage Paie, on pourrait croire que tout est automatique. Pourtant, une immatriculation manquante, un nombre de jours erroné ou une prime mal paramétrée suffit à fausser le bordereau, avec à la clé des corrections, des pénalités et des salariés mal couverts.</p>\n<p>Dans cet article, nous passons en revue les points à vérifier dans Sage Paie avant chaque déclaration CNSS : les données des salariés, les rubriques soumises à cotisation, les plafonds, les contrôles de cohérence et le calendrier à respecter sur le portail Damancom.</p>\n<h2>Rappel : ce que la CNSS attend chaque mois</h2>\n<p>Au Maroc, l'employeur déclare chaque mois les salaires versés à ses salariés et paie les cotisations correspondantes. La déclaration et le paiement doivent intervenir <strong>avant le 10 du mois suivant</strong> la période de paie : les salaires de novembre se déclarent donc avant le 10 décembre. La télédéclaration et le télépaiement se font sur <strong>Damancom</strong>, le portail en ligne de la CNSS, accessible avec le numéro d'affiliation de l'entreprise.</p>\n<p>Le bordereau de déclaration des salaires (BDS) reprend, pour chaque salarié :</p>\n<ul>\n<li>son numéro d'immatriculation CNSS et son numéro de CIN ;</li>\n<li>son nom et son prénom ;</li>\n<li>le nombre de jours travaillés dans le mois ;</li>\n<li>la rémunération soumise à cotisation.</li>\n</ul>\n<p>Un récapitulatif employeur totalise ensuite le nombre de salariés, la masse salariale et les cotisations (part patronale et part salariale). Sage Paie calcule ces éléments à partir de vos bulletins : la qualité de la déclaration dépend donc directement de la qualité de votre paramétrage et de vos saisies.</p>\n<h2>1. Contrôler la fiche de chaque salarié</h2>\n<p>La première source d'erreur, ce sont les fiches salariés incomplètes. Avant de clôturer le mois, vérifiez dans Sage Paie :</p>\n<ul>\n<li><strong>Le numéro d'immatriculation CNSS</strong> : un nouveau salarié sans numéro bloque ou fausse la déclaration. Lancez l'immatriculation dès l'embauche.</li>\n<li><strong>Le numéro de CIN</strong>, le nom et le prénom, écrits exactement comme sur les documents officiels.</li>\n<li><strong>Les dates d'entrée et de sortie</strong> : un salarié parti en cours de mois doit apparaître avec ses jours réels, et ne plus apparaître le mois suivant.</li>\n<li><strong>Le statut</strong> (cadre, employé, stagiaire…) qui conditionne l'application des cotisations.</li>\n</ul>\n<p>Éditez chaque mois la liste des entrées et des sorties pour repérer un oubli.</p>\n<h2>2. Vérifier les jours déclarés</h2>\n<p>Le nombre de jours travaillés figure sur le bordereau et compte pour les droits du salarié. Les absences non rémunérées, les congés sans solde ou les entrées en cours de mois doivent être saisis avant le calcul des bulletins. Comparez le nombre de jours de chaque bulletin avec vos relevés de présence, en particulier pour les salariés à temps partiel ou payés à l'heure.</p>\n<h2>3. Passer en revue les rubriques soumises à cotisation</h2>\n<p>La rémunération déclarée correspond aux salaires, primes et avantages qui entrent dans l'assiette des cotisations, après exclusion des éléments exonérés prévus par la réglementation. Dans Sage Paie, chaque rubrique (prime, indemnité, avantage en nature…) porte son propre paramétrage de cotisations.</p>\n<ul>\n<li>Lorsque vous créez une nouvelle prime, vérifiez si elle doit être soumise ou non à la CNSS avant de l'utiliser dans un bulletin.</li>\n<li>Après une évolution réglementaire, faites contrôler les rubriques concernées : une rubrique mal paramétrée se répète tous les mois.</li>\n<li>Comparez la masse salariale soumise du mois à celle du mois précédent : un écart important sans raison (embauches, primes annuelles) mérite une vérification.</li>\n</ul>\n<h2>4. Ne pas confondre les branches plafonnées et non plafonnées</h2>\n<p>Toutes les cotisations ne se calculent pas sur la même base. Les prestations sociales à court terme et à long terme sont calculées dans la limite d'un <strong>plafond mensuel de 6 000 dirhams par salarié</strong>. En revanche, l'AMO et les allocations familiales se calculent sur l'ensemble de la rémunération soumise, sans plafond.</p>\n<p>Concrètement, pour un salarié qui gagne plus de 6 000 MAD, la base des prestations sociales doit rester bloquée au plafond, alors que la base AMO suit le salaire réel. Contrôlez ce point sur quelques bulletins de salaires élevés : c'est un test simple qui révèle vite un paramétrage incorrect.</p>\n<blockquote><strong>Bon à savoir :</strong> en cas de retard, la CNSS applique des majorations : 3 % du montant dû pour le premier mois de retard, puis 0,5 % par mois ou fraction de mois supplémentaire. Préparer la déclaration dès la clôture de la paie, plutôt que la veille du 10, évite ces frais inutiles.</blockquote>\n<h2>5. Rapprocher la paie, la déclaration et la comptabilité</h2>\n<p>Avant de valider la déclaration sur Damancom, faites un dernier rapprochement :</p>\n<ol>\n<li>Le total des cotisations calculé par Sage Paie (parts salariale et patronale) correspond-il au récapitulatif de la déclaration ?</li>\n<li>Le nombre de salariés déclarés correspond-il à l'effectif payé ce mois-ci ?</li>\n<li>Les écritures de paie transférées en comptabilité reprennent-elles les mêmes montants de charges sociales ?</li>\n</ol>\n<p>Conservez ensuite l'accusé de dépôt, la déclaration et le justificatif de paiement avec les états de paie du mois. En cas de contrôle ou de réclamation d'un salarié, vous retrouverez tout en quelques minutes.</p>\n<h2>Les erreurs fréquentes à éviter</h2>\n<ul>\n<li>Déclarer un nouveau salarié sans attendre son numéro d'immatriculation, ou oublier de le déclarer.</li>\n<li>Laisser un salarié sorti dans la déclaration du mois suivant.</li>\n<li>Créer une prime « à la volée » sans vérifier son régime de cotisations.</li>\n<li>Recalculer des bulletins après avoir préparé la déclaration, sans la mettre à jour.</li>\n<li>Attendre le dernier jour pour se connecter à Damancom.</li>\n</ul>\n<h2>Questions fréquentes</h2>\n<h3>Quelle est la date limite de déclaration CNSS ?</h3>\n<p>La déclaration et le paiement des cotisations doivent être faits avant le 10 du mois qui suit la période de paie.</p>\n<h3>L'AMO est-elle plafonnée à 6 000 dirhams ?</h3>\n<p>Non. Le plafond de 6 000 MAD concerne les prestations sociales à court et long terme. L'AMO et les allocations familiales se calculent sur toute la rémunération soumise.</p>\n<h3>Que faire si je découvre une erreur après la déclaration ?</h3>\n<p>Corrigez d'abord la paie dans Sage, puis régularisez auprès de la CNSS selon la procédure prévue sur Damancom. Plus la correction est rapide, plus elle est simple.</p>\n<h2>Conclusion</h2>\n<p>Une déclaration CNSS fiable se prépare dans Sage Paie bien avant le 10 du mois : fiches salariés complètes, jours exacts, rubriques bien paramétrées et contrôle des plafonds. Avec une routine de vérification de quelques minutes, vous sécurisez les droits de vos salariés et vous évitez les majorations.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Déclaration CNSS : votre bordereau est-il vraiment juste ?\n\nAvec Sage Paie, les cotisations se calculent automatiquement… à condition que le paramétrage et les saisies soient fiables. Avant chaque déclaration sur Damancom, quatre contrôles font la différence :\n\n• Fiches salariés complètes : immatriculation CNSS, CIN, dates d'entrée et de sortie\n• Nombre de jours travaillés conforme aux présences\n• Rubriques de primes correctement soumises (ou non) à cotisation\n• Plafond de 6 000 MAD appliqué aux prestations sociales, mais pas à l'AMO\n\nEt un rappel : déclaration et paiement avant le 10 du mois suivant, sous peine de majorations.\n\nQuel contrôle faites-vous systématiquement avant de déclarer ?\n\n#Sage #SagePaie #CNSS #Paie #Maroc #PME",
+   "facebook": "Déclaration CNSS ce mois-ci ? Avant de valider sur Damancom, vérifiez dans Sage Paie les fiches de vos salariés, les jours travaillés, vos primes et l'application du plafond de 6 000 MAD. Et n'oubliez pas : déclaration et paiement avant le 10 du mois suivant. Besoin d'aide pour paramétrer Sage Paie ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Illustration Magiscom Tech : déclaration CNSS avec Sage Paie",
+   "sources": [
+    {
+     "title": "Déclaration CNSS au Maroc : procédure et sanctions (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/declaration-cnss-maroc/"
+    },
+    {
+     "title": "Taux CNSS 2026 (Humantal)",
+     "url": "https://humantal.ma/ressources/taux-cnss-2026"
+    },
+    {
+     "title": "Guide Damancom 2026 (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/guide-damancom-cnss-maroc/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-02-sage-cover.jpg",
+    "square": "img/2026-12-02-sage-square.jpg"
+   }
+  }
+ ]
+}

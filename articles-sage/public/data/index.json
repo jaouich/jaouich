@@ -1,0 +1,284 @@
+{
+ "days": [
+  {
+   "date": "2026-12-24",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Grand livre, balance, journaux : bien lire ses états Sage",
+     "cover": "img/2026-12-24-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Comptabilité Sage : 7 erreurs fréquentes et comment les éviter",
+     "cover": "img/2026-12-23-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Former ses équipes sur Sage : par où commencer en PME",
+     "cover": "img/2026-12-22-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Migrer vers Sage : les étapes d'un projet de migration réussi",
+     "cover": "img/2026-12-21-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Facturation électronique au Maroc : se préparer avec Sage",
+     "cover": "img/2026-12-20-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Mentions obligatoires des factures au Maroc : paramétrer Sage",
+     "cover": "img/2026-12-19-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Écritures d'à-nouveaux dans Sage : comprendre et bien les vérifier",
+     "cover": "img/2026-12-18-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Ouvrir un nouvel exercice dans Sage 100 Comptabilité sans erreur",
+     "cover": "img/2026-12-17-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Notes de frais et caisse : bien les saisir dans Sage Comptabilité",
+     "cover": "img/2026-12-16-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Comptabilité analytique avec Sage : la rentabilité par activité",
+     "cover": "img/2026-12-15-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Sage et Excel : exporter ses états comptables pour mieux analyser",
+     "cover": "img/2026-12-14-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Importer des écritures dans Sage 100 : gagner du temps sur la saisie",
+     "cover": "img/2026-12-13-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Droits d'accès des utilisateurs dans Sage : sécuriser ses données",
+     "cover": "img/2026-12-12-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Sage multi-sociétés : organiser plusieurs dossiers sans se perdre",
+     "cover": "img/2026-12-11-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Gestion des stocks dans Sage 100 : inventaire et valorisation",
+     "cover": "img/2026-12-10-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Budget et tableaux de bord avec Sage : piloter son entreprise",
+     "cover": "img/2026-12-06-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Immobilisations et amortissements dans Sage : le guide pratique",
+     "cover": "img/2026-12-05-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "IR sur salaires au Maroc : contrôler ses bulletins avec Sage Paie",
+     "cover": "img/2026-12-04-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Déclarations CNSS avec Sage Paie : les points à vérifier",
+     "cover": "img/2026-12-02-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Sage Paie au Maroc : préparer la paie du mois sereinement",
+     "cover": "img/2026-12-01-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Sauvegarder ses dossiers Sage 100 : les bonnes pratiques",
+     "cover": "img/2026-11-30-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Relances clients avec Sage 100 : réduire les retards de paiement",
+     "cover": "img/2026-11-29-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Sage 100 Gestion Commerciale : du devis à la facture sans ressaisie",
+     "cover": "img/2026-11-28-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Plan comptable marocain (CGNC) : bien paramétrer Sage dès le départ",
+     "cover": "img/2026-11-27-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Déclaration de TVA au Maroc : préparer ses montants avec Sage",
+     "cover": "img/2026-11-23-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Rapprochement bancaire dans Sage 100 : la méthode mensuelle",
+     "cover": "img/2026-11-22-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Lettrage des comptes clients dans Sage 100 : la méthode simple",
+     "cover": "img/2026-11-21-sage-cover.jpg"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Clôture annuelle avec Sage 100 Comptabilité : la check-list",
+     "cover": "img/2026-11-20-sage-cover.jpg"
+    }
+   ]
+  }
+ ]
+}

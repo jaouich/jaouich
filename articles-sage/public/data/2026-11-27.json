@@ -1,0 +1,52 @@
+{
+ "date": "2026-11-27",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-005",
+   "title": "Plan comptable marocain (CGNC) : bien paramétrer Sage dès le départ",
+   "kicker": "Sage Comptabilité",
+   "image_title": "Plan comptable CGNC dans Sage",
+   "image_points": [
+    "Respecter les classes du PCGE",
+    "Fixer les règles avant saisie",
+    "Tester puis verrouiller"
+   ],
+   "slug": "plan-comptable-marocain-cgnc-parametrer-sage",
+   "meta_title": "Plan comptable marocain CGNC : paramétrer Sage",
+   "meta_description": "Plan comptable marocain (CGNC) : classes, numérotation et règles pour paramétrer Sage dès le départ et obtenir des états fiables. Guide pour PME.",
+   "keyword": "plan comptable marocain Sage",
+   "keywords": [
+    "CGNC",
+    "PCGE",
+    "paramétrage Sage",
+    "Sage 100 Comptabilité Maroc",
+    "comptes de tiers",
+    "création dossier comptable"
+   ],
+   "excerpt": "Un dossier Sage bien paramétré dès le départ vous évite des années de corrections. Voici comment traduire le plan comptable marocain (CGNC) dans Sage, étape par étape.",
+   "html": "<p>Un dossier comptable mal paramétré au départ coûte cher pendant des années : comptes créés en double, imputations approximatives, états de synthèse difficiles à produire, échanges compliqués avec l'expert-comptable. Au Maroc, la référence est claire : le Code général de normalisation comptable (CGNC) et son Plan comptable général des entreprises (PCGE). Encore faut-il le traduire correctement dans votre logiciel.</p>\n<p>Dans cet article, vous verrez comment est construit le plan comptable marocain, quelles décisions prendre avant de créer votre dossier Sage, et comment organiser vos comptes pour que la saisie reste simple et vos états fiables dès la première clôture.</p>\n<h2>Le plan comptable marocain en bref</h2>\n<p>Le CGNC encadre la comptabilité des entreprises marocaines, en lien avec la loi n° 9-88 relative aux obligations comptables des commerçants. Son plan de comptes repose sur une logique décimale : chaque chiffre ajouté précise le niveau de détail.</p>\n<ul>\n<li><strong>Classe 1</strong> : financement permanent (capitaux propres, dettes de financement, provisions durables).</li>\n<li><strong>Classe 2</strong> : actif immobilisé.</li>\n<li><strong>Classe 3</strong> : actif circulant (stocks, créances clients…).</li>\n<li><strong>Classe 4</strong> : passif circulant (fournisseurs, dettes fiscales et sociales…).</li>\n<li><strong>Classe 5</strong> : trésorerie, à l'actif comme au passif.</li>\n<li><strong>Classes 6 et 7</strong> : charges et produits.</li>\n<li><strong>Classe 8</strong> : comptes de résultats.</li>\n</ul>\n<p>La structure est hiérarchique : la classe (1 chiffre), la rubrique (2 chiffres), le poste (3 chiffres) puis le compte principal (4 chiffres), par exemple 3421 Clients, 4411 Fournisseurs ou 5141 Banques. Au-delà, vous pouvez créer des comptes divisionnaires et des sous-comptes adaptés à votre activité.</p>\n<h2>Les décisions à prendre avant de créer le dossier</h2>\n<p>Avant d'ouvrir Sage, prenez une heure avec votre comptable ou votre intégrateur pour fixer quelques règles. Elles seront beaucoup plus difficiles à changer une fois les premières écritures saisies.</p>\n<ol>\n<li><strong>La longueur des comptes</strong> : choisissez un nombre de chiffres unique pour tous les comptes généraux, suffisant pour vos besoins futurs (plusieurs banques, plusieurs caisses, familles de charges détaillées).</li>\n<li><strong>La date d'exercice</strong> : vérifiez les dates de début et de fin du premier exercice, ainsi que la devise de tenue (dirham MAD).</li>\n<li><strong>Les comptes de tiers</strong> : décidez si vous suivez chaque client et chaque fournisseur dans un compte tiers rattaché à un compte collectif (3421, 4411), ce qui est la pratique recommandée.</li>\n<li><strong>Les journaux</strong> : listez les journaux dont vous avez besoin (achats, ventes, une banque par compte bancaire, caisse, opérations diverses).</li>\n<li><strong>L'analytique</strong> : si vous voulez suivre la rentabilité par activité, chantier ou agence, prévoyez-le dès le départ.</li>\n</ol>\n<h2>Paramétrer le plan comptable dans Sage</h2>\n<p>Selon la version et l'édition installées, Sage peut vous proposer un plan comptable de base au moment de la création du dossier, ou vous permettre d'importer un plan existant. Dans tous les cas, la démarche reste la même :</p>\n<ul>\n<li><strong>Partir d'un plan conforme au PCGE</strong>, puis supprimer ou masquer les comptes que vous n'utiliserez jamais pour alléger les listes de saisie.</li>\n<li><strong>Créer vos sous-comptes</strong> de façon logique : par exemple un compte par banque sous 5141, un compte par caisse sous 5161, des achats de marchandises détaillés sous 6111 si c'est utile.</li>\n<li><strong>Renseigner les comptes de TVA</strong> utilisés pour vos achats et vos ventes et les associer aux taux en vigueur, afin que la préparation de vos déclarations soit fiable.</li>\n<li><strong>Associer les comptes collectifs aux tiers</strong> : chaque fiche client pointe vers le collectif clients, chaque fiche fournisseur vers le collectif fournisseurs.</li>\n<li><strong>Contrôler les intitulés</strong> : des libellés clairs et homogènes facilitent la recherche et la lecture des états.</li>\n</ul>\n<blockquote><strong>Bon à savoir</strong> : les comptes principaux à quatre chiffres du PCGE constituent le socle commun ; les subdivisions au-delà sont libres. Gardez la même logique de numérotation dans tous vos dossiers si vous gérez plusieurs sociétés : vos consolidations et vos comparaisons seront beaucoup plus simples.</blockquote>\n<h2>Les erreurs fréquentes à éviter</h2>\n<ul>\n<li><strong>Créer des comptes « fourre-tout »</strong> (un seul compte de charges diverses) : les états deviennent illisibles et l'analyse impossible.</li>\n<li><strong>Multiplier les comptes sans règle</strong> : deux comptes pour la même banque, des numéros attribués au hasard, des doublons entre utilisateurs.</li>\n<li><strong>Utiliser un plan comptable étranger</strong> récupéré d'un ancien modèle : les numéros et la logique des classes ne correspondent pas au CGNC.</li>\n<li><strong>Oublier de verrouiller les droits</strong> : si tout le monde peut créer des comptes, le plan se dégrade vite. Réservez cette tâche à une ou deux personnes.</li>\n<li><strong>Négliger la reprise des soldes</strong> : lors d'un changement de logiciel, la correspondance entre ancien et nouveau plan doit être documentée et vérifiée.</li>\n</ul>\n<h2>Vérifier son paramétrage avant de saisir</h2>\n<p>Une fois le plan en place, faites un test simple : saisissez quelques écritures types (une facture d'achat, une facture de vente, un règlement par banque, une dépense de caisse), puis éditez la balance et le grand livre. Vérifiez que chaque montant tombe dans le bon compte, que la TVA est bien ventilée et que les comptes de tiers sont correctement lettrables. Supprimez ensuite ces écritures de test ou travaillez sur une copie du dossier.</p>\n<p>Profitez-en pour faire valider la structure par votre expert-comptable : c'est lui qui produira les états de synthèse et la liasse fiscale, il a donc tout intérêt à retrouver une organisation qu'il connaît.</p>\n<h2>Questions fréquentes</h2>\n<h3>Peut-on modifier le plan comptable après les premières saisies ?</h3>\n<p>Oui, vous pouvez ajouter des comptes à tout moment. En revanche, renuméroter ou supprimer des comptes déjà mouvementés est délicat : mieux vaut bien réfléchir à la structure dès le départ.</p>\n<h3>Faut-il créer un compte par client dans le plan général ?</h3>\n<p>Non. La bonne pratique consiste à utiliser des comptes tiers rattachés au compte collectif clients. Le plan général reste léger et le suivi par client reste complet.</p>\n<h3>Le même plan peut-il servir pour plusieurs sociétés ?</h3>\n<p>Oui, c'est même conseillé pour un groupe ou une holding : un plan commun, adapté si besoin, facilite les comparaisons et le travail des équipes.</p>\n<h2>Conclusion</h2>\n<p>Un plan comptable conforme au CGNC et bien pensé dans Sage, c'est une saisie plus rapide, des contrôles plus simples et des clôtures sans mauvaises surprises. Prenez le temps de définir vos règles avant de créer le dossier, testez votre paramétrage, puis verrouillez-le.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Votre plan comptable est-il vraiment conforme au CGNC… et vraiment utile ?\n\nBeaucoup de PME découvrent les défauts de leur paramétrage Sage au moment de la clôture : comptes en double, charges « fourre-tout », états difficiles à lire.\n\nQuelques règles simples avant de créer votre dossier :\n• Partir d'un plan conforme au PCGE (classes 1 à 8, comptes principaux à 4 chiffres)\n• Fixer une longueur de compte unique et une logique de sous-comptes\n• Suivre clients et fournisseurs en comptes tiers rattachés aux collectifs\n• Tester avec quelques écritures types, puis verrouiller les droits de création\n\nLe résultat : une saisie plus rapide et des états fiables dès la première clôture.\n\nEt vous, qui est autorisé à créer des comptes dans votre dossier Sage ?\n\n#Sage #Comptabilité #CGNC #Maroc #PME #Casablanca",
+   "facebook": "Plan comptable marocain (CGNC) et Sage : tout se joue au départ ! 📊\nUn dossier bien paramétré, c'est une saisie plus rapide et des clôtures sans surprises. Classes du PCGE, comptes tiers, journaux, tests avant saisie : découvrez notre guide pratique.\nBesoin d'aide ? Magiscom Tech vous accompagne : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Illustration : paramétrage du plan comptable marocain CGNC dans Sage, Magiscom Tech",
+   "sources": [
+    {
+     "title": "Plan comptable marocain PCGE : guide complet (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/plan-comptable-marocain-pcge/"
+    },
+    {
+     "title": "CGNC Maroc : guide comptable (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/cgnc-code-general-de-normalisation-comptable/"
+    },
+    {
+     "title": "Sage 100 – Sage Maroc",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-11-27-sage-cover.jpg",
+    "square": "img/2026-11-27-sage-square.jpg"
+   }
+  }
+ ]
+}

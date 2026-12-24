@@ -27,5 +27,14 @@ ok(w1 - w0 === 2, "2 wheel spins added", w1 - w0);
 const sc = (await sql("SELECT week_score s FROM state WHERE uid='" + uidA + "'"))[0].s;
 ok(Number(sc) === 0, "ranking score unchanged", sc);
 ok((await buy(HA, uidA, "s2", 0.1)).error === "starterDone", "second purchase refused");
+// two payments approved before either completes: only the first one may grant
+const HB = await H("tokB"); const uidB = (await sql("SELECT uid FROM users WHERE username='bob'"))[0].uid;
+for (const id of ["r1", "r2"]) await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id, uid: uidB, amount: 0.1, type: "starter", txid: "t" + id }) });
+const a1 = await post("/api/payments/approve", { paymentId: "r1" }, HB), a2 = await post("/api/payments/approve", { paymentId: "r2" }, HB);
+await post("/api/payments/complete", { paymentId: "r1", txid: "tr1" }, HB); await post("/api/payments/complete", { paymentId: "r2", txid: "tr2" }, HB);
+const wb = Number((await sql("SELECT wheel_spins w FROM users WHERE uid='" + uidB + "'"))[0].w);
+const db = Number((await sql("SELECT json_extract(json,'$.bought') b FROM state WHERE uid='" + uidB + "'"))[0].b || 0);
+ok(!a1.error, "bob first approve ok", a1);
+ok(db === 3000 && wb === 2, "race: granted once only", { db, wb });
 console.log(`\n== ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

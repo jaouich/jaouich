@@ -4426,7 +4426,7 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.starter) {
       // dates only go to the balance (never the ranking); the flag is set in the same batch so it can be bought once
       if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
-      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.dates', json_extract(json, '$.dates') + ?, '$.bought', COALESCE(json_extract(json, '$.bought'), 0) + ?) WHERE uid = ?").bind(STARTER.DATES, STARTER.DATES, u.uid));
+      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.dates', json_extract(json, '$.dates') + ?, '$.bought', COALESCE(json_extract(json, '$.bought'), 0) + ?) WHERE uid = ? AND (SELECT starter_at FROM users WHERE uid = ?) IS NULL").bind(STARTER.DATES, STARTER.DATES, u.uid, u.uid));
       stmts.push(env.DB.prepare("UPDATE users SET wheel_spins = COALESCE(wheel_spins, 0) + ?, starter_at = ? WHERE uid = ? AND starter_at IS NULL").bind(STARTER.SPINS, now, u.uid));
     }
     if (item.pass) stmts.push(env.DB.prepare("UPDATE users SET pass_until = MAX(?, COALESCE(pass_until, 0)) + ? WHERE uid = ?").bind(now, PASS.DAYS * DAY, u.uid));

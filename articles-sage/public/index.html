@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Articles Sage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap">
+<style>
+/* Layout : bureau éditorial — un bandeau de dates, puis les deux articles du jour côte à côte (empilés sur téléphone) */
+:root {
+  --bg: #F3F5FA; --surface: #FFFFFF; --soft: #EAF0FB; --fg: #0E1A33; --muted: #5A6784; --line: #DFE5F0;
+  --brand: #0B4FD6; --navy: #0A1F4D; --on-brand: #FFFFFF;
+  --sage: #12965A; --sage-soft: #E2F5EB; --ebp: #D9741A; --ebp-soft: #FCEEDF; --ok: #12965A;
+  --display: "Poppins", "Inter", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B1222; --surface: #121B30; --soft: #17233D; --fg: #E8EDF7; --muted: #9AA8C4; --line: #24324F;
+  --brand: #5B8DFF; --navy: #0A1F4D; --on-brand: #0B1222; --sage: #3DCB8A; --sage-soft: #123326; --ebp: #F5A04D; --ebp-soft: #3A2612; --ok: #3DCB8A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0B1222; --surface: #121B30; --soft: #17233D; --fg: #E8EDF7; --muted: #9AA8C4; --line: #24324F;
+  --brand: #5B8DFF; --navy: #0A1F4D; --on-brand: #0B1222; --sage: #3DCB8A; --sage-soft: #123326; --ebp: #F5A04D; --ebp-soft: #3A2612; --ok: #3DCB8A; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 22px }
+header { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between }
+h1 { font: 800 clamp(1.6rem, 4vw, 2.3rem)/1.1 var(--display); margin: 0; letter-spacing: -.02em; text-wrap: balance }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 60ch }
+.next { font-size: .85rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px }
+.days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.day { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; padding: 8px 14px; font: 600 .9rem var(--text); cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px; min-width: 120px }
+.day small { color: var(--muted); font-weight: 500; font-size: .76rem }
+.day[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy) }
+.day[aria-pressed="true"] small { color: #C7D3F5 }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; align-items: start }
+.art { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; min-width: 0 }
+.art .cover { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; background: var(--soft) }
+.in { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.pill { font: 700 .72rem var(--text); letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px }
+.sage .pill { background: var(--sage-soft); color: var(--sage) }
+.ebp .pill { background: var(--ebp-soft); color: var(--ebp) }
+.done { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); cursor: pointer }
+.done input { width: 18px; height: 18px; accent-color: var(--ok) }
+.art.pub .done { color: var(--ok); font-weight: 600 }
+h2 { font: 700 1.25rem/1.25 var(--display); margin: 0; text-wrap: balance }
+.excerpt { margin: 0; color: var(--muted) }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+button.b, a.b { font: 600 .88rem var(--text); border: 1px solid var(--line); background: var(--soft); color: var(--fg); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px }
+button.b.main { background: var(--brand); color: var(--on-brand); border-color: var(--brand); grid-column: 1 / -1 }
+button.b:hover, a.b:hover { border-color: var(--brand) }
+button.b:focus-visible, a.b:focus-visible, .day:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+button.b.copied { background: var(--ok); color: #fff; border-color: var(--ok) }
+details { border: 1px solid var(--line); border-radius: 14px; background: var(--bg) }
+summary { cursor: pointer; padding: 11px 14px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 8px }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; color: var(--muted); font-weight: 700 }
+details[open] summary::after { content: "–" }
+.dbody { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.seo { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: start; font-size: .88rem }
+.seo dt { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 3px }
+.seo dd { margin: 0; overflow-wrap: anywhere; min-width: 0 }
+.seo .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .75rem; padding-top: 3px }
+.mini { font: 600 .75rem var(--text); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 3px 8px; cursor: pointer }
+.read { font-size: .97rem; line-height: 1.7; max-width: 68ch }
+.read h2 { font: 700 1.1rem/1.3 var(--display); margin: 18px 0 6px }
+.read h3 { font-size: 1rem; margin: 14px 0 4px }
+.read blockquote { margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--brand); background: var(--soft); border-radius: 0 10px 10px 0 }
+.read p { margin: 0 0 10px }
+.post { white-space: pre-wrap; font-size: .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0; overflow-wrap: anywhere }
+.imgs { display: grid; grid-template-columns: 1.9fr 1fr; gap: 10px; align-items: start }
+.imgs figure { margin: 0; display: flex; flex-direction: column; gap: 6px }
+.imgs img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block }
+.imgs figcaption { font-size: .78rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap }
+.imgs a { color: var(--brand); font-weight: 600 }
+.hint { font-size: .8rem; color: var(--muted); margin: 0 }
+.src { margin: 0; padding-left: 18px; font-size: .86rem }
+.src a { color: var(--brand); overflow-wrap: anywhere }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 20px; padding: 28px; text-align: center; color: var(--muted) }
+.foot { font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px }
+.sr { position: absolute; left: -9999px; top: 0; width: 600px }
+@media (max-width: 520px) { .actions { grid-template-columns: 1fr } .imgs { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+
+.brandrow{display:flex;align-items:center;gap:14px}
+.brandrow img{width:52px;height:52px;border-radius:14px;background:#fff;padding:4px;border:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input{flex:1 1 260px;font:500 .95rem var(--text);padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.tools input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.seg button{font:600 .85rem var(--text);border:0;background:none;color:var(--muted);padding:10px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.count{color:var(--muted);font-size:.85rem}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--brand)}
+.tile:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.tile img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block;background:var(--soft)}
+.tile .t{padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.tile .d{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.tile .ok{color:var(--ok);font-weight:700}
+.tile h3{font:700 1rem/1.3 var(--display);margin:0;text-wrap:balance}
+.new{background:var(--sage-soft);color:var(--sage);font-weight:700;border-radius:99px;padding:1px 8px}
+.back{align-self:flex-start}
+.single{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+@media (max-width:520px){.brandrow{align-items:flex-start}.brandrow img{width:42px;height:42px}}
+.single .date{color:var(--muted);font-size:.9rem;margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brandrow">
+      <img src="tool/icon.png" alt="">
+      <div>
+        <h1>Articles Sage · Magiscom Tech</h1>
+        <p class="sub">La bibliothèque de nos articles Sage en français, prêts à publier : texte pour WordPress, images, posts LinkedIn et Facebook. Un nouvel article chaque matin.</p>
+      </div>
+    </div>
+  </header>
+  <div id="libview" class="wrap" style="padding:0">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Rechercher un article (ex. TVA, paie, stock…)" aria-label="Rechercher">
+      <div class="seg" role="group" aria-label="Filtrer">
+        <button type="button" data-f="all" aria-pressed="true">Tous</button>
+        <button type="button" data-f="todo" aria-pressed="false">À publier</button>
+        <button type="button" data-f="done" aria-pressed="false">Publiés</button>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+    <main class="lib" id="lib"><div class="empty">Chargement des articles…</div></main>
+  </div>
+  <div id="oneview" class="single" hidden>
+    <a class="b back" href="#">← Tous les articles</a>
+    <p class="date" id="odate"></p>
+    <div id="one"></div>
+  </div>
+  <p class="foot">Magiscom Tech · Intégrateur Sage · Technopark, Casablanca · 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma<br>Les articles sont rédigés à partir de sources vérifiées (listées sous chaque article) : relisez-les avant de publier. La case « Publié » est mémorisée sur cet appareil.</p>
+</div>
+<div class="sr" id="sr" aria-hidden="true"></div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const fmtDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const short = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+let INDEX = null;
+
+function plain(html) {           // texte brut (pour Word, Facebook, etc.)
+  const sr = $("#sr"); sr.innerHTML = html;
+  sr.querySelectorAll("h2,h3").forEach((h) => (h.textContent = "\n" + h.textContent.toUpperCase()));
+  sr.querySelectorAll("li").forEach((li) => (li.textContent = "• " + li.textContent));
+  const t = sr.innerText.replace(/\n{3,}/g, "\n\n").trim(); sr.innerHTML = ""; return t;
+}
+async function copy(btn, text) {
+  const label = btn.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select();
+    try { document.execCommand("copy"); } catch {} ta.remove();
+  }
+  btn.classList.add("copied"); btn.textContent = "Copié ✓";
+  setTimeout(() => { btn.classList.remove("copied"); btn.textContent = label; }, 1600);
+}
+
+function card(a, date) {
+  const key = `pub-${date}-${a.product}`;
+  const el = document.createElement("article");
+  el.className = "art " + a.product + (store.get(key) ? " pub" : "");
+  const words = plain(a.html).split(/\s+/).length;
+  const seo = [["Titre SEO", a.meta_title], ["Description", a.meta_description], ["Slug", a.slug], ["Mot-clé", a.keyword], ["Mots-clés", (a.keywords || []).join(", ")]];
+  el.innerHTML = `
+    <img class="cover" src="${esc(a.images?.cover)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy">
+    <div class="in">
+      <div class="top"><span class="pill">${esc(a.kicker || "Sage")}</span>
+        <label class="done"><input type="checkbox" ${store.get(key) ? "checked" : ""}> Publié</label></div>
+      <h2>${esc(a.title)}</h2>
+      <p class="excerpt">${esc(a.excerpt)}</p>
+      <div class="actions">
+        <button class="b main" data-c="html" type="button">Copier l'article (HTML pour WordPress)</button>
+        <button class="b" data-c="text" type="button">Copier le texte</button>
+        <button class="b" data-c="title" type="button">Copier le titre</button>
+        <button class="b" data-c="li" type="button">Post LinkedIn</button>
+        <button class="b" data-c="fb" type="button">Post Facebook</button>
+      </div>
+      <div class="imgs">
+        <figure><img src="${esc(a.images?.cover)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy"><figcaption><span>1200 × 630 · blog, LinkedIn</span><a href="${esc(a.images?.cover)}" target="_blank" rel="noopener">Ouvrir</a></figcaption></figure>
+        <figure><img src="${esc(a.images?.square)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy"><figcaption><span>1080 × 1080 · Instagram</span><a href="${esc(a.images?.square)}" target="_blank" rel="noopener">Ouvrir</a></figcaption></figure>
+      </div>
+      <p class="hint">Pour enregistrer une image : ouvrez-la, puis appui long (téléphone) ou clic droit › Enregistrer l'image.</p>
+      <details open><summary>Lire l'article · ${words} mots</summary><div class="dbody"><div class="read">${a.html}</div></div></details>
+      <details><summary>Référencement (SEO)</summary><div class="dbody"><dl class="seo">${seo.map(([k, v], i) => `<dt>${k}</dt><dd>${esc(v)}</dd><span class="n">${k === "Description" || k === "Titre SEO" ? (v || "").length + " car." : ""} <button class="mini" data-s="${i}" type="button">Copier</button></span>`).join("")}</dl></div></details>
+      <details><summary>Posts réseaux sociaux</summary><div class="dbody"><b>LinkedIn</b><pre class="post">${esc(a.linkedin)}</pre><b>Facebook</b><pre class="post">${esc(a.facebook)}</pre></div></details>
+      <details><summary>Sources vérifiées</summary><div class="dbody"><ol class="src">${(a.sources || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ol></div></details>
+    </div>`;
+  const texts = { html: a.html, text: a.title + "\n\n" + plain(a.html), title: a.title, li: a.linkedin, fb: a.facebook };
+  el.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => copy(b, texts[b.dataset.c] || "")));
+  el.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => copy(b, seo[+b.dataset.s][1] || "")));
+  $(".done input", el).addEventListener("change", (e) => { store.set(key, e.target.checked ? "1" : ""); el.classList.toggle("pub", e.target.checked); });
+  return el;
+}
+
+let ITEMS = [], FILTER = "all";
+const today = () => new Date().toLocaleDateString("sv-SE");
+const isPub = (it) => !!store.get(`pub-${it.date}-sage`);
+
+function renderLib() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = ITEMS.filter((it) => (!q || it.title.toLowerCase().includes(q)) && (FILTER === "all" || (FILTER === "done") === isPub(it)));
+  $("#count").textContent = `${list.length} article${list.length > 1 ? "s" : ""}`;
+  const lib = $("#lib");
+  if (!list.length) { lib.innerHTML = `<div class="empty">Aucun article ne correspond.</div>`; return; }
+  lib.innerHTML = list.map((it) => `<a class="tile" href="#a-${it.date}">
+    <img src="${esc(it.cover)}" alt="" loading="lazy">
+    <div class="t"><div class="d"><span>${esc(fmtDay(it.date))}</span>${it.date === today() ? '<span class="new">Nouveau</span>' : isPub(it) ? '<span class="ok">Publié ✓</span>' : ""}</div>
+    <h3>${esc(it.title)}</h3></div></a>`).join("");
+}
+
+async function showOne(date) {
+  $("#libview").hidden = true; $("#oneview").hidden = false;
+  $("#odate").textContent = fmtDay(date);
+  const one = $("#one"); one.innerHTML = `<div class="empty">Chargement…</div>`;
+  window.scrollTo(0, 0);
+  try {
+    const d = await (await fetch(`data/${date}.json`, { cache: "no-cache" })).json();
+    const a = (d.articles || []).find((x) => x.product === "sage");
+    if (!a) throw 0;
+    one.replaceChildren(card(a, date));
+    document.title = a.title + " · Articles Sage";
+  } catch { one.innerHTML = `<div class="empty">Impossible de charger cet article. Rechargez la page.</div>`; }
+}
+function showLib() { $("#oneview").hidden = true; $("#libview").hidden = false; document.title = "Articles Sage"; renderLib(); }
+
+async function start() {
+  try { INDEX = await (await fetch("data/index.json", { cache: "no-cache" })).json(); } catch { INDEX = { days: [] }; }
+  ITEMS = (INDEX.days || []).flatMap((d) => (d.articles || []).filter((a) => a.product === "sage").map((a) => ({ date: d.date, title: a.title, cover: a.cover })));
+  if (!ITEMS.length) { $("#lib").innerHTML = `<div class="empty">Aucun article pour le moment.</div>`; return; }
+  $("#q").addEventListener("input", renderLib);
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    FILTER = b.dataset.f; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderLib();
+  }));
+  const route = () => { const m = location.hash.match(/^#a-(\d{4}-\d{2}-\d{2})$/); m && ITEMS.some((i) => i.date === m[1]) ? showOne(m[1]) : showLib(); };
+  window.addEventListener("hashchange", route);
+  route();
+}
+start();
+</script>
+
+</body></html>

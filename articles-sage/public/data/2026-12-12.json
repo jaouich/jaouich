@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-12",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-016",
+   "title": "Droits d'accès des utilisateurs dans Sage : sécuriser ses données",
+   "kicker": "Sage · Sécurité",
+   "image_title": "Droits d'accès Sage : sécurisez vos données",
+   "image_points": [
+    "Un identifiant par personne",
+    "Des profils par métier",
+    "Revue des accès chaque année"
+   ],
+   "slug": "droits-acces-utilisateurs-sage",
+   "meta_title": "Droits d'accès utilisateurs Sage : le guide sécurité",
+   "meta_description": "Profils, moindre privilège, mots de passe, départs : la méthode simple pour paramétrer les droits d'accès dans Sage et protéger vos données au Maroc.",
+   "keyword": "droits d'accès Sage",
+   "keywords": [
+    "utilisateurs Sage 100",
+    "sécurité données comptables",
+    "profils utilisateurs Sage",
+    "loi 09-08 Maroc",
+    "intégrateur Sage Casablanca"
+   ],
+   "excerpt": "Un identifiant partagé et des droits jamais paramétrés exposent vos données comptables et de paie. Voici la méthode pour organiser les accès dans Sage, poste par poste.",
+   "html": "<p>Dans beaucoup de PME marocaines, tout le monde ouvre Sage avec le même identifiant. Le stagiaire voit les salaires, le commercial peut modifier une écriture validée, et personne ne sait qui a supprimé la facture de la semaine dernière. Ce n'est pas de la mauvaise volonté : c'est simplement que les droits d'accès n'ont jamais été paramétrés.</p>\n<p>Dans cet article, vous allez voir comment organiser les accès des utilisateurs dans Sage, quelles règles appliquer selon les postes, et quelles erreurs éviter pour sécuriser vos données comptables, commerciales et de paie.</p>\n<h2>Pourquoi les droits d'accès sont un sujet de direction</h2>\n<p>Les données de Sage sont parmi les plus sensibles de l'entreprise : chiffre d'affaires, marges, dettes fournisseurs, coordonnées des clients, salaires. Un accès trop large expose l'entreprise à trois risques concrets :</p>\n<ul>\n<li><strong>L'erreur involontaire</strong> : une écriture modifiée ou supprimée par quelqu'un qui ne mesurait pas l'impact.</li>\n<li><strong>La fuite d'information</strong> : un fichier clients ou une grille de salaires qui circule hors de l'entreprise.</li>\n<li><strong>L'absence de traçabilité</strong> : impossible de savoir qui a fait quoi lorsqu'un écart apparaît.</li>\n</ul>\n<p>Au Maroc, la loi 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel impose en outre de protéger les données de vos salariés et de vos clients. Limiter l'accès à ceux qui en ont réellement besoin fait partie des mesures de sécurité attendues.</p>\n<h2>Étape 1 : faire l'inventaire des postes et des besoins</h2>\n<p>Avant d'ouvrir le paramétrage, prenez une feuille et listez chaque personne qui utilise Sage. Pour chacune, notez :</p>\n<ol>\n<li>Les modules utilisés : comptabilité, gestion commerciale, paie, immobilisations, trésorerie.</li>\n<li>Les actions nécessaires : consulter, saisir, modifier, supprimer, valider, imprimer, exporter.</li>\n<li>Les données à exclure : par exemple les salaires pour un comptable fournisseurs, ou les prix d'achat pour un vendeur.</li>\n</ol>\n<p>Cette grille simple deviendra votre référence. Elle vous évitera de donner des droits « au cas où », qui sont la source de la plupart des problèmes.</p>\n<h2>Étape 2 : créer des profils plutôt que des cas particuliers</h2>\n<p>Sage permet de gérer les utilisateurs et leurs autorisations, et de regrouper les personnes qui ont les mêmes besoins. Travailler par profils (ou groupes) est beaucoup plus simple à maintenir que de régler chaque utilisateur un par un. Quelques exemples de profils courants dans une PME :</p>\n<ul>\n<li><strong>Administrateur</strong> : une à deux personnes maximum, souvent le responsable financier et le référent informatique.</li>\n<li><strong>Comptable</strong> : saisie et consultation en comptabilité, sans accès à la paie.</li>\n<li><strong>Commercial</strong> : devis, commandes et consultation des stocks, sans modification des tarifs ni accès aux prix d'achat.</li>\n<li><strong>Gestionnaire de paie</strong> : accès au module de paie uniquement.</li>\n<li><strong>Direction</strong> : consultation des états et tableaux de bord, en lecture seule si possible.</li>\n</ul>\n<p>Lorsqu'un collaborateur change de poste, il suffit de le rattacher à un autre profil. Les menus exacts dépendent de votre version de Sage : votre intégrateur peut vous indiquer où se trouve la gestion des utilisateurs dans votre installation.</p>\n<h2>Étape 3 : appliquer le principe du moindre privilège</h2>\n<p>La règle d'or est simple : chaque utilisateur n'a que les droits nécessaires à son travail, et rien de plus. Concrètement :</p>\n<ul>\n<li>Réservez la suppression d'écritures et la clôture de périodes à un nombre très limité de personnes.</li>\n<li>Séparez, autant que possible, la saisie des factures fournisseurs et la préparation des règlements.</li>\n<li>Limitez l'export de données (vers Excel notamment) aux postes qui en ont un besoin réel.</li>\n<li>Donnez un identifiant personnel à chaque utilisateur : jamais de compte partagé.</li>\n</ul>\n<blockquote><strong>Bon à savoir :</strong> les droits paramétrés dans Sage ne protègent pas tout. Les fichiers de vos dossiers et leurs sauvegardes sont aussi stockés sur un serveur ou un poste. Vérifiez que l'accès aux dossiers partagés Windows et aux sauvegardes est lui aussi réservé aux bonnes personnes.</blockquote>\n<h2>Étape 4 : sécuriser les mots de passe et les départs</h2>\n<p>Un bon paramétrage perd son intérêt si les mots de passe sont faibles ou partagés. Fixez quelques règles claires : un mot de passe personnel et non communiqué, changé régulièrement, et jamais noté sur un post-it à côté de l'écran.</p>\n<p>Le moment le plus sensible est souvent le départ d'un collaborateur. Prévoyez dans votre procédure de sortie la désactivation de son compte Sage le jour même, au même titre que la restitution de son badge ou de son ordinateur portable. Faites de même pour les prestataires temporaires.</p>\n<h2>Les erreurs fréquentes à éviter</h2>\n<ul>\n<li><strong>Tout le monde administrateur</strong> : c'est pratique au début, mais cela annule toute sécurité.</li>\n<li><strong>Le compte générique « compta »</strong> : on ne sait plus qui a fait quoi.</li>\n<li><strong>Des droits jamais revus</strong> : les accès s'accumulent au fil des changements de poste.</li>\n<li><strong>Tester en production</strong> : modifiez les droits sur un utilisateur test avant de les appliquer à toute l'équipe.</li>\n</ul>\n<p>Programmez une revue des accès au moins une fois par an, par exemple au moment de la clôture de l'exercice. Reprenez votre grille, comparez-la aux droits réels et corrigez les écarts.</p>\n<h2>Questions fréquentes</h2>\n<h3>Faut-il une licence par utilisateur ?</h3>\n<p>Le nombre d'utilisateurs simultanés dépend de la licence que vous avez acquise. Avant d'ajouter des comptes, vérifiez votre contrat ou demandez à votre intégrateur.</p>\n<h3>Peut-on interdire l'accès à la paie au service comptable ?</h3>\n<p>Oui, c'est même recommandé. Les données de paie sont des données personnelles sensibles : réservez-les aux personnes chargées de la paie et à la direction.</p>\n<h3>Que faire si l'administrateur oublie son mot de passe ?</h3>\n<p>Ne tentez pas de manipuler les fichiers vous-même. Contactez votre intégrateur ou le support Sage, qui vous indiquera la procédure adaptée à votre version.</p>\n<h2>Conclusion</h2>\n<p>Paramétrer les droits d'accès dans Sage prend quelques heures, mais protège durablement vos données, facilite les contrôles et clarifie les responsabilités de chacun. Commencez par l'inventaire des postes, créez des profils simples, appliquez le moindre privilège et revoyez les accès chaque année.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Dans votre entreprise, qui peut voir les salaires dans Sage ? Et qui peut supprimer une écriture validée ?\n\nDans beaucoup de PME, la réponse est « tout le monde ». Pourtant, paramétrer les droits d'accès prend quelques heures et protège durablement vos données.\n\nNotre méthode en 4 points :\n• Lister chaque utilisateur, ses modules et ses actions nécessaires\n• Créer des profils par métier : comptable, commercial, paie, direction\n• Appliquer le moindre privilège : suppression et clôture réservées à 1 ou 2 personnes\n• Désactiver le compte le jour du départ d'un collaborateur\n\nSans oublier la loi 09-08, qui impose de protéger les données personnelles de vos salariés et clients.\n\nÀ quand remonte la dernière revue des accès dans votre Sage ?\n\n#Sage #Sage100 #SécuritéDesDonnées #PME #Maroc #MagiscomTech",
+   "facebook": "Tout le monde utilise le même identifiant Sage dans votre entreprise ? C'est le moment de mettre de l'ordre !\n\nUn identifiant par personne, des profils par métier, des droits limités au nécessaire : vos données comptables et de paie sont mieux protégées et vous savez qui fait quoi.\n\nNotre guide pratique est en ligne. Besoin d'aide pour le paramétrage ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Illustration Magiscom Tech : droits d'accès des utilisateurs dans le logiciel Sage",
+   "sources": [
+    {
+     "title": "Sage Community Hub – Utilisateurs et groupes d'utilisateurs (Sage 100)",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/discussion-generale/259852/utilisateurs---groupe-d-utilisateur"
+    },
+    {
+     "title": "Sage 100 – présentation officielle",
+     "url": "https://sage.com/fr-fr/produits/sage-100/"
+    },
+    {
+     "title": "Loi n° 09-08 – Protection des personnes physiques (Adala, ministère de la Justice)",
+     "url": "https://adala.justice.gov.ma/api/uploads/2024/04/30/Protection des personnes physiques-1714464099884.pdf"
+    },
+    {
+     "title": "CMS – État des lieux de la protection des données personnelles au Maroc (loi 09-08)",
+     "url": "https://cms.law/fr/mar/legal-updates/flash-info-maroc-etat-des-lieux-de-la-protection-des-donnees-a-caractere-personnel-au-maroc-loi-n-09-08"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-12-sage-cover.jpg",
+    "square": "img/2026-12-12-sage-square.jpg"
+   }
+  }
+ ]
+}

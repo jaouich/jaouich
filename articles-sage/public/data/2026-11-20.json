@@ -1,0 +1,47 @@
+{
+ "date": "2026-11-20",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-001",
+   "title": "Clôture annuelle avec Sage 100 Comptabilité : la check-list",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "Clôturer son exercice avec Sage 100",
+   "image_points": [
+    "Rapprocher les banques",
+    "Passer les écritures d'inventaire",
+    "Sauvegarder avant de clôturer"
+   ],
+   "slug": "cloture-annuelle-sage-100-comptabilite",
+   "meta_title": "Clôture annuelle Sage 100 : la check-list complète",
+   "meta_description": "Clôturez votre exercice dans Sage 100 Comptabilité sans erreur : pièces, rapprochements, lettrage, écritures d'inventaire et délais au Maroc.",
+   "keyword": "clôture annuelle Sage 100",
+   "keywords": [
+    "clôture exercice Sage",
+    "Sage 100 Comptabilité Maroc",
+    "écritures d'inventaire",
+    "rapprochement bancaire Sage",
+    "déclaration IS SIMPL"
+   ],
+   "excerpt": "Une méthode en six étapes pour clôturer votre exercice dans Sage 100 Comptabilité. Avec les contrôles à faire avant de déposer votre déclaration sur SIMPL.",
+   "html": "<p>Chaque fin d'année, la même question revient dans les PME : par où commencer la clôture des comptes ? Entre les factures qui arrivent en retard, les relevés bancaires à pointer et les déclarations à préparer, il est facile d'oublier une étape et de le payer plus tard en corrections.</p>\n<p>Ce guide vous donne une méthode simple pour clôturer votre exercice dans Sage 100 Comptabilité, étape par étape, avec les contrôles à faire avant de déposer votre déclaration fiscale.</p>\n\n<h2>1. Rassembler les pièces avant de toucher au logiciel</h2>\n<p>Une clôture réussie commence hors du logiciel. Avant toute saisie, vérifiez que vous avez bien en main :</p>\n<ul>\n<li>toutes les factures d'achat et de vente de l'exercice, y compris celles reçues en janvier mais datées de décembre ;</li>\n<li>les relevés bancaires complets jusqu'au dernier jour de l'exercice ;</li>\n<li>l'état des stocks à la date de clôture (inventaire physique) ;</li>\n<li>la liste des immobilisations achetées ou cédées pendant l'année ;</li>\n<li>les contrats en cours : loyers, assurances, abonnements payés d'avance.</li>\n</ul>\n\n<h2>2. Terminer la saisie et rapprocher les banques</h2>\n<p>Saisissez toutes les pièces restantes, puis faites le <strong>rapprochement bancaire</strong> de chaque compte. L'objectif : que le solde du compte banque dans Sage corresponde exactement au relevé, à la date de clôture. Chaque écart doit être expliqué : chèque émis non encore encaissé, virement en cours, frais bancaires oubliés.</p>\n<p>Profitez-en pour vérifier les comptes d'attente (471) : ils doivent être soldés avant la clôture.</p>\n\n<h2>3. Lettrer les comptes clients et fournisseurs</h2>\n<p>Le <strong>lettrage</strong> consiste à associer chaque facture à son règlement. Dans Sage, lettrez les comptes de tiers pour faire apparaître clairement ce qui reste dû. Vous repérez ainsi les doublons, les règlements mal affectés et les clients en retard. Une balance âgée propre est aussi un excellent outil de discussion avec votre banque.</p>\n\n<h2>4. Passer les écritures d'inventaire</h2>\n<p>C'est le cœur de la clôture. Les principales écritures à enregistrer :</p>\n<ul>\n<li><strong>Dotations aux amortissements</strong> des immobilisations ;</li>\n<li><strong>Variation de stocks</strong> à partir de l'inventaire ;</li>\n<li><strong>Provisions</strong> pour créances douteuses ou risques ;</li>\n<li><strong>Charges et produits constatés d'avance</strong>, factures non parvenues et à établir.</li>\n</ul>\n<p>Si vous utilisez le module d'immobilisations de Sage, générez les dotations automatiquement plutôt que de les calculer à la main : vous évitez les erreurs de calcul et gardez un historique propre.</p>\n\n<blockquote><strong>Bon à savoir :</strong> au Maroc, la déclaration du résultat fiscal doit être déposée dans les trois mois qui suivent la date de clôture de l'exercice (article 20 du CGI), par voie électronique sur SIMPL. Pour un exercice clos le 31 décembre, l'échéance est donc fixée au 31 mars. Un dépôt en retard entraîne une majoration.</blockquote>\n\n<h2>5. Contrôler la balance et les états de synthèse</h2>\n<p>Avant de clôturer, éditez la balance générale et passez en revue les comptes un par un. Quelques réflexes utiles :</p>\n<ul>\n<li>aucun compte de charge ou de produit ne doit avoir un solde de sens anormal ;</li>\n<li>le compte de TVA doit être cohérent avec vos déclarations de l'année ;</li>\n<li>le résultat doit être comparé à celui de l'exercice précédent, et les grands écarts expliqués.</li>\n</ul>\n<p>Éditez ensuite les états de synthèse (bilan, compte de produits et charges) et faites-les valider par votre expert-comptable ou votre responsable financier.</p>\n\n<h2>6. Sauvegarder, clôturer et ouvrir le nouvel exercice</h2>\n<p>Faites une <strong>sauvegarde complète</strong> du dossier avant toute clôture : c'est votre filet de sécurité. Lancez ensuite la clôture de l'exercice dans Sage, qui génère les écritures d'à-nouveaux. Vérifiez enfin que les soldes d'ouverture du nouvel exercice correspondent bien au bilan de clôture.</p>\n\n<h2>Questions fréquentes</h2>\n<h3>Peut-on continuer à saisir sur la nouvelle année avant d'avoir clôturé l'ancienne ?</h3>\n<p>Oui, Sage permet de travailler sur deux exercices ouverts en parallèle. Vous pouvez donc facturer en janvier tout en finalisant la clôture de décembre.</p>\n<h3>Que faire si l'on découvre une erreur après la clôture ?</h3>\n<p>Une fois l'exercice clôturé, on ne modifie plus ses écritures : on passe une écriture de correction sur l'exercice suivant. D'où l'importance de la sauvegarde et des contrôles avant de clôturer.</p>\n<h3>Combien de temps prévoir pour une clôture ?</h3>\n<p>Pour une PME bien organisée, quelques jours suffisent si la saisie est à jour toute l'année. Les retards viennent presque toujours des pièces manquantes et des rapprochements bancaires non faits.</p>\n\n<h2>Conclusion</h2>\n<p>Une clôture sereine se prépare tout au long de l'année : saisie régulière, rapprochements mensuels et lettrage à jour. Avec cette check-list, vous gardez le contrôle et vous déposez vos déclarations dans les délais.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "La clôture annuelle approche. Êtes-vous prêt ?\n\nChaque année, les mêmes retards reviennent : pièces manquantes, banques non rapprochées, comptes d'attente non soldés.\n\nVoici la méthode que nous recommandons à nos clients sur Sage 100 Comptabilité :\n• Rassembler toutes les pièces avant de commencer\n• Rapprocher chaque compte bancaire au dernier jour de l'exercice\n• Lettrer les comptes clients et fournisseurs\n• Passer les écritures d'inventaire (amortissements, stocks, provisions)\n• Sauvegarder le dossier, puis clôturer\n\nRappel : au Maroc, la déclaration du résultat fiscal se dépose dans les 3 mois suivant la clôture, sur SIMPL.\n\nEt vous, quelle étape vous prend le plus de temps ?\n\n#Sage #Comptabilité #Maroc #PME #Casablanca #MagiscomTech",
+   "facebook": "Clôture de l'exercice : ne laissez rien au hasard ! Notre check-list en 6 étapes pour clôturer vos comptes dans Sage 100 sans stress : pièces, banques, lettrage, inventaire et sauvegarde. Besoin d'un coup de main ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Illustration : clôture annuelle des comptes avec Sage 100 Comptabilité, Magiscom Tech",
+   "sources": [
+    {
+     "title": "Déclaration IS au Maroc : SIMPL, liasse fiscale et délais (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/declaration-is-maroc/"
+    },
+    {
+     "title": "Article 20 du CGI : déclaration du résultat fiscal (Fiscamaroc)",
+     "url": "https://www.fiscamaroc.com/l-impot-societes-1/article-20-declaration-du-resultat-fiscal-et-du-chiffre-daffaires-28.htm"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-11-20-sage-cover.jpg",
+    "square": "img/2026-11-20-sage-square.jpg"
+   }
+  }
+ ]
+}

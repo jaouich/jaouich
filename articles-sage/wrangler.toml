@@ -1,0 +1,10 @@
+name = "magiscom-articles-sage"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# Site statique : la bibliothèque des articles Sage de Magiscom Tech (aucun build).
+# La tâche quotidienne ajoute chaque matin public/data/AAAA-MM-JJ.json, les 2 images dans public/img/
+# et met à jour public/data/index.json, puis pousse sur la branche suivie par Cloudflare.
+[assets]
+directory = "./public"
+not_found_handling = "404-page"

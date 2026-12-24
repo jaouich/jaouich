@@ -1,0 +1,56 @@
+{
+ "date": "2026-11-29",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-007",
+   "title": "Relances clients avec Sage 100 : réduire les retards de paiement",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "Relances clients et retards de paiement",
+   "image_points": [
+    "Fiabiliser les échéances clients",
+    "Scénario de relance progressif",
+    "Suivi hebdomadaire des retards"
+   ],
+   "slug": "relances-clients-retards-paiement-sage-100",
+   "meta_title": "Relances clients avec Sage 100 : la méthode simple",
+   "meta_description": "Retards de paiement ? Découvrez comment organiser vos relances clients avec Sage 100 : données fiables, scénario progressif et suivi des créances.",
+   "keyword": "relances clients Sage",
+   "keywords": [
+    "retards de paiement Maroc",
+    "Sage 100 Comptabilité",
+    "lettres de rappel",
+    "recouvrement créances",
+    "loi 69-21 délais de paiement",
+    "balance âgée"
+   ],
+   "excerpt": "Les retards de paiement pèsent sur la trésorerie des PME marocaines. Voici une méthode simple pour organiser vos relances clients avec Sage 100, des données fiables au suivi hebdomadaire.",
+   "html": "<p>Une facture émise n'est pas une facture encaissée. Dans beaucoup de PME marocaines, les retards de paiement pèsent lourd sur la trésorerie : salaires à verser, fournisseurs à régler, échéances fiscales à respecter… alors que l'argent dort chez les clients. Et faute de temps, les relances se font souvent au cas par cas, par téléphone, sans trace écrite.</p>\n<p>Bonne nouvelle : si vous utilisez Sage 100, vous disposez déjà de l'essentiel pour organiser un suivi rigoureux. Dans cet article, vous allez voir comment fiabiliser vos données clients, construire un scénario de relance progressif, suivre les retards au quotidien et éviter les erreurs qui font perdre du temps (et des clients).</p>\n\n<h2>Pourquoi structurer ses relances clients ?</h2>\n<p>Une relance improvisée arrive trop tard, oublie un client ou, au contraire, relance une facture déjà payée. Une relance structurée repose sur trois principes simples : des échéances justes, un calendrier connu à l'avance et un historique de chaque action.</p>\n<p>Au Maroc, le sujet est aussi réglementaire. La loi 69-21 sur les délais de paiement a renforcé l'encadrement des délais entre entreprises : à défaut d'accord, le délai est de 60 jours, et un délai convenu ne peut pas dépasser 120 jours. Les entreprises qui paient en retard s'exposent à des sanctions. Suivre précisément vos créances vous aide donc autant à encaisser qu'à dialoguer avec vos clients sur une base claire.</p>\n\n<h2>Étape 1 : fiabiliser les données avant de relancer</h2>\n<p>Une relance n'est efficace que si les informations de départ sont exactes. Avant de lancer quoi que ce soit, vérifiez dans Sage :</p>\n<ul>\n<li><strong>Les conditions de paiement</strong> de chaque fiche client (délai, mode de règlement). Ce sont elles qui calculent les dates d'échéance.</li>\n<li><strong>Les coordonnées de contact</strong> : adresse e-mail du service comptable du client, téléphone, interlocuteur. Une relance envoyée à la mauvaise personne ne sert à rien.</li>\n<li><strong>Le lettrage des comptes clients</strong> : tant que les règlements ne sont pas lettrés avec les factures, Sage considère ces dernières comme ouvertes. C'est la première cause de relance « à tort ».</li>\n<li><strong>Les règlements en attente</strong> : chèques reçus non encore saisis, virements à identifier. Saisissez-les avant chaque campagne.</li>\n</ul>\n\n<h2>Étape 2 : définir un scénario de relance progressif</h2>\n<p>Un bon scénario monte en intensité, avec un ton adapté à chaque niveau. Voici une trame que beaucoup de PME adaptent à leur contexte :</p>\n<ol>\n<li><strong>Avant l'échéance</strong> : un rappel courtois quelques jours avant la date, utile pour les gros montants.</li>\n<li><strong>Niveau 1</strong> : peu après l'échéance, un e-mail simple avec la copie de la facture.</li>\n<li><strong>Niveau 2</strong> : environ deux semaines plus tard, une lettre plus ferme accompagnée d'un relevé des factures échues, suivie d'un appel.</li>\n<li><strong>Niveau 3</strong> : une mise en demeure, avec validation du dirigeant.</li>\n</ol>\n<p>Dans Sage 100 Comptabilité, les modèles de lettres de rappel peuvent être personnalisés pour chaque niveau. Rédigez-les une fois pour toutes, avec votre logo, le détail des factures et vos coordonnées bancaires : vous gagnerez un temps précieux à chaque campagne.</p>\n<blockquote><strong>Bon à savoir :</strong> pour les entreprises qui gèrent un volume important de créances, Sage propose une solution dédiée, Sage Recouvrement Créances, qui automatise les scénarios, centralise les échanges et suit les promesses de paiement. Pour la plupart des PME, les fonctions de relance de Sage 100 Comptabilité suffisent pour démarrer.</blockquote>\n\n<h2>Étape 3 : suivre les retards au quotidien</h2>\n<p>La relance ne se limite pas à l'envoi de lettres. Prenez l'habitude d'une routine courte, par exemple chaque lundi matin :</p>\n<ul>\n<li>Éditez la <strong>balance âgée</strong> ou l'échéancier clients pour voir les montants échus par tranche de retard (moins de 30 jours, 30 à 60 jours, plus de 60 jours).</li>\n<li>Repérez les <strong>clients à risque</strong> : ceux dont l'encours augmente ou qui cumulent plusieurs factures en retard.</li>\n<li>Notez chaque action (appel, promesse de paiement, litige) dans le dossier du client afin que toute l'équipe sache où en est la créance.</li>\n<li>Partagez un état synthétique avec le commercial concerné : il connaît souvent la raison du retard.</li>\n</ul>\n<p>Si vous utilisez aussi Sage 100 Gestion Commerciale, l'encours autorisé paramétré sur la fiche client permet d'alerter les équipes avant d'accepter une nouvelle commande d'un client déjà en retard.</p>\n\n<h2>Les erreurs à éviter</h2>\n<ul>\n<li><strong>Relancer sans vérifier</strong> les règlements récents : rien de pire pour la relation client.</li>\n<li><strong>Oublier les litiges</strong> : une facture contestée (livraison incomplète, erreur de prix) doit être traitée à part, pas relancée automatiquement.</li>\n<li><strong>Attendre trop longtemps</strong> : plus une facture vieillit, plus elle est difficile à recouvrer.</li>\n<li><strong>Un ton agressif dès le départ</strong> : la première relance est souvent un simple oubli côté client.</li>\n<li><strong>Ne pas mesurer</strong> : sans suivi du délai moyen de paiement, impossible de savoir si vos efforts paient.</li>\n</ul>\n\n<h2>Questions fréquentes</h2>\n<h3>Peut-on envoyer les relances par e-mail depuis Sage ?</h3>\n<p>Oui, Sage 100 permet d'envoyer les lettres de rappel par e-mail, sous réserve d'une messagerie correctement configurée sur le poste. Les modalités dépendent de votre version : faites-les vérifier lors du paramétrage.</p>\n<h3>Faut-il relancer tous les clients de la même façon ?</h3>\n<p>Non. Adaptez le scénario selon le montant, l'ancienneté de la relation et l'historique de paiement. Un client stratégique mérite souvent un appel avant toute lettre.</p>\n<h3>Que faire quand un client conteste une facture ?</h3>\n<p>Isolez la facture, documentez le motif et réglez le litige (avoir, correction, justificatif) avant de reprendre les relances.</p>\n\n<h2>Conclusion</h2>\n<p>Des relances régulières, préparées sur des données fiables, réduisent les retards sans abîmer la relation client. Sage 100 vous donne les outils ; il reste à fixer une méthode et à s'y tenir chaque semaine.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Vos factures sont envoyées… mais l'argent tarde à rentrer ?\n\nDans beaucoup de PME marocaines, les relances clients se font au cas par cas, quand on a le temps. Résultat : trésorerie tendue et créances qui vieillissent.\n\nAvec Sage 100, vous pouvez structurer tout cela en quelques étapes :\n• Fiabiliser les conditions de paiement et le lettrage avant de relancer\n• Définir un scénario progressif : rappel, relance, mise en demeure\n• Personnaliser vos lettres de rappel une fois pour toutes\n• Suivre chaque semaine la balance âgée et les clients à risque\n\nAvec la loi 69-21 sur les délais de paiement, un suivi rigoureux des créances devient aussi un atout pour dialoguer avec vos clients.\n\nEt vous, combien de temps consacrez-vous chaque semaine aux relances ?\n\n#Sage #Sage100 #Maroc #PME #Trésorerie #DélaisDePaiement",
+   "facebook": "Factures impayées ? Ne laissez plus les retards de paiement peser sur votre trésorerie.\n\nAvec Sage 100, organisez vos relances clients simplement : échéances fiables, lettres de rappel personnalisées et suivi chaque semaine des factures en retard.\n\nNotre article vous explique la méthode pas à pas. Besoin d'aide pour le paramétrage ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Visuel Magiscom Tech : relances clients et retards de paiement avec Sage 100",
+   "sources": [
+    {
+     "title": "Sage Maroc – Sage Recouvrement Créances",
+     "url": "https://www.sage.com/fr-ma/produits/sage-recouvrement-creances/"
+    },
+    {
+     "title": "Sage Maroc – Loi 69-21 sur les délais de paiement : ce qui va changer",
+     "url": "https://www.sage.com/fr-ma/blog/loi-69-21-sur-les-delais-de-paiement-ce-qui-va-changer-concretement-pour-les-entreprises/"
+    },
+    {
+     "title": "Upsilon Consulting – Loi 69-21 relative aux délais de paiement au Maroc",
+     "url": "https://upsilon-consulting.com/loi-69-21-delais-paiement/"
+    },
+    {
+     "title": "Sage – Quelles procédures de relance pour être payé rapidement (guide PDF)",
+     "url": "https://www.sage.com/fr-fr/blog/wp-content/uploads/sites/4/2022/05/guide-quelles-procedures-de-relances-pour-etre-paye-rapidement-src-2022-05.pdf"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-11-29-sage-cover.jpg",
+    "square": "img/2026-11-29-sage-square.jpg"
+   }
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-24",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-028",
+   "title": "Grand livre, balance, journaux : bien lire ses états Sage",
+   "kicker": "Sage Comptabilité",
+   "image_title": "Bien lire ses états comptables Sage",
+   "image_points": [
+    "Journaux : tout est-il saisi ?",
+    "Grand livre : comprendre chaque compte",
+    "Balance : contrôler les soldes"
+   ],
+   "slug": "lire-grand-livre-balance-journaux-sage",
+   "meta_title": "Grand livre, balance, journaux : lire ses états Sage",
+   "meta_description": "Journaux, grand livre, balance : apprenez à lire vos états comptables Sage, à repérer les anomalies et à adopter une routine de contrôle mensuelle simple.",
+   "keyword": "grand livre balance Sage",
+   "keywords": [
+    "Sage 100 Comptabilité",
+    "balance générale Sage",
+    "journaux comptables",
+    "états comptables",
+    "comptabilité PME Maroc"
+   ],
+   "excerpt": "Journaux, grand livre et balance présentent les mêmes écritures sous trois angles différents. Découvrez comment les lire dans Sage, quoi contrôler chaque mois et quelles erreurs éviter.",
+   "html": "<p>Chaque fin de mois, Sage vous propose des dizaines d'états comptables : journaux, grand livre, balance… Vous les imprimez, vous les transmettez à votre expert-comptable, mais savez-vous vraiment ce qu'ils racontent sur votre entreprise ? Beaucoup de dirigeants de PME et de responsables administratifs se contentent du solde de la banque et passent à côté d'alertes pourtant visibles.</p>\n<p>Dans cet article, nous vous expliquons simplement à quoi sert chacun de ces trois états, comment les lire dans Sage, quels contrôles faire chaque mois et quelles erreurs repérer avant qu'elles ne coûtent cher au moment de la clôture.</p>\n<h2>Journaux, grand livre, balance : trois vues des mêmes écritures</h2>\n<p>Il faut d'abord comprendre une idée clé : ces trois états ne contiennent pas des informations différentes. Ils présentent <strong>les mêmes écritures</strong>, classées autrement.</p>\n<ul>\n<li><strong>Les journaux</strong> présentent les écritures dans l'ordre chronologique, par type d'opération : achats, ventes, banque, caisse, opérations diverses.</li>\n<li><strong>Le grand livre</strong> regroupe ces mêmes écritures par compte. Il répond à la question : « que s'est-il passé sur ce compte précis ? »</li>\n<li><strong>La balance</strong> résume le grand livre : pour chaque compte, le total des débits, le total des crédits et le solde. C'est la photo de synthèse de votre comptabilité à une date donnée.</li>\n</ul>\n<p>Au Maroc, la tenue d'une comptabilité conforme au Code général de normalisation comptable (CGNC) et la conservation des livres comptables sont des obligations légales. Sage produit ces documents automatiquement à partir de vos saisies : encore faut-il savoir les exploiter.</p>\n<h2>Lire les journaux : vérifier que tout est bien saisi</h2>\n<p>Les journaux sont le premier niveau de contrôle. Dans Sage, vous pouvez les éditer par code journal et par période. Voici ce qu'il faut regarder :</p>\n<ul>\n<li><strong>L'exhaustivité</strong> : toutes les factures du mois figurent-elles au journal des ventes et des achats ? Comparez le nombre de pièces avec votre chrono de factures.</li>\n<li><strong>Le bon journal</strong> : un règlement client saisi en opérations diverses au lieu du journal de banque fausse votre suivi de trésorerie.</li>\n<li><strong>Les libellés et références</strong> : un libellé clair (numéro de facture, nom du tiers) vous fera gagner un temps précieux lors des recherches et des contrôles.</li>\n<li><strong>L'équilibre</strong> : chaque journal doit présenter un total débit égal au total crédit.</li>\n</ul>\n<h2>Lire le grand livre : comprendre chaque compte</h2>\n<p>Le grand livre est l'outil d'enquête par excellence. Quand un solde vous surprend, c'est là que vous trouverez l'explication, ligne par ligne. Dans Sage, vous pouvez l'éditer pour un compte ou une plage de comptes, sur la période de votre choix, et consulter les écritures en détail à l'écran.</p>\n<ol>\n<li><strong>Comptes de banque</strong> : le solde du grand livre doit pouvoir être justifié par le relevé bancaire, à l'aide du rapprochement bancaire.</li>\n<li><strong>Comptes de tiers</strong> : sur les comptes clients et fournisseurs, les factures doivent être lettrées avec leurs règlements. Les lignes non lettrées anciennes signalent des impayés ou des erreurs d'affectation.</li>\n<li><strong>Comptes d'attente</strong> : ils doivent rester provisoires. Un compte d'attente qui grossit de mois en mois est un signal d'alerte.</li>\n<li><strong>Comptes de TVA</strong> : vérifiez que les montants de TVA facturée et récupérable sont cohérents avec vos déclarations.</li>\n</ol>\n<blockquote><strong>Bon à savoir :</strong> le grand livre n'est pas seulement un document pour l'expert-comptable. Consulté chaque mois sur quelques comptes clés (banque, clients, fournisseurs, TVA, compte d'attente), il vous permet de corriger les erreurs au fil de l'eau plutôt que de les découvrir toutes au moment du bilan.</blockquote>\n<h2>Lire la balance : la photo de votre comptabilité</h2>\n<p>La balance générale est l'état le plus synthétique. Elle liste tous les comptes mouvementés avec leurs totaux et leur solde. Sage propose aussi des balances auxiliaires (clients, fournisseurs) et des balances âgées, très utiles pour suivre les retards de paiement.</p>\n<p>Pour bien la lire, gardez en tête la logique du plan comptable marocain : les classes 1 à 5 concernent le bilan, les classes 6 et 7 les charges et les produits. Ensuite, posez-vous les bonnes questions :</p>\n<ul>\n<li><strong>Le sens des soldes est-il normal ?</strong> Une caisse créditrice ou un compte fournisseur débiteur sans explication révèle presque toujours une erreur de saisie.</li>\n<li><strong>Les montants sont-ils cohérents avec votre activité ?</strong> Comparez le chiffre d'affaires de la balance avec vos ventes réelles, et les charges avec le mois précédent.</li>\n<li><strong>La balance est-elle équilibrée ?</strong> Le total des soldes débiteurs doit égaler le total des soldes créditeurs.</li>\n</ul>\n<h2>Les erreurs de lecture les plus fréquentes</h2>\n<p>Même avec un bon logiciel, certaines confusions reviennent souvent :</p>\n<ul>\n<li><strong>Se tromper de période</strong> : éditer une balance sur l'exercice entier quand on veut analyser un seul mois, ou l'inverse.</li>\n<li><strong>Oublier les écritures non validées</strong> : selon les options d'impression choisies, les écritures en simulation ou en attente peuvent être incluses ou non. Vérifiez vos critères avant de conclure.</li>\n<li><strong>Confondre solde et mouvement</strong> : un compte peut avoir beaucoup de mouvements et un solde nul.</li>\n<li><strong>Ignorer les reports à nouveau</strong> : en début d'exercice, vérifiez que les soldes d'ouverture correspondent bien au bilan de clôture précédent.</li>\n</ul>\n<h2>Une routine mensuelle simple en 5 étapes</h2>\n<ol>\n<li>Éditer les journaux du mois et vérifier que toutes les pièces sont saisies.</li>\n<li>Faire le rapprochement bancaire de chaque compte de banque.</li>\n<li>Lettrer les comptes clients et fournisseurs, puis consulter la balance âgée.</li>\n<li>Éditer la balance générale et contrôler le sens des soldes et les comptes d'attente.</li>\n<li>Archiver les états du mois (PDF) et noter les points à régler avec votre expert-comptable.</li>\n</ol>\n<h2>Questions fréquentes</h2>\n<h3>Quelle est la différence entre la balance et le grand livre ?</h3>\n<p>Le grand livre détaille toutes les écritures de chaque compte. La balance n'affiche que les totaux et le solde de chaque compte. On lit la balance pour repérer une anomalie, puis le grand livre pour la comprendre.</p>\n<h3>À quelle fréquence faut-il éditer ces états ?</h3>\n<p>Au minimum chaque mois, après la saisie et le rapprochement bancaire. Pour la banque et les clients, une consultation hebdomadaire est encore mieux.</p>\n<h3>Puis-je exporter ces états vers Excel ?</h3>\n<p>Oui, Sage permet d'exporter ou d'imprimer ses états dans différents formats. Les options disponibles dépendent de votre version.</p>\n<h2>Conclusion</h2>\n<p>Journaux, grand livre et balance ne sont pas de simples documents à archiver : bien lus, ils deviennent un véritable tableau de bord de votre comptabilité. Avec quelques contrôles réguliers, vous détectez les erreurs tôt, vous échangez plus efficacement avec votre expert-comptable et vous abordez la clôture en toute confiance.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Vous imprimez votre balance Sage chaque mois… mais la lisez-vous vraiment ?\n\nJournaux, grand livre et balance présentent les mêmes écritures sous trois angles. Bien lus, ils deviennent un vrai tableau de bord :\n• Les journaux : toutes vos pièces du mois sont-elles saisies, dans le bon journal ?\n• Le grand livre : pourquoi ce solde de banque ou de compte d'attente vous surprend-il ?\n• La balance : le sens des soldes est-il normal ? Une caisse créditrice est toujours suspecte.\n• Une routine mensuelle en 5 étapes pour aborder la clôture sereinement.\n\nDans notre nouvel article, nous détaillons comment lire ces états dans Sage et quelles erreurs de lecture éviter.\n\nEt vous, quel état comptable consultez-vous en premier chaque mois ?\n\n#Sage #Comptabilité #Maroc #PME #GrandLivre #Casablanca",
+   "facebook": "Journaux, grand livre, balance : vos états comptables Sage vous paraissent compliqués ? Notre nouvel article vous explique simplement à quoi sert chacun, quoi vérifier chaque mois et quelles erreurs éviter. Besoin d'un coup de main ? Magiscom Tech vous accompagne : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Visuel Magiscom Tech : bien lire ses états comptables Sage (journaux, grand livre, balance)",
+   "sources": [
+    {
+     "title": "Sage 100 Comptabilité – Sage Maroc",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/comptabilite/"
+    },
+    {
+     "title": "États comptables et fiscaux – Sage Maroc",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/etats-comptables-et-fiscaux/"
+    },
+    {
+     "title": "Normes comptables (CNC) – Ministère de l'Économie et des Finances",
+     "url": "https://www.finances.gov.ma/fr/Nos-metiers/Pages/cnc-normes.aspx"
+    },
+    {
+     "title": "Comptabilité au Maroc : tenue – Upsilon Consulting",
+     "url": "https://upsilon-consulting.com/comptabilite-au-maroc/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-24-sage-cover.jpg",
+    "square": "img/2026-12-24-sage-square.jpg"
+   }
+  }
+ ]
+}

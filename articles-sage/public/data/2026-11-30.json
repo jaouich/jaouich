@@ -1,0 +1,51 @@
+{
+ "date": "2026-11-30",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-008",
+   "title": "Sauvegarder ses dossiers Sage 100 : les bonnes pratiques",
+   "kicker": "Sage 100",
+   "image_title": "Sauvegarder ses dossiers Sage 100",
+   "image_points": [
+    "Une sauvegarde chaque jour",
+    "Trois copies, deux supports",
+    "Tester la restauration"
+   ],
+   "slug": "sauvegarder-dossiers-sage-100",
+   "meta_title": "Sauvegarder ses dossiers Sage 100 : bonnes pratiques",
+   "meta_description": "Panne, virus, erreur : protégez vos dossiers Sage 100. Fréquence, règle 3-2-1, tests de restauration et archivage : le guide pour les PME au Maroc.",
+   "keyword": "sauvegarde Sage 100",
+   "keywords": [
+    "sauvegarde dossier Sage",
+    "restauration Sage 100",
+    "règle 3-2-1",
+    "archivage comptable Maroc",
+    "loi 9-88 conservation"
+   ],
+   "excerpt": "Une panne ou un virus peut effacer des mois de saisies. Voici une routine simple pour sauvegarder vos dossiers Sage 100, stocker vos copies et vérifier qu'elles sont restaurables.",
+   "html": "<p>Une panne de disque dur, un ordinateur volé, un virus qui chiffre les fichiers ou une simple fausse manipulation : il suffit d'un incident pour perdre des mois de saisies comptables, de factures et de règlements. Pour une PME marocaine, ce n'est pas seulement du temps perdu. C'est aussi la difficulté de justifier ses comptes face à la DGI, à la banque ou au commissaire aux comptes.</p>\n<p>Bonne nouvelle : avec Sage 100, protéger ses dossiers n'a rien de compliqué si l'on adopte une routine claire. Dans cet article, vous allez voir ce qu'il faut sauvegarder, à quelle fréquence, où stocker les copies et comment vérifier qu'une sauvegarde est vraiment utilisable le jour où vous en avez besoin.</p>\n<h2>Pourquoi la sauvegarde de vos dossiers Sage est une priorité</h2>\n<p>Votre dossier Sage contient la mémoire financière de l'entreprise : écritures, tiers, échéances, historique des ventes et des achats, parfois la paie. Au Maroc, la loi n° 9-88 relative aux obligations comptables des commerçants impose de conserver les documents comptables pendant dix ans. Une sauvegarde régulière et bien rangée est donc à la fois une sécurité technique et une bonne pratique de conformité.</p>\n<p>Les causes de perte les plus fréquentes ne sont pas spectaculaires : un poste unique sur lequel tout repose, un serveur jamais vérifié, une clé USB égarée ou une restauration faite sur le mauvais dossier. Une méthode simple suffit à écarter la plupart de ces risques.</p>\n<h2>Ce qu'il faut sauvegarder exactement</h2>\n<p>Selon votre installation, Sage 100 peut fonctionner avec des fichiers de données ou avec une base SQL Server. Dans les deux cas, l'objectif est le même : pouvoir retrouver un dossier complet et cohérent.</p>\n<ul>\n<li><strong>Les données comptables et commerciales</strong> : le fichier comptable et, si vous l'utilisez, le fichier de gestion commerciale qui lui est associé. Ils doivent être sauvegardés ensemble, au même moment.</li>\n<li><strong>Les autres modules</strong> : immobilisations, moyens de paiement ou paie, s'ils sont installés.</li>\n<li><strong>Les modèles et paramétrages</strong> : modèles de mise en page des factures, états personnalisés, formats d'import.</li>\n<li><strong>Les pièces jointes et exports</strong> rangés dans des dossiers à part (relevés bancaires, justificatifs numérisés).</li>\n</ul>\n<p>Si vos bases sont sur SQL Server, la sauvegarde se fait aussi au niveau du serveur de base de données. C'est un point à valider avec votre administrateur ou votre intégrateur, car une simple copie de fichiers ne suffit pas toujours.</p>\n<h2>Mettre en place une routine de sauvegarde</h2>\n<ol>\n<li><strong>Choisir un responsable</strong> : une personne nommée vérifie que la sauvegarde a bien eu lieu, et un suppléant prend le relais pendant ses congés.</li>\n<li><strong>Fixer une fréquence</strong> : au minimum une sauvegarde quotidienne en fin de journée, plus une sauvegarde avant chaque opération sensible (mise à jour du logiciel, clôture, import d'écritures, purge).</li>\n<li><strong>Faire sortir les utilisateurs</strong> : une sauvegarde lancée pendant que des collègues saisissent peut être incomplète. Planifiez-la quand le dossier n'est pas utilisé.</li>\n<li><strong>Nommer clairement</strong> chaque copie avec le nom de la société et la date, par exemple « SOCIETE_2026-11-30 ».</li>\n<li><strong>Garder plusieurs générations</strong> : par exemple les copies des sept derniers jours, une copie par fin de mois et une copie par clôture d'exercice.</li>\n</ol>\n<h2>Où stocker vos copies : la règle du 3-2-1</h2>\n<p>Une sauvegarde rangée sur le même ordinateur que le dossier ne protège ni du vol, ni de l'incendie, ni d'un virus. Appliquez la règle simple dite du 3-2-1 :</p>\n<ul>\n<li><strong>3 copies</strong> de vos données : l'original et deux sauvegardes ;</li>\n<li><strong>2 supports différents</strong> : par exemple un disque réseau (NAS) et un disque externe ;</li>\n<li><strong>1 copie hors du bureau</strong> : disque emporté par le gérant ou stockage en ligne sécurisé.</li>\n</ul>\n<p>Pensez aussi à déconnecter le disque externe après la copie : un support resté branché en permanence peut être touché par le même virus que l'ordinateur.</p>\n<blockquote><strong>Bon à savoir</strong> : une sauvegarde n'a de valeur que si elle peut être restaurée. Une fois par trimestre, restaurez une copie récente sous un autre nom de dossier, ouvrez-la et contrôlez quelques soldes (banque, clients, fournisseurs). Ne restaurez jamais par-dessus votre dossier de travail sans avoir d'abord sauvegardé celui-ci.</blockquote>\n<h2>Les erreurs à éviter</h2>\n<ul>\n<li><strong>Copier un dossier ouvert</strong> : la copie risque d'être incohérente ou inutilisable.</li>\n<li><strong>Sauvegarder la comptabilité sans la gestion commerciale</strong> : les deux fichiers doivent rester synchronisés.</li>\n<li><strong>Écraser chaque jour la même copie</strong> : si une erreur est découverte une semaine plus tard, il n'existe plus de version saine.</li>\n<li><strong>Ne jamais tester</strong> : beaucoup d'entreprises découvrent qu'une sauvegarde est vide ou corrompue au pire moment.</li>\n<li><strong>Oublier les droits d'accès</strong> : les copies contiennent des données sensibles (salaires, coordonnées bancaires) et doivent être protégées comme le dossier lui-même.</li>\n</ul>\n<h2>Sauvegarde et archivage : deux besoins différents</h2>\n<p>La sauvegarde sert à repartir rapidement après un incident. L'archivage sert à conserver dans la durée l'état des comptes d'un exercice clôturé. Après chaque clôture, gardez une copie du dossier de l'exercice, accompagnée de vos états de fin d'exercice (balance, grand livre, journaux) au format PDF. Vous pourrez ainsi répondre à un contrôle ou à une demande de votre expert-comptable, même plusieurs années après.</p>\n<h2>Questions fréquentes</h2>\n<h3>À quelle fréquence faut-il sauvegarder un dossier Sage ?</h3>\n<p>Au minimum chaque jour où des saisies sont faites, et systématiquement avant une mise à jour, une clôture ou un import important.</p>\n<h3>Une copie sur clé USB suffit-elle ?</h3>\n<p>Non. Une clé se perd ou s'abîme facilement. Elle peut compléter le dispositif, mais pas remplacer un disque dédié et une copie hors du bureau.</p>\n<h3>Que faire si mon dossier Sage ne s'ouvre plus ?</h3>\n<p>Ne tentez pas de manipulations répétées. Faites d'abord une copie du dossier en l'état, puis contactez votre intégrateur pour diagnostiquer le problème et restaurer la dernière sauvegarde saine.</p>\n<h2>Conclusion</h2>\n<p>Sauvegarder ses dossiers Sage, c'est une routine de quelques minutes par jour qui protège des années de travail. Un responsable désigné, une fréquence fixe, plusieurs copies sur des supports différents et un test de restauration régulier : avec ces quatre réflexes, votre comptabilité reste disponible quoi qu'il arrive.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Votre comptabilité Sage survivrait-elle à une panne de disque demain matin ?\n\nDans beaucoup de PME, des années d'écritures, de factures et de règlements reposent sur un seul ordinateur. Une routine de sauvegarde simple suffit pourtant à écarter la plupart des risques :\n\n• Une sauvegarde chaque jour de saisie, et avant toute mise à jour ou clôture\n• Comptabilité et gestion commerciale sauvegardées ensemble, dossier fermé\n• La règle du 3-2-1 : 3 copies, 2 supports, 1 copie hors du bureau\n• Un test de restauration chaque trimestre, dans un dossier séparé\n\nRappel utile : au Maroc, la loi 9-88 prévoit la conservation des documents comptables pendant dix ans.\n\nNotre guide complet est en ligne. Et vous, quand avez-vous testé votre dernière restauration ?\n\n#Sage #Sage100 #Comptabilité #PME #Maroc #MagiscomTech",
+   "facebook": "Une panne, un virus, une fausse manip… et des mois de saisies Sage disparaissent ? 😟\nAvec une routine simple, vos dossiers restent protégés : sauvegarde quotidienne, plusieurs copies sur des supports différents et un test de restauration régulier.\nLisez notre guide et contactez Magiscom Tech pour sécuriser vos dossiers Sage : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Visuel Magiscom Tech : sauvegarder ses dossiers Sage 100",
+   "sources": [
+    {
+     "title": "Loi 9-88 : obligations comptables des commerçants au Maroc (Upsilon Consulting)",
+     "url": "https://upsilon-consulting.com/loi-9-88-obligations-comptables-commercants-maroc/"
+    },
+    {
+     "title": "Comment sauvegarder un fichier comptable sur Sage (Elephorm)",
+     "url": "https://www.elephorm.com/formation/apprendre-sage-ligne-100/comment-sauvegarder-un-fichier-comptable-sur-sage"
+    },
+    {
+     "title": "Le saviez-vous ? Archivez votre fichier commercial (Sage Community Hub)",
+     "url": "https://communityhub.sage.com/fr/sage-100/f/annonces/263719/le-saviez-vous-archivez-votre-fichier-commercial/631626"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-11-30-sage-cover.jpg",
+    "square": "img/2026-11-30-sage-square.jpg"
+   }
+  }
+ ]
+}

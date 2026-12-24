@@ -47,6 +47,8 @@ button.b, a.b { font: 600 .88rem var(--text); border: 1px solid var(--line); bac
 button.b.main { background: var(--brand); color: var(--on-brand); border-color: var(--brand); grid-column: 1 / -1 }
 button.b:hover, a.b:hover { border-color: var(--brand) }
 button.b:focus-visible, a.b:focus-visible, .day:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+.imgs .dl { min-height: 36px; padding: 7px 10px; font-size: .82rem }
+button.b.dl[data-dl="both"] { background: var(--navy); color: #fff; border-color: var(--navy) }
 button.b.copied { background: var(--ok); color: #fff; border-color: var(--ok) }
 details { border: 1px solid var(--line); border-radius: 14px; background: var(--bg) }
 summary { cursor: pointer; padding: 11px 14px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 8px }
@@ -159,6 +161,16 @@ async function copy(btn, text) {
   setTimeout(() => { btn.classList.remove("copied"); btn.textContent = label; }, 1600);
 }
 
+async function download(url, name) {   // télécharge l'image avec un nom clair
+  if (!url) return;
+  try {
+    const blob = await (await fetch(url)).blob();
+    const u = URL.createObjectURL(blob), l = document.createElement("a");
+    l.href = u; l.download = name; document.body.append(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  } catch { window.open(url, "_blank", "noopener"); }
+}
+
 function card(a, date) {
   const key = `pub-${date}-${a.product}`;
   const el = document.createElement("article");
@@ -180,10 +192,10 @@ function card(a, date) {
         <button class="b" data-c="fb" type="button">Post Facebook</button>
       </div>
       <div class="imgs">
-        <figure><img src="${esc(a.images?.cover)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy"><figcaption><span>1200 × 630 · blog, LinkedIn</span><a href="${esc(a.images?.cover)}" target="_blank" rel="noopener">Ouvrir</a></figcaption></figure>
-        <figure><img src="${esc(a.images?.square)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy"><figcaption><span>1080 × 1080 · Instagram</span><a href="${esc(a.images?.square)}" target="_blank" rel="noopener">Ouvrir</a></figcaption></figure>
+        <figure><img src="${esc(a.images?.cover)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy"><figcaption><span>1200 × 630 · blog, LinkedIn</span><a href="${esc(a.images?.cover)}" target="_blank" rel="noopener">Ouvrir</a></figcaption><button class="b dl" data-dl="cover" type="button">⬇ Télécharger</button></figure>
+        <figure><img src="${esc(a.images?.square)}" alt="${esc(a.alt_cover || a.title)}" loading="lazy"><figcaption><span>1080 × 1080 · Instagram</span><a href="${esc(a.images?.square)}" target="_blank" rel="noopener">Ouvrir</a></figcaption><button class="b dl" data-dl="square" type="button">⬇ Télécharger</button></figure>
       </div>
-      <p class="hint">Pour enregistrer une image : ouvrez-la, puis appui long (téléphone) ou clic droit › Enregistrer l'image.</p>
+      <button class="b dl" data-dl="both" type="button">⬇ Télécharger les 2 images</button>
       <details open><summary>Lire l'article · ${words} mots</summary><div class="dbody"><div class="read">${a.html}</div></div></details>
       <details><summary>Référencement (SEO)</summary><div class="dbody"><dl class="seo">${seo.map(([k, v], i) => `<dt>${k}</dt><dd>${esc(v)}</dd><span class="n">${k === "Description" || k === "Titre SEO" ? (v || "").length + " car." : ""} <button class="mini" data-s="${i}" type="button">Copier</button></span>`).join("")}</dl></div></details>
       <details><summary>Posts réseaux sociaux</summary><div class="dbody"><b>LinkedIn</b><pre class="post">${esc(a.linkedin)}</pre><b>Facebook</b><pre class="post">${esc(a.facebook)}</pre></div></details>
@@ -191,6 +203,13 @@ function card(a, date) {
     </div>`;
   const texts = { html: a.html, text: a.title + "\n\n" + plain(a.html), title: a.title, li: a.linkedin, fb: a.facebook };
   el.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => copy(b, texts[b.dataset.c] || "")));
+  const files = { cover: [a.images?.cover, `${a.slug || date}-1200x630.jpg`], square: [a.images?.square, `${a.slug || date}-1080x1080.jpg`] };
+  el.querySelectorAll("[data-dl]").forEach((b) => b.addEventListener("click", async () => {
+    const which = b.dataset.dl === "both" ? ["cover", "square"] : [b.dataset.dl];
+    for (const k of which) { await download(...files[k]); await new Promise((r) => setTimeout(r, 400)); }
+    const label = b.textContent; b.classList.add("copied"); b.textContent = "Téléchargé ✓";
+    setTimeout(() => { b.classList.remove("copied"); b.textContent = label; }, 1600);
+  }));
   el.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => copy(b, seo[+b.dataset.s][1] || "")));
   $(".done input", el).addEventListener("change", (e) => { store.set(key, e.target.checked ? "1" : ""); el.classList.toggle("pub", e.target.checked); });
   return el;

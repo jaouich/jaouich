@@ -805,7 +805,7 @@ async function carryFromTestnet(env, me, now, mine) {
 
 // A game state remembers the version it was read at (not saved in the JSON): saveState only writes if nobody saved in between
 // Heavy public rankings are computed at most once a minute per Worker instance (BOARD_TTL_MS=0 in tests)
-const USAGE_EVENTS = ["share_click", "open_garage", "open_compete", "open_board", "open_support", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
+const USAGE_EVENTS = ["share_click", "qs_daily", "qs_farm", "qs_invite", "qs_done", "qs_hide", "starter_view", "starter_tap", "rank_share", "open_garage", "open_compete", "open_board", "open_support", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
 // Routes that take more than 800 ms are written to the error log (at most once per route every 10 minutes)
 const SLOW_AT = new Map();
 function slowLog(env, route, ms) {

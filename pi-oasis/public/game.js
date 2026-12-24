@@ -379,7 +379,7 @@
       const idx = lb.top.findIndex((r) => r.username === me), sb = $("shareRank");
       if (sb && window.JShare && idx >= 0) {
         sb.classList.remove("hidden"); sb.textContent = "📤 " + t("rank.share");
-        sb.onclick = () => { const url = G_refLink(); window.JShare.card({ name: account.username, dates: "#" + (idx + 1), datesLabel: "🏆 " + t("rank.shareLabel", { n: lb.top[idx].score }), tier: "", line: t("rank.shareLine"), link: url.replace(/^https?:\/\//, ""), foot: t("card.foot"), text: t("rank.shareText", { n: idx + 1 }), url, rtl: window.I18N.lang === "ar" }); if (window.Joy) Joy.sfx("tap"); };
+        sb.onclick = () => { const url = G_refLink(); window.JShare.card({ name: account.username, dates: "#" + (idx + 1), datesLabel: "🏆 " + t("rank.shareLabel", { n: lb.top[idx].score }), tier: "", line: t("rank.shareLine"), link: url.replace(/^https?:\/\//, ""), foot: t("card.foot"), text: t("rank.shareText", { n: idx + 1 }), url, rtl: window.I18N.lang === "ar" }); trk("rank_share"); if (window.Joy) Joy.sfx("tap"); };
       } else if (sb) sb.classList.add("hidden");
     } catch (e) { toast(e.message); }
   }
@@ -406,11 +406,13 @@
     const el = $("starterCard"); if (!el) return;
     const st = account && account.starter;
     if (!st || !st.available || oldApp) { el.classList.add("hidden"); return; }
+    if (el.classList.contains("hidden")) trk("starter_view");
     el.classList.remove("hidden");
     el.innerHTML = `<span class="st-ic">🎁</span><div><b>${t("starter.title")}</b><p>${t("starter.items", { d: fmtN(st.dates), s: st.spins })}</p><small>${t("starter.note")}</small></div><button class="btn gold" type="button" data-starter="1">${st.price} Pi</button>`;
   }
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-starter]"); if (!b) return;
+    trk("starter_tap");
     if (!account) return toast(t("t.loginFirst"));
     b.disabled = true;
     try {
@@ -1780,12 +1782,13 @@
 
 
   // ---------- 🚀 Quick start: three small steps for the first minute (progress stays on this phone) ----------
+  const trk = (n) => { try { if (window.PiBridge && account) window.PiBridge.track(n).catch(() => {}); } catch (e) {} };
   const QS_KEY = "oasis_qs";
   const qsLoad = () => { try { return JSON.parse(localStorage.getItem(QS_KEY) || "{}"); } catch (e) { return {}; } };
   const qsSave = (o) => { try { localStorage.setItem(QS_KEY, JSON.stringify(o)); } catch (e) {} };
   function qsMark(step) {
     const o = qsLoad(); if (o[step]) return;
-    o[step] = 1; qsSave(o);
+    o[step] = 1; qsSave(o); trk("qs_" + step);
     if (window.Joy) Joy.sfx("coin");
     renderQuickStart(true);
   }
@@ -1805,10 +1808,11 @@
       <div class="qs-bar"><i style="width:${Math.round((n / 3) * 100)}%"></i></div>
       <ul>${steps.map((x) => `<li class="${x.on ? "done" : ""}"><i>${x.on ? "✅" : x.ic}</i><span>${x.tx}</span></li>`).join("")}</ul>
       ${n === 3 ? `<p class="qs-ok">${t("qs.done")}</p>` : ""}`;
+    if (cheer && n === 3) trk("qs_done");
     if (cheer && n === 3 && window.Joy) { Joy.sfx("royal"); Joy.rain(["⭐", "✨", "🌴"]); }
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#quickStart [data-qs=hide]")) { const o = qsLoad(); o.hide = 1; qsSave(o); renderQuickStart(); return; }
+    if (e.target.closest("#quickStart [data-qs=hide]")) { const o = qsLoad(); o.hide = 1; qsSave(o); trk("qs_hide"); renderQuickStart(); return; }
     if (e.target.closest("#copyRef, #copyPiRef, #shareRef, .share-b a, .share-b button")) qsMark("invite");
   }, true);
 

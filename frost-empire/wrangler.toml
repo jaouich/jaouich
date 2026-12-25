@@ -17,4 +17,4 @@ database_id = "c27750c9-6a29-4d08-988a-74d40bce36d3"
 # Pi Develop Validation Key goes here (a public value). PI_API_KEY is a secret set only in Cloudflare.
 VALIDATION_KEY = "ce1aeec1d8926e1008698d4d2a93bbb5d1ba4da22a9be5635551c11705cf92153dc0579f045ab120ad859a35a4cab9ec3bc682678b3764734f2985d9af6eea61"
 # Purchases stay closed until the app wallet is active and a 1 Pi test passes.
-PAYMENTS_LIVE = "1"
+PAYMENTS_LIVE = "0"

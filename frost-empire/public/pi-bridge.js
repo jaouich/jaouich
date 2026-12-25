@@ -49,6 +49,7 @@
         return Promise.resolve().then(function () {
           return fetch("/api/config").then(function (r) { return r.json(); }).then(function (cfg) {
             var item = cfg.catalog && cfg.catalog[id];
+            if (cfg.live === false) { toast("closed"); return { ok: false, itemId: id }; }
             if (!item) { toast("fail"); return { ok: false, itemId: id }; }
             busy = true; toast("wait");
             return new Promise(function (resolve) {

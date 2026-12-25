@@ -4197,6 +4197,8 @@ function checkPaymentInner(p, uid) {
     const k = p.metadata.kind, PP = L.PALMPI;
     if (k === "hit") { const pk = PP.hitPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "hit", add: pk.add } }; }
     if (k === "cap") { const pk = PP.capPack(p.metadata.pack); if (!pk || Number(p.amount) !== pk.price) bad("badPayment"); return { price: pk.price, palm: { kind: "cap", add: pk.add } }; }
+    if (k === "regen" && Number(p.amount) === PP.REGEN_PRICE) return { price: PP.REGEN_PRICE, palm: { kind: "regen" } };
+    if (k === "lvl" && Number(p.amount) === PP.LVL_PRICE) return { price: PP.LVL_PRICE, palm: { kind: "lvl" } };
     if (k === "fill" && Number(p.amount) === PP.FILL_PRICE) return { price: PP.FILL_PRICE, palm: { kind: "fill" } };
     bad("badPayment");
   }
@@ -4348,8 +4350,11 @@ async function boxGive(env, uid, taken, ref, now) {
 // so nothing goes to the weekly prize pool or to the inviter.
 // Palm boosts: refuse BEFORE any Pi moves when the purchase would do nothing (max reached) or the refill was used less than an hour ago
 async function palmGuard(env, u, palm, now) {
-  const r = await one(env, "SELECT json_extract(json, '$.palm.pb') AS pb, json_extract(json, '$.palm.fillAt') AS fillAt FROM state WHERE uid = ?", u.uid) || {};
+  const r = await one(env, "SELECT json_extract(json, '$.palm.pb') AS pb, json_extract(json, '$.palm.fillAt') AS fillAt, json_extract(json, '$.palm.ec') AS ec, json_extract(json, '$.palm.rg') AS rg, json_extract(json, '$.palm.pl') AS pl, json_extract(json, '$.palm.lv') AS lv FROM state WHERE uid = ?", u.uid) || {};
   if (palm.kind === "hit" && Number(r.pb || 0) >= L.PALMPI.HIT_MAX) bad("palmMax");
+  if (palm.kind === "cap" && Number(r.ec || 0) >= L.PALMPI.EC_MAX) bad("palmMax");
+  if (palm.kind === "regen" && Number(r.rg || 0) >= L.PALMPI.RG_MAX) bad("palmMax");
+  if (palm.kind === "lvl" && (Number(r.pl || 0) >= L.PALMPI.PL_MAX || Number(r.lv || 0) >= L.P.MAX_LV)) bad("palmMax");
   if (palm.kind === "fill" && r.fillAt && now - Number(r.fillAt) < L.PALMPI.FILL_WAIT_MS) bad("palmFillWait");
 }
 // Extra granary slots: refuse BEFORE any Pi moves when the purchase would go over the cap
@@ -4396,9 +4401,11 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.mult) stmts.push(await applyMult(env, u, item.mult, now));
     if (item.palm) {
       if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
-      const R = "CAST(json_extract(json, '$.palm.lv') AS INTEGER)", EC = "COALESCE(CAST(json_extract(json, '$.palm.ec') AS INTEGER), 0)", CUR = `MIN(60 + 10 * ${R} + ${EC}, CAST(json_extract(json, '$.palm.energy') AS INTEGER) + MAX(0, (? - CAST(json_extract(json, '$.palm.eAt') AS INTEGER)) / ${L.P.REGEN_MS}))`;
+      const R = "CAST(json_extract(json, '$.palm.lv') AS INTEGER)", EC = "COALESCE(CAST(json_extract(json, '$.palm.ec') AS INTEGER), 0)", CUR = `MIN(60 + 10 * ${R} + ${EC}, CAST(json_extract(json, '$.palm.energy') AS INTEGER) + MAX(0, (? - CAST(json_extract(json, '$.palm.eAt') AS INTEGER)) / (400 * (10 - MIN(5, COALESCE(CAST(json_extract(json, '$.palm.rg') AS INTEGER), 0))))))`;
       if (item.palm.kind === "hit") stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.pb', MIN(?, COALESCE(CAST(json_extract(json, '$.palm.pb') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.PALMPI.HIT_MAX, item.palm.add, u.uid));
-      else if (item.palm.kind === "cap") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', ${CUR}, '$.palm.eAt', ?, '$.palm.ec', ${EC} + ?) WHERE uid = ?`).bind(now, now, item.palm.add, u.uid));
+      else if (item.palm.kind === "cap") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', ${CUR}, '$.palm.eAt', ?, '$.palm.ec', MIN(?, ${EC} + ?)) WHERE uid = ?`).bind(now, now, L.PALMPI.EC_MAX, item.palm.add, u.uid));
+      else if (item.palm.kind === "regen") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', ${CUR}, '$.palm.eAt', ?, '$.palm.rg', MIN(?, COALESCE(CAST(json_extract(json, '$.palm.rg') AS INTEGER), 0) + 1)) WHERE uid = ?`).bind(now, now, L.PALMPI.RG_MAX, u.uid));
+      else if (item.palm.kind === "lvl") stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.lv', MIN(?, ${R} + 1), '$.palm.pl', MIN(?, COALESCE(CAST(json_extract(json, '$.palm.pl') AS INTEGER), 0) + 1)) WHERE uid = ?`).bind(L.P.MAX_LV, L.PALMPI.PL_MAX, u.uid));
       else stmts.push(env.DB.prepare(`UPDATE state SET ver = ver + 1, json = json_set(json, '$.palm.energy', 60 + 10 * ${R} + ${EC}, '$.palm.eAt', ?, '$.palm.fillAt', ?) WHERE uid = ?`).bind(now, now, u.uid));
     }
     if (item.slots) {

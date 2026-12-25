@@ -180,10 +180,14 @@
 
   // The Date Palm: hit it to knock dates down. Energy refills with time; levels give more per hit.
   const P = { E_BASE: 60, E_STEP: 10, REGEN_MS: 4000, MAX_LV: 20, MAX_BATCH: 15, CRIT_EVERY: 10, CRIT: 3,
-    upCost: (lv) => Math.round(60 * Math.pow(1.55, lv)), perHit: (lv, pb) => 1 + lv + (pb || 0), maxEnergy: (lv, ec) => 60 + 10 * lv + (ec || 0) };
+    upCost: (lv) => Math.round(60 * Math.pow(1.55, lv)), perHit: (lv, pb) => 1 + lv + (pb || 0), maxEnergy: (lv, ec) => 60 + 10 * lv + (ec || 0),
+    // energy comes back 10% faster per refill step bought with Pi (0 to 5 steps)
+    regenMs: (rg) => 400 * (10 - Math.min(5, Math.max(0, Math.floor(Number(rg) || 0)))) };
   // Pi upgrades for the palm (checked again on the server): extra dates per hit, bigger energy tank, instant refill. Bought dates from hits count for the ranking.
-  const PALMPI = { HIT_MAX: 500, FILL_WAIT_MS: 3600000, FILL_PRICE: 1,
-    HIT: [{ id: "h1", price: 1, add: 5 }, { id: "h2", price: 2, add: 10 }, { id: "h5", price: 5, add: 30 }], CAP: [{ id: "c5", price: 5, add: 100 }],
+  const PALMPI = { HIT_MAX: 500, EC_MAX: 5000, RG_MAX: 5, PL_MAX: 5, FILL_WAIT_MS: 3600000, FILL_PRICE: 1,
+    HIT: [{ id: "h1", price: 1, add: 5 }, { id: "h2", price: 2, add: 10 }, { id: "h5", price: 5, add: 30 }, { id: "h10", price: 10, add: 70 }],
+    CAP: [{ id: "c1", price: 1, add: 15 }, { id: "c2", price: 2, add: 35 }, { id: "c5", price: 5, add: 100 }, { id: "c10", price: 10, add: 250 }, { id: "c20", price: 20, add: 550 }],
+    REGEN_PRICE: 3, LVL_PRICE: 2,
     hitPack: (id) => PALMPI.HIT.find((x) => x.id === id) || null, capPack: (id) => PALMPI.CAP.find((x) => x.id === id) || null };
   // Extra granary slots bought with Pi: 1 Pi each, any number up to MAX, on top of the membership slots. Permanent.
   const STAKEPI = { PRICE: 1, MAX: 200, cost: (n) => Math.round(n * STAKEPI.PRICE * 1e7) / 1e7, ok: (n) => Number.isInteger(n) && n >= 1 && n <= STAKEPI.MAX };
@@ -193,7 +197,7 @@
   const ASSIST = { PRICE: 5, DAYS: 30, MAX_DAYS: 90 };
   const stakeSlots = (s, tier) => TIERS[tier || 0].slots + Math.max(0, Math.floor(Number(s && s.xs) || 0));
   const freshPalm = (now) => ({ lv: 0, energy: P.E_BASE, eAt: now, hits: 0, tapAt: 0 });
-  const palmEnergy = (p, now) => Math.min(P.maxEnergy(p.lv, p.ec), p.energy + Math.floor(Math.max(0, now - p.eAt) / P.REGEN_MS));
+  const palmEnergy = (p, now) => Math.min(P.maxEnergy(p.lv, p.ec), p.energy + Math.floor(Math.max(0, now - p.eAt) / P.regenMs(p.rg)));
   // Yield multipliers (bought with Pi): they multiply the oasis income and the Kombat profit
   const MULT = [
     { id: "x2", f: 2, price: 10, days: 60 },
@@ -225,7 +229,8 @@
     s.xs = Math.min(STAKEPI.MAX, Math.max(0, Math.floor(Number(s.xs) || 0)));
     s.as = Math.max(0, Math.floor(Number(s.as) || 0));
     s.sc = Math.min(STAKECAP.MAX_STEPS, Math.max(0, Math.floor(Number(s.sc) || 0)));
-    s.palm.pb = Math.min(PALMPI.HIT_MAX, Math.max(0, Math.floor(Number(s.palm.pb) || 0))); s.palm.ec = Math.max(0, Math.floor(Number(s.palm.ec) || 0));
+    s.palm.pb = Math.min(PALMPI.HIT_MAX, Math.max(0, Math.floor(Number(s.palm.pb) || 0))); s.palm.ec = Math.min(PALMPI.EC_MAX, Math.max(0, Math.floor(Number(s.palm.ec) || 0)));
+    s.palm.rg = Math.min(PALMPI.RG_MAX, Math.max(0, Math.floor(Number(s.palm.rg) || 0))); s.palm.pl = Math.min(PALMPI.PL_MAX, Math.max(0, Math.floor(Number(s.palm.pl) || 0)));
     if (!s.merge || !Array.isArray(s.merge.grid)) s.merge = MG.fresh(now);
     if (s.merge.wk.id !== weekId(now)) s.merge.wk = { id: weekId(now), n: 0 };
     if (!s.garage || typeof s.garage.own !== "object") s.garage = { own: {} };
@@ -437,8 +442,8 @@
         // no faster than 10 hits a second, whatever the phone sends
         const fastest = Math.max(1, Math.floor((now - (p.tapAt || 0)) / 100));
         const k = Math.min(want, P.MAX_BATCH, e, fastest);
-        const gained = Math.floor(Math.max(0, now - p.eAt) / P.REGEN_MS);
-        p.eAt = e >= max ? now : p.eAt + gained * P.REGEN_MS;
+        const rms = P.regenMs(p.rg), gained = Math.floor(Math.max(0, now - p.eAt) / rms);
+        p.eAt = e >= max ? now : p.eAt + gained * rms;
         p.energy = e - k; p.tapAt = now;
         if (p.energy < max && e >= max) p.eAt = now;
         let got = 0, gold = 0;

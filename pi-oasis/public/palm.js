@@ -105,9 +105,12 @@
   function boostBody() {
     const PP = L.PALMPI, p = palm(), acc = G.account, now = Date.now(), wait = p.fillAt && now - p.fillAt < PP.FILL_WAIT_MS ? Math.ceil((PP.FILL_WAIT_MS - (now - p.fillAt)) / 60000) : 0;
     const row = (k, id, price, txt, off) => `<div class="pb-row"><span>${txt}</span><button class="btn small gold" data-pb="${k}:${id}" ${off ? "disabled" : ""}>${price} π</button></div>`;
-    return `<p class="jm-note">${t("pb.now", { h: fmtN(P.perHit(p.lv, p.pb)), e: fmtN(P.maxEnergy(p.lv, p.ec)) })}</p>
+    const rg = p.rg || 0, pl = p.pl || 0;
+    return `<p class="jm-note">${t("pb.now", { h: fmtN(P.perHit(p.lv, p.pb)), e: fmtN(P.maxEnergy(p.lv, p.ec)) })} ${t("pb.nowRg", { s: P.regenMs(rg) / 1000 })}</p>
       <h3 class="cp-h">🌴 ${t("pb.hit")}</h3>${PP.HIT.map((x) => row("hit", x.id, x.price, t("pb.hitN", { n: x.add }), (p.pb || 0) >= PP.HIT_MAX)).join("")}<small>${t("pb.hitMax", { n: PP.HIT_MAX })}</small>
-      <h3 class="cp-h">🔋 ${t("pb.cap")}</h3>${PP.CAP.map((x) => row("cap", x.id, x.price, t("pb.capN", { n: x.add }))).join("")}<small>${t("pb.capD")}</small>
+      <h3 class="cp-h">🔋 ${t("pb.cap")}</h3>${PP.CAP.map((x) => row("cap", x.id, x.price, t("pb.capN", { n: x.add }), (p.ec || 0) >= PP.EC_MAX)).join("")}<small>${t("pb.capD")} ${t("pb.capMax", { n: PP.EC_MAX })}</small>
+      <h3 class="cp-h">⏱️ ${t("pb.regen")}</h3>${row("regen", "", PP.REGEN_PRICE, t("pb.regenN", { a: rg, b: PP.RG_MAX }), rg >= PP.RG_MAX)}<small>${t("pb.regenD")}</small>
+      <h3 class="cp-h">🌴 ${t("pb.lvl")}</h3>${row("lvl", "", PP.LVL_PRICE, t("pb.lvlN", { a: pl, b: PP.PL_MAX }), pl >= PP.PL_MAX || p.lv >= P.MAX_LV)}<small>${t("pb.lvlD")}</small>
       <h3 class="cp-h">⚡ ${t("pb.fill")}</h3>${row("fill", "", PP.FILL_PRICE, wait ? t("pb.fillWait", { m: wait }) : t("pb.fillN"), !!wait)}
       <p class="jm-note">${t("pb.warn")}</p>${acc ? "" : `<p class="jm-note">${t("t.loginFirst")}</p>`}`;
   }
@@ -122,7 +125,7 @@
     const b = e.target.closest("[data-pb]"); if (!b) return;
     if (!G.account) return G.toast(t("t.loginFirst"));
     const [k, id] = b.dataset.pb.split(":"), PP = L.PALMPI;
-    const pk = k === "hit" ? PP.hitPack(id) : k === "cap" ? PP.capPack(id) : { price: PP.FILL_PRICE };
+    const pk = k === "hit" ? PP.hitPack(id) : k === "cap" ? PP.capPack(id) : k === "regen" ? { price: PP.REGEN_PRICE } : k === "lvl" ? { price: PP.LVL_PRICE } : { price: PP.FILL_PRICE };
     if (!confirm(t("pb.confirm", { p: pk.price }))) return;
     b.disabled = true;
     try {

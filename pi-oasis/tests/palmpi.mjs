@@ -53,4 +53,24 @@ s = await st(); ok(s.palm.pb === PP.HIT_MAX, "stays at the cap", s.palm.pb);
 // tampered state is clamped by the game logic
 await fetch(B + "/__test/exec", { method: "POST", body: `UPDATE state SET json = json_set(json, '$.palm.pb', 99999) WHERE uid = '${uid}'` });
 ok((await get("/api/me", A)).state.palm.pb === PP.HIT_MAX, "a tampered value is clamped on load");
+// ---- more packs: small tanks, faster refill, level via Pi ----
+await fetch(B + "/__test/exec", { method: "POST", body: `UPDATE state SET json = json_set(json, '$.palm.ec', 0, '$.palm.pb', 0) WHERE uid = '${uid}'` });
+ok((await pay("cap", "c1", 2)).error === "badPayment" && (await pay("cap", "c10", 5)).error === "badPayment", "wrong price for new tank packs is refused");
+await pay("cap", "c1", 1); await pay("cap", "c2", 2); await pay("cap", "c10", 10); await pay("cap", "c20", 20); s = await st();
+ok(s.palm.ec === 15 + 35 + 250 + 550, "1/2/10/20 Pi tank packs add 15+35+250+550", s.palm.ec);
+await pay("hit", "h10", 10); s = await st(); ok(s.palm.pb === 70, "10 Pi = +70 per hit", s.palm.pb);
+await fetch(B + "/__test/exec", { method: "POST", body: `UPDATE state SET json = json_set(json, '$.palm.ec', ${PP.EC_MAX}) WHERE uid = '${uid}'` });
+r = await pay("cap", "c1", 1); ok(r.error === "palmMax", "tank at its maximum refuses another pack before payment", r);
+ok((await pay("regen", "", 1)).error === "badPayment" && (await pay("lvl", "", 3)).error === "badPayment", "wrong refill-speed / level prices are refused");
+await pay("regen", "", 3); s = await st(); ok(s.palm.rg === 1 && P.regenMs(1) === 3600, "refill speed step 1 = 3600 ms per energy", s.palm);
+for (let i = 0; i < 6; i++) await pay("regen", "", 3);
+s = await st(); ok(s.palm.rg === PP.RG_MAX, "refill speed stops at 5 steps", s.palm.rg);
+r = await pay("regen", "", 3); ok(r.error === "palmMax", "sixth step refused", r);
+const lv0 = s.palm.lv;
+await pay("lvl", "", 2); s = await st(); ok(s.palm.lv === lv0 + 1 && s.palm.pl === 1, "2 Pi = +1 palm level", s.palm);
+for (let i = 0; i < 4; i++) await pay("lvl", "", 2);
+s = await st(); ok(s.palm.pl === PP.PL_MAX && s.palm.lv === lv0 + 5, "five bought levels", s.palm);
+r = await pay("lvl", "", 2); ok(r.error === "palmMax", "sixth bought level refused", r);
+await fetch(B + "/__test/exec", { method: "POST", body: `UPDATE state SET json = json_set(json, '$.palm.rg', 99, '$.palm.pl', 99, '$.palm.ec', 99999) WHERE uid = '${uid}'` });
+{ const m = (await get("/api/me", A)).state.palm; ok(m.rg === 5 && m.pl === 5 && m.ec === PP.EC_MAX, "tampered rg/pl/ec are clamped on load", m); }
 console.log(`== ${pass} passed, ${fail} failed`);

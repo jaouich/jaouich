@@ -1,0 +1,92 @@
+1
+00:00:00,200 --> 00:00:03,311
+Lesson eight, the last one in this course.
+
+2
+00:00:03,311 --> 00:00:12,200
+Now we put everything together into a simple daily routine, so AI helps you every day without taking over your thinking.
+
+3
+00:00:12,600 --> 00:00:17,951
+Before you open any AI tool, write one sentence about what you want.
+
+4
+00:00:17,951 --> 00:00:20,626
+A clear goal gives a clear answer.
+
+5
+00:00:20,626 --> 00:00:27,000
+For example, summarize this article in five lines, or help me plan my study week.
+
+6
+00:00:27,400 --> 00:00:28,551
+Use four steps.
+
+7
+00:00:28,551 --> 00:00:31,007
+Ask, check, improve, and decide.
+
+8
+00:00:31,007 --> 00:00:33,309
+First ask with a clear prompt.
+
+9
+00:00:33,309 --> 00:00:35,842
+Then check the facts that matter.
+
+10
+00:00:35,842 --> 00:00:38,144
+Then ask for a better version.
+
+11
+00:00:38,144 --> 00:00:40,600
+Finally, you decide what to use.
+
+12
+00:00:41,000 --> 00:00:43,409
+Keep this picture in your mind.
+
+13
+00:00:43,409 --> 00:00:46,050
+The assistant drafts and suggests.
+
+14
+00:00:46,050 --> 00:00:51,800
+You are the editor, so your name and your judgment stay on the final work.
+
+15
+00:00:52,200 --> 00:01:04,114
+Many people use AI to explain a hard topic in simple words, to draft an email, to translate a short text, to make a study plan, or to brainstorm ideas.
+
+16
+00:01:04,114 --> 00:01:09,400
+These are safe, useful tasks where you can easily check the result.
+
+17
+00:01:09,800 --> 00:01:16,418
+Do not paste passwords, private documents, or other people's personal data into an AI tool.
+
+18
+00:01:16,418 --> 00:01:20,636
+Do not use it alone for medical, legal or money decisions.
+
+19
+00:01:20,636 --> 00:01:23,400
+When in doubt, ask a qualified person.
+
+20
+00:01:23,800 --> 00:01:31,088
+Pick one small task each day, use AI for it, and note what worked and what did not.
+
+21
+00:01:31,088 --> 00:01:38,200
+After a few weeks you will know exactly where AI helps you and where it does not.
+
+22
+00:01:38,600 --> 00:01:41,418
+Congratulations on finishing the course.
+
+23
+00:01:41,418 --> 00:01:49,800
+Use AI to learn more, to work better and to stay curious, and keep checking, keep thinking and keep learning every day.
+

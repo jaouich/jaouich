@@ -1,0 +1,84 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 8,
+ "title": "Your daily AI workflow",
+ "summary": "Put it all together: a simple daily routine to use AI as a helper while you stay in charge.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 8",
+   "sub": "Your daily AI workflow",
+   "scene": "tech",
+   "say": "Lesson eight, the last one in this course. Now we put everything together into a simple daily routine, so AI helps you every day without taking over your thinking."
+  },
+  {
+   "k": "points",
+   "h": "Start with a goal",
+   "scene": "search",
+   "say": "Before you open any AI tool, write one sentence about what you want. A clear goal gives a clear answer. For example, summarize this article in five lines, or help me plan my study week.",
+   "pts": [
+    "One clear goal",
+    "Say who the answer is for",
+    "Say the format you want"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "A simple routine",
+   "scene": "community",
+   "say": "Use four steps. Ask, check, improve, and decide. First ask with a clear prompt. Then check the facts that matter. Then ask for a better version. Finally, you decide what to use.",
+   "pts": [
+    "1. Ask",
+    "2. Check",
+    "3. Improve",
+    "4. You decide"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "You are the editor,\nAI is the assistant",
+   "scene": "oasis",
+   "say": "Keep this picture in your mind. The assistant drafts and suggests. You are the editor, so your name and your judgment stay on the final work."
+  },
+  {
+   "k": "points",
+   "h": "Good daily uses",
+   "scene": "tech",
+   "say": "Many people use AI to explain a hard topic in simple words, to draft an email, to translate a short text, to make a study plan, or to brainstorm ideas. These are safe, useful tasks where you can easily check the result.",
+   "pts": [
+    "Explain and simplify",
+    "Draft and rewrite",
+    "Translate short texts",
+    "Plan and brainstorm"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Stay safe",
+   "scene": "safety",
+   "say": "Do not paste passwords, private documents, or other people's personal data into an AI tool. Do not use it alone for medical, legal or money decisions. When in doubt, ask a qualified person.",
+   "pts": [
+    "No passwords or secrets",
+    "No private data of others",
+    "Experts for serious decisions"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Build the habit",
+   "scene": "story",
+   "say": "Pick one small task each day, use AI for it, and note what worked and what did not. After a few weeks you will know exactly where AI helps you and where it does not.",
+   "pts": [
+    "One small task a day",
+    "Keep a short note",
+    "Review after two weeks"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Use AI to learn more,\nnot to think less",
+   "scene": "night",
+   "say": "Congratulations on finishing the course. Use AI to learn more, to work better and to stay curious, and keep checking, keep thinking and keep learning every day."
+  }
+ ]
+}

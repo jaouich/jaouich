@@ -1526,8 +1526,31 @@ main { overflow-x: hidden; }
 .palm { margin: 10px 0 18px; text-align: center; }
 .palm h2 { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .pm-badge { font-size: .8rem; background: linear-gradient(135deg,#f5c542,#e59a1a); color: #3a2400; padding: 2px 10px; border-radius: 99px; }
-.pm-tree { position: relative; width: min(78vw, 280px); height: min(78vw, 280px); margin: 6px auto; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #ffe9a8, #f5c542 60%, #e0a21a); box-shadow: 0 10px 28px rgba(0,0,0,.25), inset 0 -10px 20px rgba(0,0,0,.12); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden; }
-.pm-tree .pm-e { font-size: min(44vw, 160px); line-height: 1; transform-origin: 50% 90%; }
+.pm-tree { position: relative; width: min(78vw, 280px); height: min(78vw, 280px); margin: 6px auto; padding: 0; border: 0; border-radius: 50%; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.pm-tree .pm-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffe08a, #e2a918, #fff3c2, #c98a12, #ffe08a); box-shadow: 0 0 26px rgba(255,196,70,.4); animation: kSpin 14s linear infinite; }
+.pm-tree .pm-inner { position: absolute; inset: 7%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ffe9a8, #f5c542 62%, #e0a21a); box-shadow: inset 0 8px 22px rgba(255,255,255,.3), inset 0 -12px 26px rgba(0,0,0,.25); }
+.pm-tree .pm-badge2 { position: absolute; bottom: 12%; inset-inline-end: 14%; font-size: min(11vw, 40px); filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); pointer-events: none; }
+.pm-type { text-align: center; font-weight: 800; margin: 2px 0 4px; }
+.pm-tree[data-pt="0"] .pm-ring { background: conic-gradient(#b7e8a0, #5fae45, #e6ffd8, #3f8a2e, #b7e8a0); box-shadow: 0 0 22px rgba(95,174,69,.35); }
+.pm-tree[data-pt="0"] .pm-inner { background: radial-gradient(circle at 50% 40%, #eaffd6, #a9dc82 62%, #6fb04f); }
+.pm-tree[data-pt="2"] .pm-ring { background: conic-gradient(#e6a173, #a8582b, #ffd2b0, #8a4a22, #e6a173); box-shadow: 0 0 26px rgba(168,88,43,.4); }
+.pm-tree[data-pt="3"] .pm-ring { background: conic-gradient(#7fe3ff, #1d8fc4, #d4f5ff, #0f6a99, #7fe3ff); box-shadow: 0 0 30px rgba(60,170,230,.5); }
+.pm-tree[data-pt="3"] .pm-inner { background: radial-gradient(circle at 50% 40%, #e3f8ff, #8fd6ee 62%, #4aaed0); }
+.pm-tree[data-pt="4"] .pm-ring { background: conic-gradient(#f2f4f8, #9aa3b5, #ffffff, #7c8597, #f2f4f8); box-shadow: 0 0 30px rgba(190,200,230,.6); }
+.pm-tree[data-pt="4"] .pm-inner { background: radial-gradient(circle at 50% 40%, #f4f6fb, #c8cfdf 62%, #98a2ba); }
+.pm-tree[data-pt="5"] .pm-ring { background: conic-gradient(#ffe08a, #ff9d1c, #fff3c2, #d9760f, #ffe08a); box-shadow: 0 0 40px rgba(255,170,40,.65); }
+.pm-tree[data-pt="6"] .pm-ring { background: conic-gradient(#ffe08a, #ff4fa3, #7c5cff, #4be3ff, #ffe08a); box-shadow: 0 0 44px rgba(124,92,255,.6); }
+.pm-tree[data-pt="6"] .pm-inner { background: radial-gradient(circle at 50% 40%, #6a4bd8, #35208f 62%, #1b0b45); }
+.pm-tree[data-pt="6"] small { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .pm-tree .pm-ring { animation: none; } }
+.pm-tree .pm-e { position: relative; z-index: 1; font-size: min(40vw, 140px); line-height: 1; transform-origin: 50% 90%; pointer-events: none; }
+.pm-tree small { position: absolute; z-index: 1; bottom: 9%; font-size: .72rem; }
+.pm-tree[data-pt="1"] .pm-e { filter: sepia(.5) saturate(1.2); }
+.pm-tree[data-pt="2"] .pm-e { filter: hue-rotate(-25deg) saturate(1.3); }
+.pm-tree[data-pt="3"] .pm-e { filter: hue-rotate(45deg) saturate(1.4); }
+.pm-tree[data-pt="4"] .pm-e { filter: grayscale(.85) brightness(1.15); }
+.pm-tree[data-pt="5"] .pm-e { filter: sepia(1) saturate(3) brightness(1.1); }
+.pm-tree[data-pt="6"] .pm-e { filter: hue-rotate(200deg) saturate(1.6) brightness(1.2) drop-shadow(0 0 10px #8fe8ff); }
 .pm-tree small { font-weight: 700; opacity: .75; }
 .pm-tree.shake .pm-e { animation: pmShake .22s ease; }
 .pm-tree.tired { filter: grayscale(.7); opacity: .85; }

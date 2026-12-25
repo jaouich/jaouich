@@ -7,13 +7,21 @@
   const P = L.P, fmtN = (n) => Number(n).toLocaleString("en-US");
   let pending = 0, timer = null, sending = false, last = 0;
 
+  // Palm types: one per band of 3 levels (cosmetic only; the game rules do not depend on it).
+  const TYPES = [
+    { e: "🌱", b: "" }, { e: "🌴", b: "🏜️" }, { e: "🌴", b: "🍯" }, { e: "🌴", b: "💧" },
+    { e: "🌴", b: "🌙" }, { e: "🌴", b: "👑" }, { e: "🌴", b: "💎" },
+  ];
+  const palmType = (lv) => { const i = Math.min(TYPES.length - 1, Math.max(0, Math.floor(lv / 3))); return { i, e: TYPES[i].e, b: TYPES[i].b }; };
+  window.OasisPalm = { palmType, TYPES };
   const palm = () => { const s = G.S; if (!s.palm) s.palm = L.freshPalm(G.now()); return s.palm; };
   function draw() {
     const el = $("palm"), p = palm(), n = G.now(), e = L.palmEnergy(p, n), max = P.maxEnergy(p.lv, p.ec), acc = G.account;
     const mult = acc && acc.mult && acc.mult.until > Date.now() ? acc.mult : null;
     if (!el.firstChild) {
       el.innerHTML = `<h2>${t("palm.title")} <span id="pmBadge" class="pm-badge hidden"></span></h2>
-        <button id="pmTree" class="pm-tree" type="button" aria-label="${t("palm.tap")}"><span class="pm-e">🌴</span><small>${t("palm.tap")}</small></button>
+        <button id="pmTree" class="pm-tree" type="button" aria-label="${t("palm.tap")}"><span class="pm-ring"></span><span class="pm-inner"></span><span class="pm-e"></span><span class="pm-badge2"></span><small>${t("palm.tap")}</small></button>
+        <div id="pmType" class="pm-type"></div>
         <div class="pm-bar"><i id="pmFill"></i><b id="pmTxt"></b></div>
         <div class="pm-row"><span id="pmLv"></span><button id="pmUp" class="btn small gold" type="button"></button></div>
         <button id="pmBoost" class="btn small gold pm-boost" type="button">⚡ ${t("pb.btn")}</button>
@@ -31,7 +39,14 @@
     const b = $("pmBadge");
     b.classList.toggle("hidden", !mult);
     if (mult) b.textContent = t("mult.badge", { f: mult.f });
-    $("pmTree").classList.toggle("tired", e <= 0);
+    const ty = palmType(p.lv), tr = $("pmTree");
+    if (tr.dataset.pt !== String(ty.i)) {
+      tr.dataset.pt = ty.i;
+      tr.querySelector(".pm-e").textContent = ty.e;
+      tr.querySelector(".pm-badge2").textContent = ty.b;
+    }
+    $("pmType").textContent = `${t("palm.t" + ty.i)} · ${t("palm.lv", { n: p.lv + 1 })}`;
+    tr.classList.toggle("tired", e <= 0);
   }
   function floatText(txt, gold) {
     const tree = $("pmTree"), f = document.createElement("span");
@@ -76,10 +91,13 @@
   }
   async function upgrade() {
     const b = $("pmUp"); b.disabled = true;
+    const before = palmType(palm().lv).i;
     try {
       if (!G.account) { const r = L.apply(G.S, { type: "pUp" }, { now: G.now(), tier: 0 }); G.S = r.s; G.saveGuest(); G.toast(G.msgText(r.msg)); }
       else { if (pending) await flush(); const r = await Pi.action({ type: "pUp" }); G.setClock(r.now); G.S = r.state; G.toast(G.msgText(r.msg)); G.burst(); }
     } catch (e) { G.toast(e.message); }
+    const after = palmType(palm().lv).i;
+    if (after > before) { G.toast(t("palm.newType", { n: t("palm.t" + after) })); G.burst(); }
     G.render();
   }
 

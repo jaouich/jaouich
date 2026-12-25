@@ -1,6 +1,16 @@
 {
  "days": [
   {
+   "date": "2026-12-25",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Acomptes clients dans Sage Gestion Commerciale : le bon circuit",
+     "cover": "img/2026-12-25-sage-cover.jpg"
+    }
+   ]
+  },
+  {
    "date": "2026-12-24",
    "articles": [
     {

@@ -1,0 +1,45 @@
+Jerry Documentaries · Episode 4: Al-Khwarizmi and the Birth of Algebra
+Length: 1:56
+
+=== TITLE ===
+Al-Khwarizmi and the Birth of Algebra | Jerry Documentaries
+
+=== DESCRIPTION ===
+A ninth-century scholar of Baghdad, the House of Wisdom, and the book that gave algebra its name, with an honest note on what history does not know.
+
+Sources:
+- MacTutor History of Mathematics (University of St Andrews): Al-Khwarizmi biography
+- Wikipedia: Al-Khwarizmi
+- Al Jazeera: Science in a Golden Age, Al-Khwarizmi: The Father of Algebra
+
+This video was produced with the help of AI (script, slides and illustrations). The information is general and educational.
+
+#Documentary #Education #LearnSomethingNew #JerryDevelopment
+
+=== VOICE-OVER SCRIPT ===
+[Slide 1 · 10s]
+Welcome back to Jerry Documentaries. In this episode we meet Al-Khwarizmi, a scholar from the ninth century whose book gave algebra its name.
+
+[Slide 2 · 15.2s]
+Al-Khwarizmi lived from about the year seven hundred eighty to about eight hundred fifty. Historians admit that few details of his life are known for certain, and they even disagree about where his family came from.
+
+[Slide 3 · 12.4s]
+He worked in Baghdad, the capital of the Abbasid caliphs in his time. Scholars from many lands gathered there, and they brought their books and their ideas with them.
+
+[Slide 4 · 14.4s]
+Caliph al-Ma'mun set up the House of Wisdom. It was a centre where Greek works of philosophy and science were translated into Arabic. Sources describe al-Khwarizmi as one of the scholars connected with it.
+
+[Slide 5 · 11.2s]
+His best known work is a treatise usually called al-Jabr. Historians describe it as the first systematic presentation of how to solve linear and quadratic equations.
+
+[Slide 6 · 14.4s]
+An equation is like a puzzle with an unknown number. The goal is to find the number that makes the statement true. Such puzzles appear when people share inheritance, measure land or trade goods.
+
+[Slide 7 · 12.4s]
+The name of the science comes from the Arabic word al-jabr. Medieval translations into Latin carried the word to Europe, and from there it became the English word algebra.
+
+[Slide 8 · 15.6s]
+It is honest to say what we do not know. His dates are approximate and his origin is debated. What we do have is his writing, which is why we can still talk about his work today.
+
+[Slide 9 · 10.8s]
+Thank you for watching. Follow Jerry Development for more documentaries, and remember that good science always says clearly what is known and what is not.

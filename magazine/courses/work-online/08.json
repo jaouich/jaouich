@@ -1,0 +1,76 @@
+{
+ "course": "Work Online the Smart Way",
+ "n": 8,
+ "title": "Your next steps",
+ "summary": "Turn what you learned into a simple plan: pick a skill, build a small sample, reach out safely and review your progress.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 8",
+   "sub": "Your next steps",
+   "scene": "desert",
+   "say": "Lesson eight, the last one in this course. Let us turn everything you learned into a simple plan you can start this week."
+  },
+  {
+   "k": "points",
+   "h": "Choose one skill",
+   "pts": [
+    "Pick one skill you enjoy",
+    "Check that people need it",
+    "Stay with it for a month"
+   ],
+   "scene": "night",
+   "say": "Start with one skill that you enjoy and that people really ask for. Do not try everything at once. Stay with it for a month before you judge the result."
+  },
+  {
+   "k": "points",
+   "h": "Build one small sample",
+   "pts": [
+    "A short, finished example",
+    "Show your best thinking",
+    "Save it in your portfolio"
+   ],
+   "scene": "tech",
+   "say": "Make one small finished sample of your work. A short, clear example shows more than a long list of promises. Save it in your portfolio so it is ready to show."
+  },
+  {
+   "k": "points",
+   "h": "Reach out safely",
+   "pts": [
+    "Use well known platforms",
+    "Never pay to get a job",
+    "Keep talks in the platform"
+   ],
+   "scene": "safety",
+   "say": "When you look for clients, use well known platforms and keep the conversation there. Never pay money to get a job, and be careful with offers that sound too good to be true."
+  },
+  {
+   "k": "points",
+   "h": "Plan your week",
+   "pts": [
+    "Fixed hours for learning",
+    "Fixed hours for outreach",
+    "One review every Sunday"
+   ],
+   "scene": "community",
+   "say": "Plan your week in simple blocks: some hours for learning, some for reaching out, and one short review on Sunday to see what worked and what to change."
+  },
+  {
+   "k": "points",
+   "h": "Be patient and honest",
+   "pts": [
+    "Results take time",
+    "Never promise what you cannot do",
+    "Ask for feedback and improve"
+   ],
+   "scene": "oasis",
+   "say": "Results take time and they are different for everyone. Be honest about what you can do, ask for feedback after every job, and improve a little each time."
+  },
+  {
+   "k": "statement",
+   "h": "Small steps, kept every day, build real skills.",
+   "scene": "night",
+   "say": "Small steps, repeated every day, build real skills. Thank you for following this course. Good luck on your journey."
+  }
+ ]
+}

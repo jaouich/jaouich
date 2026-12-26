@@ -29,11 +29,11 @@
   <!-- the font stylesheet must never block the first paint (it comes from another country's server) -->
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=9f2d0a90">
+  <link rel="stylesheet" href="style.css?v=c0930c68">
   <!-- the Pi SDK loads in the background; pi.js waits for it (id piSdk) -->
   <script src="https://sdk.minepi.com/pi-sdk.js" id="piSdk" async></script>
   <!-- a player who uses Arabic or French gets that language file before the page scripts run (no flash of English) -->
-  <script>window.__V="9f2d0a90";try{var l=localStorage.getItem("oasis_lang");if(l==="ar"||l==="fr")document.write('<script src="i18n-'+l+'.js?v='+window.__V+'"><\/script>')}catch(e){}</script>
+  <script>window.__V="c0930c68";try{var l=localStorage.getItem("oasis_lang");if(l==="ar"||l==="fr")document.write('<script src="i18n-'+l+'.js?v='+window.__V+'"><\/script>')}catch(e){}</script>
 </head>
 <body>
   <!-- Oasis scene: the sky follows the player's time of day -->
@@ -280,6 +280,7 @@
           <button id="kombatOpen" class="hub-big hub-k" type="button"><i>🦊</i><span><b>Jerry Kombat</b><small data-i18n="hub.k"></small></span></button>
           <button id="derbyOpen" class="hub-big hub-d" type="button"><i>🐪</i><span><b data-i18n="db.t"></b><small data-i18n="hub.d"></small></span></button>
           <button id="jamOpen" class="hub-big hub-wide hub-jam" type="button"><i>🏜️</i><b class="hub-new" data-new="jam" data-i18n="hub.new"></b><span><b data-i18n="jam.t"></b><small data-i18n="jam.bar.d"></small></span><em data-i18n="cs.go"></em></button>
+          <button id="rallyOpen" class="hub-big hub-wide hub-rally" type="button"><i>🏁</i><b class="hub-new" data-new="rally" data-i18n="hub.new"></b><span><b data-i18n="ry.t"></b><small data-i18n="ry.bar.d"></small></span><em data-i18n="cs.go"></em></button>
           <button id="supportOpen" class="hub-big hub-wide hub-support" type="button"><i>💛</i><span><b data-i18n="sp.title"></b><small data-i18n="sp.bar.d"></small></span></button>
           <button id="boardOpen" class="hub-big hub-wide hub-board" type="button"><i>🃏</i><span><b data-i18n="bd.title"></b><small data-i18n="bd.bar.d"></small></span></button>
           <button id="ownerOpen" class="hub-big hub-wide hub-owner hidden" type="button"><i>🛡️</i><span><b data-i18n="ow.title"></b><small data-i18n="ow.bar.d"></small></span></button>
@@ -608,6 +609,7 @@
   <div id="quests" class="media qst hidden"></div>
   <div id="derby" class="media dby hidden"></div>
   <div id="jam" class="media jmx hidden"></div>
+  <div id="rally" class="media rly hidden"></div>
   <div id="jrypage" class="media jtk hidden"></div>
   <div id="services" class="media svc hidden"></div>
   <div id="catalog" class="media cat hidden"></div>
@@ -640,33 +642,33 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="config.js?v=9f2d0a90"></script>
-  <script src="i18n.js?v=9f2d0a90"></script>
-  <script src="kombat-logic.js?v=9f2d0a90"></script>
-  <script src="vip-logic.js?v=9f2d0a90"></script>
-  <script src="logic.js?v=9f2d0a90"></script>
-  <script src="derby-logic.js?v=9f2d0a90"></script>
-  <script src="catalog-logic.js?v=9f2d0a90"></script>
-  <script src="lazy.js?v=9f2d0a90"></script>
-  <script src="share.js?v=9f2d0a90"></script>
-  <script src="ask.js?v=9f2d0a90"></script>
-  <script src="pi.js?v=9f2d0a90"></script>
-  <script src="game.js?v=9f2d0a90"></script>
-  <script src="clubnav.js?v=9f2d0a90"></script>
-  <script src="palm.js?v=9f2d0a90"></script>
-  <script src="whatsnew.js?v=9f2d0a90"></script>
-  <script src="daycode.js?v=9f2d0a90"></script>
-  <script src="proof.js?v=9f2d0a90"></script>
-  <script src="weekwin.js?v=9f2d0a90"></script>
-  <script src="theme.js?v=9f2d0a90"></script>
-  <script src="throne.js?v=9f2d0a90"></script>
-  <script src="level.js?v=9f2d0a90"></script>
-  <script src="ach.js?v=9f2d0a90"></script>
-  <script src="track.js?v=9f2d0a90"></script>
-  <script src="season.js?v=9f2d0a90"></script>
-  <script src="kombat.js?v=9f2d0a90"></script>
-  <script src="catalog.js?v=9f2d0a90"></script>
-  <script src="box.js?v=9f2d0a90"></script>
-  <script src="chat.js?v=9f2d0a90"></script>
+  <script src="config.js?v=c0930c68"></script>
+  <script src="i18n.js?v=c0930c68"></script>
+  <script src="kombat-logic.js?v=c0930c68"></script>
+  <script src="vip-logic.js?v=c0930c68"></script>
+  <script src="logic.js?v=c0930c68"></script>
+  <script src="derby-logic.js?v=c0930c68"></script>
+  <script src="catalog-logic.js?v=c0930c68"></script>
+  <script src="lazy.js?v=c0930c68"></script>
+  <script src="share.js?v=c0930c68"></script>
+  <script src="ask.js?v=c0930c68"></script>
+  <script src="pi.js?v=c0930c68"></script>
+  <script src="game.js?v=c0930c68"></script>
+  <script src="clubnav.js?v=c0930c68"></script>
+  <script src="palm.js?v=c0930c68"></script>
+  <script src="whatsnew.js?v=c0930c68"></script>
+  <script src="daycode.js?v=c0930c68"></script>
+  <script src="proof.js?v=c0930c68"></script>
+  <script src="weekwin.js?v=c0930c68"></script>
+  <script src="theme.js?v=c0930c68"></script>
+  <script src="throne.js?v=c0930c68"></script>
+  <script src="level.js?v=c0930c68"></script>
+  <script src="ach.js?v=c0930c68"></script>
+  <script src="track.js?v=c0930c68"></script>
+  <script src="season.js?v=c0930c68"></script>
+  <script src="kombat.js?v=c0930c68"></script>
+  <script src="catalog.js?v=c0930c68"></script>
+  <script src="box.js?v=c0930c68"></script>
+  <script src="chat.js?v=c0930c68"></script>
 </body>
 </html>

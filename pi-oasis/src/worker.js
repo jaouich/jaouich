@@ -8,6 +8,7 @@ import "../public/castle-logic.js";
 import "../public/vip-logic.js";
 import "../public/derby-logic.js";
 import "../public/jam-logic.js";
+import "../public/rally-logic.js";
 import "../public/arena-logic.js";
 import "../public/robots-logic.js";
 import { processPayouts } from "./payouts.js";
@@ -17,6 +18,7 @@ const KL = globalThis.KombatLogic;
 const L = globalThis.OasisLogic;
 const DL = globalThis.DerbyLogic;
 const JL = globalThis.JamLogic;
+const RL = globalThis.RallyLogic;
 const AR = globalThis.ArenaLogic;
 const RB = globalThis.RobotsLogic;
 const CAT = globalThis.CatalogLogic;
@@ -267,6 +269,9 @@ const SCHEMA = [
   // Desert Jam: one row per player (stages cleared, stars, helpers, lives), weekly stages cleared for the board
   "CREATE TABLE IF NOT EXISTS jam ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS jam_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
+  // Desert Race: one row per player (vehicles, stats, stages cleared, Nitro, fuel), weekly stages cleared for the board
+  "CREATE TABLE IF NOT EXISTS rally ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS rally_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   // Pi Notification Center: one notification per (player, kind, ref), never twice
   // JRY handed out by the owner (one row per distribution)
   "CREATE TABLE IF NOT EXISTS jry_drops ( id INTEGER PRIMARY KEY AUTOINCREMENT, amount INTEGER NOT NULL, target TEXT NOT NULL, players INTEGER NOT NULL, note TEXT, at INTEGER NOT NULL )",
@@ -1054,6 +1059,7 @@ const routes = {
     if (item.car) await carGuard(env, item.car);
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
     if (item.jam) await jamGuard(env, u, item.jam, nowT);
+    if (item.rally) await rallyGuard(env, u, item.rally, nowT);
     if (item.slots) await slotsGuard(env, u, item.slots);
     if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
     if (item.assist) await assistGuard(env, u);
@@ -2717,6 +2723,103 @@ const routes = {
     await jamSave(env, u.uid, d, ver, now);
     return jamView(d);
   },
+  // ---------- 🏁 Desert Race ----------
+  "GET /api/rally": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now(), wid = L.weekId(now);
+    const { d } = await rallyLoad(env, u.uid, now);
+    const top = await all(env, "SELECT u.username, w.pts FROM rally_weeks w JOIN users u ON u.uid = w.uid WHERE w.week_id = ? ORDER BY w.pts DESC, w.updated_at ASC LIMIT 20", wid);
+    const mine = await one(env, "SELECT pts FROM rally_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
+    return { ...rallyView(d), top, week: mine ? mine.pts : 0, ends: wid + 7 * DAY };
+  },
+  // One race = one request: the server picks the rivals, runs the race and decides the place; the app only animates the times
+  "POST /api/rally/race": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await rallyLoad(env, u.uid, now);
+    const n = Math.min(d.cl + 1, Math.max(1, Math.floor(Number(body.n)) || d.cl + 1));
+    const tactic = RL.TACTICS.includes(body.tactic) ? body.tactic : "steady";
+    const nitroAt = Number.isInteger(body.nitro) && body.nitro >= 0 && body.nitro < RL.SEGS ? body.nitro : -1;
+    if (nitroAt >= 0 && d.nitro < 1) bad("rally.noNitro");
+    if (!RL.canRace(d)) bad("rally.noFuel");
+    const stg = RL.stage(n), veh = d.veh[d.act];
+    const racers = [{ v: veh, tactic, nitroAt, me: true, name: u.username }, ...RL.rivals(stg, secureRandom)];
+    for (let i = racers.length - 1; i > 0; i--) { const j = Math.floor(secureRandom() * (i + 1)); [racers[i], racers[j]] = [racers[j], racers[i]]; }
+    const res = RL.race(racers, stg, secureRandom);
+    const place = res.find((r) => r.me).place, stars = RL.starsOf(place);
+    RL.spendFuel(d); if (nitroAt >= 0) d.nitro--;
+    d.races++; veh.r++; if (place === 1) veh.w++;
+    let dates = RL.reward(n, place), first = false;
+    if (stars) {
+      first = n === d.cl + 1;
+      if (first) { d.cl = n; d.sr += String(stars); dates += RL.firstBonus(n); d.wk++; }
+      else if (stars > Number(d.sr[n - 1] || 0)) d.sr = d.sr.slice(0, n - 1) + stars + d.sr.slice(n);
+    }
+    await rallySave(env, u.uid, d, ver, now);
+    await creditPoints(env, u.uid, "dates", dates, now, "rally");
+    if (first) await run(env, "INSERT INTO rally_weeks (week_id, uid, pts, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(week_id, uid) DO UPDATE SET pts = pts + 1, updated_at = excluded.updated_at", L.weekId(now), u.uid, now);
+    return {
+      ...rallyView(d), n, place, stars, dates, first,
+      race: res.map((r) => ({ name: r.name || "", bot: r.bot || "", me: !!r.me, k: r.v.k, tactic: r.tactic, nitro: r.nitroAt, t: r.t, total: r.total, place: r.place })),
+      state: await derbyState(env, u, now),
+    };
+  },
+  // Training a stat with dates, or with a golden part (+2, no dates)
+  "POST /api/rally/train": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await rallyLoad(env, u.uid, now);
+    const i = Math.floor(Number(body.stat));
+    if (!(i >= 0 && i < RL.STATS.length)) bad("badAction");
+    const veh = d.veh[d.act], v = veh.s[i];
+    if (v >= RL.MAX_STAT) bad("rally.max");
+    let cost = 0;
+    if (body.part) {
+      if (!(d.parts > 0)) bad("rally.noParts");
+      d.parts--; veh.s[i] = Math.min(RL.MAX_STAT, v + RL.PART_GAIN);
+    } else {
+      cost = RL.trainCost(v);
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      const r = await run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.dates', json_extract(json, '$.dates') - ?) WHERE uid = ? AND json_extract(json, '$.dates') >= ?", cost, u.uid, cost);
+      if (!r.meta.changes) bad("notEnough");
+      veh.s[i] = v + 1;
+    }
+    try { await rallySave(env, u.uid, d, ver, now); }
+    catch (e) { if (cost) await creditPoints(env, u.uid, "dates", cost, now, "refund"); throw e; }
+    return { ...rallyView(d), state: await derbyState(env, u, now) };
+  },
+  "POST /api/rally/select": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await rallyLoad(env, u.uid, now);
+    const i = Math.floor(Number(body.i));
+    if (!(i >= 0 && i < d.veh.length)) bad("badAction");
+    d.act = i;
+    await rallySave(env, u.uid, d, ver, now);
+    return rallyView(d);
+  },
+  "POST /api/rally/gift": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await rallyLoad(env, u.uid, now);
+    if (d.gift) bad("rally.giftDone");
+    d.nitro += RL.GIFT.nitro; d.parts += RL.GIFT.parts; d.gift = 1;
+    RL.norm(d, now);
+    await rallySave(env, u.uid, d, ver, now);
+    return rallyView(d);
+  },
+  // A rewarded ad fills one fuel (3 a day)
+  "POST /api/rally/ad": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await rallyLoad(env, u.uid, now);
+    if (d.ads >= RL.ADS_PER_DAY) bad("rally.adMax");
+    if (!body.adId || !(await verifyAd(env, u.uid, body.adId, now))) bad("k.adFail");
+    d.ads++;
+    if (d.fuel < RL.FUEL_MAX) d.fuel++; else d.bank = Math.min(RL.BANK_MAX, d.bank + 1);
+    await rallySave(env, u.uid, d, ver, now);
+    return rallyView(d);
+  },
 
   // ---------- 🏁 Camel Derby ----------
   "GET /api/derby": async (req, env) => {
@@ -4311,6 +4414,11 @@ function checkPaymentInner(p, uid) {
     if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
     return { price: pk.price, jam: pk };
   }
+  if (p.metadata?.type === "rally") {
+    const pk = RL.packById(p.metadata.pack);
+    if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
+    return { price: pk.price, rally: pk };
+  }
   if (p.metadata?.type === "royal") {
     const t = L.ROYAL.tierById(p.metadata.tier), ed = Number(p.metadata.ed);
     if (!t || !Number.isInteger(ed) || ed < 1 || ed > L.ROYAL.MAX || Number(p.amount) !== t.price) bad("badPayment");
@@ -4561,6 +4669,7 @@ async function grantItem(env, u, item, id, now, internal) {
   if (stmts.length) await env.DB.batch(stmts);
   if (item.derby && u) await derbyGrant(env, u.uid, item.derby, now);
   if (item.jam && u) await jamGrant(env, u.uid, item.jam, now);
+  if (item.rally && u) await rallyGrant(env, u.uid, item.rally, now);
   if (item.supFree && u) await supSurprise(env, u.uid, now);
   if (item.royal && u) await royalGrant(env, u.uid, item.royal, id, now, item.price);
   if (item.house && u) await houseCreate(env, u, item.house, id, now, item.price);
@@ -4688,6 +4797,41 @@ async function jamGrant(env, uid, pk, now) {
     if (pk.life) d.bank += pk.life;
     JL.norm(d, now);
     try { return await jamSave(env, uid, d, ver, now); } catch (e) { if (i === 3) throw e; }
+  }
+}
+// ---------- Desert Race helpers ----------
+async function rallyLoad(env, uid, now) {
+  const r = await one(env, "SELECT json, ver FROM rally WHERE uid = ?", uid);
+  return { d: RL.norm(r ? JSON.parse(r.json) : null, now), ver: r ? r.ver : -1 };
+}
+// Saves only if nobody else saved in between (two taps at once can't both count)
+async function rallySave(env, uid, d, ver, now) {
+  const r = ver < 0
+    ? await run(env, "INSERT OR IGNORE INTO rally (uid, json, cl, ver, updated_at) VALUES (?, ?, ?, 0, ?)", uid, JSON.stringify(d), d.cl, now)
+    : await run(env, "UPDATE rally SET json = ?, cl = ?, ver = ver + 1, updated_at = ? WHERE uid = ? AND ver = ?", JSON.stringify(d), d.cl, now, uid, ver);
+  if (!r.meta.changes) bad("rally.busy");
+}
+const rallyView = (d) => ({ rally: { veh: d.veh, act: d.act, fuel: d.fuel, bank: d.bank, next: d.fuel < RL.FUEL_MAX ? d.at + RL.REGEN_MS : 0, nitro: d.nitro, parts: d.parts, cl: d.cl, sr: d.sr, gift: !!d.gift, races: d.races }, adLeft: Math.max(0, RL.ADS_PER_DAY - d.ads) });
+// Refuse BEFORE any Pi moves when the pack would go over a cap (or a vehicle is already owned)
+async function rallyGuard(env, u, pk, now) {
+  const { d } = await rallyLoad(env, u.uid, now);
+  if (pk.nitro && d.nitro + pk.nitro > RL.INV_MAX) bad("rallyMax");
+  if (pk.parts && d.parts + pk.parts > RL.PARTS_MAX) bad("rallyMax");
+  if (pk.fuel && d.bank + pk.fuel > RL.BANK_MAX) bad("rallyMax");
+  if (pk.veh && d.veh.some((x) => x.k === pk.veh)) bad("rallyOwned");
+}
+async function rallyGrant(env, uid, pk, now) {
+  for (let i = 0; i < 4; i++) {
+    const { d, ver } = await rallyLoad(env, uid, now);
+    if (pk.nitro) d.nitro += pk.nitro;
+    if (pk.parts) d.parts += pk.parts;
+    if (pk.fuel) d.bank += pk.fuel;
+    if (pk.veh) {
+      if (!d.veh.some((x) => x.k === pk.veh)) { d.veh.push(RL.newVeh(pk.veh)); d.act = d.veh.length - 1; }
+      else d.parts += Math.round(RL.vehById(pk.veh).price * 40); // already owned (two payments at once): parts instead
+    }
+    RL.norm(d, now);
+    try { return await rallySave(env, uid, d, ver, now); } catch (e) { if (i === 3) throw e; }
   }
 }
 // ---------- Camel Derby helpers ----------

@@ -172,6 +172,12 @@
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Desert Jam – ${pack}`, metadata: { type: "jam", pack } });
   }
+  // Desert Race items (digital): the price comes from the shared logic, the server checks it again
+  function buyRally(pack) {
+    const pk = window.RallyLogic && window.RallyLogic.packById(pack);
+    if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: pk.price, memo: `Desert Race – ${pack}`, metadata: { type: "rally", pack } });
+  }
   // testJRY store (Testnet): pay Test-Pi, receive testJRY in the saved wallet
   function buyJry(pi) {
     return pay({ amount: pi, memo: `Pi Oasis – testJRY for ${pi} Test-Pi`, metadata: { type: "jry", pi } });
@@ -336,6 +342,13 @@
     derbySelect: (i) => api("/api/derby/select", { i }),
     derbyRename: (i, name) => api("/api/derby/rename", { i, name }),
     buyJam,
+    buyRally,
+    rally: () => api("/api/rally"),
+    rallyRace: (o) => api("/api/rally/race", o),
+    rallyTrain: (stat, part) => api("/api/rally/train", { stat, part: !!part }),
+    rallySelect: (i) => api("/api/rally/select", { i }),
+    rallyGift: () => api("/api/rally/gift", {}),
+    rallyAd: (adId) => api("/api/rally/ad", { adId }),
     jam: () => api("/api/jam"),
     jamStart: (n) => api("/api/jam/start", { n }),
     jamFinish: (moves) => api("/api/jam/finish", { moves }),

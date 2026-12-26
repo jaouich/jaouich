@@ -166,6 +166,12 @@
     if (!price) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: price, memo: `Camel Derby – ${o.kind === "feed" ? o.pack : o.breed}`, metadata: { type: "derby", ...o } });
   }
+  // Desert Jam helpers (digital items): the price comes from the shared logic, the server checks it again
+  function buyJam(pack) {
+    const pk = window.JamLogic && window.JamLogic.packById(pack);
+    if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: pk.price, memo: `Desert Jam – ${pack}`, metadata: { type: "jam", pack } });
+  }
   // testJRY store (Testnet): pay Test-Pi, receive testJRY in the saved wallet
   function buyJry(pi) {
     return pay({ amount: pi, memo: `Pi Oasis – testJRY for ${pi} Test-Pi`, metadata: { type: "jry", pi } });
@@ -329,6 +335,13 @@
     derbyRace: (tactic, adId) => api("/api/derby/race", { tactic, adId }),
     derbySelect: (i) => api("/api/derby/select", { i }),
     derbyRename: (i, name) => api("/api/derby/rename", { i, name }),
+    buyJam,
+    jam: () => api("/api/jam"),
+    jamStart: (n) => api("/api/jam/start", { n }),
+    jamFinish: (moves) => api("/api/jam/finish", { moves }),
+    jamSkip: () => api("/api/jam/skip", {}),
+    jamGift: () => api("/api/jam/gift", {}),
+    jamAd: (adId) => api("/api/jam/ad", { adId }),
     buyLevel,
     buySupporter,
     buyRoyal,

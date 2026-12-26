@@ -7,6 +7,7 @@ import "../public/catalog-logic.js";
 import "../public/castle-logic.js";
 import "../public/vip-logic.js";
 import "../public/derby-logic.js";
+import "../public/jam-logic.js";
 import "../public/arena-logic.js";
 import "../public/robots-logic.js";
 import { processPayouts } from "./payouts.js";
@@ -15,6 +16,7 @@ import { publicKeyOf, decodeStrKey, assetXdr, opChangeTrust, opPayment, opSetHom
 const KL = globalThis.KombatLogic;
 const L = globalThis.OasisLogic;
 const DL = globalThis.DerbyLogic;
+const JL = globalThis.JamLogic;
 const AR = globalThis.ArenaLogic;
 const RB = globalThis.RobotsLogic;
 const CAT = globalThis.CatalogLogic;
@@ -262,6 +264,9 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS derby_tr ON derby(trophies)",
   "CREATE TABLE IF NOT EXISTS derby_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   "CREATE TABLE IF NOT EXISTS derby_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
+  // Desert Jam: one row per player (stages cleared, stars, helpers, lives), weekly stages cleared for the board
+  "CREATE TABLE IF NOT EXISTS jam ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS jam_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   // Pi Notification Center: one notification per (player, kind, ref), never twice
   // JRY handed out by the owner (one row per distribution)
   "CREATE TABLE IF NOT EXISTS jry_drops ( id INTEGER PRIMARY KEY AUTOINCREMENT, amount INTEGER NOT NULL, target TEXT NOT NULL, players INTEGER NOT NULL, note TEXT, at INTEGER NOT NULL )",
@@ -1048,6 +1053,7 @@ const routes = {
     if (item.house) await houseGuard(env, u, item.house);
     if (item.car) await carGuard(env, item.car);
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
+    if (item.jam) await jamGuard(env, u, item.jam, nowT);
     if (item.slots) await slotsGuard(env, u, item.slots);
     if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
     if (item.assist) await assistGuard(env, u);
@@ -2630,6 +2636,86 @@ const routes = {
       }
     }
     return { list: await all(env, "SELECT * FROM quests ORDER BY active DESC, sort, id") };
+  },
+
+  // ---------- 🏜️ Desert Jam ----------
+  "GET /api/jam": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now(), wid = L.weekId(now);
+    const { d } = await jamLoad(env, u.uid, now);
+    const top = await all(env, "SELECT u.username, w.pts FROM jam_weeks w JOIN users u ON u.uid = w.uid WHERE w.week_id = ? ORDER BY w.pts DESC, w.updated_at ASC LIMIT 20", wid);
+    const mine = await one(env, "SELECT pts FROM jam_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
+    return { ...jamView(d), top, week: mine ? mine.pts : 0, ends: wid + 7 * DAY };
+  },
+  // Starting a stage. An attempt that was never finished counts as lost (one life), so closing the app is not a free retry.
+  "POST /api/jam/start": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await jamLoad(env, u.uid, now);
+    if (d.run) { JL.spendLife(d); d.run = null; }
+    const n = Math.min(d.cl + 1, Math.max(1, Math.floor(Number(body.n)) || d.cl + 1));
+    if (!JL.canPlay(d)) { await jamSave(env, u.uid, d, ver, now); bad("jam.noLives"); }
+    d.run = { n, t: now };
+    await jamSave(env, u.uid, d, ver, now);
+    return { ...jamView(d), n };
+  },
+  // The app sends the list of moves; the server replays them with the same rules and decides the result
+  "POST /api/jam/finish": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await jamLoad(env, u.uid, now);
+    if (!d.run) bad("jam.noRun");
+    const n = d.run.n, st = JL.makeStage(n), res = JL.replay(st, body.moves);
+    if (!res.ok || res.status === "playing") bad("jam.badMoves");
+    for (const k of ["undo", "hint", "slot", "blast", "shuf"]) if (res.used[k] > d.inv[k]) bad("jam.noItem");
+    for (const k of ["undo", "hint", "slot", "blast", "shuf"]) d.inv[k] -= res.used[k];
+    d.run = null;
+    let dates = 0, first = false;
+    if (res.status === "lost") JL.spendLife(d);
+    else {
+      first = n === d.cl + 1;
+      if (first) { d.cl = n; d.sr += String(res.stars); dates = JL.reward(n, res.stars); d.wk = (d.wk || 0) + 1; }
+      else if (res.stars > Number(d.sr[n - 1] || 0)) d.sr = d.sr.slice(0, n - 1) + res.stars + d.sr.slice(n);
+    }
+    await jamSave(env, u.uid, d, ver, now);
+    if (first) {
+      if (dates) await creditPoints(env, u.uid, "dates", dates, now, "jam");
+      await run(env, "INSERT INTO jam_weeks (week_id, uid, pts, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(week_id, uid) DO UPDATE SET pts = pts + 1, updated_at = excluded.updated_at", L.weekId(now), u.uid, now);
+    }
+    return { ...jamView(d), result: res.status, stars: res.stars, dates, first, state: await derbyState(env, u, now) };
+  },
+  // A bought skip: the next stage counts as cleared with one star (no dates, no weekly point), 3 a day
+  "POST /api/jam/skip": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await jamLoad(env, u.uid, now);
+    if (d.inv.skip < 1) bad("jam.noItem");
+    if (d.skips >= JL.SKIPS_PER_DAY) bad("jam.skipMax");
+    d.inv.skip--; d.skips++; d.cl++; d.sr += "1"; d.run = null;
+    await jamSave(env, u.uid, d, ver, now);
+    return jamView(d);
+  },
+  "POST /api/jam/gift": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await jamLoad(env, u.uid, now);
+    if (d.gift) bad("jam.giftDone");
+    for (const k of Object.keys(JL.GIFT)) d.inv[k] += JL.GIFT[k];
+    d.gift = 1;
+    await jamSave(env, u.uid, d, ver, now);
+    return jamView(d);
+  },
+  // A rewarded ad gives one life (3 a day)
+  "POST /api/jam/ad": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d, ver } = await jamLoad(env, u.uid, now);
+    if (d.ads >= JL.ADS_PER_DAY) bad("jam.adMax");
+    if (!body.adId || !(await verifyAd(env, u.uid, body.adId, now))) bad("k.adFail");
+    d.ads++;
+    if (d.lives < JL.LIVES_MAX) d.lives++; else d.bank = Math.min(JL.BANK_MAX, d.bank + 1);
+    await jamSave(env, u.uid, d, ver, now);
+    return jamView(d);
   },
 
   // ---------- 🏁 Camel Derby ----------
@@ -4220,6 +4306,11 @@ function checkPaymentInner(p, uid) {
     if (!price || Number(p.amount) !== price) bad("badPayment");
     return { price, derby: fp ? { feed: fp.feed } : { breed: br.id } };
   }
+  if (p.metadata?.type === "jam") {
+    const pk = JL.packById(p.metadata.pack);
+    if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
+    return { price: pk.price, jam: pk };
+  }
   if (p.metadata?.type === "royal") {
     const t = L.ROYAL.tierById(p.metadata.tier), ed = Number(p.metadata.ed);
     if (!t || !Number.isInteger(ed) || ed < 1 || ed > L.ROYAL.MAX || Number(p.amount) !== t.price) bad("badPayment");
@@ -4469,6 +4560,7 @@ async function grantItem(env, u, item, id, now, internal) {
   }
   if (stmts.length) await env.DB.batch(stmts);
   if (item.derby && u) await derbyGrant(env, u.uid, item.derby, now);
+  if (item.jam && u) await jamGrant(env, u.uid, item.jam, now);
   if (item.supFree && u) await supSurprise(env, u.uid, now);
   if (item.royal && u) await royalGrant(env, u.uid, item.royal, id, now, item.price);
   if (item.house && u) await houseCreate(env, u, item.house, id, now, item.price);
@@ -4570,6 +4662,34 @@ async function kombatWeekNotes(env) {
   return notify(env, top.map((r, i) => ({ uid: r.uid, kind: "kweek", ref: last, vars: { p: i + 1 } })));
 }
 
+// ---------- Desert Jam helpers ----------
+async function jamLoad(env, uid, now) {
+  const r = await one(env, "SELECT json, ver FROM jam WHERE uid = ?", uid);
+  return { d: JL.norm(r ? JSON.parse(r.json) : null, now), ver: r ? r.ver : -1 };
+}
+// Saves only if nobody else saved in between (two taps at once can't both count)
+async function jamSave(env, uid, d, ver, now) {
+  const r = ver < 0
+    ? await run(env, "INSERT OR IGNORE INTO jam (uid, json, cl, ver, updated_at) VALUES (?, ?, ?, 0, ?)", uid, JSON.stringify(d), d.cl, now)
+    : await run(env, "UPDATE jam SET json = ?, cl = ?, ver = ver + 1, updated_at = ? WHERE uid = ? AND ver = ?", JSON.stringify(d), d.cl, now, uid, ver);
+  if (!r.meta.changes) bad("jam.busy");
+}
+const jamView = (d) => ({ jam: { lives: d.lives, bank: d.bank, next: d.lives < JL.LIVES_MAX ? d.at + JL.REGEN_MS : 0, cl: d.cl, sr: d.sr, inv: d.inv, run: !!d.run, gift: !!d.gift }, adLeft: Math.max(0, JL.ADS_PER_DAY - d.ads), skipLeft: Math.max(0, JL.SKIPS_PER_DAY - d.skips) });
+// Refuse BEFORE any Pi moves when the pack would go over a cap
+async function jamGuard(env, u, pk, now) {
+  const { d } = await jamLoad(env, u.uid, now);
+  for (const k of JL.KEYS) if (pk[k] && d.inv[k] + pk[k] > (k === "skip" ? JL.SKIP_MAX : JL.INV_MAX)) bad("jamMax");
+  if (pk.life && d.bank + pk.life > JL.BANK_MAX) bad("jamMax");
+}
+async function jamGrant(env, uid, pk, now) {
+  for (let i = 0; i < 4; i++) {
+    const { d, ver } = await jamLoad(env, uid, now);
+    for (const k of JL.KEYS) if (pk[k]) d.inv[k] += pk[k];
+    if (pk.life) d.bank += pk.life;
+    JL.norm(d, now);
+    try { return await jamSave(env, uid, d, ver, now); } catch (e) { if (i === 3) throw e; }
+  }
+}
 // ---------- Camel Derby helpers ----------
 async function derbyLoad(env, uid, now) {
   const r = await one(env, "SELECT json, ver FROM derby WHERE uid = ?", uid);

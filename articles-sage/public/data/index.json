@@ -1,6 +1,16 @@
 {
  "days": [
   {
+   "date": "2026-12-26",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Achats fournisseurs dans Sage : de la commande au règlement",
+     "cover": "img/2026-12-26-sage-cover.jpg"
+    }
+   ]
+  },
+  {
    "date": "2026-12-25",
    "articles": [
     {

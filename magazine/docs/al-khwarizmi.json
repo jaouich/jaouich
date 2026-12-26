@@ -1,0 +1,179 @@
+{
+ "id": "al-khwarizmi",
+ "n": 4,
+ "title": {
+  "en": "Al-Khwarizmi and the Birth of Algebra",
+  "ar": "الخوارزمي وولادة الجبر"
+ },
+ "summary": {
+  "en": "A ninth-century scholar of Baghdad, the House of Wisdom, and the book that gave algebra its name, with an honest note on what history does not know.",
+  "ar": "عالِم من القرن التاسع في بغداد وبيت الحكمة والكتاب الذي أعطى الجبر اسمه، مع توضيح صريح لما لا يعرفه التاريخ."
+ },
+ "sources": [
+  "MacTutor History of Mathematics (University of St Andrews): Al-Khwarizmi biography",
+  "Wikipedia: Al-Khwarizmi",
+  "Al Jazeera: Science in a Golden Age, Al-Khwarizmi: The Father of Algebra"
+ ],
+ "slides": [
+  {
+   "k": "title",
+   "scene": "night",
+   "en": {
+    "h": "Episode 4",
+    "sub": "Al-Khwarizmi and the Birth of Algebra",
+    "say": "Welcome back to Jerry Documentaries. In this episode we meet Al-Khwarizmi, a scholar from the ninth century whose book gave algebra its name."
+   },
+   "ar": {
+    "h": "الحلقة 4",
+    "sub": "الخوارزمي وولادة الجبر",
+    "say": "أهلًا بكم من جديد في وثائقيات جيري. في هذه الحلقة نلتقي بالخوارزمي، عالِم من القرن التاسع الميلادي أعطى كتابه علمَ الجبر اسمه."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "desert",
+   "en": {
+    "h": "About 780 to about 850\nA life we know little about",
+    "say": "Al-Khwarizmi lived from about the year seven hundred eighty to about eight hundred fifty. Historians admit that few details of his life are known for certain, and they even disagree about where his family came from."
+   },
+   "ar": {
+    "h": "نحو 780 إلى نحو 850\nحياة لا نعرف عنها إلا القليل",
+    "say": "عاش الخوارزمي من نحو سنة 780 إلى نحو سنة 850 ميلادية. ويعترف المؤرخون بأن تفاصيل قليلة جدًا من حياته معروفة على وجه اليقين، بل يختلفون في أصل أسرته."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "community",
+   "en": {
+    "h": "Baghdad, a city of learning",
+    "pts": [
+     "Capital of the Abbasid caliphs",
+     "Scholars came from far away",
+     "Ideas travelled with them"
+    ],
+    "say": "He worked in Baghdad, the capital of the Abbasid caliphs in his time. Scholars from many lands gathered there, and they brought their books and their ideas with them."
+   },
+   "ar": {
+    "h": "بغداد، مدينة العلم",
+    "pts": [
+     "عاصمة الخلفاء العباسيين",
+     "علماء يأتون من بلاد بعيدة",
+     "أفكار تسافر معهم"
+    ],
+    "say": "عمل الخوارزمي في بغداد، عاصمة الخلفاء العباسيين في زمنه. واجتمع فيها علماء من بلاد كثيرة، وجاؤوا بكتبهم وأفكارهم معهم."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "tech",
+   "en": {
+    "h": "The House of Wisdom",
+    "pts": [
+     "Set up under Caliph al-Ma'mun",
+     "Greek works were translated",
+     "Al-Khwarizmi is linked to it"
+    ],
+    "say": "Caliph al-Ma'mun set up the House of Wisdom. It was a centre where Greek works of philosophy and science were translated into Arabic. Sources describe al-Khwarizmi as one of the scholars connected with it."
+   },
+   "ar": {
+    "h": "بيت الحكمة",
+    "pts": [
+     "أنشأه الخليفة المأمون",
+     "تُرجمت فيه أعمال يونانية",
+     "يرتبط به اسم الخوارزمي"
+    ],
+    "say": "أنشأ الخليفة المأمون بيت الحكمة. وكان مركزًا تُرجمت فيه إلى العربية أعمال يونانية في الفلسفة والعلوم. وتصفه المصادر بأنه من العلماء المرتبطين به."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "night",
+   "en": {
+    "h": "A book called al-Jabr",
+    "say": "His best known work is a treatise usually called al-Jabr. Historians describe it as the first systematic presentation of how to solve linear and quadratic equations."
+   },
+   "ar": {
+    "h": "كتاب اسمه «الجبر»",
+    "say": "أشهر أعماله رسالة تُعرف عادةً باسم «الجبر». ويصفها المؤرخون بأنها أول عرض منظَّم لطرق حل المعادلات من الدرجة الأولى والثانية."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "oasis",
+   "en": {
+    "h": "What is an equation?",
+    "pts": [
+     "A puzzle with an unknown number",
+     "Find the number that fits",
+     "Useful in trade and building"
+    ],
+    "say": "An equation is like a puzzle with an unknown number. The goal is to find the number that makes the statement true. Such puzzles appear when people share inheritance, measure land or trade goods."
+   },
+   "ar": {
+    "h": "ما المعادلة؟",
+    "pts": [
+     "لغز فيه عدد مجهول",
+     "نبحث عن العدد المناسب",
+     "مفيدة في التجارة والبناء"
+    ],
+    "say": "المعادلة أشبه بلغز فيه عدد مجهول، والهدف أن نجد العدد الذي يجعل العبارة صحيحة. وتظهر هذه الألغاز عندما يقسم الناس مالًا أو يقيسون أرضًا أو يتاجرون بالسلع."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "community",
+   "en": {
+    "h": "Where the word algebra comes from",
+    "pts": [
+     "Arabic: al-jabr",
+     "Latin translations carried it",
+     "English: algebra"
+    ],
+    "say": "The name of the science comes from the Arabic word al-jabr. Medieval translations into Latin carried the word to Europe, and from there it became the English word algebra."
+   },
+   "ar": {
+    "h": "من أين جاءت كلمة algebra؟",
+    "pts": [
+     "العربية: الجبر",
+     "ترجمات لاتينية نقلتها",
+     "الإنجليزية: algebra"
+    ],
+    "say": "اسم هذا العلم مأخوذ من الكلمة العربية «الجبر». ونقلت الترجمات اللاتينية في العصور الوسطى هذه الكلمة إلى أوروبا، ومنها صارت الكلمة الإنجليزية algebra."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "search",
+   "en": {
+    "h": "What we know and what we do not",
+    "pts": [
+     "Dates are approximate",
+     "His origin is debated",
+     "His book survived"
+    ],
+    "say": "It is honest to say what we do not know. His dates are approximate and his origin is debated. What we do have is his writing, which is why we can still talk about his work today."
+   },
+   "ar": {
+    "h": "ما نعرفه وما لا نعرفه",
+    "pts": [
+     "التواريخ تقريبية",
+     "أصله محل خلاف",
+     "كتابه بقي إلينا"
+    ],
+    "say": "من الأمانة أن نقول ما لا نعرفه. فتواريخه تقريبية وأصله محل خلاف. أما ما بقي بين أيدينا فهو كتابه، ولهذا نستطيع أن نتحدث عن عمله اليوم."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "night",
+   "en": {
+    "h": "Thanks for watching.\nNext: more stories on Jerry Documentaries",
+    "say": "Thank you for watching. Follow Jerry Development for more documentaries, and remember that good science always says clearly what is known and what is not."
+   },
+   "ar": {
+    "h": "شكرًا لمشاهدتكم.\nالقادم: المزيد من القصص في وثائقيات جيري",
+    "say": "شكرًا لمشاهدتكم. تابعوا Jerry Development لمزيد من الوثائقيات، وتذكروا أن العلم الجيد يقول بوضوح ما هو معروف وما هو غير معروف."
+   }
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+1
+00:00:00,200 --> 00:00:02,669
+Welcome back to Jerry Documentaries.
+
+2
+00:00:02,669 --> 00:00:09,800
+In this episode we meet Al-Khwarizmi, a scholar from the ninth century whose book gave algebra its name.
+
+3
+00:00:10,200 --> 00:00:16,355
+Al-Khwarizmi lived from about the year seven hundred eighty to about eight hundred fifty.
+
+4
+00:00:16,355 --> 00:00:24,1000
+Historians admit that few details of his life are known for certain, and they even disagree about where his family came from.
+
+5
+00:00:25,400 --> 00:00:30,418
+He worked in Baghdad, the capital of the Abbasid caliphs in his time.
+
+6
+00:00:30,418 --> 00:00:37,400
+Scholars from many lands gathered there, and they brought their books and their ideas with them.
+
+7
+00:00:37,800 --> 00:00:40,834
+Caliph al-Ma'mun set up the House of Wisdom.
+
+8
+00:00:40,834 --> 00:00:46,903
+It was a centre where Greek works of philosophy and science were translated into Arabic.
+
+9
+00:00:46,903 --> 00:00:51,800
+Sources describe al-Khwarizmi as one of the scholars connected with it.
+
+10
+00:00:52,200 --> 00:00:55,954
+His best known work is a treatise usually called al-Jabr.
+
+11
+00:00:55,954 --> 00:01:03,000
+Historians describe it as the first systematic presentation of how to solve linear and quadratic equations.
+
+12
+00:01:03,400 --> 00:01:07,192
+An equation is like a puzzle with an unknown number.
+
+13
+00:01:07,192 --> 00:01:11,640
+The goal is to find the number that makes the statement true.
+
+14
+00:01:11,640 --> 00:01:17,400
+Such puzzles appear when people share inheritance, measure land or trade goods.
+
+15
+00:01:17,800 --> 00:01:21,965
+The name of the science comes from the Arabic word al-jabr.
+
+16
+00:01:21,965 --> 00:01:29,800
+Medieval translations into Latin carried the word to Europe, and from there it became the English word algebra.
+
+17
+00:01:30,200 --> 00:01:33,655
+It is honest to say what we do not know.
+
+18
+00:01:33,655 --> 00:01:38,145
+His dates are approximate and his origin is debated.
+
+19
+00:01:38,145 --> 00:01:45,400
+What we do have is his writing, which is why we can still talk about his work today.
+
+20
+00:01:45,800 --> 00:01:47,363
+Thank you for watching.
+
+21
+00:01:47,363 --> 00:01:56,200
+Follow Jerry Development for more documentaries, and remember that good science always says clearly what is known and what is not.
+

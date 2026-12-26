@@ -76,20 +76,20 @@ ok(r.jam.gift && r.jam.inv.hint >= 1, "daily gift");
 ok((await post("/api/jam/gift", {}, A)).error === "jam.giftDone", "daily gift once a day");
 // Pi packs
 const i0 = (await row()).inv;
-ok((await pay("tools", 0.1)).error === "badPayment", "wrong price is refused");
+ok((await pay("tools", 0.5)).error === "badPayment", "wrong price is refused");
 ok((await pay("zzz", 1)).error === "badPayment", "unknown pack is refused");
-r = await pay("tools", 0.2); ok(!r.error, "undo/hint pack paid", r);
-let s = await row(); ok(s.inv.undo === i0.undo + 5 && s.inv.hint === i0.hint + 5, "pack gives 5 undo and 5 hint", s.inv);
+r = await pay("tools", 1); ok(!r.error, "undo/hint pack paid", r);
+let s = await row(); ok(s.inv.undo === i0.undo + 12 && s.inv.hint === i0.hint + 12, "pack gives 12 undo and 12 hint", s.inv);
 const again = await post("/api/payments/complete", { paymentId: "jp" + n, txid: "tjp" + n }, A); s = await row();
-ok(s.inv.undo === i0.undo + 5, "the same payment is not granted twice", again);
-await pay("slots", 0.3); await pay("magic", 0.5); s = await row();
-ok(s.inv.slot === i0.slot + 3 && s.inv.shuf === 3 && s.inv.blast === 3, "slots and magic packs", s.inv);
-await pay("lives", 0.5); s = await row(); ok(s.bank === 5, "5 extra lives", s.bank);
+ok(s.inv.undo === i0.undo + 12, "the same payment is not granted twice", again);
+await pay("slots", 1); await pay("magic", 1); s = await row();
+ok(s.inv.slot === i0.slot + 8 && s.inv.shuf === 6 && s.inv.blast === 6, "slots and magic packs", s.inv);
+await pay("lives", 1); s = await row(); ok(s.bank === 8, "8 extra lives", s.bank);
 ok((await post("/api/jam/start", {}, A)).n >= 1, "bought lives let you play with zero lives");
 // caps are refused BEFORE Pi moves
 await sql(`UPDATE jam SET json = json_set(json, '$.inv.undo', 58, '$.bank', 24) WHERE uid='${uid}'`);
-ok((await pay("tools", 0.2)).error === "jamMax", "tools pack over the cap is refused");
-ok((await pay("lives", 0.5)).error === "jamMax", "lives pack over the bank cap is refused");
+ok((await pay("tools", 1)).error === "jamMax", "tools pack over the cap is refused");
+ok((await pay("lives", 1)).error === "jamMax", "lives pack over the bank cap is refused");
 // skip
 await pay("skip", 1); s = await row(); ok(s.inv.skip === 1, "skip pack", s.inv);
 const cl0 = s.cl;

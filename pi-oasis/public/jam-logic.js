@@ -16,10 +16,10 @@
   const SKIP_MAX = 5;
   // Pi helper packs (digital items inside the game)
   const PACKS = [
-    { id: "tools", price: 0.2, undo: 5, hint: 5 },
-    { id: "slots", price: 0.3, slot: 3 },
-    { id: "magic", price: 0.5, shuf: 3, blast: 3 },
-    { id: "lives", price: 0.5, life: 5 },
+    { id: "tools", price: 1, undo: 12, hint: 12 },
+    { id: "slots", price: 1, slot: 8 },
+    { id: "magic", price: 1, shuf: 6, blast: 6 },
+    { id: "lives", price: 1, life: 8 },
     { id: "skip", price: 1, skip: 1 },
   ];
   const GIFT = { undo: 1, hint: 1, slot: 1 }; // free, once a day

@@ -94,17 +94,17 @@ r = await post("/api/rally/select", { i: 5 }, A);
 ok(r.error === "badAction", "selecting a vehicle you do not own is refused", r.error);
 
 // Pi packs
-ok((await pay("nitro", 0.1)).error === "badPayment", "wrong price is refused");
+ok((await pay("nitro", 0.5)).error === "badPayment", "wrong price is refused");
 ok((await pay("zzz", 1)).error === "badPayment", "unknown pack is refused");
 let s = await row(); const nBefore = s.nitro;
-r = await pay("nitro", 0.2); ok(!r.error, "Nitro pack paid", r);
-s = await row(); ok(s.nitro === nBefore + 5, "+5 Nitro", s.nitro);
+r = await pay("nitro", 1); ok(!r.error, "Nitro pack paid", r);
+s = await row(); ok(s.nitro === nBefore + 10, "+10 Nitro", s.nitro);
 const pBefore = s.parts;
-await pay("p30", 0.5); s = await row(); ok(s.parts === pBefore + 30, "+30 golden parts", s.parts);
-await pay("fuel", 0.5); s = await row(); ok(s.bank >= 5, "+5 fuel in the bank", s.bank);
+await pay("p40", 1); s = await row(); ok(s.parts === pBefore + 40, "+40 golden parts", s.parts);
+await pay("fuel", 1); s = await row(); ok(s.bank >= 8, "+8 fuel in the bank", s.bank);
 // the same payment never grants twice
 const pid = "dup1";
-await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: pid, uid, amount: 0.2, type: "rally", pack: "nitro", txid: "tdup" }) });
+await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: pid, uid, amount: 1, type: "rally", pack: "nitro", txid: "tdup" }) });
 await post("/api/payments/approve", { paymentId: pid }, A);
 await post("/api/payments/complete", { paymentId: pid, txid: "tdup" }, A);
 const afterOne = (await row()).nitro;
@@ -120,9 +120,9 @@ await pay("quad", 5); await pay("truck", 15); s = await row();
 ok(s.veh.length === 4, "all four vehicles can be owned", s.veh.map((x) => x.k));
 // caps are checked before Pi moves
 await set("$.nitro", "58"); await set("$.bank", "24"); await set("$.parts", "399");
-ok((await pay("nitro", 0.2)).error === "rallyMax", "Nitro over the cap is refused");
-ok((await pay("fuel", 0.5)).error === "rallyMax", "fuel over the bank cap is refused");
-ok((await pay("p5", 0.1)).error === "rallyMax", "parts over the cap are refused");
+ok((await pay("nitro", 1)).error === "rallyMax", "Nitro over the cap is refused");
+ok((await pay("fuel", 1)).error === "rallyMax", "fuel over the bank cap is refused");
+ok((await pay("p40", 1)).error === "rallyMax", "parts over the cap are refused");
 
 // race with the best vehicle: the truck on rock stages is allowed to race (any owned vehicle)
 await post("/api/rally/select", { i: 3 }, A);

@@ -67,7 +67,7 @@ ok(d3.bank === 1 && R.canRace(d3), "bought fuel is used when the tank is empty")
 ok(R.reward(1, 1) === 81 && R.reward(1, 3) === 32 && R.reward(500, 1) === 180 && R.reward(1, 6) === 4, "dates by place");
 ok(R.firstBonus(1) === 102 && R.firstBonus(500) === 300, "first-clear bonus");
 ok(R.starsOf(1) === 3 && R.starsOf(3) === 1 && R.starsOf(4) === 0, "top 3 clears, 1st is 3 stars");
-ok(["nitro", "fuel", "p5", "p30", "p140", "buggy", "quad", "truck"].every((id) => R.packById(id)) && !R.packById("x"), "all packs exist");
+ok(["nitro", "fuel", "p40", "p140", "buggy", "quad", "truck"].every((id) => R.packById(id)) && !R.packById("x"), "all packs exist");
 
 // the economy can be played: a player who trains with all the dates keeps clearing stages without the owner paying anything
 function career(seed, minutes) {

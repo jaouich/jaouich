@@ -24,11 +24,10 @@
   const INV_MAX = 60, PARTS_MAX = 400, PART_GAIN = 2;
   const PLACE_DATES = [1, 0.6, 0.4, 0.2, 0.1, 0.05];
   const PACKS = [
-    { id: "nitro", price: 0.2, nitro: 5 },
-    { id: "fuel", price: 0.5, fuel: 5 },
-    { id: "p5", price: 0.1, parts: 5 },
-    { id: "p30", price: 0.5, parts: 30 },
-    { id: "p140", price: 2, parts: 140 },
+    { id: "nitro", price: 1, nitro: 10 },
+    { id: "fuel", price: 1, fuel: 8 },
+    { id: "p40", price: 1, parts: 40 },
+    { id: "p140", price: 3, parts: 140 },
     { id: "buggy", price: 1, veh: "buggy" },
     { id: "quad", price: 5, veh: "quad" },
     { id: "truck", price: 15, veh: "truck" },

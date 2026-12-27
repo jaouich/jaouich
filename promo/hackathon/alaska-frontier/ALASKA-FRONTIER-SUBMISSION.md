@@ -12,7 +12,7 @@ Submitted under the name of its creator, **Rachid** (fill in his Pi username bel
 | Web URL | https://alaska-frontier-main.jaouich.workers.dev |
 | Category | Games |
 | Languages | English, Arabic, French |
-| Creator | **Rachid** — Pi username: `<to fill>` |
+| Creator | **Rachid** — Pi username: `@Belkadi17904` |
 | Hosted by | Jerry Development account (Pi username **jaouich**, Morocco) |
 | Privacy policy | https://alaska-frontier-main.jaouich.workers.dev/privacy.html |
 | Terms of service | https://alaska-frontier-main.jaouich.workers.dev/terms.html |

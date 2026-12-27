@@ -1,0 +1,28 @@
+name = "pizza-rush"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Production (Mainnet) app: Pi Developers app id is in .pi-onboard.json.
+# Create the D1 database once:  npx wrangler d1 create pizza-rush-live-db   then paste its id below.
+# Secrets (set by the owner only, never in this file): PI_API_KEY (this app), ADMIN_TOKEN (optional).
+#   npx wrangler secret put PI_API_KEY
+[[d1_databases]]
+binding = "DB"
+database_name = "pizza-rush-live-db"
+database_id = "REPLACE_WITH_D1_ID"
+
+[triggers]
+crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury
+
+[vars]
+ADMIN_USERNAMES = "jaouich"
+AUTH_MODE = "pi"          # Pi Platform confirms the user
+PAYMENTS_LIVE = "0"       # stays 0 until the owner says yes and the app wallet is active
+# Filled in after verify_app_url_ownership (Pi Developers returns the key). It is public by design (served at /validation-key.txt).
+VALIDATION_KEY = ""
+PUBLIC_URL = ""

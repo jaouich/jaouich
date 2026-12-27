@@ -367,13 +367,14 @@
       const me = account.username;
       if (window.OasisWeekWin) window.OasisWeekWin.draw(lb.last, me);
       if (window.OasisThrone) window.OasisThrone.draw(lb.king, me, lb.court);
+      const lvb = (n) => (n ? `<span class="lvb" title="${t("lv.lv", { n })}">${t("lv.short", { n })}</span>` : "");
       const pod = (r, place) => r ? `<div class="pod p${place} ${r.username === me ? "me" : ""}">
           <div class="av">${esc(r.username.slice(0, 1).toUpperCase())}</div>
-          <div class="nm">${esc(r.username)}${r.sup ? " " + SUPN[r.sup] : ""}${r.cm ? " 📚" : ""}</div>${chip(r.tier)}
-          <div class="sc">${r.score} 🪙</div><div class="step">${place}</div></div>` : `<div></div>`;
+          <div class="nm">${esc(r.username)}${r.sup ? " " + SUPN[r.sup] : ""}${r.cm ? " 📚" : ""}</div>${lvb(r.lv)}${chip(r.tier)}
+          <div class="sc">${fmtN(r.score)} 🪙</div><div class="step">${place}</div></div>` : `<div></div>`;
       $("podium").innerHTML = lb.top.length ? pod(lb.top[1], 2) + pod(lb.top[0], 1) + pod(lb.top[2], 3) : "";
       $("leaderboard").innerHTML = lb.top.length
-        ? lb.top.slice(3).map((r, i) => `<li class="${r.username === me ? "me" : ""}"><span><span class="pos">${i + 4}</span>${esc(r.username)}${r.sup ? " " + SUPN[r.sup] : ""}${r.cm ? " 📚" : ""}${chip(r.tier)}</span><b>${r.score} 🪙</b></li>`).join("")
+        ? lb.top.slice(3).map((r, i) => `<li class="${r.username === me ? "me" : ""}"><span><span class="pos">${i + 4}</span>${esc(r.username)}${r.sup ? " " + SUPN[r.sup] : ""}${r.cm ? " 📚" : ""}${lvb(r.lv)}${chip(r.tier)}</span><b>${fmtN(r.score)} 🪙</b></li>`).join("")
         : `<li class="hint">${t("rank.empty")}</li>`;
       // "Share my result": a picture with my place in this week's ranking (no prize or income promise on it)
       const idx = lb.top.findIndex((r) => r.username === me), sb = $("shareRank");

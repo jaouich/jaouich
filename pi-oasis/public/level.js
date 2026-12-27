@@ -7,7 +7,7 @@
   const LV = L.LV, fmtN = (n) => Num.fmt(n);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const name = (l) => t(l > 30 ? "lv.t.10" : "lv.t." + LV.tier(l)) + " " + l;
-  let D = null, top = null, busy = false, seen = 0;
+  let D = null, top = null, meRank = null, players = 0, busy = false, seen = 0;
 
   function bar() {
     const el = $("lvBar"); if (!el) return;
@@ -17,7 +17,7 @@
   }
   async function load() {
     if (!G.account) { D = null; return paint(); }
-    try { D = await Pi.level(); top = (await Pi.levelTop()).top; } catch (e) { G.toast(e.message); }
+    try { D = await Pi.level(); const lt = await Pi.levelTop(); top = lt.top; meRank = lt.me; players = lt.players || 0; } catch (e) { G.toast(e.message); }
     paint();
   }
   function paint() {
@@ -30,12 +30,12 @@
       ${pend.length ? `<button class="btn gold" data-lv="claim" ${busy ? "disabled" : ""}>🎁 ${t("lv.claim", { n: pend.length })} (+${fmtN(sum.d)} 🌴${sum.j ? " · +" + sum.j + " JRY" : ""}${sum.s ? " · " + sum.s + " 🎡" : ""})</button>` : `<small>${t("lv.nopend")}</small>`}
       <small>${t("lv.jry")}</small></div>
       <h4>${t("lv.rewards")}</h4>${rows.join("")}
-      <h4>🏆 ${t("lv.top")}</h4>${(top || []).length ? top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.username)}</b><small>${t("lv.lv", { n: x.lv })}</small></span><em dir="ltr">${fmtN(x.xp)} XP</em></div>`).join("") : `<p class="jm-note">${t("ct.empty")}</p>`}</div>`;
+      <h4>🏆 ${t("lv.all")}</h4><small>${t("lv.allNote")}</small>${meRank ? `<div class="ct-me"><b>${t("lv.yourRank", { r: fmtN(meRank.rank), n: fmtN(players) })}</b><small>${t("lv.lv", { n: meRank.lv })} · ${fmtN(meRank.xp)} XP</small></div>` : ""}${(top || []).length ? top.map((x, i) => `<div class="ct-row"><i>${i + 1}</i><span><b>${esc(x.username)}</b><small>${t("lv.lv", { n: x.lv })}</small></span><em dir="ltr">${fmtN(x.xp)} XP</em></div>`).join("") : `<p class="jm-note">${t("ct.empty")}</p>`}</div>`;
   }
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("#lvBar,[data-lv]"); if (!b) return;
     const a = b.dataset ? b.dataset.lv : null;
-    if (b.id === "lvBar") { $("levels").classList.remove("hidden"); paint(); return load(); }
+    if (b.id === "lvBar" || a === "open") { $("levels").classList.remove("hidden"); paint(); return load(); }
     if (a === "close") return $("levels").classList.add("hidden");
     if (a === "claim") { try { busy = true; const r = await Pi.levelClaim(); G.toast(t("lv.got", { d: fmtN(r.dates), j: r.jry })); const m = await Pi.me(); if (m && m.state) { G.S = m.state; G.render(); } } catch (x) { G.toast(x.message); } busy = false; load(); }
   });

@@ -1188,7 +1188,8 @@ const routes = {
     const top = await all(
       env,
       `SELECT u.username, s.score, u.vip_until, u.vip_tier, u.sup_lvl, u.sup_pi, u.cat_master,
-              EXISTS (SELECT 1 FROM partners p WHERE p.username = u.username) AS partner
+              EXISTS (SELECT 1 FROM partners p WHERE p.username = u.username) AS partner,
+              (SELECT CAST(json_extract(st.json, '$.xp') AS INTEGER) FROM state st WHERE st.uid = s.uid) AS xp
        FROM week_scores s JOIN users u ON u.uid = s.uid
        WHERE s.week_id = ? AND s.score > 0 ORDER BY s.score DESC, s.updated_at ASC LIMIT 100`,
       wid
@@ -1201,7 +1202,7 @@ const routes = {
       last: await lastWeekWinners(env, now),
       prizePool: w ? w.prize_pool : 0,
       bands: L.WEEK100.BANDS,
-      top: top.map((r) => ({ username: r.username, score: r.score, tier: L.TIERS[tierOf(r, now, !!r.partner)].id, sup: r.sup_lvl || (r.sup_pi > 0 ? 4 : 0), cm: r.cat_master ? 1 : 0 })),
+      top: top.map((r) => ({ username: r.username, score: r.score, lv: L.LV.level(r.xp || 0), tier: L.TIERS[tierOf(r, now, !!r.partner)].id, sup: r.sup_lvl || (r.sup_pi > 0 ? 4 : 0), cm: r.cat_master ? 1 : 0 })),
     };
   },
 
@@ -1596,8 +1597,21 @@ const routes = {
     return { ok: true, ...sum };
   },
   "GET /api/level/top": async (req, env) => {
-    const top = await memo(env, "ltop", () => all(env, "SELECT u.username, CAST(json_extract(s.json, '$.xp') AS INTEGER) AS xp FROM state s JOIN users u ON u.uid = s.uid WHERE json_extract(s.json, '$.xp') > 0 ORDER BY xp DESC LIMIT 50"));
-    return { top: top.map((r) => ({ username: r.username, xp: r.xp, lv: L.LV.level(r.xp) })) };
+    // All-time ranking: total points (XP) earned since joining decide the rank; ties go to the player who joined first
+    const top = await memo(env, "ltop", () => all(env, "SELECT u.username, CAST(json_extract(s.json, '$.xp') AS INTEGER) AS xp FROM state s JOIN users u ON u.uid = s.uid WHERE json_extract(s.json, '$.xp') > 0 ORDER BY xp DESC, u.created_at ASC LIMIT 100"));
+    const out = { top: top.map((r) => ({ username: r.username, xp: r.xp, lv: L.LV.level(r.xp) })), players: 0, me: null };
+    const u = await auth(req, env).catch(() => null);
+    const cnt = await memo(env, "ltopn", () => one(env, "SELECT COUNT(*) AS n FROM state WHERE json_extract(json, '$.xp') > 0"));
+    out.players = cnt ? cnt.n : 0;
+    if (u) {
+      const mine = await one(env, "SELECT CAST(json_extract(json, '$.xp') AS INTEGER) AS xp FROM state WHERE uid = ?", u.uid);
+      const xp = (mine && mine.xp) || 0;
+      if (xp > 0) {
+        const ahead = await one(env, "SELECT COUNT(*) AS n FROM state s JOIN users x ON x.uid = s.uid WHERE json_extract(s.json, '$.xp') > ? OR (json_extract(s.json, '$.xp') = ? AND x.created_at < ?)", xp, xp, u.created_at);
+        out.me = { rank: ahead.n + 1, xp, lv: L.LV.level(xp) };
+      }
+    }
+    return out;
   },
 
   "GET /api/kombat/top": async (req, env) => {

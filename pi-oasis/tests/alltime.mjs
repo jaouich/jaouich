@@ -1,0 +1,30 @@
+// All-time ranking (total points since joining) + level shown in the weekly ranking. Start tests/harness.mjs first.
+const B = "http://localhost:3457";
+const post = (p, b, h = {}) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(b) }).then((r) => r.json());
+const get = (p, h = {}) => fetch(B + p, { headers: h }).then((r) => r.json());
+const sql = (q) => fetch(B + "/__test/sql", { method: "POST", body: q }).then((r) => r.json());
+const exec = (q) => fetch(B + "/__test/exec", { method: "POST", body: q });
+let pass = 0, fail = 0;
+const ok = (c, m) => { console.log((c ? "PASS  " : "FAIL  ") + m); c ? pass++ : fail++; };
+const S = {};
+for (const t of ["tokA", "tokB", "tokC"]) S[t] = (await post("/api/auth", { accessToken: t })).session;
+await exec("UPDATE state SET json = json_set(json, '$.xp', 5000) WHERE uid='uA'");
+await exec("UPDATE state SET json = json_set(json, '$.xp', 90000) WHERE uid='uB'");
+await exec("UPDATE state SET json = json_set(json, '$.xp', 0) WHERE uid='uC'");
+const a = (t) => ({ Authorization: "Bearer " + S[t] });
+const r = await get("/api/level/top", a("tokA"));
+ok(r.top.length >= 2 && r.top[0].xp === 90000 && r.top[1].xp === 5000, "ranked by total points, highest first");
+ok(r.top[0].lv > r.top[1].lv, "higher points means a higher level");
+ok(r.me && r.me.rank === 2 && r.me.xp === 5000, "my rank is shown (second)");
+ok(r.players === 2, "players counted: only those with points");
+const r2 = await get("/api/level/top", a("tokC"));
+ok(r2.me === null, "no points, no rank");
+const r3 = await get("/api/level/top");
+ok(Array.isArray(r3.top) && r3.me === null, "the ranking is public without sign-in");
+const wid = Math.floor((Date.now() - 4 * 86400000) / (7 * 86400000));
+await exec(`INSERT OR REPLACE INTO week_scores (week_id, uid, score, updated_at) VALUES (${await weekIdNow()}, 'uB', 700, 1)`);
+async function weekIdNow() { const d = new Date(), day = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day); }
+const lb = await get("/api/leaderboard", a("tokA"));
+const row = lb.top.find((x) => x.score === 700);
+ok(row && row.lv > 1, "the weekly ranking shows each player's level");
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -2266,3 +2266,7 @@ html body .tabs .dot { border-color: #082b21; }
 .ry-rows > div { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 10px; background: rgba(0, 0, 0, .2); margin: 3px 0; text-align: start; }
 .ry-rows .db-me { background: rgba(255, 211, 77, .3); }
 .ry-res small { font-weight: 700; }
+
+/* Player level badge next to names in the rankings */
+.lvb { display: inline-block; margin: 0 6px; padding: 1px 8px; border-radius: 99px; background: #e8f3ec; color: #1f6b4a; font-size: 11px; font-weight: 800; white-space: nowrap; vertical-align: middle; }
+.pod .lvb { margin: 2px 0 0; }

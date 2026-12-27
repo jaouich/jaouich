@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const G = window.OasisGame, Pi = window.PiBridge;
   if (!G || !$("dayCode")) return;
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   let d = null;
   async function load() { try { d = await (await fetch("/api/daily-code")).json(); } catch (e) { d = null; } draw(); }
   function draw() {

@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!L || !G || !$("levels")) return;
-  const LV = L.LV, fmtN = (n) => Number(n).toLocaleString("en-US");
+  const LV = L.LV, fmtN = (n) => Num.fmt(n);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const name = (l) => t(l > 30 ? "lv.t.10" : "lv.t." + LV.tier(l)) + " " + l;
   let D = null, top = null, busy = false, seen = 0;

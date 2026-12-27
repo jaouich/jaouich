@@ -5,7 +5,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const JL = window.JamLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!JL || !G) return;
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const ANG = { r: 0, d: 90, l: 180, u: 270 };
   let data = null, view = "home", busy = false, lock = false;
   let stage = null, st = null, moves = [], blastMode = false, hintId = null, result = null, tick = null, fin = false;

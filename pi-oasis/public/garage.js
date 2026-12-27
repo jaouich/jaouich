@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!L || !G || !$("garage")) return;
-  const GR = L.GARAGE, CR = L.CARS, fmtN = (n) => Number(n).toLocaleString("en-US");
+  const GR = L.GARAGE, CR = L.CARS, fmtN = (n) => Num.fmt(n);
   const pct = (x) => (Math.round(x * 1000) / 10).toString().replace(/\.0$/, "");
   let tab = "dates", busy = false, info = null;
 

@@ -5,7 +5,7 @@
   const VL = window.VipLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!VL || !G || !$("vipc")) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const dt = (ms) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   let data = null, tab = "hall", busy = false, pick = { city: 0, good: 0, qty: 10, guards: 0 }, last = null, qz = null, qzSel = [], pz = {}, pzIn = { math: [], seq: [] };
 

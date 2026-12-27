@@ -6,7 +6,7 @@
   const AR = window.ArenaLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!AR || !G) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const ICON = { strike: "⚔️", trick: "🎯", guard: "🛡️", rage: "🔥", heal: "💚" };
   const MODE_ICON = { "1v1": "⚔️", "2v2": "👥", ffa4: "🎲" };
 

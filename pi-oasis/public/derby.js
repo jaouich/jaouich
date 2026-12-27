@@ -6,7 +6,7 @@
   const DL = window.DerbyLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!DL || !G) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   let data = null, tactic = "steady", busy = false, anim = null, result = null, view = "home", playing = false;
 
   const camelName = (c, i) => (c.n ? esc(c.n) : t("db.br." + c.b) + (i != null ? " #" + (i + 1) : ""));

@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!L || !G || !$("palm")) return;
-  const P = L.P, fmtN = (n) => Number(n).toLocaleString("en-US");
+  const P = L.P, fmtN = (n) => Num.fmt(n);
   let pending = 0, timer = null, sending = false, last = 0;
 
   // Palm types: one per band of 3 levels (cosmetic only; the game rules do not depend on it).
@@ -66,7 +66,7 @@
       floatText("+" + fmtN(G.S.dates - before), r.palm && r.palm.gold);
       if (r.palm && r.palm.gold) G.burst();
     } catch (e) { return; }
-    $("dates").textContent = G.S.dates.toLocaleString("en-US");
+    $("dates").textContent = Num.fmt(G.S.dates);
     draw();
     if (!acc) { clearTimeout(timer); timer = setTimeout(() => { G.saveGuest(); G.render(); }, 600); return; }
     pending++;

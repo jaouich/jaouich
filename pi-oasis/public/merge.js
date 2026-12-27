@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!L || !G || !$("merge")) return;
-  const MG = L.MG, fmtN = (n) => Number(n).toLocaleString("en-US");
+  const MG = L.MG, fmtN = (n) => Num.fmt(n);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const nm = (l) => (l <= 12 ? t("mg.n." + (l - 1)) : t("mg.n.x") + " " + (l - 12));
   let sel = -1, busy = false, info = null, shown = false;

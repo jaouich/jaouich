@@ -6,7 +6,7 @@
   if (!L || !G || !$("support")) return;
   const FT = (window.OASIS_CONFIG && window.OASIS_CONFIG.FEATURES) || {};
   if (FT.crypto === false || !(L.CRYPTO.EVM || L.CRYPTO.BTC)) { const b = $("supportOpen"); if (b) b.remove(); return; } // no wallets configured: no support tile
-  const C = L.CRYPTO, F = L.SUPPORT_FREE, fmtN = (n) => Number(n).toLocaleString("en-US");
+  const C = L.CRYPTO, F = L.SUPPORT_FREE, fmtN = (n) => Num.fmt(n);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let tab = "support", net = "bsc", kind = "bbox", tier = 1, mine = [], busy = false;
   const addr = (n) => (C.NETS.find((x) => x.id === n).addr === "BTC" ? C.BTC : C.EVM);

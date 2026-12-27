@@ -5,7 +5,7 @@
   const G = window.OasisGame, Pi = window.PiBridge;
   if (!G || !$("lastWeek")) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const pi = (n) => (Math.round(Number(n) * 1000) / 1000).toString();
   let mine = null, lastData = null, lastMe = "";
   const medal = (p) => (p <= 3 ? ["🥇", "🥈", "🥉"][p - 1] : p + ".");

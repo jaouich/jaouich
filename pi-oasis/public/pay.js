@@ -5,7 +5,7 @@
   const G = window.OasisGame, Pi = window.PiBridge;
   if (!G || !$("payCard")) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const pi = (n) => (Math.round(Number(n) * 1e4) / 1e4).toString();
   let d = null, flipped = false, busy = false;
   const thru = (ms, life) => { if (life) return "∞"; if (!ms) return "--/--"; const x = new Date(ms); return String(x.getUTCMonth() + 1).padStart(2, "0") + "/" + String(x.getUTCFullYear()).slice(2); };

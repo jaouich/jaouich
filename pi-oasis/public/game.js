@@ -197,7 +197,7 @@
   function renderStakeOptions() {
     const b = perks().boost;
     const boost = b ? ` <small>(+${Math.round(b * 100)}% ${esc(tierName(myTier()))})</small>` : "";
-    const cap = myStakeCap(), capTxt = cap === Infinity ? "∞" : cap.toLocaleString("en-US");
+    const cap = myStakeCap(), capTxt = cap === Infinity ? "∞" : Num.fmt(cap);
     $("stakeOptions").innerHTML = `
       <div class="card"><label for="stakeAmt">${t("stake.ask")}</label>
         <input id="stakeAmt" type="number" inputmode="numeric" min="${C.MIN_STAKE}" step="1" value="${Math.max(C.MIN_STAKE, Math.floor(Math.min(S.dates, cap) / 2))}">
@@ -214,8 +214,8 @@
   function capCard() {
     const SC = L.STAKECAP, st = Math.floor(S.sc || 0);
     if (isOwnerUser() || (S.dates <= SC.cap(S) && st === 0)) return "";
-    if (st >= SC.MAX_STEPS) return `<div class="card"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.maxed", { n: SC.cap(S).toLocaleString("en-US") })}</small></div></div>`;
-    return `<div class="card slot-buy"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.d", { c: SC.cap(S).toLocaleString("en-US"), x: (SC.cap(S) + SC.BASE).toLocaleString("en-US") })}</small></div>
+    if (st >= SC.MAX_STEPS) return `<div class="card"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.maxed", { n: Num.fmt(SC.cap(S)) })}</small></div></div>`;
+    return `<div class="card slot-buy"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.d", { c: Num.fmt(SC.cap(S)), x: Num.fmt(SC.cap(S) + SC.BASE) })}</small></div>
       <button class="btn small gold" data-stakecap>${t("sc.buy", { p: SC.cost(1) })}</button></div>`;
   }
   // Extra slots (1 Pi each): shown under the options, highlighted when every slot is used
@@ -470,7 +470,7 @@
     $("shop").innerHTML = L.PACKS.map((p, i) => `<div class="pack ${i === 1 ? "pop" : ""}">
         ${i === 1 ? `<span class="tag">${t("shop.popular")}</span>` : ""}
         <span class="pk-ic">${["🧺", "🪙", "💰", "🏺"][i]}</span>
-        <b class="pk-n">${p.dates.toLocaleString("en-US")}</b><small>${t("shop.dates")}</small>
+        <b class="pk-n">${Num.fmt(p.dates)}</b><small>${t("shop.dates")}</small>
         ${oldApp ? `<a class="btn small" href="${esc(officialHref)}" target="_top" style="text-decoration:none">${p.price} Pi</a>`
           : `<button class="btn small ${i === 1 ? "gold" : ""}" data-pack="${p.id}">${p.price} Pi</button>`}
       </div>`).join("");
@@ -659,7 +659,7 @@
       const res = await Pi.buyDates(pack.id);
       account = res.account;
       if (res.state) S = res.state;
-      toast(t("shop.ok", { n: pack.dates.toLocaleString("en-US") }));
+      toast(t("shop.ok", { n: Num.fmt(pack.dates) }));
       burst();
       if (window.Joy) { Joy.sfx("coin"); Joy.rain(); }
       b.closest(".pack")?.classList.add("bought"); setTimeout(() => b.closest(".pack")?.classList.remove("bought"), 900);
@@ -734,7 +734,7 @@
   // ---------- Owner: players list (to know them and reward them) ----------
   let plData = null, plShow = 30;
   const PL_ICON = { free: "", bronze: "🥉", silver: "🥈", gold: "🥇", partner: "💎" };
-  const nf = (n) => Number(n || 0).toLocaleString("en-US");
+  const nf = (n) => Num.fmt(Number(n || 0));
   function ago(ms) {
     const m = Math.floor((Date.now() - ms) / 60000);
     if (m < 60) return t("pl.min", { n: Math.max(1, m) });
@@ -873,7 +873,7 @@
   $("sendGifts").addEventListener("click", () => testGifts("send"));
 
   // ---------- 🎡 Lucky wheel & 🏪 points market ----------
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const shortN = (n) => (n >= 1e6 ? n / 1e6 + "M" : n >= 1000 ? n / 1000 + "K" : String(n));
   const W = L.WHEEL, MKT = L.MARKET;
   const prizeLabel = (p) => (p.t === "dates" ? "🌴 " + shortN(p.n) : p.t === "coins" ? "🪙 " + shortN(p.n) : p.t === "jry" ? "JRY " + p.n : p.t === "respin" ? "🔄" : p.t === "energy" ? "⚡" : p.t === "vipc" ? "👑" : "🐪");
@@ -1770,7 +1770,7 @@
     renderSupporters();
     if (typeof rcData !== "undefined") renderRoyal();
     S = L.normalize(S, now());
-    $("dates").textContent = S.dates.toLocaleString("en-US");
+    $("dates").textContent = Num.fmt(S.dates);
     if (account) Pi.setPayOpen(account.payOpen);
     $("payBanner").classList.toggle("hidden", !account || account.payOpen !== false);
     if (!window.Joy && window.JLazy && !render.__joy) { render.__joy = 1; window.JLazy.load("joy").catch(() => {}); }
@@ -1895,7 +1895,7 @@
     const b = document.createElement("button"); b.type = "button"; b.className = "btn secondary"; b.style.marginTop = "8px"; b.textContent = "🖼️ " + t("card.btn");
     b.addEventListener("click", () => {
       const url = G_refLink();
-      window.JShare.card({ name: account.username, dates: Math.floor(Number(S && S.dates) || 0).toLocaleString("en-US"), datesLabel: "🌴 " + t("card.dates"), tier: myTier() ? tierName(myTier()) : "", line: t("card.line"), link: url.replace(/^https?:\/\//, ""), foot: t("card.foot"), text: t("share.text"), url, rtl: window.I18N.lang === "ar" });
+      window.JShare.card({ name: account.username, dates: Num.fmt(Math.floor(Number(S && S.dates) || 0)), datesLabel: "🌴 " + t("card.dates"), tier: myTier() ? tierName(myTier()) : "", line: t("card.line"), link: url.replace(/^https?:\/\//, ""), foot: t("card.foot"), text: t("share.text"), url, rtl: window.I18N.lang === "ar" });
     });
     $("refShare").appendChild(b);
   }

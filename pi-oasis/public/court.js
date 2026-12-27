@@ -6,7 +6,7 @@
   if (!L || !G || !$("court")) return;
   const C = L.COURT;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const dt = (ms) => new Date(ms).toLocaleDateString(window.I18N.locale, { month: "short", day: "numeric" });
   const ICON = { emperor: "👑", prince: "🤴", vizier: "🎩", emir: "🛡️", notable: "✨", citizen: "🌴" };
   let tab = "court", D = {}, busy = false, house = { name: "", emoji: "🌴" };

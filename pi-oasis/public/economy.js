@@ -5,7 +5,7 @@
   const G = window.OasisGame, Pi = window.PiBridge, RL = window.RobotsLogic;
   if (!G || !RL) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const GI = { grain: "🌾", steel: "⚙️", engine: "🔧" }, FI = { farm: "🌾", arms: "⚙️", car: "🚗", trade: "🏬" };
   let M = null, box = null, busy = false, loading = false, msg = "";
   const S = () => window.RobotsScreen;

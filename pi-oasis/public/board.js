@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge, KL = window.KombatLogic;
   if (!L || !G || !KL || !$("board")) return;
-  const BD = L.BOARD, fmtN = (n) => Number(n).toLocaleString("en-US");
+  const BD = L.BOARD, fmtN = (n) => Num.fmt(n);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let info = null, sel = 0, busy = false, tab = "board";
   const card = (kind) => KL.nftById(kind) || { e: "🃏", r: "common" };

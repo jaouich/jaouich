@@ -20,10 +20,7 @@
 
   // 1234 -> "1,234", 1.2e6 -> "1.2M"
   const big = (n) => {
-    n = Math.floor(n || 0);
-    if (n < 1e5) return n.toLocaleString("en-US");
-    const u = [[1e9, "B"], [1e6, "M"], [1e3, "K"]].find(([v]) => n >= v);
-    return (n / u[0]).toFixed(n >= u[0] * 100 ? 0 : 1).replace(/\.0$/, "") + u[1];
+    return Num.fmt(Math.floor(n || 0));
   };
   const errMsg = (e) => (e && e.code ? t("e." + e.code, e.vars || (e.data && e.data.vars)) : (e && e.message) || "");
   const lgName = (i) => `${KL.LEAGUE_ICON[i]} ${t("k.lg." + i)}`;
@@ -131,7 +128,7 @@
   function paint() {
     if (!open) return;
     const x = v(), nowT = G.now();
-    $("kCoins").textContent = Math.floor(x.coins).toLocaleString("en-US");
+    $("kCoins").textContent = Num.fmt(Math.floor(x.coins));
     $("kTapV").textContent = "+" + x.tap * (furyNow() ? K.FURY_X : 1) * x.gm;
     paintGold(nowT);
     $("kPph").textContent = "+" + big(x.pph);
@@ -613,7 +610,7 @@
     } else if (nTab === "boxes") {
       html = `<p class="k-note">${t("bb.d")}</p>` + OL.BBOX.TIERS.map((B) => {
         const c = KL.nftById("box" + B.p), n = (d.minted && d.minted["box" + B.p]) || 0;
-        return `<div class="n-card r-box bb-card"><div class="n-art"><span>${c.e}</span><em>1/${(c.max).toLocaleString("en-US")}</em></div><b>${t("n.c.box" + B.p)}</b>
+        return `<div class="n-card r-box bb-card"><div class="n-art"><span>${c.e}</span><em>1/${Num.fmt(c.max)}</em></div><b>${t("n.c.box" + B.p)}</b>
           <small class="n-r">${t("bb.guar", { d: big(B.dates), j: B.jry })}</small><small>${t("bb.more")}</small><small>${t("bb.perk", { n: B.p })}</small>
           <button class="k-buy bb-buy" data-bbuy="${B.p}"><b>${B.p} Pi</b><small>${t("bb.buy")}</small></button></div>`;
       }).join("") + `<p class="k-note">${t("bb.rules")}</p>`;

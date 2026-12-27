@@ -5,7 +5,7 @@
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!L || !G || !$("ach")) return;
   let st = null, ac = null, busy = false;
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
 
   async function refresh() {
     if (!G.account) { st = ac = null; return bar(); }

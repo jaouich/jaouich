@@ -6,7 +6,7 @@
   const RL = window.RobotsLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!RL || !G) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const ICON = { guard: "🪖", shooter: "🔫", tower: "🗼", drone: "🛸", mech: "🦾" };
   let open = false, V = null, MAP = null, ALLY = null, pick = null, top = null, busy = false, timer = 0, offset = 0, notes = [];
 

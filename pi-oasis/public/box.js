@@ -5,7 +5,7 @@
   const KL = window.KombatLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!KL || !G) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const dt = (ms) => new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const ICON = { coins: "🪙", dates: "🌴", jry: "💠", item: "🖼️" };
   let open = false, data = null, mine = [], what = "coins", busy = false;

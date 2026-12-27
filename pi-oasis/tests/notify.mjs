@@ -20,7 +20,7 @@ await exec(`INSERT INTO week_scores (week_id, uid, score, updated_at) VALUES (${
 await fetch(B + "/__test/cron");
 let n = await notifs();
 const c = n.filter((x) => x.user_uid === "uC"), b = n.filter((x) => x.user_uid === "uB");
-ok(c.some((x) => x.title === "🏆 ترتيب الأسبوع: المركز 1" && x.body.includes("50,000") && x.subroute === "/?go=rank"), "weekly #1 told in Arabic, opens the ranking");
+ok(c.some((x) => x.title === "🏆 ترتيب الأسبوع: المركز 1" && x.body.includes("50K") && x.subroute === "/?go=rank"), "weekly #1 told in Arabic, opens the ranking");
 ok(b.some((x) => x.title === "🏆 Classement : 2e place"), "weekly #2 told in French");
 ok(b.some((x) => x.title.startsWith("⚔️ Tournoi Kombat : 1e") && x.subroute === "/?go=kombat"), "Kombat tournament winner told to collect");
 ok(c.some((x) => x.title === "🏁 سباق الجمال: المركز 1" && x.subroute === "/?go=derby"), "Derby weekly winner told");

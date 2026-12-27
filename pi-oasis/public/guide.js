@@ -5,7 +5,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const G = window.OasisGame, Pi = window.PiBridge, L = window.OasisLogic;
   if (!G || !L) return;
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   let open = false, SU = null, RV = null, F = null, A = null, D = null, busy = false, msg = "", offset = 0, timer = 0;
   async function load() {
     if (!G.account) { A = null; return render(); }

@@ -5,7 +5,7 @@
   const L = window.OasisLogic, G = window.OasisGame, Pi = window.PiBridge, KL = window.KombatLogic;
   if (!L || !G || !$("compete")) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const left = (ends, now) => { const ms = Math.max(0, ends - (now || Date.now())), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24; return d ? d + "d " + h + "h" : h + "h " + (Math.floor(ms / 6e4) % 60) + "m"; };
   const pz = (p) => (p && (p.dates || p.jry) ? [p.dates ? fmtN(p.dates) + " 🌴" : "", p.jry ? p.jry + " JRY" : ""].filter(Boolean).join(" · ") : "");
   let tab = "dates", data = {}, loading = false;

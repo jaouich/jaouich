@@ -2,6 +2,7 @@
 // Pi sign-in (via App Studio), server-side game (anti-cheat), VIP payments, 10% referrals, weekly leaderboard.
 // Static files in /public are served by Workers Static Assets (see wrangler.toml).
 import "../public/kombat-logic.js";
+import "../public/num.js";
 import "../public/logic.js";
 import "../public/catalog-logic.js";
 import "../public/castle-logic.js";
@@ -646,7 +647,7 @@ async function refMilestone(env, u, now) {
   if (!ins.meta.changes || !ok) return;
   await giveReward(env, inv.uid, "dates", REF.INVITER_DATES, now, "invite");
   await giveReward(env, inv.uid, "jry", REF.INVITER_JRY, now, "invite");
-  await notify(env, [{ uid: inv.uid, kind: "refplay", ref: u.uid, vars: { u: u.username, d: REF.INVITER_DATES.toLocaleString("en-US"), j: REF.INVITER_JRY } }]).catch(() => {});
+  await notify(env, [{ uid: inv.uid, kind: "refplay", ref: u.uid, vars: { u: u.username, d: Num.fmt(REF.INVITER_DATES), j: REF.INVITER_JRY } }]).catch(() => {});
 }
 async function stateFor(env, u, now, tier) {
   const st = await loadState(env, u.uid, now);
@@ -925,7 +926,7 @@ async function grantWeeklyCamels(env) {
     await creditPoints(env, top[i].uid, "dates", L.WEEK100.dates(i + 1), now, "week");
     await giveReward(env, top[i].uid, "jry", L.WEEK100.jry(i + 1), now, "week");
   }
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "week", ref: lastWeek, vars: { p: i + 1, d: L.WEEK100.dates(i + 1).toLocaleString("en-US"), j: L.WEEK100.jry(i + 1) } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "week", ref: lastWeek, vars: { p: i + 1, d: Num.fmt(L.WEEK100.dates(i + 1)), j: L.WEEK100.jry(i + 1) } })));
   for (let i = 0; i < Math.min(3, top.length); i++) {
     const st = await loadState(env, top[i].uid, now);
     L.addAnimal(st, rarity[i], now, `prize-${lastWeek}`);
@@ -1331,7 +1332,7 @@ const routes = {
       const won = await run(env, "UPDATE fireside_posts SET status = ?, note = ?, decided_at = ? WHERE id = ? AND status = 'pending'", approve ? "approved" : "rejected", String(body.note || "").slice(0, 200) || null, now, f.id);
       if (!won.meta.changes) bad("badAction");
       if (approve) { await creditPoints(env, f.uid, "dates", FS.DATES, now, "fireside"); await creditPoints(env, f.uid, "coins", FS.COINS, now, "fireside"); }
-      await notify(env, [{ uid: f.uid, kind: approve ? "fsok" : "fsno", ref: f.id, vars: { d: FS.DATES.toLocaleString("en-US"), c: FS.COINS.toLocaleString("en-US") } }]).catch(() => {});
+      await notify(env, [{ uid: f.uid, kind: approve ? "fsok" : "fsno", ref: f.id, vars: { d: Num.fmt(FS.DATES), c: Num.fmt(FS.COINS) } }]).catch(() => {});
       return { ok: true, status: approve ? "approved" : "rejected" };
     }
     if (f.status !== "paid") bad("badAction");
@@ -2448,7 +2449,7 @@ const routes = {
       await garageEdit(env, o.uid, now, (g) => { delete g.own[o.car]; delete g.sale[o.car]; });
       await giveReward(env, o.uid, o.cur, Math.floor(o.pi * (1 - L.GARAGE.TAX)), now, "carsale");
       await run(env, "UPDATE mk_offers SET status = 'sold', updated_at = ? WHERE id = ?", now, o.id);
-      await notify(env, [{ uid: o.uid, kind: "carsold", ref: o.id, vars: { car: o.car, n: Math.floor(o.pi * (1 - L.GARAGE.TAX)).toLocaleString("en-US"), cur: o.cur } }]).catch(() => {});
+      await notify(env, [{ uid: o.uid, kind: "carsold", ref: o.id, vars: { car: o.car, n: Num.fmt(Math.floor(o.pi * (1 - L.GARAGE.TAX))), cur: o.cur } }]).catch(() => {});
       return { state: st, now };
     } catch (e) {
       if (bought) await logError(env, "car sale half done #" + o.id, 0, String(e.message || e)).catch(() => {});
@@ -4902,7 +4903,7 @@ async function grantSeasonPrizes(env) {
     if (r.dates) await giveReward(env, r.uid, "dates", r.dates, now, "season");
     if (r.jry) await giveReward(env, r.uid, "jry", r.jry, now, "season");
   }
-  await notify(env, out.map((r) => ({ uid: r.uid, kind: "season", ref: last, vars: { d: r.dates.toLocaleString("en-US"), j: r.jry } })));
+  await notify(env, out.map((r) => ({ uid: r.uid, kind: "season", ref: last, vars: { d: Num.fmt(r.dates), j: r.jry } })));
   return out.length;
 }
 // Black Box paid: a numbered card plus the fixed contents of that box
@@ -5007,7 +5008,7 @@ async function grantBoardWeek(env) {
     if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "boardweek");
     if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "boardweek");
   }
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "bweek", ref: last, vars: { p: i + 1, d: L.MG.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "bweek", ref: last, vars: { p: i + 1, d: Num.fmt(L.MG.weekPrize(i + 1).dates) } })));
   return top.length;
 }
 // Marks a Fireside strike for a player: 2 strikes stop instant payment for BAR_DAYS days
@@ -5038,7 +5039,7 @@ async function grantFiresideWeek(env) {
     if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "fsweek");
     if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "fsweek");
   }
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "fsweek", ref: last, vars: { p: i + 1, d: L.FIRESIDE.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "fsweek", ref: last, vars: { p: i + 1, d: Num.fmt(L.FIRESIDE.weekPrize(i + 1).dates) } })));
   return top.length;
 }
 // Invited friends who really played, per inviter, in one week (capped per inviter); the earlier last invite wins a tie
@@ -5057,7 +5058,7 @@ async function grantRefWeek(env) {
     if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "refweek");
     if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "refweek");
   }
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "refweek", ref: last, vars: { p: i + 1, d: L.REFRACE.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "refweek", ref: last, vars: { p: i + 1, d: Num.fmt(L.REFRACE.weekPrize(i + 1).dates) } })));
   return top.length;
 }
 async function grantCastleWeek(env) {
@@ -5071,7 +5072,7 @@ async function grantCastleWeek(env) {
     if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "castleweek");
     if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "castleweek");
   }
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "cweek", ref: last, vars: { p: i + 1, d: L.MG.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "cweek", ref: last, vars: { p: i + 1, d: Num.fmt(L.MG.weekPrize(i + 1).dates) } })));
   return top.length;
 }
 async function grantMergeWeek(env) {
@@ -5085,7 +5086,7 @@ async function grantMergeWeek(env) {
     if (w.dates) await creditPoints(env, top[i].uid, "dates", w.dates, now, "mergeweek");
     if (w.jry) await giveReward(env, top[i].uid, "jry", w.jry, now, "mergeweek");
   }
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "mweek", ref: last, vars: { p: i + 1, d: L.MG.weekPrize(i + 1).dates.toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "mweek", ref: last, vars: { p: i + 1, d: Num.fmt(L.MG.weekPrize(i + 1).dates) } })));
   return top.length;
 }
 async function grantDerbyWeek(env) {
@@ -5095,7 +5096,7 @@ async function grantDerbyWeek(env) {
   if (!g.meta.changes) return 0;
   const top = await all(env, "SELECT uid FROM derby_weeks WHERE week_id = ? AND pts > 0 ORDER BY pts DESC, updated_at ASC LIMIT 100", last);
   for (let i = 0; i < top.length; i++) await creditPoints(env, top[i].uid, "dates", DL.weekDates(i + 1), now, "derbyweek");
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "dweek", ref: last, vars: { p: i + 1, d: DL.weekDates(i + 1).toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "dweek", ref: last, vars: { p: i + 1, d: Num.fmt(DL.weekDates(i + 1)) } })));
   return top.length;
 }
 
@@ -5330,7 +5331,7 @@ async function grantArenaWeek(env) {
   if (!g.meta.changes) return 0;
   const top = await all(env, "SELECT uid FROM arena_week WHERE week_id = ? AND pts > 0 ORDER BY pts DESC, updated_at ASC LIMIT 100", last);
   for (let i = 0; i < top.length; i++) await creditPoints(env, top[i].uid, "dates", Math.floor(L.WEEK100.dates(i + 1) / 2), now, "arenaweek");
-  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "aweek", ref: last, vars: { p: i + 1, d: Math.floor(L.WEEK100.dates(i + 1) / 2).toLocaleString("en-US") } })));
+  await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "aweek", ref: last, vars: { p: i + 1, d: Num.fmt(Math.floor(L.WEEK100.dates(i + 1) / 2)) } })));
   return top.length;
 }
 

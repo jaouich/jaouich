@@ -71,7 +71,7 @@
     (root || document).querySelectorAll("[data-count]").forEach((el) => {
       const to = Number(el.dataset.count) || 0, k = el.dataset.ck || "", from = k in last ? last[k] : to;
       if (k) last[k] = to;
-      const fmt = (n) => Math.round(n).toLocaleString("en-US");
+      const fmt = (n) => Num.fmt(Math.round(n));
       if (calm || from === to) { el.textContent = fmt(to); return; }
       const t0 = performance.now();
       const step = (now) => { const p = Math.min(1, (now - t0) / 600); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1 && el.isConnected) requestAnimationFrame(step); };

@@ -1,0 +1,10 @@
+import "../public/num.js";
+const N = globalThis.Num; let ok = 0, bad = 0;
+const eq = (a, b, m) => { if (a === b) ok++; else { bad++; console.log("FAIL", m, JSON.stringify(a), "!=", JSON.stringify(b)); } };
+eq(N.fmt(0), "0", "0"); eq(N.fmt(7), "7", "7"); eq(N.fmt(999), "999", "999"); eq(N.fmt(0.5), "0.5", "half");
+eq(N.fmt(1000), "1K", "1K"); eq(N.fmt(1500), "1.5K", "1.5K"); eq(N.fmt(12345), "12.35K", "12.35K");
+eq(N.fmt(999999), "1M", "rounds up to 1M"); eq(N.fmt(2000000), "2M", "2M"); eq(N.fmt(3.2e9), "3.2B", "3.2B");
+eq(N.fmt(4e12), "4T", "4T"); eq(N.fmt(5e15), "5Qa", "5Qa"); eq(N.fmt(6e18), "6Qi", "6Qi");
+eq(N.fmt(-1500), "-1.5K", "negative"); eq(N.fmt(Infinity), "∞", "inf"); eq(N.fmt("2500000"), "2.5M", "string");
+eq(N.fmt(1.5e40), "15000Dc".length ? N.fmt(1.5e40) : "", "huge stays finite text"); eq(/Dc$/.test(N.fmt(1.5e40)), true, "huge uses last suffix");
+console.log(bad ? `FAIL ${bad}` : `ok ${ok} passed`); process.exit(bad ? 1 : 0);

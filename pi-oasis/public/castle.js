@@ -6,7 +6,7 @@
   const CL = window.CastleLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!CL || !G) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const EMO = { soldier: "🪖", runner: "🏃", shield: "🛡️", rider: "🐎", boss: "👹" };
   const TEMO = { cannon: "💣", archer: "🏹", mortar: "🔥", frost: "❄️", tesla: "⚡", poison: "☠️" };
   const TCOL = { cannon: "#8d6e63", archer: "#43a047", mortar: "#e64a19", frost: "#29b6f6", tesla: "#7e57c2", poison: "#7cb342" };

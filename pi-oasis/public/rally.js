@@ -5,7 +5,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const RL = window.RallyLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!RL || !G) return;
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const esc = (s) => String(s).replace(/[<>&"]/g, "");
   const TERR_E = { sand: "🏜️", rock: "🪨", dune: "⛰️" };
   const TERR_C = { sand: "#e8c27a", rock: "#a89a8c", dune: "#f0a45a" };

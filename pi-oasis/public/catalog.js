@@ -6,7 +6,7 @@
   const CL = window.CatalogLogic, KL = window.KombatLogic, G = window.OasisGame, Pi = window.PiBridge;
   if (!CL || !G) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const DAY = 86400000;
   let open = false, data = null, who = null, sel = null, art = {}, busy = false;
 

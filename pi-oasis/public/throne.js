@@ -5,7 +5,7 @@
   const G = window.OasisGame, L = window.OasisLogic;
   if (!G || !$("throne")) return;
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   let last = null, lastCourt = [], lastMe = "";
   const TI = { emperor: "👑", prince: "🤴", vizier: "🎩" };
   function draw(k, me, court) {

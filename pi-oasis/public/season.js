@@ -4,7 +4,7 @@
   const t = (k, v) => window.I18N.t(k, v);
   const G = window.OasisGame, Pi = window.PiBridge;
   if (!G || !$("season")) return;
-  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const fmtN = (n) => Num.fmt(n);
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const DIV = ["🥉", "🥈", "🥇", "💎", "👑"], NAMES = ["bronze", "silver", "gold", "diamond", "champion"];
   let D = null, busy = false;

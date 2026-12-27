@@ -1,0 +1,83 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 9,
+ "title": "Spotting AI-made images, voices and fake news",
+ "summary": "Learn simple habits to check whether an image, a voice or a post is real before you trust or share it.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 9",
+   "sub": "Spotting AI-made images and fake news",
+   "scene": "tech",
+   "say": "Lesson nine. AI can now make images, voices and videos that look real. In this lesson you will learn simple habits to check what you see before you trust it or share it."
+  },
+  {
+   "k": "points",
+   "h": "Why it matters",
+   "scene": "safety",
+   "say": "Fake pictures and made-up news spread fast, because they look exciting. Sharing them can confuse your friends and family, and scammers use them to build trust. A short pause protects you and others.",
+   "pts": [
+    "Fakes can look real",
+    "They spread fast",
+    "A pause protects you"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Clues in images",
+   "scene": "search",
+   "say": "Look closely at hands, teeth, text on signs and the background. AI images often have strange fingers, blurry letters or objects that do not make sense. But a perfect-looking image is not proof, so never rely on one clue.",
+   "pts": [
+    "Hands and teeth",
+    "Text and logos",
+    "Odd backgrounds",
+    "No single clue is proof"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Check the source",
+   "scene": "community",
+   "say": "Ask who posted it and where it first appeared. Search for the story on trusted news sites. If only one unknown account shares it, and no reliable source confirms it, treat it as unverified.",
+   "pts": [
+    "Who posted it?",
+    "Is it on trusted sites?",
+    "Is the date right?"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Strong feelings\nmean: slow down",
+   "scene": "night",
+   "say": "Fake content often tries to make you angry, scared or very excited. When you feel a strong emotion, that is exactly the moment to stop, breathe and check before you share."
+  },
+  {
+   "k": "points",
+   "h": "Voices and videos",
+   "scene": "tech",
+   "say": "AI can copy a voice. If a call or voice message asks for money or secrets, even from someone you know, hang up and call them back on their usual number. Agree on a family code word for emergencies.",
+   "pts": [
+    "Call back on a known number",
+    "Never send money in a hurry",
+    "Use a family code word"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Useful tools",
+   "scene": "search",
+   "say": "Try a reverse image search to see where a picture came from. Read the full article, not just the headline. Fact-checking websites can also help. Remember that tools help, but they are not perfect, so combine several checks.",
+   "pts": [
+    "Reverse image search",
+    "Read beyond the headline",
+    "Fact-check sites"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Check first,\nshare second",
+   "scene": "oasis",
+   "say": "Make it your habit. Look, check the source, wait a moment, and only then share. Being careful online is a small effort that keeps you, and the people around you, safe."
+  }
+ ]
+}

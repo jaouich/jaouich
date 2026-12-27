@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-27",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-031",
+   "title": "Échéancier et prévisions de trésorerie avec Sage : la méthode",
+   "kicker": "Sage Trésorerie",
+   "image_title": "Anticiper sa trésorerie avec Sage",
+   "image_points": [
+    "Un échéancier clients fiable",
+    "Prévoir semaine par semaine",
+    "Décider avant les tensions"
+   ],
+   "slug": "echeancier-previsions-tresorerie-sage",
+   "meta_title": "Échéancier et prévisions de trésorerie avec Sage",
+   "meta_description": "Échéancier fiable, prévision en 5 étapes, erreurs à éviter : la méthode pour anticiper votre trésorerie avec Sage et Sage 100 Trésorerie en PME au Maroc.",
+   "keyword": "prévisions de trésorerie Sage",
+   "keywords": [
+    "Sage 100 Trésorerie",
+    "échéancier clients fournisseurs",
+    "rapprochement bancaire Sage",
+    "gestion de trésorerie PME",
+    "PME Maroc"
+   ],
+   "excerpt": "Piloter sa trésorerie au solde bancaire du jour ne suffit pas. Voici comment fiabiliser votre échéancier et construire des prévisions utiles avec Sage et Sage 100 Trésorerie.",
+   "html": "<p>Fin de mois tendue, salaires et CNSS à payer, un gros client qui règle avec trois semaines de retard, une échéance fournisseur oubliée… Dans beaucoup de PME marocaines, la trésorerie se pilote encore à vue, à partir du solde bancaire du jour. Le problème, c'est que ce solde ne dit rien de ce qui va entrer ou sortir dans les semaines qui viennent.</p>\n<p>Avec Sage, vous disposez déjà de l'essentiel pour anticiper : les échéances clients et fournisseurs saisies en comptabilité, et, avec Sage 100 Trésorerie, des prévisions alimentées directement par ces données. Dans cet article, vous verrez comment fiabiliser votre échéancier, construire une prévision simple et en faire un outil de décision au quotidien.</p>\n<h2>Pourquoi l'échéancier est la base de toute prévision</h2>\n<p>Une prévision de trésorerie n'est fiable que si les dates d'échéance le sont. Chaque facture client ou fournisseur enregistrée dans Sage porte une échéance, calculée à partir du mode et des conditions de règlement du tiers. Si ces conditions sont mal renseignées, toute la prévision est faussée.</p>\n<ul>\n<li><strong>Vérifiez les conditions de règlement</strong> de vos principaux clients et fournisseurs dans leur fiche tiers (par exemple 30 ou 60 jours, fin de mois, à réception).</li>\n<li><strong>Contrôlez les échéances lors de la saisie</strong> des factures, surtout pour les pièces saisies à la main.</li>\n<li><strong>Lettrez régulièrement</strong> les comptes clients et fournisseurs : une facture réglée mais non lettrée reste « ouverte » et gonfle vos prévisions.</li>\n<li><strong>Tenez compte des délais de paiement légaux</strong> (loi 69-21) quand vous négociez vos conditions avec vos partenaires.</li>\n</ul>\n<h2>Construire une prévision de trésorerie en 5 étapes</h2>\n<ol>\n<li><strong>Partir du solde réel</strong> de chaque compte bancaire, après rapprochement. Un solde non rapproché est une base fragile.</li>\n<li><strong>Ajouter les encaissements attendus</strong> : échéances clients non réglées, classées par date.</li>\n<li><strong>Retirer les décaissements prévus</strong> : échéances fournisseurs, mais aussi les sorties qui ne passent pas par une facture (salaires, CNSS, loyers, échéances d'emprunt, TVA et acomptes d'IS).</li>\n<li><strong>Choisir un horizon et une maille</strong> : semaine par semaine sur un ou deux mois, puis mois par mois sur le reste de l'année.</li>\n<li><strong>Comparer prévu et réalisé</strong> chaque semaine pour corriger vos hypothèses.</li>\n</ol>\n<p>Dans Sage 100 Trésorerie, les prévisions issues de la comptabilité sont récupérées et mises à jour de manière dynamique. Vous pouvez y suivre les soldes en valeur, réels et prévisionnels, et repérer à l'avance les insuffisances de trésorerie à court, moyen et long terme.</p>\n<h2>Ce que Sage 100 Trésorerie ajoute au quotidien</h2>\n<p>La comptabilité seule donne déjà une vision des échéances. Le module Trésorerie va plus loin pour le suivi bancaire :</p>\n<ul>\n<li><strong>Intégration des extraits bancaires</strong> au jour le jour et suivi du rapprochement comptable.</li>\n<li><strong>Détection des retards de paiement</strong> et des dépassements d'autorisation de découvert.</li>\n<li><strong>Synthèse du jour</strong> et situation de trésorerie, avec une bibliothèque d'états (activité bancaire, conditions de valeur, ticket d'agios…).</li>\n<li><strong>Virements d'équilibrage</strong> entre vos comptes pour limiter les découverts et les frais financiers.</li>\n<li><strong>Tableaux de bord consolidés</strong> si vous gérez plusieurs sociétés.</li>\n</ul>\n<p>Il s'intègre nativement avec Sage 100 Comptabilité et Sage 100 Moyens de paiement, ce qui évite les ressaisies entre services.</p>\n<blockquote><strong>Bon à savoir</strong> : une prévision n'a pas besoin d'être parfaite pour être utile. Mieux vaut une prévision simple, mise à jour chaque semaine, qu'un tableau très détaillé que personne n'actualise. L'important est de repérer tôt les semaines « rouges » pour agir à temps.</blockquote>\n<h2>Les erreurs qui faussent vos prévisions</h2>\n<ul>\n<li><strong>Oublier les charges récurrentes</strong> hors factures : paie, CNSS, impôts, loyers, crédits.</li>\n<li><strong>Considérer qu'un client paie à l'échéance</strong> alors que son historique montre des retards réguliers. Ajustez la date attendue selon son comportement réel.</li>\n<li><strong>Laisser des écritures non lettrées</strong> ou des doublons de factures.</li>\n<li><strong>Ne pas rapprocher la banque</strong> : sans rapprochement, le point de départ de la prévision est faux.</li>\n<li><strong>Travailler sur un fichier Excel déconnecté</strong> de Sage, qui vieillit dès le lendemain.</li>\n</ul>\n<h2>Transformer la prévision en décisions</h2>\n<p>La prévision n'a d'intérêt que si elle déclenche des actions. Une routine simple fonctionne bien en PME :</p>\n<ul>\n<li><strong>Chaque lundi</strong>, mettre à jour la prévision et identifier les semaines tendues.</li>\n<li><strong>Relancer en priorité</strong> les clients dont les échéances couvrent ces semaines.</li>\n<li><strong>Planifier les règlements fournisseurs</strong> en respectant les échéances et les délais légaux, sans régler trop tôt quand la trésorerie est serrée.</li>\n<li><strong>Anticiper un financement</strong> (découvert autorisé, facilité de caisse) avant d'en avoir besoin, et non le jour même.</li>\n<li><strong>Partager une synthèse</strong> claire avec la direction : solde prévu, points de vigilance, actions décidées.</li>\n</ul>\n<h2>Questions fréquentes</h2>\n<h3>Faut-il obligatoirement Sage 100 Trésorerie pour faire des prévisions ?</h3>\n<p>Non. Vous pouvez déjà exploiter l'échéancier de Sage Comptabilité et ses états. Le module Trésorerie apporte le suivi bancaire quotidien, les soldes en valeur et des prévisions mises à jour automatiquement.</p>\n<h3>Sur quelle durée faut-il prévoir ?</h3>\n<p>En général, un suivi semaine par semaine sur un à deux mois, complété par une vision mensuelle sur l'année. À adapter selon votre activité et sa saisonnalité.</p>\n<h3>À quelle fréquence mettre à jour la prévision ?</h3>\n<p>Au minimum chaque semaine, et chaque jour en période tendue. Plus le rapprochement bancaire est régulier, plus la mise à jour est rapide.</p>\n<h2>Conclusion</h2>\n<p>Un échéancier fiable, un rapprochement bancaire régulier et une routine hebdomadaire suffisent à passer d'une trésorerie subie à une trésorerie anticipée. Sage vous fournit les données ; le reste est une question de méthode et de discipline. Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Votre solde bancaire du jour ne dit rien de vos 6 prochaines semaines.\n\nDans beaucoup de PME, la trésorerie se pilote encore à vue. Pourtant, Sage contient déjà l'essentiel pour anticiper : les échéances clients et fournisseurs.\n\nQuelques bonnes pratiques :\n• Fiabiliser les conditions de règlement dans les fiches tiers\n• Lettrer et rapprocher la banque régulièrement\n• Ajouter les sorties hors factures : paie, CNSS, impôts, crédits\n• Mettre à jour la prévision chaque semaine et agir sur les semaines « rouges »\n\nAvec Sage 100 Trésorerie, les prévisions sont alimentées par la comptabilité et les extraits bancaires sont intégrés au jour le jour.\n\nEt vous, sur quel horizon suivez-vous votre trésorerie ?\n\n#Sage #Trésorerie #GestionFinancière #PME #Maroc #Casablanca",
+   "facebook": "Votre trésorerie vous surprend en fin de mois ? Avec Sage, vous pouvez anticiper : échéancier clients et fournisseurs fiable, prévision semaine par semaine, suivi bancaire quotidien avec Sage 100 Trésorerie. Découvrez la méthode dans notre article. Magiscom Tech vous accompagne : 06 63 33 37 26 · integrateursage.ma",
+   "alt_cover": "Visuel Magiscom Tech : anticiper sa trésorerie avec l'échéancier et les prévisions Sage",
+   "sources": [
+    {
+     "title": "Sage 100 Trésorerie (Sage Maroc)",
+     "url": "https://www.sage.com/fr-ma/produits/sage-100/tresorerie/"
+    },
+    {
+     "title": "Logiciels de trésorerie (Sage Maroc)",
+     "url": "https://www.sage.com/fr-ma/logiciels-tresorerie/"
+    }
+   ],
+   "images": {
+    "cover": "img/2026-12-27-sage-cover.jpg",
+    "square": "img/2026-12-27-sage-square.jpg"
+   }
+  }
+ ]
+}

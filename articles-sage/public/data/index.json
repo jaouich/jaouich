@@ -1,6 +1,16 @@
 {
  "days": [
   {
+   "date": "2026-12-27",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Échéancier et prévisions de trésorerie avec Sage : la méthode",
+     "cover": "img/2026-12-27-sage-cover.jpg"
+    }
+   ]
+  },
+  {
    "date": "2026-12-26",
    "articles": [
     {

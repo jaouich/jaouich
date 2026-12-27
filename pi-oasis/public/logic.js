@@ -26,6 +26,8 @@
     MAX_FREE: 6, MAX_VIP: 12, STORE_HOURS: 6, // production waits up to 6 h
     UPGRADE_CHANCE: 0.12, MAX_BRED_RARITY: 2, // breeding can reach epic, never legendary
     STAKE_CAMEL_CHANCE: 0.3, // 7-day stake: chance of a rare camel
+    MERGE_COST: 200, // x camel level: two camels of the same rarity and level become one camel of the next level (no maximum level)
+    lvMult: (lv) => Math.min(1e300, Math.pow(2.2, Math.max(1, Math.floor(Number(lv) || 1)) - 1)),
   };
   // ---------- Oasis City ----------
   // Build homes, workshops and decorations around the oasis. Homes pay taxes, workshops
@@ -51,7 +53,7 @@
     { id: "fountain", kind: "deco", unlock: 4, cost: [400], happy: [8] },
   ];
   const CITY = {
-    SIZE: 5, TILES: 25, MAX_LEVEL: 10, TAX_PER_POP: 2, TAX_CAP_HOURS: 6,
+    SIZE: 5, TILES: 25, TAX_PER_POP: 2, TAX_CAP_HOURS: 6,
     ORDER_SLOTS: 4, ORDER_COOLDOWN: 90, ORDER_MULT: 1.4, MAX_QTY: 3,
     CAP_BASE: 20, CAP_PER_LEVEL: 5, SELL_REFUND: 0.5,
     HAPPY_PER_POINT: 0.01, HAPPY_MAX: 0.3, CRAFT_SPEEDUP: 0.2,
@@ -61,7 +63,13 @@
   const goodById = (id) => GOODS.find((x) => x.id === id);
   // Total XP needed to reach level l is 25·l·(l−1): 50, 150, 300, 500, …
   const xpFor = (l) => 25 * l * (l - 1);
-  const cityLevel = (xp) => { let l = 1; while (l < CITY.MAX_LEVEL && xp >= xpFor(l + 1)) l++; return l; };
+  // No maximum city level: the next level always needs a little more XP than the one before
+  const cityLevel = (xp) => { xp = Math.max(0, Number(xp) || 0); let l = Math.max(1, Math.floor((1 + Math.sqrt(1 + (4 * xp) / 25)) / 2)); while (xpFor(l + 1) <= xp) l++; while (l > 1 && xpFor(l) > xp) l--; return l; };
+  // Buildings have no maximum level either: after the listed levels the price grows x1.8 per level, the effect x1.4 (homes, decorations)
+  const lvlCost = (def, i) => (i < def.cost.length ? def.cost[i] : Math.round(def.cost[def.cost.length - 1] * Math.pow(1.8, i - def.cost.length + 1))); // price to reach level i + 1
+  const popAt = (def, lvl) => (lvl <= def.pop.length ? def.pop[lvl - 1] : Math.round(def.pop[def.pop.length - 1] * Math.pow(1.4, lvl - def.pop.length)));
+  const happyAt = (def, lvl) => (lvl <= def.happy.length ? def.happy[lvl - 1] : Math.round(def.happy[def.happy.length - 1] * Math.pow(1.4, lvl - def.happy.length)));
+  const spentOn = (def, lvl) => { let n = 0; for (let i = 0; i < lvl; i++) n += lvlCost(def, i); return n; };
   const goodCap = (level) => CITY.CAP_BASE + CITY.CAP_PER_LEVEL * level;
 
   function freshCity(now) {
@@ -75,8 +83,8 @@
     for (const t of city.tiles) {
       if (!t) continue;
       const d = buildingById(t.b);
-      if (d.kind === "home") pop += d.pop[t.lvl - 1];
-      if (d.kind === "deco") happy += d.happy[t.lvl - 1];
+      if (d.kind === "home") pop += popAt(d, t.lvl);
+      if (d.kind === "deco") happy += happyAt(d, t.lvl);
     }
     const bonus = Math.min(CITY.HAPPY_MAX, happy * CITY.HAPPY_PER_POINT);
     return { pop, happy, happyBonus: bonus, taxPerHour: pop * CITY.TAX_PER_POP * (1 + bonus) };
@@ -93,7 +101,9 @@
     const hours = Math.max(0, now - city.taxAt) / 3600000;
     return Math.min(st.taxPerHour * CITY.TAX_CAP_HOURS, city.taxStore + st.taxPerHour * hours);
   };
-  const jobMs = (def, lvl, qty) => Math.round(def.secs * qty * (1 - CITY.CRAFT_SPEEDUP * (lvl - 1))) * 1000;
+  // Workshops get faster with every level (20% per level up to level 3, then 15% less each level), never below 5 seconds per item
+  const craftFactor = (lvl) => (lvl <= 3 ? 1 - CITY.CRAFT_SPEEDUP * (lvl - 1) : (1 - 2 * CITY.CRAFT_SPEEDUP) * Math.pow(0.85, lvl - 3));
+  const jobMs = (def, lvl, qty) => Math.max(5 * qty, Math.round(def.secs * qty * craftFactor(lvl))) * 1000;
 
   function genOrder(city, level, rand) {
     const owned = [...new Set(city.tiles.filter((t) => t && buildingById(t.b).kind === "work").map((t) => buildingById(t.b).good))];
@@ -179,8 +189,8 @@
   };
 
   // The Date Palm: hit it to knock dates down. Energy refills with time; levels give more per hit.
-  const P = { E_BASE: 60, E_STEP: 10, REGEN_MS: 4000, MAX_LV: 20, MAX_BATCH: 15, CRIT_EVERY: 10, CRIT: 3,
-    upCost: (lv) => Math.round(60 * Math.pow(1.55, lv)), perHit: (lv, pb) => 1 + lv + (pb || 0), maxEnergy: (lv, ec) => 60 + 10 * lv + (ec || 0),
+  const P = { E_BASE: 60, E_STEP: 10, REGEN_MS: 4000, MAX_LV: 1e6, MAX_BATCH: 15, CRIT_EVERY: 10, CRIT: 3,
+    upCost: (lv) => Math.min(1e300, Math.round(60 * Math.pow(1.55, lv))), perHit: (lv, pb) => 1 + lv + (pb || 0), maxEnergy: (lv, ec) => 60 + 10 * lv + (ec || 0),
     // energy comes back 10% faster per refill step bought with Pi (0 to 5 steps)
     regenMs: (rg) => 400 * (10 - Math.min(5, Math.max(0, Math.floor(Number(rg) || 0)))) };
   // Pi upgrades for the palm (checked again on the server): extra dates per hit, bigger energy tank, instant refill. Bought dates from hits count for the ranking.
@@ -259,7 +269,7 @@
       while (this._n.length <= l) { const i = this._n.length; this._n.push(Math.round(this._n[i - 1] * (i <= 30 ? 1.6 : 1.5))); }
       return this._n[l];
     },
-    level(xp) { let l = 1; while (l < 1000 && this.need(l + 1) <= (xp || 0)) l++; return l; },
+    level(xp) { let l = 1; while (l < 1500 && this.need(l + 1) <= (xp || 0)) l++; return l; },
     tier(l) { return Math.min(Math.floor((l - 1) / 3), this.ICONS.length - 1); },
     icon(l) { return this.ICONS[this.tier(l)]; },
     reward(l) { return l < 2 ? null : { dates: 100 * l, jry: l % 5 === 0 ? l : 0, spins: l % 5 === 0 ? 1 : 0 }; },
@@ -269,8 +279,10 @@
   // 🚗 Garage: cars bought with dates (a date sink). Each car gives a small bonus on camel collection, palm hits and the daily gift
   // (bonus dates never count for the ranking or the level); the total is capped. All brands are invented.
   const GARAGE = {
-    CAP: 0.3, MAXLV: 3, TAX: 0.1, // TAX: the shop keeps 10% of every luxury car resale
+    CAP: 0.3, MAXLV: 1e6, TAX: 0.1, // no real maximum level: each level above 3 adds +0.1 to the multiplier and costs 1.6x more
+     // TAX: the shop keeps 10% of every luxury car resale
     LV: [1, 1.25, 1.5],
+    mult(lv) { return lv < 1 ? 0 : lv <= 3 ? this.LV[lv - 1] : 1.5 + 0.1 * (lv - 3); },
     CARS: [
       { id: "g1", price: 50000, b: 0.005, type: "hatch", color: "#f4b400" },
       { id: "g2", price: 120000, b: 0.01, type: "pickup", color: "#8d6e63" },
@@ -284,11 +296,11 @@
       { id: "g10", price: 50000000, b: 0.1, type: "limo", color: "#d4af37" },
     ],
     byId(id) { return this.CARS.find((c) => c.id === id) || LUXE.CARS.find((c) => c.id === id) || null; },
-    upCost(c, lv) { return Math.round(c.price * (lv === 1 ? 0.5 : 1)); }, // price to go from level lv to lv + 1
+    upCost(c, lv) { return Math.min(1e300, Math.round(c.price * (lv === 1 ? 0.5 : lv === 2 ? 1 : Math.pow(1.6, lv - 2)))); }, // price to go from level lv to lv + 1
     bonus(s) {
       const o = (s.garage && s.garage.own) || {}; let b = 0;
-      for (const c of this.CARS) if (o[c.id] && this.LV[o[c.id] - 1]) b += c.b * this.LV[o[c.id] - 1];
-      for (const c of LUXE.CARS) if (o[c.id] && this.LV[o[c.id] - 1]) b += c.b * this.LV[o[c.id] - 1];
+      for (const c of this.CARS) if (o[c.id]) b += c.b * this.mult(o[c.id]);
+      for (const c of LUXE.CARS) if (o[c.id]) b += c.b * this.mult(o[c.id]);
       for (const m of LUXE.MODELS) if (m.cols.every((_, j) => o[m.id + "c" + (j + 1)])) b += LUXE.SET; // all paints of one model
       return Math.min(this.CAP, b);
     },
@@ -399,7 +411,7 @@
   // Dates waiting to be collected from one camel
   function animalReady(a, now) {
     const hours = Math.min(now - a.lastCollect, A.STORE_HOURS * 3600000) / 3600000;
-    return Math.floor(RARITY[a.rarity].rate * hours);
+    return Math.floor(RARITY[a.rarity].rate * A.lvMult(a.lv) * hours);
   }
   const maxAnimals = (tier) => TIERS[tier || 0].camels;
 
@@ -619,6 +631,16 @@
         const baby = addAnimal(s, r, now, "bred");
         return { s, msg: { key: "t.babyCamel", vars: { r: RARITY[baby.rarity].id } } };
       }
+      case "camelMerge": {
+        const pa = s.animals.find((x) => x.id === int(a.a)), pb = s.animals.find((x) => x.id === int(a.b));
+        if (!pa || !pb || pa === pb || pa.rarity !== pb.rarity || (pa.lv || 1) !== (pb.lv || 1)) fail("badAction");
+        const lv = pa.lv || 1, cost = A.MERGE_COST * lv;
+        if (s.dates < cost) fail("notEnough");
+        s.dates -= cost;
+        pa.lv = lv + 1; pa.lastCollect = Math.min(pa.lastCollect, pb.lastCollect);
+        s.animals.splice(s.animals.indexOf(pb), 1);
+        return { s, msg: { key: "t.camelMerged", vars: { n: pa.lv } } };
+      }
       case "mission": {
         const i = int(a.index), m = s.missions.list[i];
         if (!m || m.c) fail("badAction");
@@ -653,9 +675,8 @@
         const city = s.city, i = int(a.tile), t = city.tiles[i];
         if (!t) fail("badAction");
         const def = buildingById(t.b);
-        if (t.lvl >= def.cost.length) fail("cityMax");
         if (def.unlock > cityLevel(city.xp)) fail("cityLocked", { n: def.unlock });
-        const price = def.cost[t.lvl];
+        const price = lvlCost(def, t.lvl);
         if (s.dates < price) fail("notEnough");
         settleTax(city, now);
         s.dates -= price;
@@ -668,7 +689,7 @@
         if (!t) fail("badAction");
         if (t.job) fail("cityBusy");
         const def = buildingById(t.b);
-        const spent = def.cost.slice(0, t.lvl).reduce((x, y) => x + y, 0);
+        const spent = spentOn(def, t.lvl);
         settleTax(city, now);
         city.tiles[i] = null;
         const refund = Math.floor(spent * CITY.SELL_REFUND);
@@ -865,11 +886,11 @@
   // 🃏 Card board: place collectible cards on a board; each earns dates and board points per hour by rarity and level.
   // Two cards of the same design and level merge into one of the next level (the other copy is burned). Board dates are bonus dates (never counted for ranking or level).
   const BOARD = {
-    MAXLV: 5, MULT: 2.5, CAP_H: 12, START_SLOTS: 6, MAX_SLOTS: 12,
+    MAXLV: 1e6, MULT: 2.5, CAP_H: 12, START_SLOTS: 6, // no real maximum: levels and slots keep growing
     DATES: { common: 40, rare: 120, epic: 400, legendary: 1400, mythic: 5000, box: 200, car: 800 }, // per hour at level 1
     PTS: { common: 1, rare: 3, epic: 8, legendary: 20, mythic: 60, box: 5, car: 12 }, // weekly ranking points per hour at level 1
-    slots(accountLevel) { return Math.min(this.MAX_SLOTS, this.START_SLOTS + Math.floor((accountLevel || 1) / 5)); },
-    rate(r, lv) { return Math.round((this.DATES[r] || 0) * Math.pow(this.MULT, (lv || 1) - 1)); },
+    slots(accountLevel) { return this.START_SLOTS + Math.floor((accountLevel || 1) / 5); },
+    rate(r, lv) { return Math.min(1e300, Math.round((this.DATES[r] || 0) * Math.pow(this.MULT, (lv || 1) - 1))); },
     pts(r, lv) { return (this.PTS[r] || 0) * (lv || 1) * (lv || 1); },
   };
   // Partner card: the top membership is no longer free; it is bought once for PARTNER_PI Pi and kept.
@@ -927,6 +948,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

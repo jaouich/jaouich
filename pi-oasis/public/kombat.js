@@ -409,7 +409,7 @@
         ${nF != null ? buy(`data-kup="forge:${forge + 1}"`, `${nF} π · +${U.FORGE_PCT}%`, false) : `<small>✅ ${t("k.up.max")}</small>`}</div>
       <div class="k-up-c"><b>🎟️ ${t("k.up.pass")}</b><small>${passLeft ? t("k.up.on", { d: passLeft }) : t("k.up.passD", { p: Math.round(U.PASS.profit * 100), r: U.PASS.refills, d: U.PASS.days })}</small>
         ${buy(`data-kup="pass"`, `${U.PASS.price} π · ${U.PASS.days} d`, false)}</div>
-      <div class="k-up-c"><b>♻️ ${t("k.up.reb")}</b><small>${t("k.up.rebD", { need: U.REB.NEED, pct: U.REB.PCT, n: kk.reb || 0, max: U.REB.MAX })}</small>
+      <div class="k-up-c"><b>♻️ ${t("k.up.reb")}</b><small>${t("k.up.rebD", { need: U.REB.need(kk.reb), pct: U.REB.PCT, n: kk.reb || 0, max: "∞" })}</small>
         <button class="btn small secondary" data-kreb="1" ${(kk.reb || 0) >= U.REB.MAX ? "disabled" : ""}>${t("k.up.rebBtn")}</button></div>
       <small class="k-note">${t("k.up.warn")}</small>`;
   }

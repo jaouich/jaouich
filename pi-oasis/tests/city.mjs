@@ -47,7 +47,11 @@ ok((await act({ type: "cityUpgrade", tile: 5 })).error === "badAction", "can't u
 await setJson("$.dates", 100000);
 ok((await act({ type: "cityUpgrade", tile: 12 })).state.city.tiles[12].lvl === 2, "house upgraded to level 2");
 ok((await act({ type: "cityUpgrade", tile: 12 })).state.city.tiles[12].lvl === 3, "…and level 3");
-ok((await act({ type: "cityUpgrade", tile: 12 })).error === "cityMax", "no upgrade past the max level");
+{ const L = (await import("../public/logic.js"), globalThis.OasisLogic);
+  ok(L.cityLevel(0) === 1 && L.cityLevel(50) === 2 && L.cityLevel(25 * 10 * 11) === 11 && L.cityLevel(25 * 99 * 100) === 100, "city level has no maximum (10, 11, 100 ...)");
+  ok(L.lvlCost({ cost: [150, 350, 800] }, 3) === Math.round(800 * 1.8) && L.lvlCost({ cost: [150, 350, 800] }, 4) > L.lvlCost({ cost: [150, 350, 800] }, 3), "level 4 costs 1.8x the last price, then keeps rising");
+  ok(L.popAt({ pop: [4, 8, 14] }, 5) > L.popAt({ pop: [4, 8, 14] }, 4), "homes keep growing past the listed levels");
+  ok(L.craftFactor(10) < L.craftFactor(4) && L.craftFactor(40) > 0, "workshops keep getting faster, never to zero"); }
 
 // --- Orders ---
 await setJson("$.city.orders[0]", { id: 90, need: { bread: 2 }, reward: 84, xp: 14 });

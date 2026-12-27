@@ -8,7 +8,7 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let info = null, sel = 0, busy = false, tab = "board";
   const card = (kind) => KL.nftById(kind) || { e: "🃏", r: "common" };
-  const stars = (n) => "★".repeat(n) + "☆".repeat(BD.MAXLV - n);
+  const stars = (n) => (n <= 5 ? "★".repeat(n) : "★" + n);
   const everything = () => (info ? [...info.placed.map((x) => ({ ...x, on: true })), ...info.cards.map((x) => ({ ...x, on: false }))] : []);
   const partner = (c) => everything().find((x) => x.id !== c.id && x.kind === c.kind && x.lvl === c.lvl && !x.listed);
 
@@ -31,7 +31,7 @@
     return `<button type="button" class="bd-slot has r-${k.r} ${sel === c.id ? "sel" : ""}" data-bd="pick" data-id="${c.id}"><i>${k.e}</i><b>${stars(c.lvl)}</b><small>#${c.edition}</small></button>`;
   }
   function boardTab() {
-    const cells = Array.from({ length: BD.MAX_SLOTS }, (_, i) => i < info.slots ? slotHtml(i) : `<div class="bd-slot lock" title="${t("bd.lock")}">🔒</div>`).join("");
+    const cells = Array.from({ length: info.slots + 3 }, (_, i) => i < info.slots ? slotHtml(i) : `<div class="bd-slot lock" title="${t("bd.lock")}">🔒</div>`).join("");
     const chosen = everything().find((x) => x.id === sel), pm = chosen ? partner(chosen) : null;
     const k = chosen ? card(chosen.kind) : null;
     const act = chosen ? `<div class="bd-act"><b>${k.e} ${t("n.c." + chosen.kind)} #${chosen.edition} · ${t("bd.lv", { n: chosen.lvl })}</b>
@@ -46,7 +46,7 @@
       <h3 class="cp-h">${t("bd.mine", { n: info.cards.length })}</h3>
       ${info.cards.length ? `<div class="bd-minis">${free}</div>` : `<p class="jm-note">${t("bd.none")}</p>`}
       <div class="bd-shop"><button class="btn small" data-bd="shop">${t("bd.shop")}</button></div>
-      <p class="jm-note">${t("bd.rules", { h: BD.CAP_H, s: BD.START_SLOTS, m: BD.MAX_SLOTS })}</p>`;
+      <p class="jm-note">${t("bd.rules", { h: BD.CAP_H, s: BD.START_SLOTS })}</p>`;
   }
   function rankTab() {
     const me = info.me;

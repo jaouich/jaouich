@@ -39,13 +39,13 @@
   function starterCard(c, o, dates) {
     const lv = o[c.id] || 0, cost = lv ? (lv < GR.MAXLV ? GR.upCost(c, lv) : 0) : c.price, can = dates >= cost;
     return `<div class="gr-card ${lv ? "own" : ""}">${carSvg(c.type, c.color)}<b>${t("gr.c." + c.id)}</b>
-      <small>${t("gr.bonus", { p: pct(c.b * (GR.LV[Math.max(0, lv - 1)] || 1)) })}${lv ? " · " + t("gr.level", { n: lv }) : ""}</small>
+      <small>${t("gr.bonus", { p: pct(c.b * (GR.mult(Math.max(1, lv)))) })}${lv ? " · " + t("gr.level", { n: lv }) : ""}</small>
       ${lv >= GR.MAXLV ? `<span class="gr-max">✅ ${t("gr.max")}</span>` : `<button class="btn small ${lv ? "" : "gold"}" data-gr="${lv ? "up" : "buy"}" data-id="${c.id}" ${can && !busy ? "" : "disabled"}>${lv ? t("gr.up") : t("gr.buy")} · <span dir="ltr">${fmtN(cost)}</span> 🌴</button>`}</div>`;
   }
   function luxeCard(c, o, dates) {
     const lv = o[c.id] || 0, cost = lv ? (lv < GR.MAXLV ? GR.upCost(c, lv) : 0) : c.price, can = dates >= cost, name = t("gr.col." + c.col), listed = !!(G.S.garage.sale && G.S.garage.sale[c.id]);
     return `<div class="gr-card lux ${lv ? "own" : ""}">${img(c.id, t("gr.m." + c.model) + " " + name)}<b>${name}</b>
-      <small>${t("gr.bonus", { p: pct(c.b * (GR.LV[Math.max(0, lv - 1)] || 1)) })}${lv ? " · " + t("gr.level", { n: lv }) : ""}</small>
+      <small>${t("gr.bonus", { p: pct(c.b * (GR.mult(Math.max(1, lv)))) })}${lv ? " · " + t("gr.level", { n: lv }) : ""}</small>
       ${listed ? `<span class="gr-max">🏷️ ${t("gr.listed")}</span>` : lv >= GR.MAXLV ? `<span class="gr-max">✅ ${t("gr.max")}</span>` : `<button class="btn small ${lv ? "" : "gold"}" data-gr="${lv ? "up" : "buy"}" data-id="${c.id}" ${can && !busy ? "" : "disabled"}>${lv ? t("gr.up") : t("gr.buy")} · <span dir="ltr">${fmtN(cost)}</span> 🌴</button>`}
       ${lv && !listed ? `<button class="btn small ghost" data-gr="sell" data-id="${c.id}">${t("gr.sell")}</button>` : ""}</div>`;
   }
@@ -77,7 +77,7 @@
     return `<p class="jm-note">${t("gr.mk.d", { p: tax })}</p>` + (offers.length ? `<div class="gr-grid">` + offers.map((o) => {
       const c = GR.byId(o.car); if (!c) return "";
       return `<div class="gr-card lux">${img(c.id, t("gr.m." + c.model))}<b>${t("gr.m." + c.model)} · ${t("gr.col." + c.col)}</b>
-        <small>${t("gr.level", { n: o.lvl || 1 })} · ${t("gr.bonus", { p: pct(c.b * (GR.LV[(o.lvl || 1) - 1] || 1)) })}</small><small>@${o.seller}</small>
+        <small>${t("gr.level", { n: o.lvl || 1 })} · ${t("gr.bonus", { p: pct(c.b * (GR.mult(o.lvl || 1))) })}</small><small>@${o.seller}</small>
         ${o.mine ? `<button class="btn small ghost" data-gr="unlist" data-offer="${o.id}" ${o.busy ? "disabled" : ""}>${t("gr.unlist")}</button>`
           : `<button class="btn small gold" data-gr="mkbuy" data-offer="${o.id}" ${o.busy ? "disabled" : ""}><span dir="ltr">${fmtN(o.price)} ${CUR[o.cur]}</span></button>`}</div>`;
     }).join("") + `</div>` : `<p class="jm-note">${t("gr.mk.empty")}</p>`);

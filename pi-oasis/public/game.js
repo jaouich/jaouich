@@ -302,13 +302,16 @@
           const r = L.RARITY[a.rarity];
           return `<button class="camel r${a.rarity} ${breedSel.includes(a.id) ? "sel" : ""} ${restLeft > 0 ? "tired" : ""}" data-camel="${a.id}">
             <span class="e">${a.rarity === 3 ? "🐫" : "🐪"}</span><b>${t("rarity." + r.id)}</b>
-            <small>${t("camels.perHour", { n: r.rate })}</small>
+            <small>${a.lv > 1 ? t("camels.lv", { n: a.lv }) + " · " : ""}${t("camels.perHour", { n: fmtN(Math.round(r.rate * L.A.lvMult(a.lv))) })}</small>
             <small>${restLeft > 0 ? t("camels.tired", { t: fmt(restLeft) }) : "🪙 " + L.animalReady(a, n)}</small>
           </button>`;
         }).join("")
       : `<p class="hint" style="grid-column:1/-1">${t("camels.empty")}</p>`;
     $("breedBtn").textContent = t("camels.breed", { n: L.A.BREED_COST });
     $("breedBtn").disabled = breedSel.length !== 2;
+    const sa = breedSel.map((id) => S.animals.find((x) => x.id === id)).filter(Boolean), canM = sa.length === 2 && sa[0].rarity === sa[1].rarity && (sa[0].lv || 1) === (sa[1].lv || 1);
+    $("mergeCamelBtn").textContent = t("camels.merge", { n: fmtN(L.A.MERGE_COST * ((sa[0] && sa[0].lv) || 1)) });
+    $("mergeCamelBtn").disabled = !canM;
   }
   $("herd").addEventListener("click", (e) => {
     const b = e.target.closest("[data-camel]");
@@ -316,6 +319,12 @@
     const id = +b.dataset.camel;
     breedSel = breedSel.includes(id) ? breedSel.filter((x) => x !== id) : [...breedSel, id].slice(-2);
     renderCamels();
+  });
+  $("mergeCamelBtn").addEventListener("click", async () => {
+    if (breedSel.length !== 2) return;
+    const [a, b] = breedSel;
+    breedSel = [];
+    await act({ type: "camelMerge", a, b });
   });
   $("collectBtn").addEventListener("click", () => act({ type: "collect" }));
   $("buyCamelBtn").addEventListener("click", () => act({ type: "buyCamel" }));
@@ -1604,9 +1613,9 @@
 
   function bDesc(d, lvl) {
     lvl = lvl || 1;
-    if (d.kind === "home") return t("cdesc.home", { n: d.pop[lvl - 1], r: d.pop[lvl - 1] * CITYC.TAX_PER_POP });
+    if (d.kind === "home") return t("cdesc.home", { n: fmtN(L.popAt(d, lvl)), r: fmtN(L.popAt(d, lvl) * CITYC.TAX_PER_POP) });
     if (d.kind === "work") return t("cdesc.work", { g: t("good." + d.good), c: d.craftCost, t: fmt(Math.round(L.jobMs(d, lvl, 1) / 1000)) });
-    return t("cdesc.deco", { n: d.happy[lvl - 1] });
+    return t("cdesc.deco", { n: fmtN(L.happyAt(d, lvl)) });
   }
 
   function isoHTML(c, n) {
@@ -1621,7 +1630,7 @@
         let st = "";
         if (tile.job) st = tile.job.end <= n ? `<em class="st rdy">${L.goodById(tile.job.g).e}✓</em>` : `<em class="st"><span class="tm" data-end="${tile.job.end}"></span></em>`;
         h += `<div class="bld b-${d.id} l${tile.lvl}"><i class="ft"></i><i class="fs"></i><i class="fw"></i>
-          <div class="icon"><div class="ib"><span class="em">${bIcon(d.id, tile.lvl)}</span>${d.cost.length > 1 ? `<b class="lv">${tile.lvl}</b>` : ""}${st}</div></div></div>`;
+          <div class="icon"><div class="ib"><span class="em">${bIcon(d.id, tile.lvl)}</span>${d.cost.length > 1 || tile.lvl > 1 ? `<b class="lv">${tile.lvl}</b>` : ""}${st}</div></div></div>`;
       }
       h += "</div>";
     });
@@ -1631,9 +1640,9 @@
   function renderCity() {
     const c = S.city, n = now(), lvl = L.cityLevel(c.xp), st = L.cityStats(c);
     $("cityLevel").textContent = lvl;
-    const lo = L.xpFor(lvl), hi = lvl >= CITYC.MAX_LEVEL ? lo : L.xpFor(lvl + 1);
-    $("cityXpFill").style.width = (lvl >= CITYC.MAX_LEVEL ? 100 : ((c.xp - lo) / (hi - lo)) * 100) + "%";
-    $("cityXpText").textContent = lvl >= CITYC.MAX_LEVEL ? "MAX" : `${c.xp - lo} / ${hi - lo} XP`;
+    const lo = L.xpFor(lvl), hi = L.xpFor(lvl + 1);
+    $("cityXpFill").style.width = ((c.xp - lo) / (hi - lo)) * 100 + "%";
+    $("cityXpText").textContent = `${fmtN(c.xp - lo)} / ${fmtN(hi - lo)} XP`;
     $("cityPop").textContent = st.pop;
     $("cityHappy").textContent = "+" + Math.round(st.happyBonus * 100) + "%";
     $("cityTaxRate").textContent = (Math.round(st.taxPerHour * 10) / 10).toString();
@@ -1736,15 +1745,13 @@
           h += `<div class="craft">` + [1, 2, 3].map((q) => `<button class="btn" data-craft="${q}" ${S.dates < d.craftCost * q ? "disabled" : ""}>${t("sheet.make", { n: q })}<small>${t("sheet.makeCost", { c: d.craftCost * q, t: fmt(Math.round(L.jobMs(d, tile.lvl, q) / 1000)) })}</small></button>`).join("") + `</div>`;
         }
       }
-      if (tile.lvl < d.cost.length) {
-        const nx = d.cost[tile.lvl];
+      {
+        const nx = L.lvlCost(d, tile.lvl);
         const locked = d.unlock > lvl;
-        h += `<button class="btn secondary" data-upgrade ${S.dates < nx || locked ? "disabled" : ""}>${t("sheet.upgrade", { n: tile.lvl + 1, p: nx })}</button>
+        h += `<button class="btn secondary" data-upgrade ${S.dates < nx || locked ? "disabled" : ""}>${t("sheet.upgrade", { n: tile.lvl + 1, p: fmtN(nx) })}</button>
           <p class="hint" style="margin:4px 0 0">${bDesc(d, tile.lvl + 1)}</p>`;
-      } else if (d.cost.length > 1) {
-        h += `<p class="hint">${t("sheet.maxLevel")}</p>`;
       }
-      const refund = Math.floor(d.cost.slice(0, tile.lvl).reduce((a, b) => a + b, 0) * CITYC.SELL_REFUND);
+      const refund = Math.floor(L.spentOn(d, tile.lvl) * CITYC.SELL_REFUND);
       h += `<button class="btn danger" data-demolish ${tile.job ? "disabled" : ""}>${t("sheet.demolish", { n: refund })}</button>`;
     }
     h += `<button class="btn secondary" data-close style="margin-top:12px">${t("sheet.close")}</button>`;

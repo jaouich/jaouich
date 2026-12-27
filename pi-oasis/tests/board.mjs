@@ -12,7 +12,7 @@ const A = (await post("/api/auth", { accessToken: "tokA" })).session, Bt = (awai
 const au = (t) => ({ Authorization: "Bearer " + t });
 const uA = (await sql("SELECT uid FROM users WHERE username='alice'"))[0].uid, uB = (await sql("SELECT uid FROM users WHERE username='bob'"))[0].uid;
 await post("/api/me", {}, au(A)); await post("/api/me", {}, au(Bt));
-ok(BD.slots(1) === 6 && BD.slots(10) === 8 && BD.slots(999) === 12, "6 slots at the start, +1 per 5 levels, max 12");
+ok(BD.slots(1) === 6 && BD.slots(10) === 8 && BD.slots(999) === 6 + 199, "6 slots at the start, +1 per 5 levels, no maximum");
 ok(BD.rate("common", 2) === 100 && BD.rate("epic", 1) === 400 && BD.pts("rare", 3) === 27, "income and points grow with level");
 // items: alice has 3 palms (common), 1 lamp (rare), 1 dagger (epic); bob 1 palm
 let id = 100; const give = async (u, kind, ed) => { await exec(`INSERT INTO nft_items (id, kind, edition, owner, minted_at) VALUES (${++id}, '${kind}', ${ed}, '${u}', 1)`); return id; };
@@ -69,7 +69,7 @@ const ms = await Promise.all([post("/api/board/merge", { a: w1, b: w2 }, au(A)),
 ok(ms.filter((x) => x.kept).length === 1 && (await sql(`SELECT lvl FROM nft_items WHERE id=${w1}`))[0].lvl === 2, "two parallel merges: only one happens", ms.map((x) => x.error));
 // max level
 await exec(`UPDATE nft_items SET lvl = 5 WHERE id IN (${w1}, ${w3})`);
-ok((await post("/api/board/merge", { a: w1, b: w3 }, au(A))).error === "bd.maxLv", "level 5 is the maximum");
+ok((await post("/api/board/merge", { a: w1, b: w3 }, au(A))).kept && (await sql(`SELECT lvl FROM nft_items WHERE id=${w1}`))[0].lvl === 6, "no maximum card level: level 5 merges into 6");
 // trading rules
 ok((await post("/api/nft/list", { id: dag, price: 50000, cur: "coins" }, au(A))).ok, "list a placed card for sale");
 ok(!(await get("/api/board", au(A))).placed.some((x) => x.id === dag), "a card put on sale leaves the board");

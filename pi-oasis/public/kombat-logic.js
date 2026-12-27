@@ -13,8 +13,8 @@
     REFILLS: 6,         // free full-energy refills per day
     AD_REFILLS: 5,      // extra full-energy refills per day, each after a rewarded Pi ad
     REFILL_GAP: 3600e3, // between two refills
-    MAX_CARD: 25,
-    MAX_BOOST: 15,
+    MAX_CARD: 1e6,   // no real maximum level: every level costs more than the last
+    MAX_BOOST: 1e6,
     FURY_NEED: 250,     // taps that fill the fury bar
     FURY_MS: 10000,     // fury lasts 10 s: taps x3 and free
     FURY_X: 3,
@@ -91,9 +91,9 @@
     { id: "crown", e: "👑", league: 4 }, // Gold league
   ];
   const cardById = (id) => CARDS.find((x) => x.id === id);
-  const cardCost = (card, lvl) => Math.round(card.c * Math.pow(1.55, lvl));
+  const cardCost = (card, lvl) => Math.min(1e300, Math.round(card.c * Math.pow(1.55, lvl)));
   const cardProfit = (card, lvl) => Math.round((card.p * (Math.pow(1.12, lvl) - 1)) / 0.12); // total at this level
-  const boostCost = (b, lvl) => Math.round(b.c * Math.pow(2, lvl));
+  const boostCost = (b, lvl) => Math.min(1e300, Math.round(b.c * Math.pow(2, lvl)));
   const league = (total) => { let i = 0; while (i + 1 < LEAGUES.length && total >= LEAGUES[i + 1]) i++; return i; };
   const tapValue = (k) => 1 + (k.tap || 0);
   const maxEnergy = (k) => K.E_BASE + K.E_STEP * (k.cap || 0) + Math.min(KUP.TANK_MAX, k.ex || 0);
@@ -182,7 +182,7 @@
     AUTO: [{ lv: 1, price: 1, hours: 12 }, { lv: 2, price: 2, hours: 24 }, { lv: 3, price: 4, hours: 48 }],
     FORGE: [0.5, 0.5, 1, 1, 2, 2, 3, 3, 5, 5], FORGE_PCT: 5,
     PASS: { price: 3, days: 30, profit: 0.2, refills: 2 },
-    REB: { NEED: 50, PCT: 10, MAX: 10 },
+    REB: { NEED: 50, STEP: 5, PCT: 10, MAX: 1e6, need: (n) => 50 + 5 * (n || 0) }, // free rebirth: no maximum, each one needs 5 more card levels
   };
   const offlineH = (k) => (k.auto ? KUP.AUTO[Math.min(k.auto, KUP.AUTO.length) - 1].hours : K.OFFLINE_H);
   const refillsMax = (k) => K.REFILLS + (k.passOn ? KUP.PASS.refills : 0);
@@ -347,7 +347,7 @@
         return { s, msg: { key: "k.boosted." + b.id } };
       }
       case "kRebirth": {
-        if (cardLevels(k) < KUP.REB.NEED) fail("k.rebNeed", { n: KUP.REB.NEED });
+        if (cardLevels(k) < KUP.REB.need(k.reb)) fail("k.rebNeed", { n: KUP.REB.need(k.reb) });
         if ((k.reb || 0) >= KUP.REB.MAX) fail("k.rebMax");
         k.reb = (k.reb || 0) + 1; k.cards = {}; k.coins = 0; k.last = now; // total and the weekly score stay
         return { s, msg: { key: "k.reborn", vars: { n: k.reb * KUP.REB.PCT } } };

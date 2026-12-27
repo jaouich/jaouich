@@ -14,7 +14,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "pizza-rush-live-db"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "640c0d8f-aa28-4ead-b147-58eece3a9c5c"
 
 [triggers]
 crons = ["5 0 * * 1"]   # Monday 00:05 UTC: close last week's treasury

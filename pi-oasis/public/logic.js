@@ -171,6 +171,61 @@
   function track(s, k, amount) {
     const m = s.missions.list.find((x) => x.k === k);
     if (m && m.p < m.n) m.p = Math.min(m.n, m.p + amount);
+    evAdd(s, k, amount);
+  }
+  // ---------- Oasis Events: short competitions, three a week (Mon-Tue, Wed-Thu, Fri-Sat; Sunday is the claim day) ----------
+  // Points count real actions (not amounts of dates), so a small oasis can win. Weights are per tracked action.
+  const EVT = {
+    SLOTS: [{ from: 0, days: 2 }, { from: 2, days: 2 }, { from: 4, days: 2 }],
+    THEMES: [
+      { id: "harvest", e: "🌾", w: { harvest: 2, plant: 1, stake: 3 } },
+      { id: "camels", e: "🐪", w: { collect: 4, breed: 3 } },
+      { id: "missions", e: "📋", w: { mission: 6, deliver: 2 } },
+      { id: "builders", e: "🏙️", w: { build: 4, craft: 1, deliver: 3 } },
+      { id: "palm", e: "🌴", w: { tap: 1, golden: 5 } },
+      { id: "merge", e: "🧩", w: { merge: 2 } },
+    ],
+    MIN: 10, // points needed to qualify for a prize
+    CLAIM_DAYS: 7,
+    // dates are a flat amount; pct = extra points added once to the claimer's own weekly score (only in the same week)
+    PRIZES: [{ from: 1, to: 1, dates: 30000, pct: 10 }, { from: 2, to: 2, dates: 18000, pct: 6 }, { from: 3, to: 3, dates: 12000, pct: 6 },
+      { from: 4, to: 10, dates: 6000, pct: 3 }, { from: 11, to: 30, dates: 2500, pct: 1 }],
+    prize: (p) => EVT.PRIZES.find((b) => p >= b.from && p <= b.to) || null,
+  };
+  const DAY_MS = 86400000;
+  // The event of a given week and slot (ids look like "<weekStartMs>-<slot>")
+  function evAt(wk, k) {
+    const sl = EVT.SLOTS[k];
+    if (!sl) return null;
+    const theme = EVT.THEMES[(Math.floor(wk / (7 * DAY_MS)) * 3 + k) % EVT.THEMES.length];
+    return { id: wk + "-" + k, wk, slot: k, theme: theme.id, e: theme.e, start: wk + sl.from * DAY_MS, end: wk + (sl.from + sl.days) * DAY_MS };
+  }
+  const evById = (id) => {
+    const m = /^(\d{10,14})-([0-2])$/.exec(String(id));
+    if (!m) return null;
+    const wk = Number(m[1]);
+    return weekId(wk) === wk ? evAt(wk, Number(m[2])) : null;
+  };
+  // { cur: running event or null, next: the following one, last: finished ones (newest first, within the claim window) }
+  function evNow(t) {
+    const wk = weekId(t), all = [];
+    for (const w of [wk - 7 * DAY_MS, wk, wk + 7 * DAY_MS]) for (let k = 0; k < 3; k++) all.push(evAt(w, k));
+    all.sort((a, b) => a.start - b.start);
+    const cur = all.find((x) => t >= x.start && t < x.end) || null;
+    const next = all.find((x) => x.start > t) || null;
+    const last = all.filter((x) => x.end <= t && t - x.end < EVT.CLAIM_DAYS * DAY_MS).reverse();
+    return { cur, next, last };
+  }
+  let EV_NOW = 0;
+  function evAdd(s, k, amount) {
+    if (!EV_NOW) return;
+    const wk = weekId(EV_NOW), off = (EV_NOW - wk) / DAY_MS;
+    const slot = EVT.SLOTS.findIndex((x) => off >= x.from && off < x.from + x.days);
+    if (slot < 0) return;
+    const ev = evAt(wk, slot), w = EVT.THEMES.find((x) => x.id === ev.theme).w[k];
+    if (!w) return;
+    if (!s.ev || s.ev.id !== ev.id) s.ev = { id: ev.id, pts: 0 };
+    s.ev.pts += Math.floor(w * Math.max(0, Number(amount) || 0));
   }
 
   // Memberships. "partner" is never sold: Jerry Development grants it to its partners.
@@ -441,6 +496,7 @@
     const mult = Math.max(1, Number(ctx.mult) || 1);
     const s = normalize(JSON.parse(JSON.stringify(state)), now);
     a = a || {};
+    EV_NOW = now;
     tickCity(s, now, rand);
     // Jerry Kombat actions (kombat-logic.js)
     if (typeof a.type === "string" && /^k[A-Z]/.test(a.type) && root.KombatLogic) return root.KombatLogic.applyTo(s, a, { now, rand, boost: perks.boost + (ctx.hold || 0), member: perks.boost > 0, cityLevel, refs: ctx.refs || 0, adVerified: !!ctx.adVerified }, fail);
@@ -515,6 +571,7 @@
         if (b1 === a1) {
           m.grid[t] = a1 + 1; m.grid[f] = 0; m.merges++; m.wk.n += MG.value(a1 + 1);
           if (a1 + 1 > m.best) m.best = a1 + 1;
+          track(s, "merge", 1);
           return { s, msg: { key: "t.mgMerge", vars: { n: a1 + 1 } } };
         }
         m.grid[t] = a1; m.grid[f] = b1;
@@ -629,6 +686,7 @@
         let r = Math.min(pa.rarity, pb.rarity, A.MAX_BRED_RARITY);
         if (r < A.MAX_BRED_RARITY && rand() < A.UPGRADE_CHANCE) r++;
         const baby = addAnimal(s, r, now, "bred");
+        track(s, "breed", 1);
         return { s, msg: { key: "t.babyCamel", vars: { r: RARITY[baby.rarity].id } } };
       }
       case "camelMerge": {
@@ -639,6 +697,7 @@
         s.dates -= cost;
         pa.lv = lv + 1; pa.lastCollect = Math.min(pa.lastCollect, pb.lastCollect);
         s.animals.splice(s.animals.indexOf(pb), 1);
+        track(s, "breed", 1);
         return { s, msg: { key: "t.camelMerged", vars: { n: pa.lv } } };
       }
       case "mission": {
@@ -648,6 +707,7 @@
         m.c = true;
         const bonus = Math.floor(m.r * perks.boost);
         earn(s, m.r, bonus);
+        track(s, "mission", 1);
         if (s.missions.list.every((x) => x.c) && !s.missions.done) {
           s.missions.done = true;
           s.missions.streak++;
@@ -669,6 +729,7 @@
         s.dates -= def.cost[0];
         city.tiles[i] = def.kind === "work" ? { b: def.id, lvl: 1, job: null } : { b: def.id, lvl: 1 };
         const up = addXp(city, 5);
+        track(s, "build", 1);
         return { s, msg: up ? { key: "t.levelUp", vars: { n: cityLevel(city.xp) } } : { key: "t.built", vars: { bld: def.id } } };
       }
       case "cityUpgrade": {
@@ -682,6 +743,7 @@
         s.dates -= price;
         t.lvl++;
         const up = addXp(city, 8);
+        track(s, "build", 1);
         return { s, msg: up ? { key: "t.levelUp", vars: { n: cityLevel(city.xp) } } : { key: "t.upgraded", vars: { bld: def.id, n: t.lvl } } };
       }
       case "cityDemolish": {
@@ -948,6 +1010,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { EVT, evAt, evById, evNow, lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

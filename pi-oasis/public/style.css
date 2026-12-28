@@ -2270,3 +2270,13 @@ html body .tabs .dot { border-color: #082b21; }
 /* Player level badge next to names in the rankings */
 .lvb { display: inline-block; margin: 0 6px; padding: 1px 8px; border-radius: 99px; background: #e8f3ec; color: #1f6b4a; font-size: 11px; font-weight: 800; white-space: nowrap; vertical-align: middle; }
 .pod .lvb { margin: 2px 0 0; }
+
+.hub-ev { background: radial-gradient(120% 140% at 0% 0%, #43d17a 0%, #1b7f55 50%, #082d22 100%); box-shadow: 0 5px 0 #05241b; }
+.media.evs { background: radial-gradient(120% 60% at 50% 0%, #3fc28a 0%, #14644a 48%, #06231b 100%); }
+.ev-me { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 14px; background: rgba(255, 211, 77, .16); margin: 8px 0; }
+.ev-me b { color: #ffd34d; font-size: 1.05rem; }
+.ev-fin { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .25); margin-bottom: 8px; }
+.ev-fin div { display: flex; flex-direction: column; gap: 2px; }
+.ev-fin small, .ev-fin em { font-size: .74rem; opacity: .8; font-style: normal; }
+.ev-fin .jm-cash { width: auto; margin: 0; padding: 8px 14px; font-size: .9rem; }
+.media.evs .jm-hero b { white-space: normal; line-height: 1.2; font-size: .95rem; overflow: visible; text-overflow: clip; }

@@ -343,6 +343,8 @@
     derbyRename: (i, name) => api("/api/derby/rename", { i, name }),
     buyJam,
     buyRally,
+    events: () => api("/api/events"),
+    eventsClaim: (id) => api("/api/events/claim", { id }),
     rally: () => api("/api/rally"),
     rallyRace: (o) => api("/api/rally/race", o),
     rallyTrain: (stat, part) => api("/api/rally/train", { stat, part: !!part }),

@@ -206,6 +206,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS login_streak ( uid TEXT PRIMARY KEY, last INTEGER NOT NULL, n INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS ach ( uid TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (uid, id) )",
   "CREATE TABLE IF NOT EXISTS season_claims ( season INTEGER NOT NULL, uid TEXT NOT NULL, tier INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (season, uid, tier) )",
+  "CREATE TABLE IF NOT EXISTS event_scores ( event_id TEXT NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (event_id, uid) )",
+  "CREATE INDEX IF NOT EXISTS event_scores_rank ON event_scores(event_id, pts DESC, updated_at ASC)",
+  "CREATE TABLE IF NOT EXISTS event_claims ( event_id TEXT NOT NULL, uid TEXT NOT NULL, place INTEGER NOT NULL, dates INTEGER NOT NULL, bonus INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (event_id, uid) )",
   "CREATE TABLE IF NOT EXISTS league_div ( uid TEXT PRIMARY KEY, div INTEGER NOT NULL DEFAULT 0 )",
   "CREATE TABLE IF NOT EXISTS league_results ( season INTEGER NOT NULL, uid TEXT NOT NULL, div_from INTEGER, div_to INTEGER, sp INTEGER, rank INTEGER, size INTEGER, outcome TEXT, dates INTEGER, jry INTEGER, PRIMARY KEY (season, uid) )",
   "CREATE TABLE IF NOT EXISTS season_paid ( season INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
@@ -816,7 +819,7 @@ async function carryFromTestnet(env, me, now, mine) {
 
 // A game state remembers the version it was read at (not saved in the JSON): saveState only writes if nobody saved in between
 // Heavy public rankings are computed at most once a minute per Worker instance (BOARD_TTL_MS=0 in tests)
-const USAGE_EVENTS = ["share_click", "qs_daily", "qs_farm", "qs_invite", "qs_done", "qs_hide", "starter_view", "starter_tap", "rank_share", "open_garage", "open_compete", "open_board", "open_support", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
+const USAGE_EVENTS = ["share_click", "qs_daily", "qs_farm", "qs_invite", "qs_done", "qs_hide", "starter_view", "starter_tap", "rank_share", "open_garage", "open_compete", "open_board", "open_support", "open_kombat", "open_derby", "open_merge", "open_earn", "open_quests", "open_wheel", "open_arcade", "open_court", "open_season", "open_vipc", "open_castle", "open_magazine", "open_catalog", "open_market", "open_box", "open_chat", "open_services", "open_jry", "open_biz", "open_levels", "open_streak", "open_events", "palm_tap", "tab_camels", "tab_city", "tab_granary", "tab_rank", "tab_club"];
 // Routes that take more than 800 ms are written to the error log (at most once per route every 10 minutes)
 const SLOW_AT = new Map();
 function slowLog(env, route, ms) {
@@ -884,6 +887,14 @@ async function saveState(env, uid, s, now) {
   if (s.merge && s.merge.wk && s.merge.wk.n > 0) {
     await run(env, `INSERT INTO merge_weeks (week_id, uid, pts, updated_at) VALUES (?, ?, ?, ?)
       ON CONFLICT(week_id, uid) DO UPDATE SET pts = excluded.pts, updated_at = excluded.updated_at`, s.merge.wk.id, uid, s.merge.wk.n, now);
+  }
+  // Oasis Events: points of the running event (counted from real actions inside apply)
+  if (s.ev && s.ev.pts > 0) {
+    const ce = L.evNow(now).cur;
+    if (ce && ce.id === s.ev.id) {
+      await run(env, `INSERT INTO event_scores (event_id, uid, pts, updated_at) VALUES (?, ?, ?, ?)
+        ON CONFLICT(event_id, uid) DO UPDATE SET pts = excluded.pts, updated_at = CASE WHEN excluded.pts > event_scores.pts THEN excluded.updated_at ELSE event_scores.updated_at END`, s.ev.id, uid, s.ev.pts, now);
+    }
   }
   // Scores are also kept per week, so last week's ranking survives once players move on
   if (s.week.score > 0) {
@@ -1572,6 +1583,46 @@ const routes = {
       FROM users u WHERE u.referrer IS NOT NULL AND u.created_at > ?`, Date.now() - 30 * DAY);
     const shares = await one(env, "SELECT COUNT(DISTINCT uid) AS players FROM usage_events WHERE name = 'share_click' AND day > ?", today - 7);
     return { referrals30d: { ...refs, sharersLast7d: shares.players }, today, dau, cohorts, weeklyActives: actives, usage: usage.map((x) => ({ ...x, share: actives ? Math.round((100 * x.players) / actives) : 0 })), payers, owed: { ...owed, oldestDays: owed.oldest ? Math.floor((Date.now() - owed.oldest) / DAY) : 0 }, grantFailed: failed };
+  },
+
+  // ---------- Oasis Events: short competitions (three a week). Points = real actions, prizes = dates + a small extra on the weekly score ----------
+  "GET /api/events": async (req, env) => {
+    const u = await auth(req, env), now = Date.now();
+    const { cur, next, last } = L.evNow(now);
+    const view = async (ev) => {
+      const top = await all(env, "SELECT u.username, e.pts FROM event_scores e JOIN users u ON u.uid = e.uid WHERE e.event_id = ? AND e.pts > 0 AND u.username NOT IN (SELECT username FROM airdrop_block) ORDER BY e.pts DESC, e.updated_at ASC LIMIT 10", ev.id);
+      const mine = await one(env, "SELECT pts, updated_at FROM event_scores WHERE event_id = ? AND uid = ?", ev.id, u.uid);
+      let place = 0;
+      if (mine && mine.pts > 0) place = 1 + (await one(env, "SELECT COUNT(*) AS n FROM event_scores WHERE event_id = ? AND pts > 0 AND (pts > ? OR (pts = ? AND updated_at < ?))", ev.id, mine.pts, mine.pts, mine.updated_at)).n;
+      const claimed = await one(env, "SELECT dates, bonus FROM event_claims WHERE event_id = ? AND uid = ?", ev.id, u.uid);
+      return { id: ev.id, theme: ev.theme, e: ev.e, start: ev.start, end: ev.end, top, pts: mine ? mine.pts : 0, place, claimed: !!claimed };
+    };
+    const lastViews = [];
+    for (const ev of last.slice(0, 3)) lastViews.push(await view(ev));
+    return { now, cur: cur ? await view(cur) : null, next: next ? { id: next.id, theme: next.theme, e: next.e, start: next.start, end: next.end } : null, last: lastViews, prizes: L.EVT.PRIZES, min: L.EVT.MIN, themes: L.EVT.THEMES.map((x) => ({ id: x.id, e: x.e, w: x.w })) };
+  },
+  "POST /api/events/claim": async (req, env, body) => {
+    const u = await auth(req, env), now = Date.now();
+    const ev = L.evById(body.id);
+    if (!ev || ev.end > now || now - ev.end >= L.EVT.CLAIM_DAYS * 86400000) bad("ev.notClaimable");
+    const mine = await one(env, "SELECT pts, updated_at FROM event_scores WHERE event_id = ? AND uid = ?", ev.id, u.uid);
+    if (!mine || mine.pts < L.EVT.MIN) bad("ev.noPrize");
+    const place = 1 + (await one(env, "SELECT COUNT(*) AS n FROM event_scores WHERE event_id = ? AND pts > 0 AND (pts > ? OR (pts = ? AND updated_at < ?))", ev.id, mine.pts, mine.pts, mine.updated_at)).n;
+    const pr = L.EVT.prize(place);
+    if (!pr) bad("ev.noPrize");
+    const ins = await run(env, "INSERT OR IGNORE INTO event_claims (event_id, uid, place, dates, bonus, at) VALUES (?, ?, ?, ?, 0, ?)", ev.id, u.uid, place, pr.dates, now);
+    if (!ins.meta.changes) bad("ev.done");
+    let bonus = 0;
+    for (let i = 0; ; i++) {
+      const st = await loadState(env, u.uid, now);
+      st.dates += pr.dates;
+      // the extra points go to the player's own weekly score and only in the week of the event (then they are part of the normal weekly ranking)
+      bonus = ev.wk === L.weekId(now) ? Math.floor(st.week.score * pr.pct / 100) : 0;
+      st.week.score += bonus;
+      try { await saveState(env, u.uid, st, now); break; } catch (e) { if (e instanceof StateConflict && i < 5) continue; throw e; }
+    }
+    if (bonus) await run(env, "UPDATE event_claims SET bonus = ? WHERE event_id = ? AND uid = ?", bonus, ev.id, u.uid);
+    return { ok: true, place, dates: pr.dates, pct: pr.pct, bonus };
   },
 
   // ---------- Harvest levels: XP = dates earned honestly; each level pays once ----------

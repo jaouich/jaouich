@@ -47,12 +47,12 @@ for (let i = 0; i < 300; i++) { const res = DL.race([{ camel: { s: [60, 60, 60] 
 ok(wins > 200, `training pays off: a 60/60/60 camel beats level-40 bots most of the time (${wins}/300)`);
 
 // purchases
-await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "dbf", uid: "uB", amount: 0.5, type: "derby", kind: "feed", pack: "f30", txid: "tdbf" }) });
+await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "dbf", uid: "uB", amount: 1, type: "derby", kind: "feed", pack: "f60", txid: "tdbf" }) });
 await post("/api/payments/approve", { paymentId: "dbf" }, HB);
 r = await post("/api/payments/complete", { paymentId: "dbf", txid: "tdbf" }, HB);
-ok(r.ok && (await get("/api/derby", HB)).derby.feed === 30, "0.5 Pi: 30 golden feed");
+ok(r.ok && (await get("/api/derby", HB)).derby.feed === 60, "1 Pi: 60 golden feed");
 r = await post("/api/derby/train", { stat: 2, feed: true }, HB);
-ok(r.derby.feed === 29 && r.derby.camels[0].s[2] === 12, "golden feed: +2 without dates");
+ok(r.derby.feed === 59 && r.derby.camels[0].s[2] === 12, "golden feed: +2 without dates");
 await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "dbx", uid: "uB", amount: 1, type: "derby", kind: "breed", breed: "royal", txid: "tdbx" }) });
 ok((await post("/api/payments/approve", { paymentId: "dbx" }, HB)).error === "badPayment", "a royal camel at the wrong price is refused");
 await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "dbr", uid: "uB", amount: 5, type: "derby", kind: "breed", breed: "royal", txid: "tdbr" }) });

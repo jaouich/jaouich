@@ -411,7 +411,7 @@
     if (p.id === "partner") items.push(t("perk.gift"));
     return `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
-  // 🎁 Beginner offer: 0.1 Pi, once per player. Plain in-game items; they never count toward the ranking.
+  // 🎁 Beginner offer: 1 Pi, once per player. Plain in-game items; they never count toward the ranking.
   function renderStarter() {
     const el = $("starterCard"); if (!el) return;
     const st = account && account.starter;
@@ -465,12 +465,12 @@
         ? `<a class="btn ${cls}" href="${esc(officialHref)}" target="_top" style="text-decoration:none;text-align:center">${t("club.buyOfficial")}</a>`
         : `<button class="btn ${cls}" data-buy="${p.id}">${label}</button>`;
       if (tier === 4 || tier > i) foot = `<button class="btn secondary" disabled>${t("club.included")}</button>`;
-      else if (tier === i) foot = buyBtn("gold", t("club.extend", { p: p.price }));
+      else if (tier === i) foot = buyBtn("gold", t("club.extend", { p: p.price, d: L.tierDays(p) }));
       else foot = buyBtn(i === 3 ? "gold" : "", t(tier ? "club.upgrade" : "club.buy", { p: p.price }));
       return `<div class="tier t${i} ${tier === i ? "current" : ""}">
         ${cardArt(p.id, tierName(i))}
         <div class="head"><span class="ic">${TIER_ICON[i]}</span><h3>${esc(tierName(i))}${i === 3 ? `<span class="tag">${t("club.best")}</span>` : ""}</h3>
-          <div class="price">${p.price} Pi<small>${t("vip.month")}</small></div></div>
+          <div class="price">${p.price} Pi<small>${t("vip.days", { d: L.tierDays(p) })}</small></div></div>
         ${perkList(i)}
         <div class="foot">${foot}</div>
       </div>`;

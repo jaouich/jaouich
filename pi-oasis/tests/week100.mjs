@@ -61,12 +61,12 @@ ok(kc.place === 61 && kc.n === 2e4, "place 61 collects 20K coins");
 
 // --- Level-up packs ---
 const d0 = (await me(HB)).state.dates;
-await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "lv1", uid: "uB", amount: 0.1, type: "lvl", pack: "l01", txid: "tlv1" }) });
+await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "lv1", uid: "uB", amount: 1, type: "lvl", pack: "l1", txid: "tlv1" }) });
 await post("/api/payments/approve", { paymentId: "lv1" }, HB);
 let r = await post("/api/payments/complete", { paymentId: "lv1", txid: "tlv1" }, HB);
-ok(r.ok && r.state.dates === d0 + 1000, "0.1 Pi pack: +1,000 dates");
-ok(r.state.week.score === (await me(HB)).state.week.score && r.state.kombat.coins >= 20000, "+20,000 Kombat coins, ranking score unchanged");
-await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "lv2", uid: "uB", amount: 5, type: "lvl", pack: "l01", txid: "tlv2" }) });
+ok(r.ok && r.state.dates === d0 + 10000, "1 Pi pack: +10,000 dates");
+ok(r.state.week.score === (await me(HB)).state.week.score && r.state.kombat.coins >= 200000, "+200,000 Kombat coins, ranking score unchanged");
+await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "lv2", uid: "uB", amount: 5, type: "lvl", pack: "l1", txid: "tlv2" }) });
 ok((await post("/api/payments/approve", { paymentId: "lv2" }, HB)).error === "badPayment", "wrong price for a pack refused");
 const sp0 = (await me(HB)).account.wheelSpins, j0 = (await me(HB)).account.jryPts, cm0 = JSON.parse((await sql("SELECT json FROM state WHERE uid='uB'"))[0].json).animals.length;
 await fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify({ id: "lv3", uid: "uB", amount: 100, type: "lvl", pack: "l100", txid: "tlv3" }) });

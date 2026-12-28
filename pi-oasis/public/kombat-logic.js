@@ -160,7 +160,6 @@
   // spent for Kombat coins or dates (10% better than buying those with Pi).
   const JRYP = {
     PACKS: [
-      { id: "j500", price: 0.5, jry: 500 },
       { id: "j1k", price: 1, jry: 1000 },
       { id: "j5k", price: 5, jry: 5500 },
       { id: "j10k", price: 10, jry: 12000 },
@@ -187,7 +186,6 @@
   const offlineH = (k) => (k.auto ? KUP.AUTO[Math.min(k.auto, KUP.AUTO.length) - 1].hours : K.OFFLINE_H);
   const refillsMax = (k) => K.REFILLS + (k.passOn ? KUP.PASS.refills : 0);
   const COIN_PACKS = [
-    { id: "c40k", price: 0.2, coins: 40000 },
     { id: "c200k", price: 1, coins: 200000 },
     { id: "c400k", price: 2, coins: 400000 },
     { id: "c1m", price: 5, coins: 1000000 },

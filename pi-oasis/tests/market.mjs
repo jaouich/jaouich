@@ -65,10 +65,10 @@ ok(r.ok && r.free && r.i >= 0 && r.i < 12 && r.prize.t !== "pi", "free spin give
 const extra = r.prize.t === "respin" ? 1 : 0;
 if (!extra) ok((await post("/api/wheel/spin", {}, HC)).error === "wh.none", "no second free spin the same day"); else ok(true, "(won a re-spin)");
 await exec("UPDATE users SET wheel_spins = 0 WHERE uid='uC'");
-await pay({ id: "w1", uid: "uC", amount: 0.5, type: "spins", txid: "x9" });
+await pay({ id: "w1", uid: "uC", amount: 1, type: "spins", txid: "x9" });
 await post("/api/payments/approve", { paymentId: "w1" }, HC);
 r = await post("/api/payments/complete", { paymentId: "w1", txid: "x9" }, HC);
-ok(r.account.wheelSpins === 10, "0.5 Pi = 10 spins");
+ok(r.account.wheelSpins === 20, "1 Pi = 20 spins");
 await pay({ id: "w2", uid: "uC", amount: 0.1, type: "spins", txid: "x10" });
 ok((await post("/api/payments/approve", { paymentId: "w2" }, HC)).s === 400, "wrong price for spins refused");
 const seen = {}; let left = 10, guard = 0;

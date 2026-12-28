@@ -24,18 +24,18 @@ let r = await buy(Bo, "uB", "gold", 0.25);
 ok(r.error === "badPayment", "gold at the bronze price is refused", r);
 r = await buy(Bo, "uB", "gold", 1);
 ok(r.account && r.account.tierId === "gold" && days(r.account.vipUntil) === 30, "gold: 1 Pi = 30 days", r.account);
-r = await buy(Bo, "uB", "bronze", 0.25);
+r = await buy(Bo, "uB", "bronze", 1);
 ok(r.error === "lowerTier", "can't buy a lower tier while gold is active", r);
 r = await buy(Bo, "uB", "gold", 1);
 ok(days(r.account.vipUntil) === 60, "same tier again adds 30 days", days(r.account.vipUntil));
-r = await buy(Ca, "uC", "bronze", 0.25);
-ok(r.account.tierId === "bronze", "bronze bought");
-r = await buy(Ca, "uC", "silver", 0.5);
-ok(r.account.tierId === "silver" && days(r.account.vipUntil) === 45, "upgrade converts remaining bronze days (30 + 30×0.25/0.5 = 45)", days(r.account.vipUntil));
+r = await buy(Ca, "uC", "bronze", 1);
+ok(r.account.tierId === "bronze" && days(r.account.vipUntil) === 120, "bronze: 1 Pi = 120 days", r.account);
+r = await buy(Ca, "uC", "silver", 1);
+ok(r.account.tierId === "silver" && days(r.account.vipUntil) === 120, "upgrade converts remaining bronze days (60 + 120×0.5 = 120)", days(r.account.vipUntil));
 r = await buy(Ca, "uC", "platinum", 2);
 ok(r.error === "badPayment", "unknown tier refused");
 const lbPool = (await get("/api/leaderboard")).prizePool;
-ok(Math.abs(lbPool - (1 + 1 + 0.25 + 0.5) * 0.7 * 0.15) < 1e-6, "prize pool = 15% of 70% of each payment", lbPool);
+ok(Math.abs(lbPool - (1 + 1 + 1 + 1) * 0.7 * 0.15) < 1e-6, "prize pool = 15% of 70% of each payment", lbPool);
 
 // --- Partner (granted by the owner) ---
 r = await post("/api/admin/partners", { action: "grant", username: "carol" }, Bo);

@@ -20,25 +20,25 @@ ok(studioLogin.via === "appstudio" && portalLogin.via === "portal", "sign-in say
 // --- Before the App Studio key is configured ---
 ok(studioLogin.canBuy === false, "App Studio player: can't buy yet (no key for that app)");
 ok(portalLogin.canBuy === true, "official app player: can buy");
-let r = await buy(studioLogin.session, "uB", "bronze", 0.25, true);
+let r = await buy(studioLogin.session, "uB", "bronze", 1, true);
 ok(r.error === "server", "a payment made in the App Studio app can't be approved without its key", r);
 ok((await get("/api/status")).studioKeyConfigured === false, "status: studio key not configured");
-r = await buy(portalLogin.session, "uC", "bronze", 0.25, false);
+r = await buy(portalLogin.session, "uC", "bronze", 1, false);
 ok(r.account?.tierId === "bronze", "official app payments still work");
 
 // --- After the key is added ---
 await fetch(B + "/__test/studio?on");
 ok((await post("/api/auth", { accessToken: "tokB" })).canBuy === true, "App Studio player can now buy (no redirect needed)");
 ok((await get("/api/status")).studioKeyConfigured === true, "status: studio key configured");
-r = await buy(studioLogin.session, "uB", "silver", 0.5, true);
+r = await buy(studioLogin.session, "uB", "silver", 1, true);
 ok(r.account?.tierId === "silver", "App Studio payment approved and completed with its own key", r);
 const me = await get("/api/me", studioLogin.session);
 ok(me.account.tierId === "silver" && me.account.vipUntil > Date.now(), "membership is granted to the player");
-r = await buy(portalLogin.session, "uC", "silver", 0.5, false);
+r = await buy(portalLogin.session, "uC", "silver", 1, false);
 ok(r.account?.tierId === "silver", "official app payments keep working with both keys set");
 r = await buy(studioLogin.session, "uB", "gold", 0.25, true);
 ok(r.error === "badPayment", "wrong amount is still refused for an App Studio payment");
 const pool = (await get("/api/leaderboard")).prizePool;
-ok(Math.abs(pool - (0.25 + 0.5 + 0.5) * 0.7 * 0.15) < 1e-6, "prize pool counts payments from both apps", pool);
+ok(Math.abs(pool - (1 + 1 + 1) * 0.7 * 0.15) < 1e-6, "prize pool counts payments from both apps", pool);
 console.log(`== ${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

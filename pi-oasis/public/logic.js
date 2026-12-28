@@ -232,11 +232,14 @@
   // Bonuses give more dates but never count toward the weekly ranking (see earn()).
   const TIERS = [
     { id: "free", slots: 3, boost: 0, camels: 6, daily: 1 },
-    { id: "bronze", price: 0.25, slots: 5, boost: 0.1, camels: 8, daily: 2 },
-    { id: "silver", price: 0.5, slots: 10, boost: 0.2, camels: 12, daily: 3 },
-    { id: "gold", price: 1, slots: 15, boost: 0.35, camels: 20, daily: 5 },
+    { id: "bronze", price: 1, days: 120, slots: 5, boost: 0.1, camels: 8, daily: 2 },
+    { id: "silver", price: 1, days: 60, slots: 10, boost: 0.2, camels: 12, daily: 3 },
+    { id: "gold", price: 1, days: 30, slots: 15, boost: 0.35, camels: 20, daily: 5 },
     { id: "partner", slots: 20, boost: 0.5, camels: 30, daily: 10 },
   ];
+  // Memberships are all 1 Pi; the cheaper tiers last longer (same value per Pi as before: bronze 0.25/30d, silver 0.5/30d, gold 1/30d)
+  const tierDays = (t) => (t && t.days) || 30;
+  const tierRate = (t) => t.price / tierDays(t);
   const tierIndex = (id) => Math.max(0, TIERS.findIndex((x) => x.id === id));
   const C = {
     PLOTS: 9, FREE_SLOTS: 3, VIP_SLOTS: 10, VIP_BOOST: 0.2, MIN_STAKE: 10,
@@ -821,7 +824,6 @@
 
   // Date shop: 5000 dates per 1 Pi (prices owned by the server)
   const PACKS = [
-    { id: "d1k", price: 0.2, dates: 1000 },
     { id: "d5k", price: 1, dates: 5000 },
     { id: "d10k", price: 2, dates: 10000 },
     { id: "d25k", price: 5, dates: 25000 },
@@ -829,8 +831,6 @@
   // Level-up packs: dates + Kombat coins (+ wheel spins, JRY, a legendary camel for the biggest).
   // Bought points never count toward the weekly rankings.
   const LEVEL_PACKS = [
-    { id: "l01", e: "🌱", price: 0.1, dates: 1000, coins: 20000 },
-    { id: "l05", e: "🧭", price: 0.5, dates: 5000, coins: 100000, spins: 1 },
     { id: "l1", e: "🥉", price: 1, dates: 10000, coins: 200000, spins: 3 },
     { id: "l5", e: "🥈", price: 5, dates: 60000, coins: 1200000, spins: 10 },
     { id: "l20", e: "🥇", price: 20, dates: 250000, coins: 5000000, jry: 1000, spins: 25 },
@@ -919,10 +919,10 @@
   // Points market: players sell dates / Kombat coins to each other for Pi at their own price.
   // The buyer's Pi goes to the app wallet; the seller's share shows in their sales balance and
   // can be withdrawn from MIN_WITHDRAW Pi. TAX is kept by the app on every sale.
-  const MARKET = { TAX: 0.25, MIN_WITHDRAW: 5, MIN_PI: 0.1, MAX_PI: 1000, MIN: { dates: 1000, coins: 20000 }, MAX_OPEN: 5, HOLD_MS: 10 * 60000 };
+  const MARKET = { TAX: 0.25, MIN_WITHDRAW: 5, MIN_PI: 1, MAX_PI: 1000, MIN: { dates: 1000, coins: 20000 }, MAX_OPEN: 5, HOLD_MS: 10 * 60000 };
   // Lucky wheel: one free spin a day; SPINS more for PRICE Pi. Prizes are in-game only (never Pi).
   // t: dates | coins | jry | respin | energy | camel ; w: chance in %
-  const WHEEL = { PRICE: 0.5, SPINS: 10, PRIZES: [
+  const WHEEL = { PRICE: 1, SPINS: 20, PRIZES: [
     { t: "dates", n: 100, w: 18 }, { t: "coins", n: 40000, w: 6 }, { t: "jry", n: 10, w: 8 }, { t: "dates", n: 300, w: 12 },
     { t: "coins", n: 3000, w: 18 }, { t: "camel", n: 1, w: 1 }, { t: "respin", n: 1, w: 10 }, { t: "dates", n: 1000, w: 7 },
     { t: "coins", n: 10000, w: 12 }, { t: "jry", n: 50, w: 2.5 }, { t: "energy", n: 1, w: 5 }, { t: "vipc", n: 3, w: 0.5 },
@@ -1010,6 +1010,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { EVT, evAt, evById, evNow, lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { tierDays, tierRate, EVT, evAt, evById, evNow, lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

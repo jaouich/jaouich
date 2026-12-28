@@ -86,13 +86,13 @@
     return res;
   }
 
-  // Buys 30 days of a membership ("bronze" | "silver" | "gold"). The server checks the price.
+  // Buys a membership period (bronze 120 / silver 60 / gold 30 days) ("bronze" | "silver" | "gold"). The server checks the price.
   function buyVip(tierId) {
     const tier = window.OasisLogic.TIERS.find((x) => x.id === tierId && x.price);
     if (!tier) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({
       amount: tier.price,
-      memo: `Pi Oasis – ${tier.id[0].toUpperCase() + tier.id.slice(1)} membership (30 days)`,
+      memo: `Pi Oasis – ${tier.id[0].toUpperCase() + tier.id.slice(1)} membership (${window.OasisLogic.tierDays(tier)} days)`,
       metadata: { type: "vip_month", tier: tier.id },
     });
   }
@@ -131,7 +131,7 @@
   function buyPass(price) {
     return pay({ amount: price, memo: "Pi Oasis Prize Pass - 30 days", metadata: { type: "prizepass" } });
   }
-  // Beginner offer: 0.1 Pi once per player (plain in-game items)
+  // Beginner offer: 1 Pi once per player (plain in-game items)
   function buyStarter(price) {
     return pay({ amount: price, memo: "Pi Oasis Starter pack", metadata: { type: "starter" } });
   }
@@ -211,7 +211,7 @@
     if (!SC.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: SC.cost(n), memo: `Pi Oasis – granary cap x${n}`, metadata: { type: "stakecap", n } });
   }
-  // Lucky wheel: 10 spins for 0.5 Pi
+  // Lucky wheel: 20 spins for 1 Pi
   function buySpins() {
     const W = window.OasisLogic.WHEEL;
     return pay({ amount: W.PRICE, memo: `Pi Oasis – ${W.SPINS} wheel spins`, metadata: { type: "spins" } });

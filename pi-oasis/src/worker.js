@@ -28,13 +28,13 @@ const PI_API = "https://api.minepi.com/v2";
 // Pi sign-in: the access token is exchanged with App Studio, which checks it with
 // the Pi Platform. Only the identity it returns is trusted.
 const APP_STUDIO_LOGIN = "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
-const VIP_PRICE = 0.25;
+const VIP_PRICE = 1;
 // Prize Pass: 1 Pi for 30 days. Only players with an active pass (or in the grace period) are paid
 // Pi prizes; everyone still plays and ranks for free, and a prize share that is not paid rolls into the pool.
 // Off unless PASS_REQUIRED = "1". PASS_GRACE_UNTIL (ms) keeps all prizes open until that time.
 const PASS = { PRICE: 1, DAYS: 30 };
 // Beginner offer: one time per player, plain in-game items (dates go to the balance only; wheel spins never pay Pi)
-const STARTER = { PRICE: 0.1, DATES: 3000, SPINS: 2 };
+const STARTER = { PRICE: 1, DATES: 30000, SPINS: 20 };
 const passRequired = (env) => env.PASS_REQUIRED === "1";
 const passActive = (u, at) => !!(u && u.pass_until && u.pass_until >= at);
 const passGraceUntil = (env) => Number(env.PASS_GRACE_UNTIL) || 0;
@@ -434,12 +434,12 @@ const isAdmin = (env, u) =>
 // so nobody loses what they paid for.
 async function applyMembership(env, u, tier, now) {
   const cur = u.vip_until > now ? L.TIERS[paidTier(u, now)] : null;
-  const month = VIP_DAYS * DAY;
+  const month = L.tierDays(tier) * DAY;
   let until, id = tier.id;
   if (!cur) until = now + month;
   else if (cur.id === tier.id) until = u.vip_until + month;
-  else if (tier.price > cur.price) until = now + month + Math.floor((u.vip_until - now) * (cur.price / tier.price));
-  else { until = u.vip_until + Math.floor(month * (tier.price / cur.price)); id = cur.id; }
+  else if (L.tierRate(tier) > L.tierRate(cur)) until = now + month + Math.floor((u.vip_until - now) * (L.tierRate(cur) / L.tierRate(tier)));
+  else { until = u.vip_until + Math.floor(month * (L.tierRate(tier) / L.tierRate(cur))); id = cur.id; }
   return env.DB.prepare("UPDATE users SET vip_until = ?, vip_tier = ? WHERE uid = ?").bind(until, id, u.uid);
 }
 
@@ -1078,7 +1078,7 @@ const routes = {
     if (item.kup) await kupGuard(env, u, item.kup);
     if (item.starter && u.starter_at) bad("starterDone");
     if (item.partner && (await isPartner(env, u.username))) bad("badPayment");
-    if (item.tier && u.vip_until > nowT && item.price < L.TIERS[paidTier(u, nowT)].price) bad("lowerTier");
+    if (item.tier && u.vip_until > nowT && L.tierRate(item.tier) < L.tierRate(L.TIERS[paidTier(u, nowT)])) bad("lowerTier");
     if (item.jry) {
       if (!isTestnet(env)) bad("badPayment");
       if (!u.jry_wallet) bad("k.needWallet");
@@ -1390,7 +1390,7 @@ const routes = {
   "POST /api/referral/redeem-vip": async (req, env) => {
     const u = await auth(req, env);
     const now = Date.now();
-    // 0.25 Pi of referral balance = 30 days of Bronze (converted if a higher tier is active)
+    // 1 Pi of referral balance = the Bronze period (converted if a higher tier is active)
     const r = await run(env, "UPDATE users SET ref_balance = ROUND(ref_balance - ?, 7) WHERE uid = ? AND ref_balance >= ?", VIP_PRICE, u.uid, VIP_PRICE);
     if (!r.meta.changes) bad("needVipBalance");
     await (await applyMembership(env, u, L.TIERS[L.tierIndex("bronze")], now)).run();
@@ -3059,7 +3059,7 @@ const routes = {
     if (item.mult) { const cur = multOf(u, now); if (cur && item.mult.f < cur.f) bad("multLower"); }
     if (item.house) await houseGuard(env, u, item.house);
     if (item.car) await carGuard(env, item.car);
-    if (item.tier && u.vip_until > now && item.price < L.TIERS[paidTier(u, now)].price) bad("lowerTier");
+    if (item.tier && u.vip_until > now && L.tierRate(item.tier) < L.tierRate(L.TIERS[paidTier(u, now)])) bad("lowerTier");
     if (item.royal && (await one(env, "SELECT 1 AS x FROM royal_cards WHERE tier = ? AND ed = ?", item.royal.tier, item.royal.ed))) bad("rc.taken");
     const taken = await boxTake(env, u.uid, item.price);
     const id = "box-" + crypto.randomUUID();

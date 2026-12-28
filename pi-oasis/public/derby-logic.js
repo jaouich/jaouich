@@ -18,8 +18,7 @@
   const DIST = 1200; // metres, in 3 segments of 400
   const FEED_GAIN = 2; // golden feed: +2 to a stat, no dates needed
   const FEED_PACKS = [
-    { id: "f5", price: 0.1, feed: 5 },
-    { id: "f30", price: 0.5, feed: 30 },
+    { id: "f60", price: 1, feed: 60 },
     { id: "f140", price: 2, feed: 140 },
   ];
   // Cups by trophies; a higher cup pays more dates per race

@@ -2280,3 +2280,4 @@ html body .tabs .dot { border-color: #082b21; }
 .ev-fin small, .ev-fin em { font-size: .74rem; opacity: .8; font-style: normal; }
 .ev-fin .jm-cash { width: auto; margin: 0; padding: 8px 14px; font-size: .9rem; }
 .media.evs .jm-hero b { white-space: normal; line-height: 1.2; font-size: .95rem; overflow: visible; text-overflow: clip; }
+.sd-packs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }

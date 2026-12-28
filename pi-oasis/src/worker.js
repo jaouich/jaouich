@@ -4439,6 +4439,11 @@ function checkPaymentInner(p, uid) {
     if (!SP.ok(n) || Number(p.amount) !== SP.cost(n)) bad("badPayment");
     return { price: SP.cost(n), slots: n };
   }
+  if (p.metadata?.type === "stakes") {
+    const pk = L.STAKEDAY.pack(String(p.metadata.pack || ""));
+    if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
+    return { price: pk.price, stakes: pk };
+  }
   if (p.metadata?.type === "stakecap") {
     const n = Number(p.metadata.n), SC = L.STAKECAP;
     if (!SC.ok(n) || Number(p.amount) !== SC.cost(n)) bad("badPayment");
@@ -4676,6 +4681,10 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.slots) {
       if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
       stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.xs', MIN(?, COALESCE(CAST(json_extract(json, '$.xs') AS INTEGER), 0) + ?)) WHERE uid = ?").bind(L.STAKEPI.MAX, item.slots, u.uid));
+    }
+    if (item.stakes) {
+      if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);
+      stmts.push(env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.sd', json_object('day', COALESCE(CAST(json_extract(json, '$.sd.day') AS INTEGER), 0), 'used', COALESCE(CAST(json_extract(json, '$.sd.used') AS INTEGER), 0), 'bank', MIN(?, COALESCE(CAST(json_extract(json, '$.sd.bank') AS INTEGER), 0) + ?))) WHERE uid = ?").bind(L.STAKEDAY.BANK_MAX, item.stakes.n, u.uid));
     }
     if (item.stakecap) {
       if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", u.uid))) await saveState(env, u.uid, L.fresh(now), now);

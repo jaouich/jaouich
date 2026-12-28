@@ -261,6 +261,14 @@
   const STAKEPI = { PRICE: 1, MAX: 200, cost: (n) => Math.round(n * STAKEPI.PRICE * 1e7) / 1e7, ok: (n) => Number.isInteger(n) && n >= 1 && n <= STAKEPI.MAX };
   // Cap pass: one granary deposit holds at most 1 billion dates; each pass step (5 Pi, permanent, repeatable) adds another billion
   const STAKECAP = { BASE: 1e9, STEP_PI: 5, MAX_STEPS: 10, ok: (n) => Number.isInteger(n) && n >= 1 && n <= STAKECAP.MAX_STEPS, cost: (n) => n * STAKECAP.STEP_PI, cap: (s) => STAKECAP.BASE * (1 + Math.max(0, Math.floor(Number(s && s.sc) || 0))) };
+  // Daily stake allowance: 5 stakes a day are free (UTC day). More are bought with Pi as a bank that is used up once
+  // (1 Pi = 20, 5 Pi = 100, 10 Pi = 200). The free ones are always used first. This sits on top of the granary slots.
+  const STAKEDAY = { FREE: 5, BANK_MAX: 100000,
+    PACKS: [{ id: "s20", price: 1, n: 20 }, { id: "s100", price: 5, n: 100 }, { id: "s200", price: 10, n: 200 }],
+    pack: (id) => STAKEDAY.PACKS.find((x) => x.id === id) || null,
+    // today's counters (used resets every UTC day, the bank stays)
+    today: (s, now) => { const d = Math.floor(now / 86400000), o = (s && s.sd) || {}; return { used: o.day === d ? Math.max(0, Math.floor(Number(o.used) || 0)) : 0, bank: Math.max(0, Math.floor(Number(o.bank) || 0)) }; },
+    left: (s, now) => { const t = STAKEDAY.today(s, now); return Math.max(0, STAKEDAY.FREE - t.used) + t.bank; } };
   // Jerry Assistant: 5 Pi for 30 days (stacks up to 90 days). It only does chores for you; whatever it does never adds weekly-ranking points
   const ASSIST = { PRICE: 5, DAYS: 30, MAX_DAYS: 90 };
   const stakeSlots = (s, tier) => TIERS[tier || 0].slots + Math.max(0, Math.floor(Number(s && s.xs) || 0));
@@ -282,7 +290,7 @@
   const dayId = (t) => Math.floor(t / 86400000);
 
   function fresh(now) {
-    return { v: 1, dates: C.START_DATES, plots: Array(C.PLOTS).fill(null), stakes: [], week: { id: weekId(now), score: 0 }, palm: freshPalm(now), lastDaily: -1, rare: 0, animals: [], nextAnimal: 1, city: freshCity(now) };
+    return { v: 1, dates: C.START_DATES, plots: Array(C.PLOTS).fill(null), stakes: [], week: { id: weekId(now), score: 0 }, palm: freshPalm(now), lastDaily: -1, rare: 0, animals: [], nextAnimal: 1, city: freshCity(now), sd: { day: 0, used: 0, bank: 0 } };
   }
 
   function normalize(s, now) {
@@ -296,6 +304,7 @@
     }
     s.xs = Math.min(STAKEPI.MAX, Math.max(0, Math.floor(Number(s.xs) || 0)));
     s.as = Math.max(0, Math.floor(Number(s.as) || 0));
+    { const o = s.sd || {}; s.sd = { day: Math.floor(Number(o.day) || 0), used: Math.max(0, Math.floor(Number(o.used) || 0)), bank: Math.min(STAKEDAY.BANK_MAX, Math.max(0, Math.floor(Number(o.bank) || 0))) }; }
     s.sc = Math.min(STAKECAP.MAX_STEPS, Math.max(0, Math.floor(Number(s.sc) || 0)));
     s.palm.pb = Math.min(PALMPI.HIT_MAX, Math.max(0, Math.floor(Number(s.palm.pb) || 0))); s.palm.ec = Math.min(PALMPI.EC_MAX, Math.max(0, Math.floor(Number(s.palm.ec) || 0)));
     s.palm.rg = Math.min(PALMPI.RG_MAX, Math.max(0, Math.floor(Number(s.palm.rg) || 0))); s.palm.pl = Math.min(PALMPI.PL_MAX, Math.max(0, Math.floor(Number(s.palm.pl) || 0)));
@@ -628,6 +637,9 @@
         if (!ctx.owner && amt > STAKECAP.cap(s)) fail("stakeCap", { n: STAKECAP.cap(s) });
         if (amt > s.dates) fail("notEnough");
         if (s.stakes.length >= perks.slots + (s.xs || 0)) fail(tier ? "slotsFull" : "slotsFullFree");
+        const sdT = STAKEDAY.today(s, now);
+        if (sdT.used >= STAKEDAY.FREE && sdT.bank < 1) fail("stakeDayLimit", { n: STAKEDAY.FREE });
+        s.sd = { day: Math.floor(now / 86400000), used: sdT.used + 1, bank: sdT.used >= STAKEDAY.FREE ? sdT.bank - 1 : sdT.bank };
         const base = Math.floor(amt * o.rate);
         const profit = Math.floor(amt * o.rate * (1 + perks.boost));
         s.dates -= amt;
@@ -1010,6 +1022,6 @@
   COURT.titleOf = (rank, paid) => (rank >= 1 && rank <= COURT.SEATS ? (rank <= 3 ? COURT.TITLES[rank - 1] : COURT.TITLES[3]) : paid > 0 ? COURT.notable : COURT.citizen);
   COURT.voteWeight = (paid) => 1 + Math.min(COURT.VOTE.CAP, Math.max(0, Number(paid) || 0));
   COURT.phase = (t) => { const d = new Date(t).getUTCDate(), P = COURT.PARLIAMENT; return d >= P.RESULTS_FROM ? "results" : d >= P.VOTING[0] ? "voting" : "candidacy"; };
-  const api = { tierDays, tierRate, EVT, evAt, evById, evNow, lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
+  const api = { STAKEDAY, tierDays, tierRate, EVT, evAt, evById, evNow, lvlCost, popAt, happyAt, spentOn, craftFactor, loyalPct, STAKEPI, STAKECAP, ASSIST, stakeSlots, PALMPI, GARAGE, LUXE, CARS, REFRACE, BOARD, FIRESIDE, PI_WITHDRAW_MIN, PARTNER_PI, CRYPTO, BBOX, SEASON, LV, MG, STREAK7, ACH, achFacts, COURT, P, MULT, multById, palmEnergy, freshPalm, SERVICES, SUPPORT_FREE, ROYAL, SUPPORTER, LEVEL_PACKS, WEEK100, FUTURE, ARCADE, SPONSOR, EARN, earnLevel, MARKET, WHEEL, EVENTS, eventOf, PACKS, MISSION_POOL, STREAK, GOODS, BUILDINGS, CITY, buildingById, goodById, cityLevel, xpFor, goodCap, cityStats, taxPending, jobMs, tickCity, SEEDS, STAKES, C, A, TIERS, tierIndex, RARITY, addAnimal, animalReady, maxAnimals, weekId, dayId, fresh, normalize, apply, readyAt, seedById, stakeById, GameError };
   root.OasisLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -208,7 +208,7 @@
       <div class="card">
         <div><b>${stakeName(o)}: +${Math.round(o.rate * 100)}%${boost}</b><small>${o.bonus ? t("stake.rare") : "&nbsp;"}</small></div>
         <button class="btn small" data-stake="${o.id}">${t("stake.btn")}</button>
-      </div>`).join("") + capCard() + slotsCard();
+      </div>`).join("") + capCard() + stakesCard() + slotsCard();
   }
   // Cap pass: shown only when the player's dates exceed the current cap (never for the owner)
   function capCard() {
@@ -217,6 +217,14 @@
     if (st >= SC.MAX_STEPS) return `<div class="card"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.maxed", { n: Num.fmt(SC.cap(S)) })}</small></div></div>`;
     return `<div class="card slot-buy"><div><b>🏺 ${t("sc.title")}</b><small>${t("sc.d", { c: Num.fmt(SC.cap(S)), x: Num.fmt(SC.cap(S) + SC.BASE) })}</small></div>
       <button class="btn small gold" data-stakecap>${t("sc.buy", { p: SC.cost(1) })}</button></div>`;
+  }
+  // Daily stakes: 5 free every UTC day, more bought with Pi (a bank used up once)
+  function stakesCard() {
+    const SD = L.STAKEDAY, td = SD.today(S, Date.now()), free = Math.max(0, SD.FREE - td.used), none = free + td.bank < 1;
+    return `<div class="card slot-buy${none ? " slot-full" : ""}">
+      <div><b>🎯 ${t("sd.t")}</b><small>${t(none ? "sd.none" : "sd.d", { f: free, m: SD.FREE })}</small><small>${t("sd.bank", { n: Num.fmt(td.bank) })}</small>
+      <div class="sd-packs">${SD.PACKS.map((p) => `<button class="btn small gold" data-stakes="${p.id}">${t("sd.buy", { n: p.n, p: p.price })}</button>`).join("")}</div>
+      <small>${t("sd.note")}</small></div></div>`;
   }
   // Extra slots (1 Pi each): shown under the options, highlighted when every slot is used
   function slotsCard() {
@@ -230,6 +238,20 @@
   $("stakeOptions").addEventListener("input", (e) => {
     if (e.target.id !== "slotN") return;
     const n = Math.floor(+e.target.value); $("slotPay").textContent = t("sl.buy", { p: L.STAKEPI.ok(n) ? L.STAKEPI.cost(n) : "–" });
+  });
+  $("stakeOptions").addEventListener("click", async (e) => {
+    const kb = e.target.closest("[data-stakes]");
+    if (!kb) return;
+    if (!account) return toast(t("t.loginFirst"));
+    const pk = L.STAKEDAY.pack(kb.dataset.stakes);
+    if (!pk || !confirm(t("sd.confirm", { p: pk.price, n: pk.n }))) return;
+    kb.disabled = true;
+    try {
+      const r = await Pi.buyStakes(pk.id);
+      if (r.account) account = r.account; if (r.state) S = r.state;
+      toast(t("sd.done", { n: pk.n })); render();
+    } catch (err) { toast(err.message); }
+    kb.disabled = false;
   });
   $("stakeOptions").addEventListener("click", async (e) => {
     const sb = e.target.closest("[data-slots]");

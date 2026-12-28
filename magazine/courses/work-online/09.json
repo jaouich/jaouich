@@ -1,0 +1,87 @@
+{
+ "course": "Work Online the Smart Way",
+ "n": 9,
+ "title": "Time and focus when you work from home",
+ "summary": "Simple habits for managing your hours, your attention and your health while you work online.",
+ "slides": [
+  {
+   "k": "title",
+   "scene": "desert",
+   "say": "Lesson nine. Working from home gives you freedom, and freedom needs a plan. Today we look at how to manage your time and your focus when you work online.",
+   "sub": "Time and focus when you work from home",
+   "h": "Lesson 9"
+  },
+  {
+   "k": "points",
+   "h": "Set work hours",
+   "pts": [
+    "Choose start and end times",
+    "Share them with clients",
+    "Rest when the day ends"
+   ],
+   "scene": "community",
+   "say": "Decide when your work day starts and ends, and tell your clients. Clear hours protect your rest, and they help clients know when to expect your reply."
+  },
+  {
+   "k": "points",
+   "h": "One main task at a time",
+   "pts": [
+    "Pick the top task",
+    "Do it first",
+    "Then move to the next"
+   ],
+   "scene": "tech",
+   "say": "Each morning, write the one task that matters most today and do it first. Doing one thing at a time usually gives better results than jumping between many."
+  },
+  {
+   "k": "points",
+   "h": "Use short work blocks",
+   "pts": [
+    "Focus for a short block",
+    "Take a real break",
+    "Repeat and adjust"
+   ],
+   "scene": "night",
+   "say": "Work in focused blocks, for example thirty minutes, followed by a short break. Stand up, drink water, and then start the next block. Find the rhythm that suits you."
+  },
+  {
+   "k": "points",
+   "h": "Keep distractions away",
+   "pts": [
+    "Mute notifications",
+    "Phone out of reach",
+    "Only the tabs you need"
+   ],
+   "scene": "safety",
+   "say": "Silence notifications while you work and keep your phone out of reach. Open only the tabs you need. Every interruption costs you time to get back to the task."
+  },
+  {
+   "k": "points",
+   "h": "Plan deadlines with a buffer",
+   "pts": [
+    "Add extra time",
+    "Update clients early",
+    "Deliver on your promise"
+   ],
+   "scene": "oasis",
+   "say": "When you promise a delivery date, add a little extra time for problems. It is better to deliver a day early than a day late, and clients remember reliability."
+  },
+  {
+   "k": "points",
+   "h": "Protect your health",
+   "pts": [
+    "Comfortable workspace",
+    "Rest your eyes",
+    "Sleep and move"
+   ],
+   "scene": "community",
+   "say": "Sit comfortably, rest your eyes, sleep enough and move your body. Your health is your most important tool, and no job is worth ignoring it."
+  },
+  {
+   "k": "statement",
+   "h": "A simple plan, followed calmly, makes online work sustainable.",
+   "scene": "night",
+   "say": "Clear hours, one main task, focused blocks and enough rest make online work sustainable. Thank you for watching. Try one idea this week and see how it feels."
+  }
+ ]
+}

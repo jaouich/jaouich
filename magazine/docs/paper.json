@@ -1,0 +1,202 @@
+{
+ "id": "paper",
+ "n": 5,
+ "title": {
+  "en": "The Story of Paper",
+  "ar": "قصة الورق"
+ },
+ "summary": {
+  "en": "How paper travelled from China along the Silk Roads to Baghdad, North Africa and Europe, with an honest note on what historians still debate.",
+  "ar": "كيف سافر الورق من الصين عبر طرق الحرير إلى بغداد وشمال أفريقيا وأوروبا، مع توضيح صريح لما يختلف فيه المؤرخون."
+ },
+ "sources": [
+  "EBSCO Research Starters: Papermaking Spreads to Korea, Japan, and Central Asia",
+  "UNESCO Silk Roads: The Importance of Paper Making Technology in Cultural Exchange along the Silk Roads",
+  "Georgia Tech Paper Museum: The Birth of Papermaking",
+  "University of Oxford: The ancient papermaking process"
+ ],
+ "slides": [
+  {
+   "k": "title",
+   "scene": "night",
+   "en": {
+    "h": "Episode 5",
+    "sub": "The Story of Paper",
+    "say": "Welcome back to Jerry Documentaries. In this episode we follow paper, a simple material that carried writing, learning and ideas across the world, and we say honestly what historians still debate."
+   },
+   "ar": {
+    "h": "الحلقة 5",
+    "sub": "قصة الورق",
+    "say": "أهلًا بكم من جديد في وثائقيات جيري. في هذه الحلقة نتتبع الورق، مادة بسيطة حملت الكتابة والعلم والأفكار عبر العالم، ونقول بصراحة ما لا يزال المؤرخون يختلفون فيه."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "story",
+   "en": {
+    "h": "Before paper",
+    "pts": [
+     "Writing on clay and stone",
+     "Papyrus, parchment, bamboo",
+     "Costly or heavy to use"
+    ],
+    "say": "Before paper, people wrote on many surfaces, such as clay, stone, papyrus, animal skin and strips of bamboo. Many of them were heavy, costly or hard to make in large amounts."
+   },
+   "ar": {
+    "h": "قبل الورق",
+    "pts": [
+     "كتابة على الطين والحجر",
+     "البردي والرق وشرائح الخيزران",
+     "مواد ثقيلة أو مرتفعة الكلفة"
+    ],
+    "say": "قبل الورق كتب الناس على أسطح كثيرة، مثل الطين والحجر والبردي وجلود الحيوانات وشرائح الخيزران. وكان كثير منها ثقيلًا أو مرتفع الكلفة أو يصعب صنعه بكميات كبيرة."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "desert",
+   "en": {
+    "h": "China, a tradition dated to 105",
+    "say": "Tradition credits Cai Lun, an official at the Han court, with presenting paper to the emperor in the year one hundred five. But archaeologists have found paper from earlier times, so many historians think he improved and promoted a technique that already existed."
+   },
+   "ar": {
+    "h": "الصين، وتقليد يؤرَّخ بسنة 105",
+    "say": "تنسب الرواية التقليدية إلى تساي لون، وهو موظف في بلاط أسرة هان، أنه قدّم الورق إلى الإمبراطور سنة 105 ميلادية. لكن علماء الآثار عثروا على ورق أقدم من ذلك، ولذلك يرى مؤرخون كثيرون أنه حسّن تقنية موجودة من قبل ونشرها."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "tech",
+   "en": {
+    "h": "How early paper was made",
+    "pts": [
+     "Plant fibres and old cloth",
+     "Soaked and beaten into pulp",
+     "Pressed and dried in sheets"
+    ],
+    "say": "Early papermakers used plant fibres and old cloth. They soaked the material, beat it into a pulp, spread it thin on a screen, and then pressed and dried it into light, smooth sheets."
+   },
+   "ar": {
+    "h": "كيف صُنع الورق قديمًا",
+    "pts": [
+     "ألياف نباتية وخِرَق قديمة",
+     "نقع ثم دقّ حتى يصير لُبادة",
+     "كبس وتجفيف في صفائح"
+    ],
+    "say": "استعمل صانعو الورق الأوائل ألياف النباتات والخِرَق القديمة. فنقعوا المادة ودقّوها حتى صارت لُبادة، ثم بسطوها رقيقة على شبكة، وكبسوها وجفّفوها لتصير صفائح خفيفة ملساء."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "search",
+   "en": {
+    "h": "Along the Silk Roads",
+    "pts": [
+     "Spread to Korea and Japan",
+     "Reached Central Asia",
+     "Samarkand became a centre"
+    ],
+    "say": "Over the following centuries the craft spread beyond China, to Korea and Japan and westward along the Silk Roads into Central Asia. Paper was in use around Samarkand before the year seven hundred twelve."
+   },
+   "ar": {
+    "h": "على طرق الحرير",
+    "pts": [
+     "انتقلت إلى كوريا واليابان",
+     "وصلت إلى آسيا الوسطى",
+     "سمرقند صارت مركزًا"
+    ],
+    "say": "وعلى مدى القرون التالية انتقلت الصنعة إلى خارج الصين، إلى كوريا واليابان، وغربًا عبر طرق الحرير إلى آسيا الوسطى. وكان الورق مستعملًا قرب سمرقند قبل سنة 712 ميلادية."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "community",
+   "en": {
+    "h": "Baghdad and the Islamic world",
+    "pts": [
+     "A paper mill in Baghdad, 796",
+     "Books became cheaper to copy",
+     "Reached Damascus, Egypt, Morocco"
+    ],
+    "say": "The Abbasid rulers sponsored a papermaking workshop in Baghdad in seven hundred ninety six. From there the craft reached Damascus, Egypt and Morocco by about the tenth century, and copying books became easier."
+   },
+   "ar": {
+    "h": "بغداد والعالم الإسلامي",
+    "pts": [
+     "مصنع ورق في بغداد سنة 796",
+     "نسخ الكتب صار أيسر",
+     "وصلت إلى دمشق ومصر والمغرب"
+    ],
+    "say": "رعى العباسيون مشغلًا لصناعة الورق في بغداد سنة 796 ميلادية. ومن هناك وصلت الصنعة إلى دمشق ومصر والمغرب في نحو القرن العاشر، وصار نسخ الكتب أيسر."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "oasis",
+   "en": {
+    "h": "On to Europe",
+    "pts": [
+     "Through Spain and Sicily",
+     "Known in Europe by the 12th century",
+     "Slow: about 500 years from Samarkand"
+    ],
+    "say": "Paper then travelled to Europe through Spain and Sicily, and was known there by the twelfth century. Historians note that it took about five hundred years to go from Samarkand to Europe, so ideas do not always move fast."
+   },
+   "ar": {
+    "h": "ثم إلى أوروبا",
+    "pts": [
+     "عبر إسبانيا وصقلية",
+     "معروف في أوروبا بالقرن 12",
+     "بطيء: نحو 500 سنة من سمرقند"
+    ],
+    "say": "ثم سافر الورق إلى أوروبا عبر إسبانيا وصقلية، وكان معروفًا هناك بحلول القرن الثاني عشر. ويلاحظ المؤرخون أنه احتاج إلى نحو خمسمئة سنة ليصل من سمرقند إلى أوروبا، فالأفكار لا تنتقل دائمًا بسرعة."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "safety",
+   "en": {
+    "h": "What we still do not know",
+    "pts": [
+     "Exact first inventor is unclear",
+     "Dates differ between sources",
+     "Evidence keeps changing"
+    ],
+    "say": "Honesty matters in history. We do not know exactly who first made paper or the precise date, and different sources give different details. New discoveries can change the story, and good historians say so."
+   },
+   "ar": {
+    "h": "ما الذي لا نعرفه بعد",
+    "pts": [
+     "المخترع الأول غير محدّد بدقة",
+     "التواريخ تختلف بين المصادر",
+     "والأدلة تتغير مع الاكتشافات"
+    ],
+    "say": "الأمانة مهمة في التاريخ. فنحن لا نعرف بدقة من صنع الورق أولًا ولا التاريخ الدقيق، وتعطي المصادر المختلفة تفاصيل مختلفة. وقد تغيّر اكتشافات جديدة القصة، والمؤرخ الجيد يقول ذلك بوضوح."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "night",
+   "en": {
+    "h": "Small ideas carry\nbig knowledge",
+    "say": "The lesson of paper is that a simple, shared material can help knowledge travel, because ideas need ways to be written, copied and passed on."
+   },
+   "ar": {
+    "h": "أفكار صغيرة\nتحمل علمًا كبيرًا",
+    "say": "عبرة الورق أن مادة بسيطة يشترك فيها الناس يمكن أن تساعد العلم على الانتقال، لأن الأفكار تحتاج إلى وسائل تُكتب بها وتُنسخ وتُنقل."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "night",
+   "en": {
+    "h": "Thanks for watching.\nNext: more stories on Jerry Documentaries",
+    "say": "Thank you for watching. Follow Jerry Development for more documentaries, and remember that good history says clearly what is known and what is still uncertain."
+   },
+   "ar": {
+    "h": "شكرًا لمشاهدتكم.\nالقادم: المزيد من القصص في وثائقيات جيري",
+    "say": "شكرًا لمشاهدتكم. تابعوا Jerry Development لمزيد من الوثائقيات، وتذكروا أن التاريخ الجيد يقول بوضوح ما هو معروف وما لا يزال غير مؤكد."
+   }
+  }
+ ]
+}

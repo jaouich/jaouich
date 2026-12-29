@@ -1,0 +1,88 @@
+1
+00:00:00,200 --> 00:00:01,183
+Lesson ten.
+
+2
+00:00:01,183 --> 00:00:06,993
+AI can help you plan a busy week, such as study, chores and rest.
+
+3
+00:00:06,993 --> 00:00:16,200
+In this lesson you will learn a simple way to ask for a plan, and how to check it before you follow it.
+
+4
+00:00:16,600 --> 00:00:19,701
+A good plan starts with your real situation.
+
+5
+00:00:19,701 --> 00:00:25,128
+Write down your fixed times, your tasks and how much energy you usually have.
+
+6
+00:00:25,128 --> 00:00:31,400
+Avoid sharing private details, because the AI only needs the schedule, not your identity.
+
+7
+00:00:31,800 --> 00:00:40,398
+Tell the AI what you want, how many hours you have each day, and what format you prefer, like a short table.
+
+8
+00:00:40,398 --> 00:00:48,200
+Clear questions give clearer plans, and you can always ask it to make the plan shorter or simpler.
+
+9
+00:00:48,600 --> 00:00:52,753
+Read the plan like a helper's suggestion, not an order.
+
+10
+00:00:52,753 --> 00:00:53,961
+Is it realistic?
+
+11
+00:00:53,961 --> 00:00:56,982
+Does it include breaks, meals and sleep?
+
+12
+00:00:56,982 --> 00:01:00,002
+If something looks too heavy, remove it.
+
+13
+00:01:00,002 --> 00:01:03,400
+You know your life better than any tool does.
+
+14
+00:01:03,800 --> 00:01:07,451
+Do not try to change everything in one week.
+
+15
+00:01:07,451 --> 00:01:12,513
+Pick two or three tasks that matter most and begin with them.
+
+16
+00:01:12,513 --> 00:01:19,400
+Small steps you can keep are better than a perfect plan you give up after two days.
+
+17
+00:01:19,800 --> 00:01:25,314
+At the end of the week, look at what worked and what did not.
+
+18
+00:01:25,314 --> 00:01:30,738
+Tell the AI, or write it yourself, and adjust the next plan.
+
+19
+00:01:30,738 --> 00:01:35,800
+A plan is a draft that gets better each time you use it.
+
+20
+00:01:36,200 --> 00:01:41,878
+To remember: AI can suggest a plan, but you decide what is right for you.
+
+21
+00:01:41,878 --> 00:01:48,100
+Share only what is needed, check every suggestion, start small and review often.
+
+22
+00:01:48,100 --> 00:01:50,200
+See you in the next lesson.
+

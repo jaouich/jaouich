@@ -1,0 +1,78 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 10,
+ "title": "Plan your week with AI",
+ "summary": "A simple, safe way to ask AI for a weekly plan, check it, and improve it.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 10",
+   "sub": "Plan your week with AI",
+   "scene": "tech",
+   "say": "Lesson ten. AI can help you plan a busy week, such as study, chores and rest. In this lesson you will learn a simple way to ask for a plan, and how to check it before you follow it."
+  },
+  {
+   "k": "points",
+   "h": "Start with your facts",
+   "scene": "story",
+   "say": "A good plan starts with your real situation. Write down your fixed times, your tasks and how much energy you usually have. Avoid sharing private details, because the AI only needs the schedule, not your identity.",
+   "pts": [
+    "Fixed times",
+    "Tasks and deadlines",
+    "Your energy",
+    "No private details"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Ask clearly",
+   "scene": "search",
+   "say": "Tell the AI what you want, how many hours you have each day, and what format you prefer, like a short table. Clear questions give clearer plans, and you can always ask it to make the plan shorter or simpler.",
+   "pts": [
+    "Goal",
+    "Hours per day",
+    "Format: short table",
+    "Ask to simplify"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Check the plan",
+   "scene": "safety",
+   "say": "Read the plan like a helper's suggestion, not an order. Is it realistic? Does it include breaks, meals and sleep? If something looks too heavy, remove it. You know your life better than any tool does.",
+   "pts": [
+    "Is it realistic?",
+    "Breaks and sleep",
+    "Remove what is too heavy"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Start small",
+   "scene": "oasis",
+   "say": "Do not try to change everything in one week. Pick two or three tasks that matter most and begin with them. Small steps you can keep are better than a perfect plan you give up after two days.",
+   "pts": [
+    "Two or three key tasks",
+    "Keep it simple",
+    "Small steps last"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Review and improve",
+   "scene": "community",
+   "say": "At the end of the week, look at what worked and what did not. Tell the AI, or write it yourself, and adjust the next plan. A plan is a draft that gets better each time you use it.",
+   "pts": [
+    "What worked?",
+    "What did not?",
+    "Adjust next week"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "AI suggests.\nYou decide.",
+   "scene": "night",
+   "say": "To remember: AI can suggest a plan, but you decide what is right for you. Share only what is needed, check every suggestion, start small and review often. See you in the next lesson."
+  }
+ ]
+}

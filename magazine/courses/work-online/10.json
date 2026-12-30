@@ -1,0 +1,76 @@
+{
+ "course": "Work Online the Smart Way",
+ "n": 10,
+ "title": "Next steps: your first 30 days",
+ "summary": "A calm, realistic four-week plan for starting online work, with safety reminders.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 10",
+   "sub": "Next steps: your first 30 days",
+   "scene": "tech",
+   "say": "Lesson ten. You have learned about skills, profiles, clients, scams and habits. Now let us turn that into a calm plan for your first thirty days of working online."
+  },
+  {
+   "k": "points",
+   "h": "Week one: choose and learn",
+   "scene": "search",
+   "say": "In the first week, pick one skill you can already do or want to learn, and one type of client you could help. Spend your time learning the basics from free, trustworthy sources instead of buying many courses.",
+   "pts": [
+    "One skill",
+    "One type of client",
+    "Free, trusted sources"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Week two: build proof",
+   "scene": "story",
+   "say": "In the second week, make two or three small sample projects. Samples show what you can do, and they are better than long promises. Put them in a simple profile with clear, honest words about your skills.",
+   "pts": [
+    "Two or three samples",
+    "Simple profile",
+    "Honest wording"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Week three: reach out",
+   "scene": "community",
+   "say": "In the third week, send short, polite proposals to a few clients who really need your skill. Read each request carefully, and never pay money to get a job. Real clients do not ask you to pay first.",
+   "pts": [
+    "Short polite proposals",
+    "Read each request",
+    "Never pay to get work"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Week four: review",
+   "scene": "oasis",
+   "say": "In the fourth week, look at what you learned. Which proposals got replies? Which samples helped? Improve one thing at a time, and keep notes so that your next month is better than this one.",
+   "pts": [
+    "What got replies?",
+    "What helped?",
+    "Improve one thing"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Stay safe and realistic",
+   "scene": "safety",
+   "say": "Online work can take time, and results differ from person to person. Nobody can promise income. Keep your normal job or studies while you learn, protect your personal data, and ask a trusted adult when unsure.",
+   "pts": [
+    "No guaranteed income",
+    "Keep your main routine",
+    "Protect your data"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Small steps,\nkept calmly",
+   "scene": "night",
+   "say": "To remember: choose one skill, build proof, reach out politely, review, and stay safe. Small steps, repeated calmly, are the best way to start. Thank you for learning with us."
+  }
+ ]
+}

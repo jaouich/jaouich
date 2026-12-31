@@ -13,13 +13,13 @@
   const XP_PLANT = 2, XP_HARVEST = 10, XP_DELIVER = 3;
   const START_COINS = 50, COINS_MAX = 5e6, XP_MAX = 1e6;
 
-  // Shop: whole Pi only (the app never sells below 1 Pi). `max` = how many a player can own.
+  // Shop prices as the owner chose them (0.1 to 0.5 Pi). `max` = how many a player can own.
   const PACKS = [
-    { id: "palm", name: "Extra Palm", price: 1, max: 3, desc: "+10% harvest coins for each palm" },
-    { id: "fountain", name: "Golden Fountain", price: 2, max: 1, desc: "+50% coins for every crate delivered" },
-    { id: "camel", name: "Fast Camel", price: 1, max: 1, desc: "Faster trips and 2 crates at once" },
-    { id: "field", name: "Extra Field", price: 1, max: 1, desc: "+3 plots to grow crops" },
-    { id: "lantern", name: "Night Lanterns", price: 1, max: 1, desc: "Lights the road and gives +25% XP at night" },
+    { id: "palm", name: "Extra Palm", price: 0.1, max: 3, desc: "+10% harvest coins for each palm" },
+    { id: "fountain", name: "Golden Fountain", price: 0.5, max: 1, desc: "+50% coins for every crate delivered" },
+    { id: "camel", name: "Fast Camel", price: 0.3, max: 1, desc: "Faster trips and 2 crates at once" },
+    { id: "field", name: "Extra Field", price: 0.2, max: 1, desc: "+3 plots to grow crops" },
+    { id: "lantern", name: "Night Lanterns", price: 0.15, max: 1, desc: "Lights the road and gives +25% XP at night" },
   ];
   const packById = (id) => PACKS.find((p) => p.id === id) || null;
   const freeBuys = () => ({ palm: 0, fountain: 0, camel: 0, field: 0, lantern: 0 });

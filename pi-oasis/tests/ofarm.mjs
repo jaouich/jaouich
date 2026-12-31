@@ -19,7 +19,7 @@ const pay = async (pack, amount) => {
 
 // logic
 ok(O.levelOf(0) === 1 && O.levelOf(40) === 2 && O.levelOf(1199) === 9 && O.levelOf(1200) === 10 && O.levelOf(1e9) === 10, "levels 1..10 from XP");
-ok(O.PACKS.every((p) => Number.isInteger(p.price) && p.price >= 1), "every shop price is a whole Pi of at least 1");
+ok(JSON.stringify(O.PACKS.map((p) => p.price)) === "[0.1,0.5,0.3,0.2,0.15]", "shop prices are 0.1 / 0.5 / 0.3 / 0.2 / 0.15 Pi");
 ok(O.plotCount(O.freeBuys()) === 12 && O.plotCount({ ...O.freeBuys(), field: 1 }) === 15, "12 plots, 15 with the extra field");
 ok(O.norm({ coins: -5, xp: "x", plots: [1, "a"] }).coins === 0 && O.norm(null).coins === 50, "bad saved data is cleaned");
 
@@ -36,19 +36,19 @@ ok(r.st.plots[13] === 0, "plots of a field that was not bought are dropped");
 ok((await post("/api/ofarm/save", { st: { coins: 1e15, xp: 1e15, plots: [9e15] } }, A)).ok === true && (await get("/api/ofarm", A)).st.coins <= O.COINS_MAX, "huge numbers are capped");
 
 // shop
-ok((await pay("palm", 0.1)).error === "badPayment", "wrong price refused");
+ok((await pay("palm", 1)).error === "badPayment" && (await pay("palm", 0.05)).error === "badPayment", "wrong price refused");
 ok((await pay("nothing", 1)).error === "badPayment", "unknown item refused");
-ok(!(await pay("palm", 1)).error, "Extra Palm for 1 Pi");
+ok(!(await pay("palm", 0.1)).error, "Extra Palm for 0.1 Pi");
 ok((await get("/api/ofarm", A)).buys.palm === 1, "one palm owned");
-await pay("palm", 1); await pay("palm", 1);
+await pay("palm", 0.1); await pay("palm", 0.1);
 ok((await get("/api/ofarm", A)).buys.palm === 3, "up to 3 palms");
-ok((await pay("palm", 1)).error === "ofMax", "a 4th palm is refused before any Pi moves");
-ok(!(await pay("fountain", 2)).error && (await pay("fountain", 2)).error === "ofOwned", "Golden Fountain once");
-ok(!(await pay("field", 1)).error, "Extra Field bought");
+ok((await pay("palm", 0.1)).error === "ofMax", "a 4th palm is refused before any Pi moves");
+ok(!(await pay("fountain", 0.5)).error && (await pay("fountain", 0.5)).error === "ofOwned", "Golden Fountain once");
+ok(!(await pay("field", 0.2)).error, "Extra Field bought");
 const st2 = O.fresh(); st2.plots[13] = Date.now() - 1000;
 await post("/api/ofarm/save", { st: st2 }, A);
 ok((await get("/api/ofarm", A)).st.plots[13] > 0, "the extra plots are kept once the field is owned");
-ok(!(await pay("camel", 1)).error && !(await pay("lantern", 1)).error, "Fast Camel and Night Lanterns");
+ok(!(await pay("camel", 0.3)).error && !(await pay("lantern", 0.15)).error, "Fast Camel and Night Lanterns");
 const b = (await get("/api/ofarm", A)).buys;
 ok(b.palm === 3 && b.fountain === 1 && b.camel === 1 && b.field === 1 && b.lantern === 1, "all purchases are on the account", b);
 ok((await post("/api/ofarm/save", { st: { coins: 5 }, buys: { palm: 0, fountain: 0 } }, A)).ok && JSON.stringify((await get("/api/ofarm", A)).buys) === JSON.stringify(b), "saving progress never changes purchases");

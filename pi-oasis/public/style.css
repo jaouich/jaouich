@@ -2402,3 +2402,8 @@ html body .tabs .dot { border-color: #082b21; }
 .ex-jump:active { transform: scale(.92); }
 .ex-lr { color: #ffd34d; }
 .ex-rival { text-align: center; font-size: .72rem; font-weight: 700; opacity: .85; min-height: 14px; direction: ltr; margin-top: -4px; }
+
+/* Oasis home scene (oasis-art.js) */
+.oa-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; border-radius: inherit; }
+.hero[data-art] .sky, .hero[data-art] .dunes { display: none; }
+.hero-top, .hero-stats, .hero-live { z-index: 1; }

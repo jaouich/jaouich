@@ -110,7 +110,9 @@
         ctx.font = "bold 22px sans-serif"; ctx.fillStyle = "#4a2a08"; ctx.textAlign = "left"; ctx.fillText(String(i + 1), 12, y + 8);
         const bob = Math.sin((now / 90) + i) * 4 * (dist(r, el) < DL.DIST ? 1 : 0);
         ctx.font = `${Math.min(64, lh * 0.8)}px sans-serif`; ctx.textAlign = "center";
-        ctx.save(); ctx.translate(x, y + bob); ctx.scale(-1, 1); ctx.fillText(DL.breedById(r.b).e, 0, lh * 0.28); ctx.restore();
+        const br = DL.breedById(r.b), SP = window.Sprites;
+        if (SP) { const s = Math.min(1.1, (lh * 1.05) / 96), run = dist(r, el) < DL.DIST; ctx.save(); ctx.translate(x - 48 * s, y + lh * 0.4 - 86 * s + bob * 0.4); ctx.scale(s, s); SP.draw.camel(ctx, run ? now / 1000 : 0, br.id, i * 1.7, br.color); ctx.restore(); }
+        else { ctx.save(); ctx.translate(x, y + bob); ctx.scale(-1, 1); ctx.fillText(br.e, 0, lh * 0.28); ctx.restore(); }
         if (r.me) { ctx.font = "bold 18px sans-serif"; ctx.fillStyle = "#7c2d12"; ctx.fillText("▼ " + t("db.you"), x, y - lh * 0.32); }
       });
       if (el < slow + 0.3) anim = requestAnimationFrame(frame);

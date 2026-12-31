@@ -13,12 +13,12 @@
 
   // ---------- animals: level 1..12 then rainbow ----------
   const COAT = ["#8a5a33", "#b5733a", "#4a3328", "#f1efe8", "#a9a69c", "#d9a94e", "#7a5a46", "#1c1a1e", "#e6d6ac", "#b3342e", "#f2c230", "#6a4fd8"];
-  function animal(c, t, lv, seed) {
-    const L = Math.max(1, lv | 0), i = (L - 1) % 12, camel = L === 5 || L === 6, zebra = L === 7, deer = L === 8, dragon = L === 9, fire = L === 10, star = L === 11, galaxy = L === 12;
-    let coat = COAT[i]; if (L > 12) { const h = (t * 60 + L * 30) % 360; coat = `hsl(${h},70%,55%)`; }
+  function animal(c, t, lv, seed, opt) {
+    opt = opt || {}; const L = Math.max(1, lv | 0), i = (L - 1) % 12, camel = L === 5 || L === 6 || !!opt.camel, zebra = L === 7, deer = L === 8, dragon = L === 9, fire = L === 10, star = L === 11, galaxy = L === 12;
+    let coat = opt.coat || COAT[i]; if (L > 12) { const h = (t * 60 + L * 30) % 360; coat = `hsl(${h},70%,55%)`; }
     const dark = L > 12 ? `hsl(${(t * 60 + L * 30) % 360},70%,32%)` : shade(coat, -.42), lite = L > 12 ? `hsl(${(t * 60 + L * 30) % 360},80%,72%)` : shade(coat, .3);
     const maneC = fire ? "#ff7a18" : star ? "#fff1a8" : galaxy ? "#c9b8ff" : L === 4 ? "#ff7ac8" : shade(coat, -.55);
-    const sp = RM ? 0 : 1, p = t * 4.6 * sp + seed, bob = Math.sin(p * 2) * 1.1 * sp, breathe = 1 + Math.sin(t * 2 + seed) * .015 * sp;
+    const sp = RM ? 0 : 1, p = t * 4.6 * (opt.speed || 1) * sp + seed, bob = Math.sin(p * 2) * 1.1 * sp, breathe = 1 + Math.sin(t * 2 + seed) * .015 * sp;
     c.lineCap = "round"; c.lineJoin = "round";
     if (star || galaxy || L > 12) { const g = c.createRadialGradient(48, 48, 6, 48, 48, 46); g.addColorStop(0, galaxy ? "rgba(140,110,255,.45)" : "rgba(255,230,120,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, S, S); }
     ground(c, 30);
@@ -43,8 +43,8 @@
     // body
     c.save(); c.translate(46, 50 + bob); c.scale(breathe, breathe); c.translate(-46, -(50 + bob));
     if (camel) { // hump(s)
-      const hs = L === 6 ? [38, 54] : [46];
-      for (const hx of hs) ell(c, hx, 36 + bob, 9, 12, vg(c, 24, 48, lite, coat));
+      const hs = (opt.humps || (L === 6 ? 2 : 1)) === 2 ? [38, 54] : [46];
+      for (const hx of hs) ell(c, hx, 36 + bob, 9, 12, vg(c, 24, 48, shade(coat, .1), shade(coat, -.1)));
     }
     ell(c, 44, 50 + bob, 23, 11.5, vg(c, 38, 62, lite, dark));
     c.save(); c.beginPath(); c.ellipse(44, 50 + bob, 23, 11.5, 0, 0, TAU); c.clip();
@@ -55,8 +55,8 @@
     ell(c, 44, 44 + bob, 14, 3.6, "rgba(255,255,255,.2)"); // back light
     c.restore();
     // neck
-    const nx = camel ? 3 : 0, hk = Math.sin(p * 2 + .6) * 1.1 * sp;
-    c.beginPath(); c.moveTo(56, 42 + bob); c.quadraticCurveTo(66 + nx, 40 + bob, 76 + nx, 22 + bob + hk); c.lineTo(86 + nx, 27 + bob + hk); c.quadraticCurveTo(76, 48 + bob, 64, 60 + bob); c.closePath();
+    const nx = camel ? 3 : 0, hy0 = camel ? -7 : 0, hk = Math.sin(p * 2 + .6) * 1.1 * sp + hy0;
+    c.beginPath(); c.moveTo(56, 42 + bob); c.quadraticCurveTo((camel ? 58 : 66) + nx, (camel ? 30 : 40) + bob, 76 + nx, 22 + bob + hk); c.lineTo(86 + nx, 27 + bob + hk); c.quadraticCurveTo(76, 48 + bob, 64, 60 + bob); c.closePath();
     c.fillStyle = vg(c, 20, 60, lite, coat); c.fill();
     // mane / flames / hair
     c.strokeStyle = maneC; c.lineWidth = fire ? 4 : 3; for (let k = 0; k < 8; k++) { const u = k / 7, bx = 56 + 20 * u + nx * u, by = 42 + bob - 20 * u + hk * u, w = Math.sin(p * 2 + k) * 2 * sp, fl = fire ? 4 + Math.abs(Math.sin(t * 9 + k * 2)) * 6 : 0; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - 5 + w, by + 4 - fl * .7); c.stroke(); }
@@ -143,7 +143,7 @@
     c.strokeStyle = lt; c.lineWidth = 1.4; c.beginPath(); c.moveTo(48, 21 + br); c.quadraticCurveTo(52 + pw, 12, 56 + pw * 1.6, 16); c.stroke();
   }
 
-  const DRAW = { fighter: (c, t, a, seed) => knight(c, t, a, seed), horse: (c, t, a, seed) => { c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, Number(a) || 1, seed); c.restore(); }, veh: (c, t, a, seed, col) => vehicle(c, t, a, seed, col) };
+  const DRAW = { camel: (c, t, a, seed, col) => { const o = { camel: true, coat: col || "#c98a4b", humps: /royal|legend/.test(a) ? 2 : 1, speed: /swift|legend/.test(a) ? 2.6 : 2.1 }; c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, 1, seed, o); c.restore(); }, fighter: (c, t, a, seed) => knight(c, t, a, seed), horse: (c, t, a, seed) => { c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, Number(a) || 1, seed); c.restore(); }, veh: (c, t, a, seed, col) => vehicle(c, t, a, seed, col) };
 
   // ---------- hydration ----------
   const reg = new Set(); let timer = 0, t0 = performance.now();

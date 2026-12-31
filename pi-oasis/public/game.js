@@ -928,7 +928,7 @@
       <div class="wh-wrap"><div class="wh-pointer">▼</div>
         <div class="wh" id="whDisc" style="background:conic-gradient(from ${-seg / 2}deg, ${grad});transform:rotate(${whRot}deg)">
           ${W.PRIZES.map((p, i) => `<span class="wh-l" style="transform:rotate(${i * seg}deg) translateY(-104px)">${prizeLabel(p)}</span>`).join("")}
-          <b class="wh-hub">🦊</b></div></div>
+          <b class="wh-hub"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffd34d" stroke="#a87708" stroke-width="2.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="#c98a10" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M20 10l2.9 6 6.6.8-4.9 4.5 1.3 6.5L20 24.5l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="#fff6c2" stroke="#c98a10" stroke-width="1"/></svg></b></div></div>
       <div id="whMsg" class="wh-msg"></div>
       <button class="btn gold" id="whSpin" ${can ? "" : "disabled"}>${!account ? t("t.loginFirst") : account.wheelFree ? t("wh.spinFree") : account.wheelSpins > 0 ? t("wh.spin", { n: account.wheelSpins }) : t("wh.noSpins")}</button>
       <button class="btn" id="whBuy">${t("wh.buy", { n: W.SPINS, p: W.PRICE })}</button>
@@ -1381,8 +1381,8 @@
         const r = await Pi.wheelSpin();
         const seg = 360 / W.PRIZES.length;
         whRot = Math.ceil(whRot / 360) * 360 + 360 * 5 + ((360 - r.i * seg) % 360);
-        const disc = $("whDisc"); disc.style.transition = "transform 4.2s cubic-bezier(.12,.72,.1,1)"; disc.style.transform = `rotate(${whRot}deg)`;
-        await new Promise((res) => setTimeout(res, 4400));
+        const disc = $("whDisc"); disc.closest(".wh-wrap").classList.add("spin"); disc.style.transition = "transform 4.2s cubic-bezier(.12,.72,.1,1)"; disc.style.transform = `rotate(${whRot}deg)`;
+        await new Promise((res) => setTimeout(res, 4400)); const wr = document.querySelector(".wh-wrap"); if (wr) wr.classList.remove("spin");
         whBusy = false; account = r.account; S = r.state; render();
         if (funPage === "wheel") { renderWheel(); $("whMsg").textContent = t("wh.won." + r.prize.t, { n: fmtN(r.prize.n) }); }
       } else if (b.id === "whBuy") {

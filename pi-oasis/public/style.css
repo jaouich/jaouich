@@ -2376,3 +2376,22 @@ html body .tabs .dot { border-color: #082b21; }
 @keyframes kBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
 @media (prefers-reduced-motion: reduce) { .k-jerry, .k-eyes { animation: none; } }
 .ar-f .ar-sp { display: block; width: 64px; height: 64px; margin: 0 auto -6px; }
+/* ---- Lucky wheel: lit rim with blinking bulbs, gloss, flicking pointer ---- */
+.wh-wrap::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; z-index: 1; pointer-events: none; background: repeating-conic-gradient(from 0deg, #fff6c2 0 3deg, transparent 3deg 15deg); -webkit-mask: radial-gradient(circle, transparent 66%, #000 67%, #000 71%, transparent 72%); mask: radial-gradient(circle, transparent 66%, #000 67%, #000 71%, transparent 72%); filter: drop-shadow(0 0 4px #ffd34d); animation: whBulb 1s steps(1) infinite; }
+@keyframes whBulb { 0% { transform: rotate(0); opacity: 1; } 50% { transform: rotate(7.5deg); opacity: .55; } }
+.wh-wrap.spin::before { animation-duration: .25s; }
+.wh-wrap::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 32% 22%, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 45%); }
+.wh-hub { z-index: 2; }
+.wh-pointer { transform-origin: 50% 20%; }
+.wh-wrap.spin .wh-pointer { animation: whFlick .16s ease-in-out infinite alternate; }
+@keyframes whFlick { from { transform: rotate(-12deg); } to { transform: rotate(6deg); } }
+/* hub tiles: icons gently alive, with a soft shine across the wide tiles */
+.hub-big > i, .hub-tile > i { display: inline-block; animation: hubBob 3.6s ease-in-out infinite; }
+.hub-big:nth-child(2n) > i, .hub-tile:nth-child(2n) > i { animation-delay: -1.2s; }
+.hub-big:nth-child(3n) > i, .hub-tile:nth-child(3n) > i { animation-delay: -2.3s; animation-duration: 4.2s; }
+@keyframes hubBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-4deg); } }
+.hub-big:active > i, .hub-tile:active > i { animation: none; transform: scale(.9); }
+.hub-wide { position: relative; overflow: hidden; }
+.hub-wide::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .16) 50%, transparent 60%); transform: translateX(-120%); animation: hubShine 7s ease-in-out infinite; }
+@keyframes hubShine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .hub-big > i, .hub-tile > i, .hub-wide::after, .wh-wrap::before, .wh-wrap.spin .wh-pointer { animation: none; } }

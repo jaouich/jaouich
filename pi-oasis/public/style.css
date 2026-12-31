@@ -2281,3 +2281,19 @@ html body .tabs .dot { border-color: #082b21; }
 .ev-fin .jm-cash { width: auto; margin: 0; padding: 8px 14px; font-size: .9rem; }
 .media.evs .jm-hero b { white-space: normal; line-height: 1.2; font-size: .95rem; overflow: visible; text-overflow: clip; }
 .sd-packs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* Camel Express (pixel rail game) */
+.media.exp { background: linear-gradient(#2b1a3d, #7a3b1c); }
+.ex-hud { display: flex; justify-content: center; gap: 14px; font-weight: 800; font-size: .95rem; padding: 0 10px 6px; direction: ltr; }
+.ex-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+.ex-box { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); touch-action: manipulation; background: #000; }
+.ex-box canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.ex-ov { position: absolute; inset: 0; background: rgba(20, 8, 30, .72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 18px; }
+.ex-ov h2 { margin: 0; font-size: 1.5rem; }
+.ex-ov p { margin: 0; font-size: .95rem; line-height: 1.5; }
+.ex-ov small { opacity: .75; font-size: .75rem; line-height: 1.4; }
+.ex-big { font-size: 2rem !important; font-weight: 900; color: #ffd34d; }
+.ex-best { color: #ffd34d; font-weight: 800; }
+.ex-btn { border: 0; border-radius: 14px; padding: 12px 22px; font-size: 1.05rem; font-weight: 900; background: #ffd34d; color: #3a1c00; cursor: pointer; min-width: 160px; }
+.ex-btn.alt { background: rgba(255, 255, 255, .18); color: #fff; }
+.hub-express { background: radial-gradient(120% 140% at 0% 0%, #7ec8f0 0%, #e8a24a 48%, #7a3b1c 100%); box-shadow: 0 5px 0 #4d1b06; }

@@ -2457,3 +2457,8 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: .001ms !imp
 .net-pill.show { transform: translate(-50%, 0); }
 .net-pill.bad { background: #b3261e; }
 .upd-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); transform: translateX(-50%); z-index: 9997; display: flex; align-items: center; gap: 12px; max-width: 92vw; padding: 10px 14px; border-radius: 16px; background: #fffaf0; color: #3a2614; font-weight: 700; box-shadow: 0 8px 26px rgba(0, 0, 0, .35); animation: celIn .3s ease both; }
+
+.cel-card.wb { pointer-events: auto; top: 42%; }
+.wb-sub { font-weight: 800; font-size: 1.15rem; margin: 6px 0 12px; }
+.wb-go { display: block; width: 100%; }
+.wb-x { display: block; margin: 8px auto 0; background: none; border: 0; color: #6b4a10; font-weight: 700; text-decoration: underline; cursor: pointer; }

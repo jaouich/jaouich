@@ -150,5 +150,36 @@
     setTimeout(check, 60000); setInterval(check, 300000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(check, 1500); });
     window.__fxCheck = check;
   })();
+  // "Welcome back": after 30+ minutes away, a card shows how many dates the balance gained (read from the saved balance, nothing is promised)
+  (function () {
+    const W = {
+      en: { t: "Welcome back!", d: "+{n} 🪙 while you were away", c: "Collect", x: "Close" },
+      ar: { t: "أهلاً بعودتك!", d: "+{n} 🪙 أثناء غيابك", c: "اجمع", x: "إغلاق" },
+      fr: { t: "Content de te revoir !", d: "+{n} 🪙 pendant ton absence", c: "Récolter", x: "Fermer" } };
+    const w = (k) => ((W[(window.I18N && window.I18N.lang) || "en"] || W.en)[k]);
+    const G = () => window.OasisGame, bal = () => { try { const v = Number(G().S.dates); return isFinite(v) ? v : null; } catch (e) { return null; } };
+    const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+    const save = () => { const d = bal(); if (d !== null && !document.getElementById("piGate")) ls("oasis_seen", JSON.stringify({ t: Date.now(), d })); };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); }); addEventListener("pagehide", save);
+    let tries = 0;
+    const go = () => {
+      if (document.getElementById("piGate") || document.getElementById("tour") || document.getElementById("setSheet")) { if (++tries < 12) setTimeout(go, 2000); return; }
+      const d = bal(); if (d === null || d <= 0) { if (++tries < 12) setTimeout(go, 1500); return; }
+      let seen = null; try { seen = JSON.parse(ls("oasis_seen") || "null"); } catch (e) {}
+      const shownAt = Number(ls("oasis_wb") || 0);
+      if (seen && Date.now() - seen.t >= 30 * 60000 && d - seen.d > 0 && Date.now() - shownAt > 6 * 3600000) {
+        ls("oasis_wb", String(Date.now())); const n = Math.round(d - seen.d);
+        const card = document.createElement("div"); card.className = "cel-card wb"; card.setAttribute("role", "status");
+        card.innerHTML = '<div class="cel-e">🌴</div><div class="cel-t"></div><div class="wb-sub"></div><button type="button" class="btn small wb-go"></button><button type="button" class="wb-x"></button>';
+        card.querySelector(".cel-t").textContent = w("t"); card.querySelector(".wb-sub").textContent = w("d").replace("{n}", n.toLocaleString());
+        card.querySelector(".wb-go").textContent = w("c"); card.querySelector(".wb-x").textContent = w("x");
+        const close = () => { card.classList.add("out"); setTimeout(() => card.remove(), 500); };
+        card.querySelector(".wb-go").addEventListener("click", () => { close(); const f = document.querySelector('[data-tab="farm"]'); if (f) f.click(); }); card.querySelector(".wb-x").addEventListener("click", close);
+        document.body.appendChild(card); if (window.Joy) Joy.sfx("coin"); setTimeout(close, 9000);
+      }
+      save();
+    };
+    setTimeout(go, 1500); window.__fxWelcome = go;
+  })();
   window.Fx = { play };
 })();

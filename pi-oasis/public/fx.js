@@ -7,11 +7,11 @@
   const paint = () => { const on = window.Joy ? window.Joy.soundOn() : true; b.textContent = on ? "🔊" : "🔇"; b.setAttribute("aria-label", t(on ? "jy.soundOn" : "jy.soundOff")); b.title = b.getAttribute("aria-label"); };
   b.addEventListener("click", () => { if (!window.Joy) return; window.Joy.toggle(); paint(); window.Joy.sfx("tap"); });
   document.addEventListener("langchange", paint);
-  tools.insertBefore(b, tools.firstChild); paint();
+  paint();
   try { if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
   // extra voices and phone vibration on top of Joy's sounds (all off with the sound switch and with "reduce motion")
   const J = window.Joy, base = J && J.sfx; let ctx = null;
-  const quiet = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const quiet = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("rm"); } catch (e) { return false; } };
   const VIB = { tap: 6, coin: [10, 30, 10], royal: [20, 40, 20, 40, 60], win: [15, 40, 15, 40, 40], error: [40, 40, 40], jump: 12, level: [20, 40, 20, 40, 20, 40, 80] };
   const tone = (f, at, dur, type, vol) => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02); };
   const NEW = {
@@ -44,6 +44,7 @@
     if (standalone || pib) return;
     let dp = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; });
     const T = (k) => { try { return window.I18N.t(k); } catch (e) { return ""; } };
+    window.__ins = async () => { if (dp) { const q = dp; dp = null; q.prompt(); try { const r = await q.userChoice; return r.outcome === "accepted" ? T("ins.done") : ""; } catch (e) { return ""; } } return T(/iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ins.ios" : "ins.and"); };
     const mk = () => {
       if (document.getElementById("insBtn")) return;
       const host = document.querySelector("#piGate .pg-card"); if (!host) return;
@@ -84,7 +85,44 @@
     const set = (v) => { if (v === on) return; on = v; try { localStorage.setItem("oasis_amb", v ? "1" : "0"); } catch (e) {} if (on) start(); else stop(); paint(); };
     b.addEventListener("click", () => set(!on));
     document.addEventListener("visibilitychange", () => { if (document.hidden && on) { stop(); on = false; paint(); try { localStorage.setItem("oasis_amb", "0"); } catch (e) {} } });
-    tools.insertBefore(b, tools.firstChild); paint();
+    paint(); window.__amb = { get on() { return on; }, set };
+  })();
+  // Settings sheet: one ⚙️ button in the header opens a bottom sheet with sound, music, text size, reduce motion, language, install and guide
+  (function () {
+    const tools = document.querySelector(".hero-tools"); if (!tools || document.getElementById("setBtn")) return;
+    const SET = {
+      en: { title: "Settings", sound: "Sound and vibration", music: "Oasis music", motion: "Reduce motion", large: "Larger text", guide: "Open the guide", close: "Close" },
+      ar: { title: "الإعدادات", sound: "الصوت والاهتزاز", music: "موسيقى الواحة", motion: "تقليل الحركة", large: "نص أكبر", guide: "افتح الدليل", close: "إغلاق" },
+      fr: { title: "Réglages", sound: "Son et vibration", music: "Musique de l'oasis", motion: "Réduire les animations", large: "Texte plus grand", guide: "Ouvrir le guide", close: "Fermer" } };
+    const T = (k) => { if (/^set\./.test(k)) { const l = (window.I18N && window.I18N.lang) || "en"; return (SET[l] || SET.en)[k.slice(4)]; } try { return window.I18N.t(k); } catch (e) { return ""; } }, de = document.documentElement, ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const b = document.createElement("button"); b.id = "setBtn"; b.type = "button"; b.className = "help-btn theme-btn"; b.textContent = "⚙️";
+    const lab = () => { b.setAttribute("aria-label", T("set.title")); b.title = T("set.title"); }; lab(); document.addEventListener("langchange", lab);
+    tools.insertBefore(b, tools.firstChild);
+    const row = (id, label, on) => `<label class="set-row"><span>${esc(label)}</span><input type="checkbox" id="${id}" class="set-sw"${on ? " checked" : ""}><i class="set-knob"></i></label>`;
+    b.addEventListener("click", () => {
+      if (document.getElementById("setSheet")) return;
+      const sh = document.createElement("div"); sh.className = "sheet"; sh.id = "setSheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
+      const l = window.I18N ? window.I18N.lang : "en";
+      sh.innerHTML = `<div class="sheet-bg"></div><div class="sheet-card"><div class="grab"></div><h3>⚙️ ${esc(T("set.title"))}</h3>`
+        + row("setSnd", "🔊 " + T("set.sound"), window.Joy ? Joy.soundOn() : true)
+        + row("setAmb", "🎶 " + T("set.music"), !!(window.__amb && window.__amb.on))
+        + row("setRm", "🐢 " + T("set.motion"), de.classList.contains("rm"))
+        + row("setFs", "🔠 " + T("set.large"), de.getAttribute("data-fs") === "l")
+        + `<div class="set-langs">${[["ar", "العربية"], ["en", "English"], ["fr", "Français"]].map(([k, n]) => `<button type="button" class="btn small${k === l ? " gold" : ""}" data-sl="${k}">${n}</button>`).join("")}</div>`
+        + (window.__ins ? `<button type="button" class="btn small set-act" id="setIns">📲 ${esc(T("ins.btn").replace(/^📲\s*/, ""))}</button><p class="hint set-note" id="setNote" hidden></p>` : "")
+        + `<button type="button" class="btn small set-act" id="setGuide">❓ ${esc(T("set.guide"))}</button><button type="button" class="btn set-act" id="setClose">${esc(T("set.close"))}</button></div>`;
+      document.body.appendChild(sh);
+      const close = () => sh.remove(), q = (id) => sh.querySelector("#" + id);
+      sh.querySelector(".sheet-bg").addEventListener("click", close); q("setClose").addEventListener("click", close);
+      q("setSnd").addEventListener("change", (e) => { if (window.Joy && Joy.soundOn() !== e.target.checked) { Joy.toggle(); Joy.sfx("tap"); } });
+      q("setAmb").addEventListener("change", (e) => { if (window.__amb) window.__amb.set(e.target.checked); });
+      q("setRm").addEventListener("change", (e) => { de.classList.toggle("rm", e.target.checked); ls("oasis_rm", e.target.checked ? "1" : "0"); });
+      q("setFs").addEventListener("change", (e) => { if (e.target.checked) de.setAttribute("data-fs", "l"); else de.removeAttribute("data-fs"); ls("oasis_fs", e.target.checked ? "l" : "n"); });
+      sh.querySelectorAll("[data-sl]").forEach((x) => x.addEventListener("click", () => { const s = document.getElementById("langSelect"); if (s) { s.value = x.dataset.sl; s.dispatchEvent(new Event("change", { bubbles: true })); } close(); }));
+      if (q("setIns")) q("setIns").addEventListener("click", async () => { const m = await window.__ins(); const n = q("setNote"); if (m) { n.textContent = m; n.hidden = false; } });
+      q("setGuide").addEventListener("click", () => { close(); const h = document.getElementById("helpBtn"); if (h) h.click(); });
+    });
   })();
   window.Fx = { play };
 })();

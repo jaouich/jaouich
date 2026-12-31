@@ -114,3 +114,22 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @keyframes fishSwim{from{transform:translateX(-60px)}to{transform:translateX(110vw)}}
 main,header,nav{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bub,.fish,.gem,.gem .oy-glow{animation:none}}
+
+/* Ocean Kingdom: living whale and swimming fish */
+.gem svg { overflow: visible; }
+.wh-tail { transform-box: fill-box; transform-origin: 90% 50%; animation: whTail 1.8s ease-in-out infinite; }
+@keyframes whTail { 50% { transform: rotate(-14deg); } }
+.wh-fin { transform-box: fill-box; transform-origin: 70% 10%; animation: whFin 2.4s ease-in-out infinite; }
+@keyframes whFin { 50% { transform: rotate(14deg); } }
+.wh-eye { transform-box: fill-box; transform-origin: center; animation: whBlink 5s infinite; }
+@keyframes whBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.wh-spout { transform-box: fill-box; transform-origin: 50% 100%; animation: whSpout 3.2s ease-in-out infinite; }
+@keyframes whSpout { 0%, 100% { transform: scale(.85); opacity: .5; } 45% { transform: scale(1.12) translateY(-4px); opacity: 1; } }
+.gem svg { animation: whSway 6s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes whSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.fish { font-size: 0; opacity: .8; }
+.fish svg { display: block; animation: fishWig .5s ease-in-out infinite alternate; }
+.fs-tail { transform-box: fill-box; transform-origin: 100% 50%; animation: fishTail .35s ease-in-out infinite alternate; }
+@keyframes fishWig { to { transform: translateY(3px) rotate(2deg); } }
+@keyframes fishTail { to { transform: scaleX(.6); } }
+@media (prefers-reduced-motion: reduce) { .wh-tail, .wh-fin, .wh-eye, .wh-spout, .gem svg, .fish svg, .fs-tail { animation: none; } }

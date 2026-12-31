@@ -176,6 +176,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const box = document.body;
   for (let i = 0; i < 9; i++) { const b = document.createElement("i"); b.className = "bub"; const z = 6 + Math.random() * 14;
     b.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 14}s;--bx:${Math.round(Math.random() * 50 - 25)}px`; box.appendChild(b); }
-  ["🐠", "🐟", "🐡"].forEach((e, i) => { const f = document.createElement("i"); f.className = "fish"; f.textContent = e;
+  const FISH = ["#ff9a3c", "#5ec8ff", "#ffd34d"]; FISH.forEach((col, i) => { const f = document.createElement("i"); f.className = "fish"; f.innerHTML = `<svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><g class="fs-tail"><path d="M8 12L0 4v16z" fill="${col}"/></g><ellipse cx="22" cy="12" rx="14" ry="8" fill="${col}"/><path d="M18 5c4 2 8 2 12 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="10" r="2.2" fill="#fff"/><circle cx="30.6" cy="10.2" r="1.1" fill="#12304f"/></svg>`;
     f.style.cssText = `--fy:${22 + i * 24}%;animation-duration:${26 + i * 9}s;animation-delay:${-i * 11}s`; box.appendChild(f); });
 });

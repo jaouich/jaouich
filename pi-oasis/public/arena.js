@@ -99,9 +99,13 @@
       <button class="btn secondary" data-ar="leave">${t("arn.leave")}</button>`;
   }
 
+  // the animated fighters come from anim-kit.js, loaded the first time a battle is drawn
+  let kitOn = false; const kit = () => { if (kitOn || window.Sprites) return; kitOn = true; const sc = document.createElement("script"); sc.src = "anim-kit.js" + (window.__V ? "?v=" + window.__V : ""); document.head.appendChild(sc); };
   function fighter(p, mine) {
     const cls = ["ar-f", p.alive ? "" : "dead", mine ? "me" : "", p.team === (view.me !== null ? view.players[view.me].team : 0) ? "ally" : "foe", sel === p.slot ? "sel" : ""].join(" ");
+    kit();
     return `<div class="${cls}" data-slot="${p.slot}" ${!mine && p.alive && view.me !== null && p.team !== view.players[view.me].team ? `data-ar="target" data-s="${p.slot}"` : ""}>
+      <i class="ar-sp" data-sp="fighter:${p.team || 0}"></i>
       <b class="ar-nm">${esc(p.name || "")}${mine ? " · " + t("arn.you") : ""}</b>${bar(p.hp)}${pips(p.en)}
       <small>${!p.alive ? "💀 " + t("arn.out") : view.status === "done" ? "" : p.moved ? "✅ " + t("arn.ready") : "💭 " + t("arn.thinking")}</small></div>`;
   }

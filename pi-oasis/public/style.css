@@ -2369,3 +2369,10 @@ html body .tabs .dot { border-color: #082b21; }
 .ry-hd i[data-sp], .ry-vb i[data-sp] { font-size: 0; padding: 1px; }
 .ry-car { overflow: visible; }
 .ry-car i[data-sp] { transform: none; width: 46px; height: 46px; margin: -8px 0 0 -6px; font-size: 0; display: block; }
+/* Jerry Kombat: the fighter breathes and blinks */
+.k-jerry { animation: kBreath 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes kBreath { 50% { scale: 1.02 1.035; } }
+.k-eyes { transform-box: fill-box; transform-origin: center; animation: kBlink 4.6s infinite; }
+@keyframes kBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .k-jerry, .k-eyes { animation: none; } }
+.ar-f .ar-sp { display: block; width: 64px; height: 64px; margin: 0 auto -6px; }

@@ -111,7 +111,39 @@
     c.restore();
   }
 
-  const DRAW = { horse: (c, t, a, seed) => { c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, Number(a) || 1, seed); c.restore(); }, veh: (c, t, a, seed, col) => vehicle(c, t, a, seed, col) };
+
+  // ---------- arena fighter: a little knight with idle breathing, cape and sword sway ----------
+  function knight(c, t, team, seed) {
+    const sp = RM ? 0 : 1, br = Math.sin(t * 2.2 + seed) * 1.0 * sp, sw = Math.sin(t * 1.6 + seed) * .12 * sp;
+    const col = Number(team) === 1 ? "#d94141" : "#3a78e8", dk = shade(col, -.4), lt = shade(col, .35);
+    ground(c, 24);
+    // cape
+    const cw = Math.sin(t * 2.6 + seed) * 3 * sp;
+    c.fillStyle = dk; c.beginPath(); c.moveTo(38, 38 + br); c.quadraticCurveTo(26 + cw, 62, 30 + cw * 1.4, 80); c.lineTo(66 + cw, 80); c.quadraticCurveTo(70 + cw, 60, 58, 38 + br); c.closePath(); c.fill();
+    // legs and boots
+    for (const lx of [40, 53]) { rr(c, lx, 62, 8, 18, 3, "#5a5f6e"); rr(c, lx - 1, 77, 11, 6, 3, "#2a2430"); }
+    // torso armour with tabard
+    rr(c, 33, 36 + br, 30, 28, 6, vg(c, 36, 64, "#c8cdd8", "#7a8091")); rr(c, 40, 38 + br, 16, 26, 3, vg(c, 38, 64, lt, col));
+    c.fillStyle = "#ffd34d"; c.fillRect(46, 44 + br, 4, 10); c.fillRect(42, 48 + br, 12, 3);
+    rr(c, 33, 58 + br, 30, 5, 2, "#4a3322");
+    // shield arm (left)
+    c.fillStyle = "#c8cdd8"; ell(c, 30, 46 + br, 6, 8, "#aeb4c2");
+    c.beginPath(); c.moveTo(14, 36 + br); c.lineTo(34, 36 + br); c.lineTo(34, 52 + br); c.quadraticCurveTo(24, 66 + br, 14, 52 + br); c.closePath(); c.fillStyle = vg(c, 36, 62, lt, dk); c.fill(); c.strokeStyle = "#e8d28a"; c.lineWidth = 1.6; c.stroke();
+    c.fillStyle = "#ffd34d"; c.beginPath(); c.arc(24, 46 + br, 3.2, 0, TAU); c.fill();
+    // sword arm (right) with idle sway
+    c.save(); c.translate(64, 46 + br); c.rotate(-.25 + sw);
+    rr(c, -3, -6, 7, 16, 3, "#aeb4c2"); c.fillStyle = "#e8d28a"; c.fillRect(-6, -16, 13, 3);
+    c.beginPath(); c.moveTo(-2, -16); c.lineTo(0.5, -42); c.lineTo(3, -16); c.closePath(); c.fillStyle = vg(c, -42, -16, "#ffffff", "#b9c2d4"); c.fill();
+    c.restore();
+    // head with helmet, visor, plume
+    ell(c, 48, 31 + br, 10, 10.5, vg(c, 20, 42, "#e6e9f0", "#8e95a6"));
+    rr(c, 41, 29 + br, 14, 4, 2, "#1c1a22"); c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(43, 30 + br, 4, 1.2);
+    const pw = Math.sin(t * 3 + seed) * 3 * sp;
+    c.strokeStyle = col; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(48, 21 + br); c.quadraticCurveTo(52 + pw, 10, 58 + pw * 1.6, 16); c.stroke();
+    c.strokeStyle = lt; c.lineWidth = 1.4; c.beginPath(); c.moveTo(48, 21 + br); c.quadraticCurveTo(52 + pw, 12, 56 + pw * 1.6, 16); c.stroke();
+  }
+
+  const DRAW = { fighter: (c, t, a, seed) => knight(c, t, a, seed), horse: (c, t, a, seed) => { c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, Number(a) || 1, seed); c.restore(); }, veh: (c, t, a, seed, col) => vehicle(c, t, a, seed, col) };
 
   // ---------- hydration ----------
   const reg = new Set(); let timer = 0, t0 = performance.now();

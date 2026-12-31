@@ -38,5 +38,22 @@
       let t0 = performance.now(); const step = (t) => { const e = t - t0; g.clearRect(0, 0, W, H); for (const q of P) { q.vy += .35; q.x += q.vx; q.y += q.vy; q.a += q.va; g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.globalAlpha = Math.max(0, 1 - e / 2400); g.fillStyle = q.c; g.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); g.restore(); } if (e < 2400) requestAnimationFrame(step); else cv.remove(); }; requestAnimationFrame(step);
     }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   }
+  // "Install the app": the home-screen icon opens Pi Oasis and hands over to Pi Browser (see the head script of index.html)
+  (function () {
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone, pib = /PiBrowser/i.test(navigator.userAgent);
+    if (standalone || pib) return;
+    let dp = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; });
+    const T = (k) => { try { return window.I18N.t(k); } catch (e) { return ""; } };
+    const mk = () => {
+      if (document.getElementById("insBtn")) return;
+      const host = document.querySelector("#piGate .pg-card"); if (!host) return;
+      const b = document.createElement("button"); b.id = "insBtn"; b.type = "button"; b.className = "btn small ins-btn"; b.textContent = T("ins.btn");
+      const note = document.createElement("p"); note.className = "hint ins-note"; note.hidden = true;
+      b.addEventListener("click", async () => { if (dp) { dp.prompt(); try { const r = await dp.userChoice; if (r.outcome === "accepted") { note.textContent = T("ins.done"); note.hidden = false; } } catch (e) {} dp = null; } else { note.textContent = T(/iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ins.ios" : "ins.and"); note.hidden = false; } });
+      const open = host.querySelector(".pg-open"); (open ? open.parentNode : host).insertBefore(b, open ? open.nextSibling : null); b.after(note);
+    };
+    let n = 0; const iv = setInterval(() => { mk(); if (document.getElementById("insBtn") || ++n > 40) clearInterval(iv); }, 500);
+    new MutationObserver(mk).observe(document.body, { childList: true });
+  })();
   window.Fx = { play };
 })();

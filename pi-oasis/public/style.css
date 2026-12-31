@@ -2434,3 +2434,6 @@ html body .tabs .dot { border-color: #082b21; }
 @keyframes celOut { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(-50%, -62%) scale(.9); opacity: 0; } }
 @keyframes celBob { 50% { transform: translateY(-6px) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .cel-e { animation: none; } }
+
+.ins-btn { display: block; margin: 8px auto 0; }
+.ins-note { margin-top: 6px; }

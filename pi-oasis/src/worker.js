@@ -10,6 +10,7 @@ import "../public/vip-logic.js";
 import "../public/derby-logic.js";
 import "../public/jam-logic.js";
 import "../public/express-logic.js";
+import "../public/ofarm-logic.js";
 import "../public/rally-logic.js";
 import "../public/arena-logic.js";
 import "../public/robots-logic.js";
@@ -21,6 +22,7 @@ const L = globalThis.OasisLogic;
 const DL = globalThis.DerbyLogic;
 const JL = globalThis.JamLogic;
 const EX = globalThis.ExpressLogic;
+const OF = globalThis.OFarmLogic; // Pi Oasis - Farm. Build. Play.
 const RL = globalThis.RallyLogic;
 const AR = globalThis.ArenaLogic;
 const RB = globalThis.RobotsLogic;
@@ -276,6 +278,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS jam ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS express ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS express_run ( uid TEXT PRIMARY KEY, seed INTEGER NOT NULL, at INTEGER NOT NULL, shield INTEGER NOT NULL DEFAULT 0, magnet INTEGER NOT NULL DEFAULT 0, used INTEGER NOT NULL DEFAULT 0 )",
+  "CREATE TABLE IF NOT EXISTS ofarm ( uid TEXT PRIMARY KEY, st TEXT NOT NULL DEFAULT '', buys TEXT NOT NULL DEFAULT '{}', ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS express_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   "CREATE TABLE IF NOT EXISTS jam_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   // Desert Race: one row per player (vehicles, stats, stages cleared, Nitro, fuel), weekly stages cleared for the board
@@ -1077,6 +1080,7 @@ const routes = {
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
     if (item.jam) await jamGuard(env, u, item.jam, nowT);
     if (item.express) await expressGuard(env, u, item.express, nowT);
+    if (item.ofarm) await ofarmGuard(env, u, item.ofarm);
     if (item.rally) await rallyGuard(env, u, item.rally, nowT);
     if (item.slots) await slotsGuard(env, u, item.slots);
     if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
@@ -2718,6 +2722,22 @@ const routes = {
 
   // ---------- 🏜️ Desert Jam ----------
   // ---------- Camel Express ----------
+  // ---- Pi Oasis - Farm. Build. Play.: progress saved on the account; purchases only ever change through a verified payment ----
+  "GET /api/ofarm": async (req, env) => {
+    const u = await auth(req, env);
+    const { st, buys } = await ofarmLoad(env, u.uid);
+    return { st, buys };
+  },
+  "POST /api/ofarm/save": async (req, env, body) => {
+    const u = await auth(req, env);
+    const { buys } = await ofarmLoad(env, u.uid);
+    const st = OF.norm(body.st), now = Date.now();
+    st.at = now;
+    for (let i = OF.plotCount(buys); i < st.plots.length; i++) st.plots[i] = 0; // plots of a field the player has not bought
+    for (let i = 0; i < st.plots.length; i++) if (st.plots[i] > now + 60000) st.plots[i] = now;
+    await run(env, "INSERT INTO ofarm (uid, st, buys, ver, updated_at) VALUES (?, ?, '{}', 0, ?) ON CONFLICT(uid) DO UPDATE SET st = excluded.st, updated_at = excluded.updated_at", u.uid, JSON.stringify(st), now);
+    return { ok: true, buys };
+  },
   "GET /api/express": async (req, env) => {
     const u = await auth(req, env);
     const now = Date.now(), wid = L.weekId(now), day = EX.dayOf(now);
@@ -4572,6 +4592,11 @@ function checkPaymentInner(p, uid) {
     if (!price || Number(p.amount) !== price) bad("badPayment");
     return { price, derby: fp ? { feed: fp.feed } : { breed: br.id } };
   }
+  if (p.metadata?.type === "ofarm") {
+    const pk = OF.packById(p.metadata.pack);
+    if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
+    return { price: pk.price, ofarm: pk };
+  }
   if (p.metadata?.type === "express") {
     const pk = EX.packById(p.metadata.pack);
     if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
@@ -4842,6 +4867,7 @@ async function grantItem(env, u, item, id, now, internal) {
   if (item.derby && u) await derbyGrant(env, u.uid, item.derby, now);
   if (item.jam && u) await jamGrant(env, u.uid, item.jam, now);
   if (item.express && u) await expressGrant(env, u.uid, item.express, now);
+  if (item.ofarm && u) await ofarmGrant(env, u.uid, item.ofarm, now);
   // the Starter pack also gives Camel Express tokens, only when THIS payment is the one that set the once-only flag
   if (item.starter && u) { const r = await one(env, "SELECT starter_at FROM users WHERE uid = ?", u.uid); if (r && r.starter_at === now) await expressGrant(env, u.uid, { tk: STARTER.EXTK }, now); }
   if (item.rally && u) await rallyGrant(env, u.uid, item.rally, now);
@@ -4957,6 +4983,29 @@ async function jamSave(env, uid, d, ver, now) {
     ? await run(env, "INSERT OR IGNORE INTO jam (uid, json, cl, ver, updated_at) VALUES (?, ?, ?, 0, ?)", uid, JSON.stringify(d), d.cl, now)
     : await run(env, "UPDATE jam SET json = ?, cl = ?, ver = ver + 1, updated_at = ? WHERE uid = ? AND ver = ?", JSON.stringify(d), d.cl, now, uid, ver);
   if (!r.meta.changes) bad("jam.busy");
+}
+// ---------- Pi Oasis - Farm. Build. Play. (digital items: extra palm, golden fountain, fast camel, extra field, lanterns) ----------
+async function ofarmLoad(env, uid) {
+  const r = await one(env, "SELECT st, buys, ver FROM ofarm WHERE uid = ?", uid);
+  let st = null; try { st = r && r.st ? OF.norm(JSON.parse(r.st)) : null; } catch (e) {}
+  let b = {}; try { b = r ? JSON.parse(r.buys) : {}; } catch (e) {}
+  return { st, buys: OF.normBuys(b), ver: r ? r.ver : -1 };
+}
+async function ofarmGuard(env, u, pk) {
+  const { buys } = await ofarmLoad(env, u.uid);
+  const why = OF.packCheck(buys, pk);
+  if (why) bad(why);
+}
+async function ofarmGrant(env, uid, pk, now) {
+  for (let i = 0; i < 4; i++) {
+    const { buys, ver } = await ofarmLoad(env, uid);
+    const nb = JSON.stringify(OF.packApply(buys, pk));
+    const r = ver < 0
+      ? await run(env, "INSERT OR IGNORE INTO ofarm (uid, st, buys, ver, updated_at) VALUES (?, '', ?, 0, ?)", uid, nb, now)
+      : await run(env, "UPDATE ofarm SET buys = ?, ver = ver + 1, updated_at = ? WHERE uid = ? AND ver = ?", nb, now, uid, ver);
+    if (r.meta.changes) return;
+  }
+  bad("busy");
 }
 // ---------- Camel Express (digital items: continue tokens, camel looks, small run helpers) ----------
 async function expressLoad(env, uid) {

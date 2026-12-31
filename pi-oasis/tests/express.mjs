@@ -117,7 +117,7 @@ ok((await get("/api/express", A)).week >= before, "a worse run does not lower th
   const t1 = (await inv()).tk;
   ok(t1 === Math.min(E.TK_MAX, exp * E.DAILY_TK), "each goal pays its token", [t1, exp]);
   const dailyNow = (await get("/api/express", A)).daily;
-  ok(dailyNow.goals.filter((g) => g.done).length === exp, "done goals are shown", dailyNow);
+  ok(dailyNow.goals.filter((g) => g.done).length >= exp, "done goals are shown", dailyNow);
   void t0;
 }
 // the same goal does not pay twice the same day

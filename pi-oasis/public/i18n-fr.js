@@ -1972,6 +1972,8 @@
       "express.p.up.shield": "Bouclier : bloque le premier choc de chaque partie",
       "express.p.up.magnet": "Aimant : ramasse aussi les caisses du rail voisin",
       "e.exOwned": "Tu possèdes déjà cet objet.",
+      "e.ofOwned": "Tu possèdes déjà cet objet.",
+      "e.ofMax": "Tu as déjà le maximum de cet objet.",
       "e.exMax": "Tu as déjà le maximum de jetons de reprise.",
       "ex.noTk": "Tu n'as plus de jetons de reprise.",
       "express.daily": "Défis du jour",

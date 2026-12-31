@@ -21,7 +21,7 @@
     town: { top: "#33286a", bot: "#f6a45a", far: "#cf9054", near: "#e4a666", dune: "#a9683f", dune2: "#8f5636", sun: "#ffd89a" },
   };
   const SKIN = {
-    "": { fur: "#bf8f5b", lt: "#dfb985", dk: "#7f5934", blanket: "#c0392b", trim: "#f2c94c" },
+    "": { fur: "#a47443", lt: "#cfa46c", dk: "#5a3a1c", blanket: "#a52a22", trim: "#e6b93e" },
     gold: { fur: "#e2b53c", lt: "#f8e08c", dk: "#9b7512", blanket: "#7b2cbf", trim: "#ffe16b" },
     night: { fur: "#3d4390", lt: "#7a82dc", dk: "#1c1f50", blanket: "#12a4c9", trim: "#dff6ff" },
     ruby: { fur: "#ab2942", lt: "#e8697f", dk: "#5e1021", blanket: "#f4c542", trim: "#fff2c2" },
@@ -125,36 +125,72 @@
     for (let i = 0; i < 4; i++) ell(c, x - 12 * s + i * 8 * s, yy + 7 * s, 3.2 * s, 5 * s, "#5a2d12"); // dates
   }
 
-  // ---------- the camel on its cart ----------
+  // ---------- the camel on its cart (seen from behind, walking in place) ----------
+  function fur(c, x, y, rx, ry, sk, n, seed) { // short hair strokes follow the body for a real coat texture
+    c.save(); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.2832); c.clip();
+    c.lineWidth = 1; for (let i = 0; i < n; i++) { const px = x + (hash(seed + i) - .5) * rx * 2, py = y + (hash(seed + i * 3) - .5) * ry * 2; c.strokeStyle = i % 3 ? "rgba(255,235,200,.10)" : "rgba(60,30,10,.16)"; c.beginPath(); c.moveTo(px, py); c.lineTo(px + (px - x) * .06, py + 5); c.stroke(); }
+    c.restore();
+  }
   function camel(c, S) {
-    const x = S.x, sk = SKIN[S.skin] || SKIN[""], ph = S.d * 1.15 + S.t * 3, bob = Math.sin(ph * 2) * 2.2;
+    const x = S.x, sk = SKIN[S.skin] || SKIN[""], t = S.t, ph = S.d * 0.55 + t * 2.2, st = Math.sin(ph * 6.2832);
+    const bob = Math.abs(st) * 2.4, breathe = 1 + Math.sin(t * 2.2) * .012, blink = (t % 4.2) < .12;
     c.save(); c.translate(x, GY); c.rotate(S.lean || 0); c.translate(-x, -GY);
-    shadow(c, x, GY + 8, 70, 13, .32);
-    // cart: platform, wheels, couplers
-    for (const s of [-1, 1]) { rrect(c, x + s * 40 - 6, GY - 24, 12, 28, 3, lin(c, x, GY - 24, x, GY + 4, ["#8a8f9c", "#3b3f4a"])); }
-    rrect(c, x - 54, GY - 30, 108, 14, 4, lin(c, x, GY - 30, x, GY - 16, ["#b07a44", "#7a4d24"]));
-    c.fillStyle = "rgba(255,255,255,.25)"; c.fillRect(x - 52, GY - 30, 104, 2);
-    // hind legs
-    const lg = (dx, k) => { const lift = Math.max(0, Math.sin(ph * 2 + k)) * 7; rrect(c, x + dx - 7, GY - 62 - lift * .2, 14, 36 - lift * .3, 6, lin(c, x + dx - 7, 0, x + dx + 7, 0, [sk.dk, sk.fur, sk.dk])); ell(c, x + dx, GY - 28 - lift * .2, 9, 5, sk.dk); };
-    lg(-17, 0); lg(17, Math.PI);
-    // tail
-    c.strokeStyle = sk.dk; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(x, GY - 70); c.quadraticCurveTo(x + Math.sin(S.t * 5) * 14, GY - 50, x + Math.sin(S.t * 5 + 1) * 12, GY - 34); c.stroke();
-    // body (rump), hump, neck, head
-    ell(c, x, GY - 76 + bob, 41, 34, lin(c, x - 40, GY - 100, x + 40, GY - 50, [sk.lt, sk.fur, sk.dk]));
-    ell(c, x, GY - 108 + bob * 1.2, 22, 25, lin(c, x - 20, GY - 130, x + 20, GY - 90, [sk.lt, sk.fur, sk.dk]));
-    // blanket
-    c.beginPath(); c.ellipse(x, GY - 90 + bob, 36, 22, 0, 0.1, Math.PI - 0.1); c.fillStyle = sk.blanket; c.fill();
-    c.strokeStyle = sk.trim; c.lineWidth = 3; c.beginPath(); c.ellipse(x, GY - 90 + bob, 36, 22, 0, 0.14, Math.PI - 0.14); c.stroke();
-    for (let i = -2; i <= 2; i++) ell(c, x + i * 12, GY - 76 + bob + Math.abs(i) * 1.5, 3, 3, sk.trim);
-    // neck + head (turned slightly, looking ahead)
-    const nx = x + 9 + Math.sin(ph) * 1.5, hy = GY - 158 + bob * 1.6;
-    c.strokeStyle = lin(c, x, GY - 140, x + 20, GY - 110, [sk.lt, sk.fur]); c.lineWidth = 19; c.lineCap = "round";
-    c.beginPath(); c.moveTo(x + 4, GY - 108 + bob); c.quadraticCurveTo(x + 8, GY - 135 + bob, nx, hy + 6); c.stroke();
-    ell(c, nx + 3, hy, 15, 12, lin(c, nx - 14, hy - 10, nx + 14, hy + 12, [sk.lt, sk.fur, sk.dk]), -.25);
-    ell(c, nx + 13, hy - 6, 9, 7, sk.lt, -.5);
-    ell(c, nx + 16, hy - 9, 1.8, 1.4, "#2b1a0e");
-    ell(c, nx + 2, hy - 4, 2.6, 2.6, "#1a0f08"); ell(c, nx + 1.3, hy - 4.8, .9, .9, "#fff");
-    ell(c, nx - 8, hy - 11, 4, 7, sk.dk, -.5); ell(c, nx + 8, hy - 13, 4, 7, sk.dk, .4);
+    shadow(c, x, S.noCart ? GY - 2 : GY + 8, 78, 13, .34);
+    if (S.noCart) c.translate(0, 28);
+    // cart: sleepers, wheels with spokes, deck
+    if (!S.noCart) for (const s of [-1, 1]) {
+      const wx = x + s * 44; rrect(c, wx - 8, GY - 22, 16, 28, 4, lin(c, wx - 8, 0, wx + 8, 0, ["#2d3038", "#8b909c", "#2d3038"]));
+      c.fillStyle = "rgba(255,255,255,.25)"; c.fillRect(wx - 6, GY - 20, 2, 22);
+    }
+    if (!S.noCart) {
+      rrect(c, x - 58, GY - 32, 116, 16, 5, lin(c, x, GY - 32, x, GY - 14, ["#c08a52", "#8a5a2c", "#5e3a1a"]));
+      c.fillStyle = "rgba(255,240,210,.3)"; c.fillRect(x - 56, GY - 32, 112, 2);
+      c.strokeStyle = "rgba(40,20,5,.4)"; c.lineWidth = 1; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(x + i * 22, GY - 31); c.lineTo(x + i * 22, GY - 17); c.stroke(); }
+    }
+    // hind legs with a hock joint, alternate lift
+    const leg = (dx, k) => {
+      const w = Math.sin(ph * 6.2832 + k), lift = Math.max(0, w) * 8, sw = w * 3;
+      const top = GY - 78 + bob * .5, knee = GY - 52 - lift * .4;
+      c.lineCap = "round"; c.lineJoin = "round";
+      c.strokeStyle = lin(c, x + dx - 10, 0, x + dx + 10, 0, [sk.dk, sk.fur, sk.dk]); c.lineWidth = 17;
+      c.beginPath(); c.moveTo(x + dx, top); c.lineTo(x + dx + sw * .6, knee); c.stroke();
+      c.lineWidth = 11; c.beginPath(); c.moveTo(x + dx + sw * .6, knee); c.lineTo(x + dx + sw, GY - 33 - lift); c.stroke();
+      ell(c, x + dx + sw, GY - 32 - lift, 10, 4.5, sk.dk); // padded foot
+      ell(c, x + dx + sw * .6, knee, 7, 7, sk.fur);
+    };
+    leg(-19, 0); leg(19, Math.PI);
+    // tail with a tuft
+    const tw = Math.sin(t * 3.4) * 9;
+    c.strokeStyle = sk.dk; c.lineWidth = 4.5; c.lineCap = "round"; c.beginPath(); c.moveTo(x, GY - 90 + bob); c.bezierCurveTo(x + tw * .3, GY - 76, x + tw * .8, GY - 62, x + tw, GY - 50); c.stroke();
+    ell(c, x + tw, GY - 47, 4.5, 8, sk.dk, tw * .02);
+    // rump, hump and rear flank
+    c.save(); c.translate(x, GY - 100 + bob); c.scale(breathe, breathe); c.translate(-x, -(GY - 100 + bob));
+    ell(c, x, GY - 100 + bob, 44, 36, lin(c, x - 44, GY - 134, x + 44, GY - 64, [sk.lt, sk.fur, sk.dk]));
+    fur(c, x, GY - 100 + bob, 44, 36, sk, 90, 11);
+    ell(c, x - 15, GY - 112 + bob, 15, 17, "rgba(255,245,225,.16)"); // rim light on the haunch
+    ell(c, x, GY - 138 + bob, 25, 24, lin(c, x - 24, GY - 160, x + 24, GY - 116, [sk.lt, sk.fur, sk.dk]));
+    fur(c, x, GY - 138 + bob, 25, 24, sk, 40, 41);
+    // saddle blanket with trim and tassels
+    c.beginPath(); c.ellipse(x, GY - 116 + bob, 37, 19, 0, 0.12, Math.PI - 0.12); c.fillStyle = lin(c, x - 37, 0, x + 37, 0, ["#6e1812", sk.blanket, "#6e1812"]); c.fill();
+    c.strokeStyle = sk.trim; c.lineWidth = 2.4; c.beginPath(); c.ellipse(x, GY - 116 + bob, 37, 19, 0, 0.16, Math.PI - 0.16); c.stroke();
+    c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.4; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(x + i * 11, GY - 118 + bob + 10); c.lineTo(x + i * 11, GY - 118 + bob + 20 - Math.abs(i)); c.stroke(); }
+    for (let i = -3; i <= 3; i++) ell(c, x + i * 11, GY - 97 + bob + Math.abs(i) * 1.2 + Math.sin(t * 5 + i) * 1.2, 2.6, 4, sk.trim);
+    c.restore();
+    // neck rises from the shoulders and the head looks ahead (seen from behind)
+    const hx = x + Math.sin(t * .9) * 3 + (S.lean || 0) * -30, hy = GY - 196 + bob * 1.6 + Math.sin(ph * 6.2832 * 2) * .8;
+    c.lineCap = "round";
+    c.strokeStyle = lin(c, x - 14, 0, x + 14, 0, [sk.dk, sk.fur, sk.lt]); c.lineWidth = 24;
+    c.beginPath(); c.moveTo(x, GY - 150 + bob); c.bezierCurveTo(x + 2, GY - 170 + bob, hx - 4, GY - 178 + bob, hx, hy + 8); c.stroke();
+    c.lineWidth = 18; c.strokeStyle = sk.fur; c.beginPath(); c.moveTo(x + 2, GY - 162 + bob); c.quadraticCurveTo(hx - 2, GY - 176 + bob, hx, hy + 10); c.stroke();
+    // head from behind: skull, ears with a twitch, cheeks, a hint of the muzzle
+    const ear = Math.sin(t * 1.7) > .94 ? 4 : 0;
+    ell(c, hx - 11, hy - 6 - ear, 4, 9, sk.dk, -.35); ell(c, hx + 11, hy - 6, 4, 9, sk.dk, .35);
+    ell(c, hx - 11, hy - 6 - ear, 1.8, 6, "#d9a4a0", -.35); ell(c, hx + 11, hy - 6, 1.8, 6, "#d9a4a0", .35);
+    ell(c, hx, hy + 2, 15, 14, lin(c, hx - 15, hy - 12, hx + 15, hy + 14, [sk.lt, sk.fur, sk.dk]));
+    ell(c, hx, hy - 4, 9, 6, "rgba(255,240,215,.18)");
+    ell(c, hx - 13, hy + 3, 3.5, 5, blink ? sk.dk : "#1a0f08"); ell(c, hx + 13, hy + 3, 3.5, 5, blink ? sk.dk : "#1a0f08");
+    if (!blink) { ell(c, hx - 13.8, hy + 1.8, 1, 1, "#fff"); ell(c, hx + 12.2, hy + 1.8, 1, 1, "#fff"); }
+    ell(c, hx, hy + 12, 8, 4.5, sk.lt);
     c.restore();
   }
 
@@ -244,5 +280,5 @@
     if (flash > 0) { c.fillStyle = "rgba(255,40,40," + flash * .45 + ")"; c.fillRect(-10, -10, CW + 20, CH + 20); }
     c.restore();
   }
-  root.ExpressArt = { CW, CH, GY, LS, CX, draw, update, fx, dust, SKIN };
+  root.ExpressArt = { CW, CH, GY, LS, CX, draw, update, fx, dust, SKIN, camel };
 })(typeof globalThis !== "undefined" ? globalThis : window);

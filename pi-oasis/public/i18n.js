@@ -1975,6 +1975,8 @@
       "express.p.up.shield": "Shield: blocks the first hit of each run",
       "express.p.up.magnet": "Magnet: also picks crates on the next rail",
       "e.exOwned": "You already own this item.",
+      "e.ofOwned": "You already own this item.",
+      "e.ofMax": "You already have the maximum of this item.",
       "e.exMax": "You already hold the maximum of continue tokens.",
       "ex.noTk": "You have no continue tokens left.",
       "express.daily": "Daily goals",

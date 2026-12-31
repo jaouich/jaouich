@@ -172,6 +172,12 @@
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Desert Jam – ${pack}`, metadata: { type: "jam", pack } });
   }
+  // Pi Oasis - Farm. Build. Play. items (digital): the price comes from the shared logic, the server checks it again
+  function buyOfarm(pack) {
+    const pk = window.OFarmLogic && window.OFarmLogic.packById(pack);
+    if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: pk.price, memo: `Pi Oasis Farm – ${pk.name}`, metadata: { type: "ofarm", pack } });
+  }
   // Camel Express items (digital: continue tokens, camel looks, run helpers): the price comes from the shared logic, the server checks it again
   function buyExpress(pack) {
     const pk = window.ExpressLogic && window.ExpressLogic.packById(pack);
@@ -355,6 +361,9 @@
     derbyRename: (i, name) => api("/api/derby/rename", { i, name }),
     buyJam,
     buyExpress,
+    ofarm: () => api("/api/ofarm"),
+    ofarmSave: (st) => api("/api/ofarm/save", { st }),
+    buyOfarm,
     express: () => api("/api/express"),
     expressEquip: (skin) => api("/api/express/equip", { skin }),
     expressUse: () => api("/api/express/use"),

@@ -36,7 +36,7 @@ const VIP_PRICE = 1;
 // Off unless PASS_REQUIRED = "1". PASS_GRACE_UNTIL (ms) keeps all prizes open until that time.
 const PASS = { PRICE: 1, DAYS: 30 };
 // Beginner offer: one time per player, plain in-game items (dates go to the balance only; wheel spins never pay Pi)
-const STARTER = { PRICE: 1, DATES: 30000, SPINS: 20 };
+const STARTER = { PRICE: 1, DATES: 30000, SPINS: 20, EXTK: 5 }; // EXTK: Camel Express continue tokens
 const passRequired = (env) => env.PASS_REQUIRED === "1";
 const passActive = (u, at) => !!(u && u.pass_until && u.pass_until >= at);
 const passGraceUntil = (env) => Number(env.PASS_GRACE_UNTIL) || 0;
@@ -740,7 +740,7 @@ async function account(env, u, pre) {
     vipUntil: u.vip_until,
     mult: multOf(u, now),
     vipcUntil: isVipc(u, now) ? u.vipc_until : 0,
-    starter: { price: STARTER.PRICE, dates: STARTER.DATES, spins: STARTER.SPINS, available: !u.starter_at },
+    starter: { price: STARTER.PRICE, dates: STARTER.DATES, spins: STARTER.SPINS, exTk: STARTER.EXTK, available: !u.starter_at },
     pass: { required: passRequired(env), price: PASS.PRICE, days: PASS.DAYS, until: u.pass_until > now ? u.pass_until : 0, graceUntil: passGraceUntil(env) },
     piWaiting: Math.round(((waitRow && waitRow.n) || 0) * 1e7) / 1e7,
     piRequested: Math.round(((reqRow && reqRow.n) || 0) * 1e7) / 1e7,
@@ -4842,6 +4842,8 @@ async function grantItem(env, u, item, id, now, internal) {
   if (item.derby && u) await derbyGrant(env, u.uid, item.derby, now);
   if (item.jam && u) await jamGrant(env, u.uid, item.jam, now);
   if (item.express && u) await expressGrant(env, u.uid, item.express, now);
+  // the Starter pack also gives Camel Express tokens, only when THIS payment is the one that set the once-only flag
+  if (item.starter && u) { const r = await one(env, "SELECT starter_at FROM users WHERE uid = ?", u.uid); if (r && r.starter_at === now) await expressGrant(env, u.uid, { tk: STARTER.EXTK }, now); }
   if (item.rally && u) await rallyGrant(env, u.uid, item.rally, now);
   if (item.supFree && u) await supSurprise(env, u.uid, now);
   if (item.royal && u) await royalGrant(env, u.uid, item.royal, id, now, item.price);

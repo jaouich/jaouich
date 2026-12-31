@@ -1,4 +1,4 @@
-// 🐪 Camel Express: a pixel camel on a rail cart. Tap left or right to change rails, collect date crates, avoid rocks and cacti.
+// 🐪 Camel Express: a camel on a rail cart in a shaded, animated desert scene. Tap left or right to change rails, collect date crates, avoid rocks and cacti.
 // Free to play. No rewards, no payments: your best score is kept on this phone only. Rules live in express-logic.js.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -6,141 +6,28 @@
   const X = window.ExpressLogic;
   if (!X || !$("express")) return;
   const Pi = window.PiBridge, G = window.OasisGame;
-  const W = 108, H = 192, PPU = 4, CAMEL_Y = 142, LANE_X = [30, 54, 78];
   const BEST_KEY = "oasis_express_best";
   let busyStart = false, board = null, ranked = false, ticks = 0, acc = 0, evs = [], res = null, inv = X.freeInv(), cv, ctx, run = null, raf = 0, last = 0, view = "home", best = 0, hudKey = "", seed = 1;
   try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
 
-  // ---------- pixel art ----------
-  const PAL = { ".": null, b: "#7a4a24", d: "#3d2411", c: "#f4dca0", y: "#f4c430", Y: "#c99a12", k: "#222", w: "#fff", g: "#8d8d8d", G: "#bdbdbd", s: "#5c5c5c", n: "#2f9e44", N: "#1f7a31", o: "#e8872e", O: "#a85a12", t: "#e0b36a" };
-  const CAMEL = [
-    "....bb....",
-    "....bb....",
-    "...bdbb...",
-    "....bb....",
-    "..bbbbbb..",
-    ".bbcbbcbb.",
-    ".bbccccbb.",
-    ".bbbccbbb.",
-    "yyyyyyyyyy",
-    "yYyyyyyyYy",
-    ".kk....kk.",
-  ];
-  const ROCK = [
-    "...GGGg...",
-    "..GGggggs.",
-    ".GgggggggS".replace("S", "s"),
-    "gggggggsss",
-    ".sssssss..",
-  ];
-  const CACTUS = [
-    "..n..",
-    "n.nN.",
-    "nnnN.",
-    ".nnNn",
-    "..nNn",
-    "..nN.",
-    "..nN.",
-    "..NN.",
-  ];
-  const CRATE = [
-    "tttttttt",
-    "tOOOOOOt",
-    "tOooooOt",
-    "tOoOoOot".replace("t", "t"),
-    "tOooooOt",
-    "tOOOOOOt",
-    "tttttttt",
-  ];
-  const PALM = [
-    "..nn.nn..",
-    ".nnnnnnn.",
-    "nnnNnNnnn",
-    ".nnNdNnn.",
-    "...bd....",
-    "...bd....",
-    "...bd....",
-    "...bd....",
-  ];
-  const DOME = [
-    "...tt...",
-    "..tttt..",
-    ".tttttt.",
-    "tttttttt",
-    "tcctcctt",
-    "tcctcctt",
-    "tttddttt",
-    "tttddttt",
-  ];
-  const SKIN = { gold: { b: "#d9a81e", d: "#7a5a00", c: "#fff2b0" }, night: { b: "#2b2f6b", d: "#14163a", c: "#9aa3ff" }, ruby: { b: "#9c1c30", d: "#4d0a15", c: "#ffb3c0" } };
-  function spr(rows, x, y, flash, over) {
-    for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
-      const ch = rows[r][c], col = (over && over[ch]) || PAL[ch]; if (!col) continue;
-      ctx.fillStyle = flash ? "#fff" : col; ctx.fillRect(Math.round(x + c), Math.round(y + r), 1, 1);
-    }
-  }
-  const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  const yOf = (worldD, d) => CAMEL_Y - (worldD - d) * PPU;
-  const hash = (n) => { let h = Math.imul(n + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-
-  const SKY = { farm: ["#7ec8f0", "#bfe6fa"], oasis: ["#5fb0e8", "#a9dcf5"], town: ["#4a3a78", "#e08a4a"] };
-  const SAND = { farm: "#e3b068", oasis: "#e8bd7a", town: "#d9985a" };
-  function drawScene(d) {
-    const z = X.zoneAt(d);
-    // ground and sky strip at the very top
-    rect(0, 0, W, H, SAND[z]);
-    const sky = SKY[z];
-    for (let i = 0; i < 4; i++) rect(0, i * 6, W, 6, i < 2 ? sky[0] : sky[1]);
-    // side decorations scroll with the distance
-    const base = Math.floor(d / 9) - 2;
-    for (let j = base; j < base + 22; j++) {
-      const wd = j * 9, y = yOf(wd, d); if (y < 4 || y > H + 10) continue;
-      const zz = X.zoneAt(wd), r = hash(j);
-      for (const side of [0, 1]) {
-        const x = side ? 94 : 2, rr = hash(j * 2 + side);
-        if (zz === "farm") {
-          if (rr < 0.42) spr(PALM, x - (side ? 0 : 0), y - 8);
-          else { rect(x, y - 4, 12, 6, "#6b8a2c"); for (let k = 0; k < 4; k++) rect(x + 1 + k * 3, y - 3 + (k % 2) * 2, 2, 2, "#2f9e44"); }
-        } else if (zz === "oasis") {
-          if (rr < 0.7) { rect(x - 1, y - 6, 14, 10, "#2d7fc9"); rect(x, y - 5, 12, 8, "#5fb6f0"); rect(x + 3 + (j % 3), y - 3, 2, 1, "#fff"); }
-          else spr(PALM, x, y - 8);
-        } else {
-          if (rr < 0.6) spr(DOME, x + 1, y - 8); else spr(PALM, x, y - 8);
-        }
-      }
-      void r;
-    }
-    // rails
-    rect(18, 0, 72, H, "rgba(0,0,0,0)");
-    for (let l = 0; l < 3; l++) {
-      const cx = LANE_X[l];
-      rect(cx - 7, 24, 14, H, "#c9954f");
-      rect(cx - 6, 24, 2, H, "#6e6e78"); rect(cx + 4, 24, 2, H, "#6e6e78");
-      const tie0 = Math.floor(d / 2) - 2;
-      for (let k = tie0; k < tie0 + 40; k++) { const y = yOf(k * 2, d); if (y > 22 && y < H) rect(cx - 7, y, 14, 1, "#7a4a24"); }
-    }
-    // town at the very top in the town zone
-    if (z === "town") {
-      for (let i = 0; i < 6; i++) spr(DOME, 2 + i * 17, 14 + (i % 2) * 3);
-    }
-  }
-  function drawRows(d) {
-    const first = Math.max(0, Math.floor(d / X.GAP) - 4);
-    for (let i = first; i < first + 20; i++) {
-      const row = X.rowAt(run.seed, i), y = yOf(row.dist, d); if (y < 14 || y > H + 6) continue;
-      for (const o of row.obs) { if (o.kind === "rock") spr(ROCK, LANE_X[o.lane] - 5, y - 4); else spr(CACTUS, LANE_X[o.lane] - 2, y - 8); }
-      if (row.crate >= 0 && row.dist > d - 0.01) spr(CRATE, LANE_X[row.crate] - 4, y - 5);
-    }
-  }
+  // ---------- drawing (the art is in express-art.js) ----------
+  const ART = window.ExpressArt, W = ART.CW, H = ART.CH;
+  let laneF = 1, tClock = 0, idleD = 0, idleRaf = 0, idleLast = 0;
   function draw() {
-    const d = run ? run.dist : 0;
-    drawScene(d);
-    if (run) drawRows(d);
-    // the camel (blinks while protected after a hit)
-    const lane = run ? run.lane : 1;
-    const x = run ? (run._x == null ? LANE_X[lane] : run._x) : LANE_X[1];
-    if (!run || run.grace <= 0 || Math.floor(run.grace * 10) % 2 === 0) { spr(CAMEL, x - 5, CAMEL_Y - 10, false, SKIN[inv.skin]); if (run && run.shield) { ctx.strokeStyle = "#7fd6ff"; ctx.strokeRect(Math.round(x - 7) + .5, CAMEL_Y - 12 + .5, 14, 14); } }
+    if (!ctx) return;
+    const d = run ? run.dist : idleD;
+    ART.draw(ctx, { d, x: ART.CX + (laneF - 1) * ART.LS, lane: run ? run.lane : 1, skin: inv.skin, t: tClock, shield: !!(run && run.shield), magnet: !!(run && run.magnet), grace: run ? run.grace : 0, lean: run ? (run.lane - laneF) * 0.16 : 0, speed: run ? run.speed : 7, run, over: !!(run && run.over) });
   }
+  // a calm animated scene behind the menus
+  function idleLoop(ts) {
+    idleRaf = 0;
+    if ($("express").classList.contains("hidden") || view === "play") return;
+    const dt = Math.min(0.1, (ts - idleLast) / 1000 || 0); idleLast = ts;
+    tClock += dt; idleD += dt * 6; laneF = 1; ART.update(dt); if (Math.random() < 0.5) ART.dust(ART.CX, 0);
+    draw();
+    idleRaf = requestAnimationFrame(idleLoop);
+  }
+  function startIdle() { if (idleRaf || view === "play") return; idleLast = performance.now(); idleRaf = requestAnimationFrame(idleLoop); }
 
   // ---------- screens ----------
   function hearts() { let s = ""; for (let i = 0; i < X.LIVES; i++) s += i < (run ? run.lives : X.LIVES) ? "❤️" : "🖤"; return s; }
@@ -187,14 +74,16 @@
     const root = $("express");
     const head = `<header class="jm-head"><button class="jm-back" data-ex="close">‹ ${t("jm.back")}</button><b>🐪 ${t("express.t")}</b><span class="jm-back" style="visibility:hidden">‹</span></header>`;
     let over = "";
-    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><button class="ex-btn alt" data-ex="daily">🎯 ${t("express.daily")}</button><button class="ex-btn alt" data-ex="board">🏆 ${t("express.board")}</button><button class="ex-btn alt" data-ex="shop">🛒 ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
+    const st = G && G.account && G.account.starter && G.account.starter.available ? G.account.starter : null;
+    const starter = st ? `<button class="ex-btn gift" data-ex="starter">🎁 ${t("express.starter", { k: st.exTk || 0 })} · ${st.price} π</button>` : "";
+    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p>${starter}<p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><button class="ex-btn alt" data-ex="daily">🎯 ${t("express.daily")}</button><button class="ex-btn alt" data-ex="board">🏆 ${t("express.board")}</button><button class="ex-btn alt" data-ex="shop">🛒 ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
     else if (view === "shop") over = shopHtml();
     else if (view === "daily") over = dailyHtml();
     else if (view === "board") over = boardHtml();
     else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">⭐ ${run.score}</p><p>📏 ${Math.floor(run.dist)} · 📦 ${run.crates}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${ranked ? resHtml() : `<small>${t("express.unranked")}</small>`}${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">🎟️ ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
-    root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W}" height="${H}"></canvas>${over}</div></div>`;
-    cv = $("exCv"); ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
-    fit(); hudKey = ""; if (run) hud(); draw();
+    root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W * 2}" height="${H * 2}"></canvas>${over}</div></div>`;
+    cv = $("exCv"); ctx = cv.getContext("2d"); ctx.setTransform(2, 0, 0, 2, 0, 0);
+    fit(); hudKey = ""; if (run) hud(); draw(); if (view !== "play") startIdle();
   }
   function fit() {
     const box = $("exBox"); if (!box) return;
@@ -208,10 +97,16 @@
     if (view !== "play" || $("express").classList.contains("hidden")) return;
     const dt = Math.min(0.1, (ts - last) / 1000 || 0); last = ts;
     acc += dt;
-    while (acc >= X.TICK && !run.over) { X.step(run, X.TICK); ticks++; acc -= X.TICK; }
+    while (acc >= X.TICK && !run.over) {
+      X.step(run, X.TICK); ticks++; acc -= X.TICK;
+      for (const e of run.events) {
+        const px = ART.CX + (laneF - 1) * ART.LS;
+        if (e.type === "crate") ART.fx("crate", px, ART.GY - 70); else if (e.type === "hit") ART.fx("hit", px, ART.GY - 60); else if (e.type === "shield") ART.fx("shield", px, ART.GY);
+      }
+    }
     if (run.over) acc = 0;
-    // smooth lane change
-    const tx = LANE_X[run.lane]; run._x = run._x == null ? tx : run._x + (tx - run._x) * Math.min(1, dt * 18);
+    // smooth lane change, animation clock, dust
+    laneF += (run.lane - laneF) * Math.min(1, dt * 14); tClock += dt; ART.update(dt); if (Math.random() < 0.6) ART.dust(ART.CX + (laneF - 1) * ART.LS, run.speed);
     draw(); hud();
     if (run.over) return finish();
     raf = requestAnimationFrame(loop);
@@ -225,7 +120,7 @@
       try { const r = await Pi.expressStart(); seed = r.seed | 0; opt = { shield: !!r.shield, magnet: !!r.magnet }; ranked = true; } catch (e) {}
     }
     busyStart = false;
-    run = X.newRun(seed, opt); run._x = LANE_X[1]; view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    run = X.newRun(seed, opt); laneF = 1; view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   async function finish() {
     if (run.score > best) { best = run.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
@@ -245,6 +140,7 @@
     else if (b.dataset.ex === "daily" || b.dataset.ex === "board") { view = b.dataset.ex; render(); loadInv(); }
     else if (b.dataset.ex === "home") { view = run && run.over ? "over" : "home"; render(); }
     else if (b.dataset.ex === "buy") buy(b.dataset.pack);
+    else if (b.dataset.ex === "starter") buyStarter(b);
     else if (b.dataset.ex === "equip") equip(b.dataset.skin);
     else if (b.dataset.ex === "cont") cont();
   });
@@ -256,6 +152,16 @@
   async function buy(id) {
     if (!G || !G.account) return G && G.toast(t("express.needPi"));
     try { await Pi.buyExpress(id); G.toast(t("express.bought")); await loadInv(); } catch (e) { if (e && e.message) G.toast(e.message); }
+  }
+  async function buyStarter(btn) {
+    const st = G && G.account && G.account.starter; if (!st || !st.available) return;
+    btn.disabled = true;
+    try {
+      await Pi.buyStarter(st.price); G.toast(t("starter.done"));
+      try { const me = await Pi.me(); if (me && me.account) G.setAccount(me.account); } catch (e) {}
+      await loadInv();
+    } catch (e) { if (e && e.message) G.toast(e.message); }
+    if (view === "home") render();
   }
   async function equip(skin) {
     try { const r = await Pi.expressEquip(skin); if (r && r.ex) inv = X.norm(r.ex); render(); } catch (e) { if (e && e.message) G.toast(e.message); }

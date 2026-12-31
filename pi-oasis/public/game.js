@@ -440,7 +440,7 @@
     if (!st || !st.available || oldApp) { el.classList.add("hidden"); return; }
     if (el.classList.contains("hidden")) trk("starter_view");
     el.classList.remove("hidden");
-    el.innerHTML = `<span class="st-ic">🎁</span><div><b>${t("starter.title")}</b><p>${t("starter.items", { d: fmtN(st.dates), s: st.spins })}</p><small>${t("starter.note")}</small></div><button class="btn gold" type="button" data-starter="1">${st.price} Pi</button>`;
+    el.innerHTML = `<span class="st-ic">🎁</span><div><b>${t("starter.title")}</b><p>${t("starter.items", { d: fmtN(st.dates), s: st.spins, k: st.exTk || 0 })}</p><small>${t("starter.note")}</small></div><button class="btn gold" type="button" data-starter="1">${st.price} Pi</button>`;
   }
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-starter]"); if (!b) return;

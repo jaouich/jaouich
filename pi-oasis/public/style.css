@@ -2306,3 +2306,4 @@ html body .tabs .dot { border-color: #082b21; }
 .ex-buy:disabled { opacity: .4; }
 .ex-buy { direction: ltr; white-space: nowrap; }
 .ex-row.me { background: rgba(255, 211, 77, .28); }
+.ex-btn.gift { background: linear-gradient(135deg, #ffe08a, #ffb347); color: #4a2a00; }

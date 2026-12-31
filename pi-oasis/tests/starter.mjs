@@ -24,6 +24,8 @@ const d1 = Number((await sql("SELECT json_extract(json,'$.dates') d FROM state W
 const w1 = Number((await sql("SELECT wheel_spins w FROM users WHERE uid='" + uidA + "'"))[0].w);
 ok(d1 - d0 === 30000, "30,000 dates added", d1 - d0);
 ok(w1 - w0 === 20, "20 wheel spins added", w1 - w0);
+const exj = (await sql("SELECT json FROM express WHERE uid='" + uidA + "'"))[0];
+ok(exj && JSON.parse(exj.json).tk === 5, "5 Camel Express tokens added", exj);
 const sc = (await sql("SELECT week_score s FROM state WHERE uid='" + uidA + "'"))[0].s;
 ok(Number(sc) === 0, "ranking score unchanged", sc);
 ok((await buy(HA, uidA, "s2", 1)).error === "starterDone", "second purchase refused");

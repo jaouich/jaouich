@@ -1,6 +1,6 @@
 // Jerry Fortress: shared rules for the castle (build, income, chapters, purchases). The Worker is the authority; the
 // battle itself (battle.js) is replayed by the server from the player's action log.
-import { B } from "./battle.js?v=d61bb5db";
+import { B } from "./battle.js?v=08080eb5";
 export const DAY = 86400000, WEEK = 7 * DAY;
 export const weekId = (t) => Math.floor((t - 4 * DAY) / WEEK); // weeks start on Monday 00:00 UTC
 export const weekEnd = (id) => (id + 1) * WEEK + 4 * DAY;

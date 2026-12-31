@@ -16,7 +16,7 @@
   function draw() {
     if (!ctx) return;
     const d = run ? run.dist : idleD;
-    ART.draw(ctx, { d, x: ART.CX + (laneF - 1) * ART.LS, lane: run ? run.lane : 1, skin: inv.skin, t: tClock, shield: !!(run && run.shield), magnet: !!(run && run.magnet), grace: run ? run.grace : 0, lean: run ? (run.lane - laneF) * 0.16 : 0, speed: run ? run.speed : 7, run, over: !!(run && run.over) });
+    ART.draw(ctx, { d, x: ART.CX + (laneF - 1) * ART.LS, lane: run ? run.lane : 1, skin: inv.skin, t: tClock, shield: !!(run && run.shield), magnet: !!(run && run.magnet), grace: run ? run.grace : 0, jh: run && run.air > 0 ? 70 * Math.sin(Math.PI * (1 - run.air / X.JUMP_T)) : 0, lean: (run ? (run.lane - laneF) * 0.16 : 0) - (run && run.air > 0 ? 0.06 : 0), speed: run ? run.speed : 7, run, over: !!(run && run.over) });
   }
   // a calm animated scene behind the menus
   function idleLoop(ts) {
@@ -53,10 +53,20 @@
   // ---------- screens ----------
   function hearts() { let s = ""; for (let i = 0; i < X.LIVES; i++) s += i < (run ? run.lives : X.LIVES) ? IC.heart : IC.heartOff; return s; }
   function hud() {
-    const key = run ? [run.lives, run.crates, run.score, run.shield, X.zoneAt(run.dist)].join("|") : "";
+    const lr = liveRank();
+    const key = run ? [run.lives, run.crates, run.score, run.shield, X.zoneAt(run.dist), lr.n].join("|") : "";
     if (key === hudKey) return; hudKey = key;
     const el = $("exHud"); if (!el || !run) return;
-    el.innerHTML = `<span>${hearts()}</span><span>${IC.leaf} ${t("express.zone." + X.zoneAt(run.dist))}</span><span>${run.shield ? IC.shield + " " : ""}${IC.crate} ${run.crates}</span><span>${IC.star} ${run.score}</span>`;
+    el.innerHTML = `<span>${hearts()}</span><span>${IC.leaf} ${t("express.zone." + X.zoneAt(run.dist))}</span><span>${run.shield ? IC.shield + " " : ""}${IC.crate} ${run.crates}</span><span>${IC.star} ${run.score}</span>${lr.n ? `<span class="ex-lr">${IC.trophy} #${lr.n}</span>` : ""}`;
+    const rv = $("exRival"); if (rv) rv.textContent = lr.next ? `▲ ${lr.next.name} · ${lr.next.pts - run.score}` : "";
+  }
+  // where this run would stand in this week's top list right now (uses the list fetched when the game opened)
+  function liveRank() {
+    const top = board && Array.isArray(board.top) ? board.top : null; if (!top || !run) return { n: 0 };
+    const me = G && G.account && G.account.username, others = top.filter((r) => r.username !== me), mine = Math.max(run.score, board.week || 0);
+    const ahead = others.filter((r) => r.pts > mine);
+    const nx = others.filter((r) => r.pts > run.score).pop();
+    return { n: ahead.length + 1, next: nx ? { name: String(nx.username).replace(/[<>&"]/g, "").slice(0, 14), pts: nx.pts } : null };
   }
   function resHtml() {
     if (!res) return `<small>${t("express.saving")}</small>`;
@@ -102,7 +112,7 @@
     else if (view === "daily") over = dailyHtml();
     else if (view === "board") over = boardHtml();
     else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">${IC.star} ${run.score}</p><p>${IC.ruler} ${Math.floor(run.dist)} · ${IC.crate} ${run.crates}</p><p class="ex-best">${IC.medal} ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${ranked ? resHtml() : `<small>${t("express.unranked")}</small>`}${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">${IC.ticket} ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
-    root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W * 2}" height="${H * 2}"></canvas>${over}</div></div>`;
+    root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-rival" id="exRival"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W * 2}" height="${H * 2}"></canvas>${view === "play" ? `<button class="ex-jump" id="exJump" type="button" aria-label="Jump"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 4l7 8h-4v8H9v-8H5z" fill="#fff"/></svg></button>` : ""}${over}</div></div>`;
     cv = $("exCv"); ctx = cv.getContext("2d"); ctx.setTransform(2, 0, 0, 2, 0, 0);
     fit(); hudKey = ""; if (run) hud(); draw(); if (view !== "play") startIdle();
   }
@@ -151,6 +161,7 @@
       if (view === "over") render();
     }
   }
+  function hop() { if (view === "play" && run && !run.over && X.jump(run)) { evs.push([ticks, "j"]); ART.fx("crate", ART.CX + (laneF - 1) * ART.LS, ART.GY - 10); } }
   function steer(dir) { if (view === "play" && run && !run.over) { X.move(run, dir); evs.push([ticks, dir < 0 ? "l" : "r"]); } }
 
   $("express").addEventListener("click", (e) => {
@@ -194,14 +205,20 @@
       if (X.resume(run)) { evs.push([ticks, "c"]); view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
     } catch (e) { if (e && e.message) G.toast(e.message); }
   }
+  let pd = null;
   $("express").addEventListener("pointerdown", (e) => {
     if (view !== "play") return;
     const box = $("exBox"); if (!box || !box.contains(e.target)) return;
-    const r = box.getBoundingClientRect(); steer(e.clientX < r.left + r.width / 2 ? -1 : 1); e.preventDefault();
+    if (e.target.closest && e.target.closest("#exJump")) { hop(); e.preventDefault(); return; }
+    const r = box.getBoundingClientRect(); pd = { x: e.clientX, y: e.clientY, left: e.clientX < r.left + r.width / 2 }; e.preventDefault();
+  });
+  $("express").addEventListener("pointerup", (e) => {
+    if (!pd) return; const d = pd; pd = null; if (view !== "play") return;
+    if (d.y - e.clientY > 36 && Math.abs(e.clientX - d.x) < 60) hop(); else steer(d.left ? -1 : 1);
   });
   document.addEventListener("keydown", (e) => {
     if ($("express").classList.contains("hidden")) return;
-    if (e.key === "ArrowLeft" || e.key === "a") steer(-1); else if (e.key === "ArrowRight" || e.key === "d") steer(1);
+    if (e.key === "ArrowLeft" || e.key === "a") steer(-1); else if (e.key === "ArrowRight" || e.key === "d") steer(1); else if (e.key === "ArrowUp" || e.key === "w" || e.key === " ") { hop(); e.preventDefault(); }
   });
   $("expressOpen").addEventListener("click", () => {
     try { localStorage.setItem("oasis_seen_express", "1"); } catch (e) {}

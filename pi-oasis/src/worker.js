@@ -2796,7 +2796,7 @@ const routes = {
     for (const e of ev) {
       if (!Array.isArray(e)) continue;
       const t = Math.floor(Number(e[0])), k = String(e[1]);
-      if (!Number.isFinite(t) || t < 0 || t > 60 * 3600 || !(k === "l" || k === "r" || k === "c")) continue;
+      if (!Number.isFinite(t) || t < 0 || t > 60 * 3600 || !(k === "l" || k === "r" || k === "c" || k === "j")) continue;
       clean.push([t, k]);
     }
     if (clean.filter((e) => e[1] === "c").length > Math.min(3, r.used)) bad("ex.noRun"); // more continues than tokens spent

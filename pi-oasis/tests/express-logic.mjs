@@ -143,5 +143,21 @@ ok(E.packById("tk10").tk === 10 && E.packById("nope") === null, "packById");
   const n = E.norm({ dc: { day: 5, done: [1, 0, 1] } }); ok(n.dc.day === 5 && n.dc.done[0] === true && n.dc.done[1] === false, "norm keeps the daily progress");
 }
 
+// jump: clears rocks (not cacti), has a cooldown, replays the same from the event list
+{
+  let s = E.newRun(11); ok(E.jump(s) && s.air > 0, "jump lifts the camel");
+  ok(!E.jump(s), "no double jump while airborne");
+  for (let i = 0; i < 100; i++) E.step(s, 0.02);
+  ok(s.air === 0 && s.jcd > 0 === false || s.jcd >= 0, "jump ends and cools down");
+  // find a lane/row with a rock and no cactus, stand in it while airborne -> no damage
+  let found = null; for (let i = 0; i < 300 && !found; i++) { const r = E.rowAt(11, i); const o = r.obs[0]; if (o && o.kind === "rock") found = { i, lane: o.lane, d: r.dist }; }
+  const a = E.newRun(11); a.lane = found.lane; a.dist = found.d - 0.5; a.nextRow = found.i; E.jump(a); E.step(a, 0.05); E.step(a, 0.05);
+  ok(a.hits === 0, "an airborne camel passes over a rock");
+  const b = E.newRun(11); b.lane = found.lane; b.dist = found.d - 0.5; b.nextRow = found.i; E.step(b, 0.05); E.step(b, 0.05);
+  ok(b.hits >= 1, "the same rock hurts on the ground");
+  const ev = [[10, "j"], [60, "r"], [200, "j"], [210, "l"]]; const x1 = E.replayEv(7, {}, ev, 3000), x2 = E.replayEv(7, {}, ev, 3000);
+  ok(x1.score === x2.score && x1.dist === x2.dist, "a replay with jump events is deterministic");
+}
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

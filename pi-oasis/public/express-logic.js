@@ -8,6 +8,7 @@
   const MAX_SPEED = 12;
   const ACCEL = 0.05;        // units/s gained per unit of distance
   const LIVES = 3;
+  const JUMP_T = 0.6, JUMP_CD = 0.9; // a hop clears rocks (not cacti); airborne seconds / cooldown
   const HIT_GRACE = 1.4;     // seconds without damage after a hit
   const ZONE_LEN = 140;      // each scenery zone lasts this many units
   const ZONES = ["farm", "oasis", "town"];
@@ -88,26 +89,27 @@
 
   function newRun(seed, opt) {
     opt = opt || {};
-    return { shield: !!opt.shield, magnet: !!opt.magnet, conts: 0, seed: seed | 0, dist: 0, lane: 1, t: 0, speed: START_SPEED, lives: LIVES, crates: 0, hits: 0, score: 0, grace: 0, nextRow: 0, over: false, events: [] };
+    return { shield: !!opt.shield, magnet: !!opt.magnet, conts: 0, seed: seed | 0, dist: 0, lane: 1, t: 0, speed: START_SPEED, lives: LIVES, crates: 0, hits: 0, score: 0, grace: 0, air: 0, jcd: 0, nextRow: 0, over: false, events: [] };
   }
   function move(s, dir) { // dir -1 left, +1 right
     if (s.over) return s;
     s.lane = Math.max(0, Math.min(LANES - 1, s.lane + (dir < 0 ? -1 : 1)));
     return s;
   }
+  function jump(s) { if (s.over || s.air > 0 || s.jcd > 0) return false; s.air = JUMP_T; s.jcd = JUMP_CD; return true; }
   // advance by dt seconds; the camel crosses every row it passes
   function step(s, dt) {
     if (s.over) return s;
     dt = Math.max(0, Math.min(0.1, dt));
     s.events.length = 0;
-    s.t += dt; s.grace = Math.max(0, s.grace - dt);
+    s.t += dt; s.grace = Math.max(0, s.grace - dt); s.air = Math.max(0, s.air - dt); s.jcd = Math.max(0, s.jcd - dt);
     s.speed = Math.min(MAX_SPEED, START_SPEED + ACCEL * s.dist);
     s.dist += s.speed * dt;
     while (true) {
       const row = rowAt(s.seed, s.nextRow);
       if (row.dist > s.dist) break;
       s.nextRow++;
-      const hit = row.obs.find((o) => o.lane === s.lane);
+      const hit = row.obs.find((o) => o.lane === s.lane && !(s.air > 0 && o.kind === "rock"));
       if (hit) {
         if (s.grace <= 0 && s.shield) { s.shield = false; s.grace = HIT_GRACE; s.events.push({ type: "shield" }); }
         else if (s.grace <= 0) {
@@ -147,7 +149,7 @@
     while (tick < lim) {
       while (k < ev.length && ev[k][0] <= tick) {
         const e = ev[k++];
-        if (e[1] === "l") move(s, -1); else if (e[1] === "r") move(s, 1);
+        if (e[1] === "l") move(s, -1); else if (e[1] === "r") move(s, 1); else if (e[1] === "j") jump(s);
       }
       step(s, TICK); tick++;
       if (s.over) {
@@ -173,7 +175,7 @@
   }
   const DAILY_TK = 1; // continue tokens for each goal
   const goalMet = (g, s) => g.id === "crates" ? s.crates >= g.n : g.id === "dist" ? s.dist >= g.n : g.id === "score" ? s.score >= g.n : (s.dist >= g.n && s.hits === 0);
-  const api = { TICK, DAY_MS, DAILY_TK, dayOf, dailyOf, goalMet, replayEv, TK_MAX, SKINS, UPS, PACKS, packById, freeInv, norm, packCheck, packApply, resume, LANES, GAP, LIVES, ZONES, ZONE_LEN, CRATE_POINTS, HIT_GRACE, START_SPEED, MAX_SPEED, rowAt, zoneAt, zoneNo, newRun, move, step, replay };
+  const api = { jump, JUMP_T, JUMP_CD, TICK, DAY_MS, DAILY_TK, dayOf, dailyOf, goalMet, replayEv, TK_MAX, SKINS, UPS, PACKS, packById, freeInv, norm, packCheck, packApply, resume, LANES, GAP, LIVES, ZONES, ZONE_LEN, CRATE_POINTS, HIT_GRACE, START_SPEED, MAX_SPEED, rowAt, zoneAt, zoneNo, newRun, move, step, replay };
   root.ExpressLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

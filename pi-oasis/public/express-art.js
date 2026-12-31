@@ -136,6 +136,7 @@
     const bob = Math.abs(st) * 2.4, breathe = 1 + Math.sin(t * 2.2) * .012, blink = (t % 4.2) < .12;
     c.save(); c.translate(x, GY); c.rotate(S.lean || 0); c.translate(-x, -GY);
     shadow(c, x, S.noCart ? GY - 2 : GY + 8, 78, 13, .34);
+    c.translate(0, -(S.jh || 0));
     if (S.noCart) c.translate(0, 28);
     // cart: sleepers, wheels with spokes, deck
     if (!S.noCart) for (const s of [-1, 1]) {

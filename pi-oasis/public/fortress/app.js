@@ -1,6 +1,6 @@
-import { T } from "./i18n.js?v=d61bb5db";
-import * as L from "./logic.js?v=d61bb5db";
-import { B } from "./battle.js?v=d61bb5db";
+import { T } from "./i18n.js?v=08080eb5";
+import * as L from "./logic.js?v=08080eb5";
+import { B } from "./battle.js?v=08080eb5";
 const $ = (id) => document.getElementById(id);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -115,6 +115,7 @@ async function startBattle(ch, endless) {
   clearInterval(timer); timer = setInterval(tick, 100); draw(); hud();
 }
 const running = () => bg && !bg.over && (!bg.cleared || bg.queue.length || bg.enemies.length);
+setInterval(() => { if (bg && !bg.over && !busy) draw(); }, 50);
 function tick() { if (!bg) return; for (let i = 0; i < speed && running(); i++) B.step(bg); draw(); hud(); if (bg.over && !busy) finish(); }
 function doAct(a) { const bad = B.act(bg, a); if (bad) { toast(errText({ error: bad === "gold" ? "needRes" : bad === "cell" ? "locked" : "badItem" })); return false; } blog.push([bg.tick, a]); return true; }
 function hud() {
@@ -129,22 +130,68 @@ function hud() {
   if (tw) { const c = tw.lvl >= 3 ? null : B.TOWER[tw.kind].up[tw.lvl - 1]; $("bUp").textContent = c == null ? t("maxed") : t("up", { c }); $("bUp").disabled = c == null || bg.gold < c; $("bSell").textContent = t("sell", { g: Math.floor(B.invested(tw) * B.SELL) }); }
 }
 function xy(e) { const M = B.MAPS[bg.map], i = Math.min(M.path.length - 1, Math.floor(e.pos / 100)), p = M.path[i], n = M.path[Math.min(M.path.length - 1, i + 1)], f = (e.pos % 100) / 100; return [(p[0] + (n[0] - p[0]) * f) * CELL + CELL / 2, (p[1] + (n[1] - p[1]) * f) * CELL + CELL / 2]; }
+
+// ---- drawn castle, flag, towers and enemies (visual only; the battle rules are untouched) ----
+function drawKeep(c, x, y, T) {
+  c.save(); c.translate(x, y + 2); c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 15, 17, 4, 0, 0, 7); c.fill();
+  const g = c.createLinearGradient(0, -14, 0, 16); g.addColorStop(0, "#d9d2c3"); g.addColorStop(1, "#9a927f"); c.fillStyle = g;
+  c.fillRect(-15, -4, 30, 19); c.fillRect(-17, -12, 8, 27); c.fillRect(9, -12, 8, 27);
+  for (const bx of [-17, -13, 9, 13]) c.fillRect(bx, -16, 4, 5);
+  c.fillStyle = "#b53a2a"; c.beginPath(); c.moveTo(-18, -12); c.lineTo(-13, -22); c.lineTo(-8, -12); c.fill(); c.beginPath(); c.moveTo(8, -12); c.lineTo(13, -22); c.lineTo(18, -12); c.fill();
+  c.fillStyle = "#4a3322"; c.beginPath(); c.moveTo(-5, 15); c.lineTo(-5, 5); c.quadraticCurveTo(0, -2, 5, 5); c.lineTo(5, 15); c.fill();
+  c.fillStyle = "#ffd34d"; c.beginPath(); c.arc(0, 8, 1.2, 0, 7); c.fill();
+  c.restore(); drawFlag(c, x, y - 16, T, "#e0463a");
+}
+function drawFlag(c, x, y, T, col) {
+  c.save(); c.translate(x, y); c.strokeStyle = "#5a4630"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 8); c.lineTo(0, -12); c.stroke();
+  c.fillStyle = col || "#e0463a"; c.beginPath(); c.moveTo(0, -12);
+  for (let i = 1; i <= 6; i++) c.lineTo(i * 2.4, -12 + Math.sin(T * 6 + i * .8) * 1.8 + i * .1);
+  for (let i = 6; i >= 1; i--) c.lineTo(i * 2.4, -5 + Math.sin(T * 6 + i * .8) * 1.8 + i * .1);
+  c.lineTo(0, -5); c.closePath(); c.fill(); c.restore();
+}
+function drawTower(c, tw, T, selected) {
+  const x = tw.x * CELL + 20, y = tw.y * CELL + 20, col = COLOR[tw.kind], fired = tw.shot === bg.tick, kick = fired ? 2 : 0, ang = tw.aim ? Math.atan2(tw.aim[1] / 100 * CELL - y, tw.aim[0] / 100 * CELL - x) : -Math.PI / 2;
+  c.save(); c.translate(x, y); c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(0, 14, 15, 4, 0, 0, 7); c.fill();
+  // stone base
+  const g = c.createLinearGradient(0, -10, 0, 16); g.addColorStop(0, "#c9c3b4"); g.addColorStop(1, "#7f7868"); c.fillStyle = g; c.beginPath(); c.moveTo(-13, 14); c.lineTo(-10, -4); c.lineTo(10, -4); c.lineTo(13, 14); c.fill();
+  c.lineWidth = selected ? 3 : 1.5; c.strokeStyle = selected ? "#fff" : "rgba(255,255,255,.55)"; c.stroke();
+  c.fillStyle = col; c.fillRect(-11, -2, 22, 4);
+  // turret that turns to its target
+  c.save(); c.translate(0, -6); c.rotate(ang + (tw.kind === "tesla" || tw.kind === "frost" || tw.kind === "poison" ? 0 : 0));
+  if (tw.kind === "archer") { c.strokeStyle = "#6b4423"; c.lineWidth = 2.4; c.beginPath(); c.arc(-kick, 0, 9, -1.1, 1.1); c.stroke(); c.strokeStyle = "#eee"; c.lineWidth = .8; c.beginPath(); c.moveTo(-kick + 4, -8); c.lineTo(-kick + 4, 8); c.stroke(); }
+  else if (tw.kind === "cannon") { c.fillStyle = "#3a3a42"; c.fillRect(-kick, -3.5, 16, 7); c.fillStyle = "#222"; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); }
+  else if (tw.kind === "mortar") { c.fillStyle = "#4b3a66"; c.fillRect(-kick - 2, -5, 12, 10); c.fillStyle = "#222"; c.fillRect(8 - kick, -4, 3, 8); }
+  else { c.rotate(-ang); const pulse = 1 + Math.sin(T * 5) * .12; c.fillStyle = col; c.beginPath(); c.arc(0, -2, 7 * pulse, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(-2, -4, 2.4, 0, 7); c.fill(); if (tw.kind === "tesla") { c.strokeStyle = "#fff6a8"; c.lineWidth = 1.2; c.beginPath(); const a = T * 9; c.moveTo(0, -2); c.lineTo(Math.cos(a) * 11, -2 + Math.sin(a) * 11); c.stroke(); } }
+  c.restore(); c.restore();
+}
+function drawEnemy(c, e, x, y, r, T) {
+  const col = ENEMY_COLOR[e.type], step = Math.sin(T * 10 + e.pos * .05), bob = Math.abs(step) * -2;
+  c.save(); c.translate(x, y + bob); c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, r + 2 - bob, r * .9, 2.4, 0, 0, 7); c.fill();
+  c.fillStyle = "#2b2230"; c.fillRect(-r * .55 + step * 1.5, r * .4, r * .45, r * .6); c.fillRect(r * .1 - step * 1.5, r * .4, r * .45, r * .6);
+  c.fillStyle = col; c.beginPath(); c.moveTo(-r * .8, r * .55); c.lineTo(-r * .55, -r * .35); c.lineTo(r * .55, -r * .35); c.lineTo(r * .8, r * .55); c.closePath(); c.fill();
+  c.fillStyle = "#f1c9a0"; c.beginPath(); c.arc(0, -r * .7, r * .55, 0, 7); c.fill();
+  c.fillStyle = e.type === "shield" ? "#9aa7b4" : e.type === "boss" ? "#c9a227" : col; c.beginPath(); c.arc(0, -r * .85, r * .58, Math.PI, 0); c.fill();
+  c.fillStyle = "#111"; c.fillRect(-r * .25, -r * .72, 2, 2); c.fillRect(r * .1, -r * .72, 2, 2);
+  if (e.type === "shield") { c.fillStyle = "#6c7a89"; c.strokeStyle = "#fff"; c.lineWidth = 1; c.beginPath(); c.arc(r * .9, 0, r * .55, 0, 7); c.fill(); c.stroke(); }
+  if (e.type === "rider") { c.fillStyle = "#8b5a2b"; c.fillRect(-r * 1.1, r * .2, r * 2.2, r * .55); }
+  if (e.slowUntil > bg.tick) { c.strokeStyle = "#7fd8ff"; c.lineWidth = 1.5; c.strokeRect(-r, -r * 1.3, r * 2, r * 2.4); }
+  c.restore();
+}
 function draw() {
   const c = $("cv").getContext("2d"), M = B.MAPS[bg.map];
   c.fillStyle = "#4f7a3a"; c.fillRect(0, 0, 360, 520);
   c.fillStyle = "#5d8a45"; for (let x = 0; x < B.W; x++) for (let y = 0; y < B.H; y++) if ((x + y) % 2) c.fillRect(x * CELL, y * CELL, CELL, CELL);
   c.fillStyle = "#d8c28a"; for (const [x, y] of M.path) c.fillRect(x * CELL, y * CELL, CELL, CELL);
-  const [cx, cy] = M.path[M.path.length - 1]; c.font = "30px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🏰", cx * CELL + 20, cy * CELL + 22);
-  const [sx, sy] = M.path[0]; c.fillText("🚩", sx * CELL + 20, sy * CELL + 22);
+  const T = performance.now() / 1000, [cx, cy] = M.path[M.path.length - 1]; c.textAlign = "center"; c.textBaseline = "middle"; drawKeep(c, cx * CELL + 20, cy * CELL + 20, T);
+  const [sx, sy] = M.path[0]; drawFlag(c, sx * CELL + 20, sy * CELL + 24, T);
   if (sel) { const tw = bg.towers.find((x) => x.x === sel.x && x.y === sel.y); if (tw) { c.beginPath(); c.arc(tw.x * CELL + 20, tw.y * CELL + 20, (B.TOWER[tw.kind].range[tw.lvl - 1] / 100) * CELL, 0, 7); c.fillStyle = "rgba(255,255,255,.18)"; c.fill(); } }
   for (const tw of bg.towers) {
-    c.beginPath(); c.arc(tw.x * CELL + 20, tw.y * CELL + 20, 16, 0, 7); c.fillStyle = COLOR[tw.kind]; c.fill(); c.lineWidth = sel && sel.x === tw.x && sel.y === tw.y ? 4 : 2; c.strokeStyle = "#fff"; c.stroke();
-    c.font = "17px serif"; c.fillStyle = "#fff"; c.fillText(KIND_ICON[tw.kind], tw.x * CELL + 20, tw.y * CELL + 21);
+    drawTower(c, tw, T, !!(sel && sel.x === tw.x && sel.y === tw.y));
     c.fillStyle = "#ffd54a"; for (let i = 0; i < tw.lvl; i++) c.fillRect(tw.x * CELL + 8 + i * 8, tw.y * CELL + 33, 6, 4);
     if (tw.shot === bg.tick && tw.aim) { c.strokeStyle = COLOR[tw.kind]; c.lineWidth = 2; c.beginPath(); c.moveTo(tw.x * CELL + 20, tw.y * CELL + 20); c.lineTo((tw.aim[0] / 100) * CELL, (tw.aim[1] / 100) * CELL); c.stroke(); }
   }
   for (const e of bg.enemies) {
-    const [x, y] = xy(e), r = e.type === "boss" ? 13 : 8; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = ENEMY_COLOR[e.type]; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.stroke();
+    const [x, y] = xy(e), r = e.type === "boss" ? 13 : 8; drawEnemy(c, e, x, y, r, T);
     c.fillStyle = "#222"; c.fillRect(x - 10, y - r - 6, 20, 3); c.fillStyle = "#3ddc84"; c.fillRect(x - 10, y - r - 6, Math.max(0, (e.hp / e.max) * 20), 3);
   }
 }

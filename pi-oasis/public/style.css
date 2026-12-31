@@ -2456,9 +2456,16 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: .001ms !imp
 .net-pill { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translate(-50%, -140%); z-index: 9997; max-width: 90vw; padding: 8px 16px; border-radius: 99px; background: #2b2b33; color: #fff; font-weight: 700; font-size: .85rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); transition: transform .3s; text-align: center; pointer-events: none; }
 .net-pill.show { transform: translate(-50%, 0); }
 .net-pill.bad { background: #b3261e; }
-.upd-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); transform: translateX(-50%); z-index: 9997; display: flex; align-items: center; gap: 12px; max-width: 92vw; padding: 10px 14px; border-radius: 16px; background: #fffaf0; color: #3a2614; font-weight: 700; box-shadow: 0 8px 26px rgba(0, 0, 0, .35); animation: celIn .3s ease both; }
+.upd-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); transform: translateX(-50%); z-index: 9997; display: flex; align-items: center; gap: 12px; max-width: 92vw; padding: 10px 14px; border-radius: 16px; background: #fffaf0; color: #3a2614; font-weight: 700; box-shadow: 0 8px 26px rgba(0, 0, 0, .35); animation: slideUp .3s ease both; }
 
 .cel-card.wb { pointer-events: auto; top: 42%; }
 .wb-sub { font-weight: 800; font-size: 1.15rem; margin: 6px 0 12px; }
 .wb-go { display: block; width: 100%; }
 .wb-x { display: block; margin: 8px auto 0; background: none; border: 0; color: #6b4a10; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* new chat message banner */
+.chat-ban { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); z-index: 9997; display: flex; flex-direction: column; gap: 2px; max-width: 92vw; min-width: 220px; padding: 10px 16px; border: 0; border-radius: 16px; background: #fffaf0; color: #3a2614; text-align: start; box-shadow: 0 8px 26px rgba(0, 0, 0, .4); font: inherit; cursor: pointer; animation: slideUp .3s ease both; }
+.chat-ban.out { opacity: 0; transition: opacity .35s; }
+.chat-ban b { font-size: .9rem; }
+.chat-ban span { font-size: .85rem; color: #6b4a10; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes slideUp { from { opacity: 0; margin-top: 14px; } to { opacity: 1; margin-top: 0; } }

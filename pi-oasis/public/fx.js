@@ -181,5 +181,35 @@
     };
     setTimeout(go, 1500); window.__fxWelcome = go;
   })();
+  // new chat message alert: every answer of the chat list (already polled by chat.js) can pop a banner for private messages; tapping it opens the chat
+  (function () {
+    if (!window.PiBridge || !window.PiBridge.chatRooms) return;
+    const W = { en: { n: "New message from", o: "Open" }, ar: { n: "رسالة جديدة من", o: "افتح" }, fr: { n: "Nouveau message de", o: "Ouvrir" } };
+    const w = (k) => ((W[(window.I18N && window.I18N.lang) || "en"] || W.en)[k]);
+    const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+    const PB = window.PiBridge, base = PB.chatRooms; let lastAt = 0, title0 = document.title;
+    const seenMap = () => { try { return JSON.parse(ls("oasis_chat_seen") || "{}"); } catch (e) { return {}; } };
+    const banner = (r) => {
+      document.querySelectorAll(".chat-ban").forEach((x) => x.remove());
+      const el = document.createElement("button"); el.type = "button"; el.className = "chat-ban"; el.setAttribute("role", "status");
+      const a = document.createElement("b"); a.textContent = "💬 " + w("n") + " " + r.user; const s = document.createElement("span"); s.textContent = String((r.last && r.last.text) || "").slice(0, 80);
+      el.append(a, s); document.body.appendChild(el);
+      const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 400); };
+      el.addEventListener("click", () => { close(); if (window.OasisChat) window.OasisChat.open(r.user); }); setTimeout(close, 8000);
+      if (window.Joy) Joy.sfx("tap");
+    };
+    const after = (res) => {
+      try {
+        if (!res || !res.rooms) return res; const m = seenMap(); const first = !ls("oasis_chat_seen"); let pend = null;
+        for (const r of res.rooms) { if (r.user && r.unread > 0 && r.last && r.last.id > (m[r.room] || 0)) { const chatEl = document.getElementById("chat"), chatOpen = chatEl && !chatEl.classList.contains("hidden"); if (!first && !document.hidden && !chatOpen) pend = pend || r; m[r.room] = r.last.id; } }
+        ls("oasis_chat_seen", JSON.stringify(m)); if (pend) banner(pend);
+        document.title = res.unread > 0 ? "(" + res.unread + ") " + title0.replace(/^\(\d+\)\s*/, "") : title0.replace(/^\(\d+\)\s*/, "");
+      } catch (e) {}
+      return res;
+    };
+    PB.chatRooms = async () => { lastAt = Date.now(); return after(await base()); };
+    // coming back to the app: check once (at most once a minute) so a waiting message shows at once
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastAt > 60000 && window.OasisGame && window.OasisGame.account) PB.chatRooms().catch(() => {}); });
+  })();
   window.Fx = { play };
 })();

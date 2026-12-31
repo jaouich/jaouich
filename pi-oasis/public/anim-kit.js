@@ -44,7 +44,7 @@
     c.save(); c.translate(46, 50 + bob); c.scale(breathe, breathe); c.translate(-46, -(50 + bob));
     if (camel) { // hump(s)
       const hs = (opt.humps || (L === 6 ? 2 : 1)) === 2 ? [38, 54] : [46];
-      for (const hx of hs) ell(c, hx, 36 + bob, 9, 12, vg(c, 24, 48, shade(coat, .1), shade(coat, -.1)));
+      for (const hx of hs) { ell(c, hx, 34 + bob, 9.5, 14, vg(c, 20, 48, shade(coat, .18), shade(coat, -.12))); ell(c, hx - 2, 28 + bob, 3.6, 5, "rgba(255,235,200,.28)"); c.strokeStyle = shade(coat, -.35); c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(hx + k * 2.6, 21 + bob + Math.abs(k)); c.lineTo(hx + k * 3.2, 17.5 + bob + Math.abs(k) * 1.2 + Math.sin(t * 3 + k + seed) * .5 * sp); c.stroke(); } }
     }
     ell(c, 44, 50 + bob, 23, 11.5, vg(c, 38, 62, lite, dark));
     c.save(); c.beginPath(); c.ellipse(44, 50 + bob, 23, 11.5, 0, 0, TAU); c.clip();
@@ -56,8 +56,9 @@
     c.restore();
     // neck
     const nx = camel ? 3 : 0, hy0 = camel ? -7 : 0, hk = Math.sin(p * 2 + .6) * 1.1 * sp + hy0;
-    c.beginPath(); c.moveTo(56, 42 + bob); c.quadraticCurveTo((camel ? 58 : 66) + nx, (camel ? 30 : 40) + bob, 76 + nx, 22 + bob + hk); c.lineTo(86 + nx, 27 + bob + hk); c.quadraticCurveTo(76, 48 + bob, 64, 60 + bob); c.closePath();
+    c.beginPath(); c.moveTo(56, 42 + bob); c.quadraticCurveTo((camel ? 58 : 66) + nx, (camel ? 30 : 40) + bob, 76 + nx, 22 + bob + hk); c.lineTo(86 + nx, 27 + bob + hk); c.quadraticCurveTo(camel ? 74 : 76, camel ? 40 + bob : 48 + bob, camel ? 68 : 64, 60 + bob); c.closePath();
     c.fillStyle = vg(c, 20, 60, lite, coat); c.fill();
+    if (camel) { c.fillStyle = shade(coat, -.3); for (let k = 0; k < 6; k++) { const u = .2 + k * .13; c.beginPath(); c.arc(60 + 14 * u + 4 * u, 52 + bob - 30 * u + hk * u * .8, 1.7, 0, TAU); c.fill(); } }
     // mane / flames / hair
     c.strokeStyle = maneC; c.lineWidth = fire ? 4 : 3; for (let k = 0; k < 8; k++) { const u = k / 7, bx = 56 + 20 * u + nx * u, by = 42 + bob - 20 * u + hk * u, w = Math.sin(p * 2 + k) * 2 * sp, fl = fire ? 4 + Math.abs(Math.sin(t * 9 + k * 2)) * 6 : 0; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - 5 + w, by + 4 - fl * .7); c.stroke(); }
     if (fire) { c.fillStyle = "rgba(255,214,90,.8)"; for (let k = 0; k < 4; k++) { const fx = 60 + k * 5, fy = 34 - k * 4 + bob - Math.abs(Math.sin(t * 8 + k)) * 6; c.beginPath(); c.arc(fx, fy, 1.8, 0, TAU); c.fill(); } }
@@ -164,5 +165,11 @@
   let pend = false;
   new MutationObserver(() => { if (pend) return; pend = true; Promise.resolve().then(() => { pend = false; hydrate(); }); }).observe(document.body, { childList: true, subtree: true });
   hydrate();
-  window.Sprites = { hydrate, draw: DRAW };
+  // soft sun light over a scene: warm glow, slow light shafts, heat shimmer lines, vignette (visual only)
+  function light(c, W, H, t) {
+    c.save(); c.globalCompositeOperation = "screen"; const sg = c.createRadialGradient(W * .85, -H * .05, 4, W * .85, -H * .05, W * .9); sg.addColorStop(0, "rgba(255,226,150,.35)"); sg.addColorStop(1, "rgba(255,200,120,0)"); c.fillStyle = sg; c.fillRect(0, 0, W, H);
+    if (!RM) for (let i = 0; i < 4; i++) { const a0 = 2.0 + i * .22 + Math.sin(t * .2 + i) * .03, lg = c.createLinearGradient(W * .85, 0, W * .85 + Math.cos(a0) * W, Math.sin(a0) * W); lg.addColorStop(0, "rgba(255,236,180,.1)"); lg.addColorStop(1, "rgba(255,236,180,0)"); c.fillStyle = lg; c.beginPath(); c.moveTo(W * .85, 0); c.lineTo(W * .85 + Math.cos(a0 - .06) * W * 1.2, Math.sin(a0 - .06) * W * 1.2); c.lineTo(W * .85 + Math.cos(a0 + .06) * W * 1.2, Math.sin(a0 + .06) * W * 1.2); c.closePath(); c.fill(); }
+    c.globalCompositeOperation = "source-over"; const vg = c.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); vg.addColorStop(0, "rgba(40,20,0,0)"); vg.addColorStop(1, "rgba(40,20,0,.25)"); c.fillStyle = vg; c.fillRect(0, 0, W, H); c.restore();
+  }
+  window.Sprites = { hydrate, draw: DRAW, light };
 })();

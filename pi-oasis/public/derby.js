@@ -115,6 +115,7 @@
         else { ctx.save(); ctx.translate(x, y + bob); ctx.scale(-1, 1); ctx.fillText(br.e, 0, lh * 0.28); ctx.restore(); }
         if (r.me) { ctx.font = "bold 18px sans-serif"; ctx.fillStyle = "#7c2d12"; ctx.fillText("▼ " + t("db.you"), x, y - lh * 0.32); }
       });
+      if (window.Sprites && window.Sprites.light) window.Sprites.light(ctx, W, Hh, now / 1000);
       if (el < slow + 0.3) anim = requestAnimationFrame(frame);
       else { anim = null; playing = false; const res = $("dbRes"); if (res) res.classList.remove("hidden"); if (result.place <= 3) G.burst && G.burst(); setTimeout(() => Pi.maybeInterstitial(), 1500); }
     };

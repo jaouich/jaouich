@@ -35,6 +35,7 @@
   const FLIES = Array.from({ length: 16 }, (_, i) => ({ x: hash(i * 3) * W, y: 330 + hash(i * 5) * 250, p: hash(i * 7) * 6.28, sp: .3 + hash(i * 11) * .6 }));
 
   const now = () => Date.now();
+  const MOTES = Array.from({ length: 22 }, (_, i) => ({ x: (i * 97) % 360, y: 120 + (i * 53) % 420, r: .8 + (i % 3) * .5, v: .3 + (i % 4) * .15, p: i * 1.7 }));
   const isNight = () => nightK > .5;
   function save(immediate) {
     st.at = now();
@@ -204,6 +205,7 @@
     // camel and its crates
     if (camel.alpha > .02) {
       const u = camel.ph === "go" ? camel.u : camel.ph === "wait" || camel.ph === "away" && camel.t > 450 ? 0 : camel.ph === "drop" || camel.ph === "away" ? 1 : 0, pt = roadAt(u), moving = camel.ph === "go";
+      c.save(); c.globalAlpha = camel.alpha * .3; c.fillStyle = "#2a1a08"; c.beginPath(); c.ellipse(pt.x + 4 * pt.s, pt.y + 2 * pt.s, 30 * pt.s, 6 * pt.s, 0, 0, 6.2832); c.fill(); c.restore();
       c.save(); c.globalAlpha = camel.alpha; c.translate(pt.x, pt.y); c.scale(pt.s, pt.s); c.translate(0, -ART.GY);
       ART.camel(c, { x: 0, noCart: true, skin: "", d: moving ? camel.walk * 5 : 0, t: moving ? tClock : 0, lean: 0, grace: 0 });
       for (let k = 0; k < camel.n; k++) drawCrate(c, (k ? 14 : -10) , ART.GY - 118 - k * 3, 1.35);
@@ -211,6 +213,17 @@
     }
     // fireflies
     if (nk > .05) for (const f of FLIES) { const x = f.x + Math.sin(t * f.sp + f.p) * 18, y = f.y + Math.cos(t * f.sp * 1.3 + f.p) * 12, a = nk * (.3 + .7 * Math.max(0, Math.sin(t * 2.4 + f.p))); glow(c, x, y, 7, "230,255,140", a * .8); }
+    // realism pass: warm sun glow and slow light shafts by day, haze over the palace, floating dust motes, soft vignette
+    if (nk < .98) {
+      const dk = 1 - nk; c.save();
+      const sg = c.createRadialGradient(262, 58, 4, 262, 58, 190); sg.addColorStop(0, "rgba(255,226,150," + .42 * dk + ")"); sg.addColorStop(1, "rgba(255,200,120,0)"); c.globalCompositeOperation = "screen"; c.fillStyle = sg; c.fillRect(0, 0, W, 330);
+      for (let i = 0; i < 6; i++) { const a0 = 1.7 + i * .19 + Math.sin(t * .15 + i) * .03, w = .05 + .02 * Math.sin(t * .3 + i * 2), lg = c.createLinearGradient(262, 58, 262 + Math.cos(a0) * 420, 58 + Math.sin(a0) * 420); lg.addColorStop(0, "rgba(255,236,180," + (.12 * dk) + ")"); lg.addColorStop(1, "rgba(255,236,180,0)"); c.fillStyle = lg; c.beginPath(); c.moveTo(262, 58); c.lineTo(262 + Math.cos(a0 - w) * 460, 58 + Math.sin(a0 - w) * 460); c.lineTo(262 + Math.cos(a0 + w) * 460, 58 + Math.sin(a0 + w) * 460); c.closePath(); c.fill(); }
+      c.globalCompositeOperation = "source-over";
+      c.fillStyle = "rgba(255,240,205," + .05 * dk + ")"; for (let i = 0; i < 5; i++) c.fillRect(Math.sin(t * 1.3 + i) * 2.5, 168 + i * 3.2, W, 1.4);
+      c.restore();
+    }
+    for (const m of MOTES) { const x = (m.x + t * m.v * 6) % (W + 20) - 10, y = m.y + Math.sin(t * .9 + m.p) * 8; c.fillStyle = "rgba(255,244,210," + (.18 + .22 * Math.abs(Math.sin(t * 1.4 + m.p))) * (1 - .6 * nk) + ")"; c.beginPath(); c.arc(x, y, m.r, 0, 6.2832); c.fill(); }
+    { const vg = c.createRadialGradient(W / 2, H * .5, H * .3, W / 2, H * .5, H * .75); vg.addColorStop(0, "rgba(40,20,0,0)"); vg.addColorStop(1, "rgba(40,20,0,.28)"); c.fillStyle = vg; c.fillRect(0, 0, W, H); }
     // particles
     parts = parts.filter((p) => (p.life -= dt) > 0 && !(p.spray && p.y > FOUNT.base));
     for (const p of parts) {

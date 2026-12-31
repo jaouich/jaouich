@@ -2354,3 +2354,12 @@ html body .tabs .dot { border-color: #082b21; }
 .pm-tree .pm-cv { display: none; }
 .pm-tree.art .pm-cv { display: block; }
 .pm-tree small { text-shadow: 0 1px 4px rgba(0, 0, 0, .7); color: #fff; }
+/* Camel Express: drawn icons and a light bottom menu so the camel stays visible */
+.ex-ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.ex-hud span { display: inline-flex; align-items: center; gap: 3px; }
+.ex-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ex-ov.ex-home { justify-content: flex-end; padding-bottom: 14px; background: linear-gradient(to bottom, rgba(20, 8, 30, 0) 0%, rgba(20, 8, 30, .35) 38%, rgba(20, 8, 30, .88) 100%); }
+.ex-ov.ex-home h2 { display: flex; align-items: center; justify-content: center; gap: 8px; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.ex-ov.ex-home > p { text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+.ex-ov.ex-home .ex-btn { min-width: 210px; padding: 10px 18px; backdrop-filter: blur(6px); }
+.ex-ov.ex-home .ex-btn.alt { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); }

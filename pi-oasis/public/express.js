@@ -29,32 +29,53 @@
   }
   function startIdle() { if (idleRaf || view === "play") return; idleLast = performance.now(); idleRaf = requestAnimationFrame(idleLoop); }
 
+  // drawn icons (inline SVG) instead of emoji
+  const sv = (d, fill, vb) => `<svg class="ex-ic" viewBox="${vb || "0 0 24 24"}" aria-hidden="true">${d.replace(/FILL/g, fill)}</svg>`;
+  const IC = {
+    heart: sv('<path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="FILL" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M7 8.5c.6-1.4 2-1.9 3-1.4" stroke="rgba(255,255,255,.55)" stroke-width="1.4" fill="none" stroke-linecap="round"/>', "#ef3b4f"),
+    heartOff: sv('<path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="FILL" stroke="rgba(255,255,255,.25)" stroke-width="1"/>', "#3a2f45"),
+    leaf: sv('<path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z" fill="FILL"/><path d="M12 8v13" stroke="#14532d" stroke-width="1.4"/>', "#4ade80"),
+    crate: sv('<rect x="3" y="6" width="18" height="14" rx="2" fill="FILL" stroke="#5e3a1a" stroke-width="1.4"/><path d="M3 11h18M9 6v14M15 6v14" stroke="#5e3a1a" stroke-width="1.2"/><path d="M5 6l3-3h8l3 3" fill="#d9a05a" stroke="#5e3a1a" stroke-width="1"/>', "#c98a44"),
+    star: sv('<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="FILL" stroke="#b7791f" stroke-width="1"/>', "#ffd34d"),
+    shield: sv('<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="FILL" stroke="#0e5f8a" stroke-width="1.2"/><path d="M12 6v12" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/>', "#4cc3ff"),
+    target: sv('<circle cx="12" cy="12" r="9" fill="none" stroke="FILL" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="FILL" stroke-width="2.2"/><circle cx="12" cy="12" r="1.8" fill="FILL"/>', "#ff6b6b"),
+    trophy: sv('<path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="FILL" stroke="#b7791f" stroke-width="1.2"/><path d="M7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5" fill="none" stroke="#b7791f" stroke-width="1.6"/><path d="M12 13v4M8 21h8M9 17h6" stroke="#b7791f" stroke-width="2" stroke-linecap="round"/>', "#ffd34d"),
+    cart: sv('<path d="M2 4h3l2.5 11h11L21 7H6.5" fill="none" stroke="FILL" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19.5" r="1.8" fill="FILL"/><circle cx="17" cy="19.5" r="1.8" fill="FILL"/>', "#fff"),
+    medal: sv('<path d="M8 2l4 7 4-7" fill="none" stroke="#ef3b4f" stroke-width="2.4"/><circle cx="12" cy="15" r="6.5" fill="FILL" stroke="#b7791f" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff6c8"/>', "#ffd34d"),
+    gift: sv('<rect x="3" y="9" width="18" height="12" rx="1.5" fill="FILL"/><rect x="2" y="6" width="20" height="4" rx="1" fill="#f0a21b"/><path d="M12 6v15" stroke="#ef3b4f" stroke-width="3"/><path d="M12 6C9 1 5 3 7.5 6M12 6c3-5 7-3 4.5 0" fill="none" stroke="#ef3b4f" stroke-width="2"/>', "#ffcf5a"),
+    ticket: sv('<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="FILL" stroke="#b7791f" stroke-width="1.2"/><path d="M14 7v10" stroke="#b7791f" stroke-width="1.4" stroke-dasharray="2 2"/>', "#ffd34d"),
+    play: sv('<path d="M7 4l13 8-13 8z" fill="FILL"/>', "currentColor"),
+    check: sv('<circle cx="12" cy="12" r="10" fill="FILL"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>', "#34c46a"),
+    ruler: sv('<path d="M3 15l12-12 6 6-12 12z" fill="FILL" stroke="#6b4a1a" stroke-width="1.2"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2" stroke="#6b4a1a" stroke-width="1.2"/>', "#e8c27a"),
+    camel: sv('<path d="M3 18v-6l2-3 2 2 2-5 3 5h3l2-3 2 3v7h-2v-4h-2v4h-2v-4h-3v4H9v-4H7v4z" fill="FILL"/>', "#ffd34d"),
+  };
+
   // ---------- screens ----------
-  function hearts() { let s = ""; for (let i = 0; i < X.LIVES; i++) s += i < (run ? run.lives : X.LIVES) ? "❤️" : "🖤"; return s; }
+  function hearts() { let s = ""; for (let i = 0; i < X.LIVES; i++) s += i < (run ? run.lives : X.LIVES) ? IC.heart : IC.heartOff; return s; }
   function hud() {
     const key = run ? [run.lives, run.crates, run.score, run.shield, X.zoneAt(run.dist)].join("|") : "";
     if (key === hudKey) return; hudKey = key;
     const el = $("exHud"); if (!el || !run) return;
-    el.innerHTML = `<span>${hearts()}</span><span>🌴 ${t("express.zone." + X.zoneAt(run.dist))}</span><span>${run.shield ? "🛡️ " : ""}📦 ${run.crates}</span><span>⭐ ${run.score}</span>`;
+    el.innerHTML = `<span>${hearts()}</span><span>${IC.leaf} ${t("express.zone." + X.zoneAt(run.dist))}</span><span>${run.shield ? IC.shield + " " : ""}${IC.crate} ${run.crates}</span><span>${IC.star} ${run.score}</span>`;
   }
   function resHtml() {
     if (!res) return `<small>${t("express.saving")}</small>`;
     if (res.err !== undefined) return `<small>${t("express.rankErr")}</small>`;
-    const goal = res.newly ? `<p class="ex-best">🎯 +${res.newly * (board && board.daily ? board.daily.tk : 1)} 🎟️</p>` : "";
-    return `<p>🏆 ${t("express.week")}: ${res.week} · #${res.rank}</p>${goal}`;
+    const goal = res.newly ? `<p class="ex-best">${IC.target} +${res.newly * (board && board.daily ? board.daily.tk : 1)} ${IC.ticket}</p>` : "";
+    return `<p>${IC.trophy} ${t("express.week")}: ${res.week} · #${res.rank}</p>${goal}`;
   }
   const GOAL = { crates: "express.g.crates", dist: "express.g.dist", score: "express.g.score", clean: "express.g.clean" };
   function dailyHtml() {
     const dl = board && board.daily;
     const goals = dl ? dl.goals : X.dailyOf(X.dayOf(Date.now())), tk = dl ? dl.tk : X.DAILY_TK;
-    const rows = goals.map((g) => `<div class="ex-row"><span>${g.done ? "✅" : "🎯"} ${t(GOAL[g.id], { n: g.n })}</span><span>+${tk} 🎟️</span></div>`).join("") + (dl || (G && G.account) ? "" : `<small>${t("express.needPi")}</small>`);
-    return `<div class="ex-ov ex-shopv"><h2>🎯 ${t("express.daily")}</h2><div class="ex-list">${rows}</div><small>${t("express.dailynote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+    const rows = goals.map((g) => `<div class="ex-row"><span>${g.done ? IC.check : IC.target} ${t(GOAL[g.id], { n: g.n })}</span><span>+${tk} ${IC.ticket}</span></div>`).join("") + (dl || (G && G.account) ? "" : `<small>${t("express.needPi")}</small>`);
+    return `<div class="ex-ov ex-shopv"><h2>${IC.target} ${t("express.daily")}</h2><div class="ex-list">${rows}</div><small>${t("express.dailynote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
   }
   function boardHtml() {
-    if (!board) return `<div class="ex-ov"><h2>🏆 ${t("express.board")}</h2><small>${t(G && G.account ? "express.saving" : "express.needPi")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+    if (!board) return `<div class="ex-ov"><h2>${IC.trophy} ${t("express.board")}</h2><small>${t(G && G.account ? "express.saving" : "express.needPi")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
     const me = G && G.account && G.account.username;
     const rows = board.top.map((r, i) => `<div class="ex-row${r.username === me ? " me" : ""}"><span>${i + 1}. ${String(r.username).replace(/[<>&"]/g, "")}</span><span>${r.pts}</span></div>`).join("") || `<small>${t("express.empty")}</small>`;
-    return `<div class="ex-ov ex-shopv"><h2>🏆 ${t("express.board")}</h2><p class="ex-best">${t("express.week")}: ${board.week}${board.rank ? " · #" + board.rank : ""}</p><div class="ex-list">${rows}</div><small>${t("express.boardnote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+    return `<div class="ex-ov ex-shopv"><h2>${IC.trophy} ${t("express.board")}</h2><p class="ex-best">${t("express.week")}: ${board.week}${board.rank ? " · #" + board.rank : ""}</p><div class="ex-list">${rows}</div><small>${t("express.boardnote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
   }
   function packName(pk) {
     const k = pk.tk ? t("express.p.tk", { n: pk.tk }) : pk.skin ? t("express.p.skin." + pk.skin) : t("express.p.up." + pk.up);
@@ -64,23 +85,23 @@
     const rows = X.PACKS.map((pk) => {
       const own = (pk.skin && inv.skins.includes(pk.skin)) || (pk.up && inv.ups.includes(pk.up));
       const full = pk.tk && inv.tk + pk.tk > X.TK_MAX;
-      const btn = own ? `<i>✅</i>` : `<button class="ex-buy" data-ex="buy" data-pack="${pk.id}"${full ? " disabled" : ""}>${pk.price} π</button>`;
+      const btn = own ? `<i>${IC.check}</i>` : `<button class="ex-buy" data-ex="buy" data-pack="${pk.id}"${full ? " disabled" : ""}>${pk.price} π</button>`;
       const eq = pk.skin && own ? `<button class="ex-buy alt" data-ex="equip" data-skin="${inv.skin === pk.skin ? "" : pk.skin}">${inv.skin === pk.skin ? t("express.worn") : t("express.wear")}</button>` : "";
       return `<div class="ex-row"><span>${packName(pk)}</span><span>${eq}${btn}</span></div>`;
     }).join("");
-    return `<div class="ex-ov ex-shopv"><h2>🛒 ${t("express.shop")}</h2><p class="ex-best">🎟️ ${inv.tk}</p><div class="ex-list">${rows}</div><small>${t("express.shopnote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+    return `<div class="ex-ov ex-shopv"><h2>${IC.cart} ${t("express.shop")}</h2><p class="ex-best">${IC.ticket} ${inv.tk}</p><div class="ex-list">${rows}</div><small>${t("express.shopnote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
   }
   function render() {
     const root = $("express");
-    const head = `<header class="jm-head"><button class="jm-back" data-ex="close">‹ ${t("jm.back")}</button><b>🐪 ${t("express.t")}</b><span class="jm-back" style="visibility:hidden">‹</span></header>`;
+    const head = `<header class="jm-head"><button class="jm-back" data-ex="close">‹ ${t("jm.back")}</button><b>${IC.camel} ${t("express.t")}</b><span class="jm-back" style="visibility:hidden">‹</span></header>`;
     let over = "";
     const st = G && G.account && G.account.starter && G.account.starter.available ? G.account.starter : null;
-    const starter = st ? `<button class="ex-btn gift" data-ex="starter">🎁 ${t("express.starter", { k: st.exTk || 0 })} · ${st.price} π</button>` : "";
-    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p>${starter}<p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><button class="ex-btn alt" data-ex="daily">🎯 ${t("express.daily")}</button><button class="ex-btn alt" data-ex="board">🏆 ${t("express.board")}</button><button class="ex-btn alt" data-ex="shop">🛒 ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
+    const starter = st ? `<button class="ex-btn gift" data-ex="starter">${IC.gift} ${t("express.starter", { k: st.exTk || 0 })} · ${st.price} π</button>` : "";
+    if (view === "home") over = `<div class="ex-ov ex-home"><h2>${IC.camel} ${t("express.t")}</h2><p>${t("express.how")}</p>${starter}<p class="ex-best">${IC.medal} ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">${IC.play} ${t("express.play")}</button><button class="ex-btn alt" data-ex="daily">${IC.target} ${t("express.daily")}</button><button class="ex-btn alt" data-ex="board">${IC.trophy} ${t("express.board")}</button><button class="ex-btn alt" data-ex="shop">${IC.cart} ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
     else if (view === "shop") over = shopHtml();
     else if (view === "daily") over = dailyHtml();
     else if (view === "board") over = boardHtml();
-    else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">⭐ ${run.score}</p><p>📏 ${Math.floor(run.dist)} · 📦 ${run.crates}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${ranked ? resHtml() : `<small>${t("express.unranked")}</small>`}${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">🎟️ ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
+    else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">${IC.star} ${run.score}</p><p>${IC.ruler} ${Math.floor(run.dist)} · ${IC.crate} ${run.crates}</p><p class="ex-best">${IC.medal} ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${ranked ? resHtml() : `<small>${t("express.unranked")}</small>`}${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">${IC.ticket} ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
     root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W * 2}" height="${H * 2}"></canvas>${over}</div></div>`;
     cv = $("exCv"); ctx = cv.getContext("2d"); ctx.setTransform(2, 0, 0, 2, 0, 0);
     fit(); hudKey = ""; if (run) hud(); draw(); if (view !== "play") startIdle();

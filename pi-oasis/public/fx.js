@@ -124,5 +124,31 @@
       q("setGuide").addEventListener("click", () => { close(); const h = document.getElementById("helpBtn"); if (h) h.click(); });
     });
   })();
+  // connection banner (offline / back online) and "new version available" prompt (compares the page's version stamp with the live one)
+  (function () {
+    const M = {
+      en: { off: "You are offline. Your game will sync when the connection is back.", on: "Back online ✅", upd: "A new version is ready.", ref: "Refresh" },
+      ar: { off: "لا يوجد اتصال. ستتم مزامنة لعبتك عند عودة الاتصال.", on: "عاد الاتصال ✅", upd: "يتوفر إصدار جديد.", ref: "تحديث" },
+      fr: { off: "Hors ligne. Ta partie se synchronisera au retour de la connexion.", on: "De nouveau en ligne ✅", upd: "Une nouvelle version est prête.", ref: "Actualiser" } };
+    const m = (k) => ((M[(window.I18N && window.I18N.lang) || "en"] || M.en)[k]);
+    let pill = null, tm = 0;
+    const show = (txt, keep) => { if (!pill) { pill = document.createElement("div"); pill.className = "net-pill"; pill.setAttribute("role", "status"); document.body.appendChild(pill); } pill.textContent = txt; pill.classList.add("show"); pill.classList.toggle("bad", !!keep); clearTimeout(tm); if (!keep) tm = setTimeout(() => pill.classList.remove("show"), 2500); };
+    addEventListener("offline", () => show(m("off"), true));
+    addEventListener("online", () => show(m("on"), false));
+    if (navigator.onLine === false) show(m("off"), true);
+    let shown = false;
+    const check = async () => {
+      if (shown || document.hidden || navigator.onLine === false) return;
+      try {
+        const r = await fetch(location.pathname, { cache: "no-store", headers: { accept: "text/html" } }); if (!r.ok) return;
+        const mm = (await r.text()).match(/window\.__V="([0-9a-f]+)"/); if (!mm || !window.__V || mm[1] === window.__V) return;
+        shown = true; const bar = document.createElement("div"); bar.className = "upd-bar"; bar.setAttribute("role", "status");
+        const sp = document.createElement("span"); sp.textContent = m("upd"); const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn small gold"; bt.textContent = m("ref"); bt.addEventListener("click", () => location.reload());
+        bar.append(sp, bt); document.body.appendChild(bar);
+      } catch (e) {}
+    };
+    setTimeout(check, 60000); setInterval(check, 300000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(check, 1500); });
+    window.__fxCheck = check;
+  })();
   window.Fx = { play };
 })();

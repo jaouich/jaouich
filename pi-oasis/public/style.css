@@ -2451,3 +2451,9 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: .001ms !imp
 .set-langs { display: flex; gap: 8px; justify-content: center; margin: 12px 0 6px; flex-wrap: wrap; }
 .set-act { display: block; width: 100%; margin-top: 8px; }
 .set-note { margin: 6px 0 0; }
+
+/* connection banner and update prompt */
+.net-pill { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translate(-50%, -140%); z-index: 9997; max-width: 90vw; padding: 8px 16px; border-radius: 99px; background: #2b2b33; color: #fff; font-weight: 700; font-size: .85rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); transition: transform .3s; text-align: center; pointer-events: none; }
+.net-pill.show { transform: translate(-50%, 0); }
+.net-pill.bad { background: #b3261e; }
+.upd-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); transform: translateX(-50%); z-index: 9997; display: flex; align-items: center; gap: 12px; max-width: 92vw; padding: 10px 14px; border-radius: 16px; background: #fffaf0; color: #3a2614; font-weight: 700; box-shadow: 0 8px 26px rgba(0, 0, 0, .35); animation: celIn .3s ease both; }

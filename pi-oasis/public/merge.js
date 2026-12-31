@@ -22,7 +22,7 @@
   function draw() {
     const el = $("merge"); if (el.classList.contains("hidden")) return;
     const g = m(), now = G.now(), rdy = MG.ready(g, now), cost = MG.cost(g.best), hr = MG.perHour(g);
-    const cells = g.grid.map((l, i) => `<button type="button" class="mg-cell ${l ? "has" : ""} ${i === sel ? "sel" : ""}" data-mg="cell" data-i="${i}">${l ? `<i>${MG.icon(l)}</i><b>${l}</b>` : ""}</button>`).join("");
+    const cells = g.grid.map((l, i) => `<button type="button" class="mg-cell ${l ? "has" : ""} ${i === sel ? "sel" : ""}" data-mg="cell" data-i="${i}">${l ? `<i data-sp="horse:${l}">${MG.icon(l)}</i><b>${l}</b>` : ""}</button>`).join("");
     const pend = (info && info.pending) || [];
     const sumJ = pend.reduce((a, p) => a + p.jry, 0);
     const keep = el.querySelector(".jm-body"), top = keep ? keep.scrollTop : 0; // a redraw must not throw the player back to the top

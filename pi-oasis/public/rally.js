@@ -41,8 +41,8 @@
   function vehCard(k) {
     const r = R(), o = RL.vehById(k), idx = r.veh.findIndex((x) => x.k === k), own = idx >= 0;
     const pk = RL.PACKS.find((p) => p.veh === k);
-    if (own) return `<button class="ry-vb ${idx === r.act ? "on" : ""}" data-ry="select" data-i="${idx}"><i style="background:${o.color}">${o.e}</i><b>${t("ry.veh." + k)}</b><small>⚡ ${RL.vpower(r.veh[idx])}</small></button>`;
-    return `<button class="ry-vb lock" data-ry="buy" data-x="${pk.id}"><i style="background:${o.color}">${o.e}</i><b>${t("ry.veh." + k)}</b><small>${pk.price}π</small></button>`;
+    if (own) return `<button class="ry-vb ${idx === r.act ? "on" : ""}" data-ry="select" data-i="${idx}"><i data-sp="veh:${o.id}" style="background:${o.color}">${o.e}</i><b>${t("ry.veh." + k)}</b><small>⚡ ${RL.vpower(r.veh[idx])}</small></button>`;
+    return `<button class="ry-vb lock" data-ry="buy" data-x="${pk.id}"><i data-sp="veh:${o.id}" style="background:${o.color}">${o.e}</i><b>${t("ry.veh." + k)}</b><small>${pk.price}π</small></button>`;
   }
   function packCard(p) {
     const r = R(), isVeh = !!p.veh;
@@ -74,7 +74,7 @@
       <button class="jx-go" data-ry="race">🏁 ${t("ry.race", { n })}</button>
       <button class="jx-help" data-ry="help">❓ ${t("ry.how")}</button>
       <h4>🏠 ${t("ry.garage")} <small>${t("ry.parts", { n: r.parts })}</small></h4>
-      <div class="ry-garage"><div class="ry-hd"><i style="background:${o.color}">${o.e}</i><div><b>${t("ry.veh." + v.k)}</b><small>${t("ry.vd." + o.aff)} · ⚡ ${t("ry.power")} ${RL.vpower(v)} · 🥇 ${v.w}/${v.r}</small></div></div>
+      <div class="ry-garage"><div class="ry-hd"><i data-sp="veh:${o.id}" style="background:${o.color}">${o.e}</i><div><b>${t("ry.veh." + v.k)}</b><small>${t("ry.vd." + o.aff)} · ⚡ ${t("ry.power")} ${RL.vpower(v)} · 🥇 ${v.w}/${v.r}</small></div></div>
         ${[0, 1, 2].map((i) => statBar(i, v)).join("")}</div>
       <div class="ry-vehs">${RL.VEHICLES.map((x) => vehCard(x.id)).join("")}</div>
       <button class="jx-gift" data-ry="gift" ${r.gift ? "disabled" : ""}>🎁 ${t("ry.gift")} <small>${r.gift ? t("ry.giftDone") : t("ry.giftD")}</small></button>
@@ -88,7 +88,7 @@
   const nm = (x) => (x.me ? t("ry.you") : "@" + esc(x.bot || x.name));
   function raceView() {
     const r = result, stg = RL.stage(r.n);
-    const lanes = r.race.map((x, i) => `<div class="ry-lane ${x.me ? "me" : ""}" data-i="${i}"><span class="ry-nm">${nm(x)}</span><div class="ry-car" id="ryc${i}"><i>${RL.vehById(x.k).e}</i>${x.nitro >= 0 ? `<u>🔥</u>` : ""}</div></div>`).join("");
+    const lanes = r.race.map((x, i) => `<div class="ry-lane ${x.me ? "me" : ""}" data-i="${i}"><span class="ry-nm">${nm(x)}</span><div class="ry-car" id="ryc${i}"><i data-sp="veh:${x.k}">${RL.vehById(x.k).e}</i>${x.nitro >= 0 ? `<u>🔥</u>` : ""}</div></div>`).join("");
     const flags = stg.terr.map((x, i) => `<div style="background:${TERR_C[x]}"><span>${TERR_E[x]}</span>${r.race.find((q) => q.me).nitro === i ? "<u>🔥</u>" : ""}</div>`).join("");
     const rows = [...r.race].sort((a, b) => a.place - b.place).map((x) => `<div class="${x.me ? "db-me" : ""}"><span>${x.place}. ${nm(x)} ${RL.vehById(x.k).e}</span><b dir="ltr">${x.total.toFixed(2)}s</b></div>`).join("");
     const won = r.stars > 0;

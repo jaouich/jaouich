@@ -70,3 +70,16 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
 .own code{display:block;word-break:break-all;font-size:12px;background:var(--bg);padding:8px;border-radius:10px;margin:6px 0;direction:ltr;text-align:left}
 .own .row{margin:6px 0}
 a{color:var(--accent)}
+
+/* Pizza Rush: the pizza turns slowly, toppings sit on a rotating layer, steam rises, cheese shines */
+.gem svg { overflow: visible; }
+.gem svg > circle:first-child { filter: drop-shadow(0 6px 8px rgba(120, 60, 0, .35)); }
+.pz-top { transform-box: view-box; transform-origin: 100px 100px; animation: pzSpin 24s linear infinite; }
+@keyframes pzSpin { to { transform: rotate(360deg); } }
+.pz-steam path { animation: pzSteam 3s ease-in infinite; }
+.pz-steam path:nth-child(2) { animation-delay: -1s; }
+.pz-steam path:nth-child(3) { animation-delay: -2s; }
+.pz-steam { opacity: 1 !important; }
+@keyframes pzSteam { 0% { opacity: 0; transform: translateY(14px); } 40% { opacity: .55; } 100% { opacity: 0; transform: translateY(-14px); } }
+.gem:active svg, .gem.hit svg { transform: scale(.94) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { .pz-top, .pz-steam path { animation: none; } .pz-steam { display: none; } }

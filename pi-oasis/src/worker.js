@@ -9,6 +9,7 @@ import "../public/castle-logic.js";
 import "../public/vip-logic.js";
 import "../public/derby-logic.js";
 import "../public/jam-logic.js";
+import "../public/express-logic.js";
 import "../public/rally-logic.js";
 import "../public/arena-logic.js";
 import "../public/robots-logic.js";
@@ -19,6 +20,7 @@ const KL = globalThis.KombatLogic;
 const L = globalThis.OasisLogic;
 const DL = globalThis.DerbyLogic;
 const JL = globalThis.JamLogic;
+const EX = globalThis.ExpressLogic;
 const RL = globalThis.RallyLogic;
 const AR = globalThis.ArenaLogic;
 const RB = globalThis.RobotsLogic;
@@ -272,6 +274,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS derby_week_paid ( week_id INTEGER PRIMARY KEY, at INTEGER NOT NULL )",
   // Desert Jam: one row per player (stages cleared, stars, helpers, lives), weekly stages cleared for the board
   "CREATE TABLE IF NOT EXISTS jam ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS express ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS jam_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   // Desert Race: one row per player (vehicles, stats, stages cleared, Nitro, fuel), weekly stages cleared for the board
   "CREATE TABLE IF NOT EXISTS rally ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
@@ -1071,6 +1074,7 @@ const routes = {
     if (item.car) await carGuard(env, item.car);
     if (item.palm) await palmGuard(env, u, item.palm, nowT);
     if (item.jam) await jamGuard(env, u, item.jam, nowT);
+    if (item.express) await expressGuard(env, u, item.express, nowT);
     if (item.rally) await rallyGuard(env, u, item.rally, nowT);
     if (item.slots) await slotsGuard(env, u, item.slots);
     if (item.stakecap) await stakecapGuard(env, u, item.stakecap);
@@ -2711,6 +2715,33 @@ const routes = {
   },
 
   // ---------- 🏜️ Desert Jam ----------
+  // ---------- Camel Express ----------
+  "GET /api/express": async (req, env) => {
+    const u = await auth(req, env);
+    const { d } = await expressLoad(env, u.uid);
+    return { ex: d };
+  },
+  // Choose the camel look (only one the player owns, or "" for the plain camel)
+  "POST /api/express/equip": async (req, env, body) => {
+    const u = await auth(req, env);
+    const skin = String(body.skin || "");
+    for (let i = 0; i < 4; i++) {
+      const { d, ver } = await expressLoad(env, u.uid);
+      if (skin && !d.skins.includes(skin)) bad("badPayment");
+      d.skin = skin;
+      try { await expressSave(env, u.uid, EX.norm(d), ver, Date.now()); return { ex: EX.norm(d) }; } catch (e) { if (i === 3) throw e; }
+    }
+  },
+  // Spend one continue token (the page then gives one more life, up to 3 times per run)
+  "POST /api/express/use": async (req, env) => {
+    const u = await auth(req, env);
+    for (let i = 0; i < 4; i++) {
+      const { d, ver } = await expressLoad(env, u.uid);
+      if (d.tk < 1) bad("ex.noTk");
+      d.tk -= 1;
+      try { await expressSave(env, u.uid, EX.norm(d), ver, Date.now()); return { ex: EX.norm(d) }; } catch (e) { if (i === 3) throw e; }
+    }
+  },
   "GET /api/jam": async (req, env) => {
     const u = await auth(req, env);
     const now = Date.now(), wid = L.weekId(now);
@@ -4480,6 +4511,11 @@ function checkPaymentInner(p, uid) {
     if (!price || Number(p.amount) !== price) bad("badPayment");
     return { price, derby: fp ? { feed: fp.feed } : { breed: br.id } };
   }
+  if (p.metadata?.type === "express") {
+    const pk = EX.packById(p.metadata.pack);
+    if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
+    return { price: pk.price, express: pk };
+  }
   if (p.metadata?.type === "jam") {
     const pk = JL.packById(p.metadata.pack);
     if (!pk || Number(p.amount) !== pk.price) bad("badPayment");
@@ -4744,6 +4780,7 @@ async function grantItem(env, u, item, id, now, internal) {
   if (stmts.length) await env.DB.batch(stmts);
   if (item.derby && u) await derbyGrant(env, u.uid, item.derby, now);
   if (item.jam && u) await jamGrant(env, u.uid, item.jam, now);
+  if (item.express && u) await expressGrant(env, u.uid, item.express, now);
   if (item.rally && u) await rallyGrant(env, u.uid, item.rally, now);
   if (item.supFree && u) await supSurprise(env, u.uid, now);
   if (item.royal && u) await royalGrant(env, u.uid, item.royal, id, now, item.price);
@@ -4857,6 +4894,30 @@ async function jamSave(env, uid, d, ver, now) {
     ? await run(env, "INSERT OR IGNORE INTO jam (uid, json, cl, ver, updated_at) VALUES (?, ?, ?, 0, ?)", uid, JSON.stringify(d), d.cl, now)
     : await run(env, "UPDATE jam SET json = ?, cl = ?, ver = ver + 1, updated_at = ? WHERE uid = ? AND ver = ?", JSON.stringify(d), d.cl, now, uid, ver);
   if (!r.meta.changes) bad("jam.busy");
+}
+// ---------- Camel Express (digital items: continue tokens, camel looks, small run helpers) ----------
+async function expressLoad(env, uid) {
+  const r = await one(env, "SELECT json, ver FROM express WHERE uid = ?", uid);
+  return { d: EX.norm(r ? JSON.parse(r.json) : null), ver: r ? r.ver : -1 };
+}
+// Saves only if nobody else saved in between (two taps at once can't both count)
+async function expressSave(env, uid, d, ver, now) {
+  const r = ver < 0
+    ? await run(env, "INSERT OR IGNORE INTO express (uid, json, ver, updated_at) VALUES (?, ?, 0, ?)", uid, JSON.stringify(d), now)
+    : await run(env, "UPDATE express SET json = ?, ver = ver + 1, updated_at = ? WHERE uid = ? AND ver = ?", JSON.stringify(d), now, uid, ver);
+  if (!r.meta.changes) bad("busy");
+}
+// Refuse BEFORE any Pi moves when the pack would do nothing
+async function expressGuard(env, u, pk, now) {
+  const { d } = await expressLoad(env, u.uid);
+  const why = EX.packCheck(d, pk);
+  if (why) bad(why);
+}
+async function expressGrant(env, uid, pk, now) {
+  for (let i = 0; i < 4; i++) {
+    const { d, ver } = await expressLoad(env, uid);
+    try { return await expressSave(env, uid, EX.packApply(d, pk), ver, now); } catch (e) { if (i === 3) throw e; }
+  }
 }
 const jamView = (d) => ({ jam: { lives: d.lives, bank: d.bank, next: d.lives < JL.LIVES_MAX ? d.at + JL.REGEN_MS : 0, cl: d.cl, sr: d.sr, inv: d.inv, run: !!d.run, gift: !!d.gift }, adLeft: Math.max(0, JL.ADS_PER_DAY - d.ads), skipLeft: Math.max(0, JL.SKIPS_PER_DAY - d.skips) });
 // Refuse BEFORE any Pi moves when the pack would go over a cap

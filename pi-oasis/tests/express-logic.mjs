@@ -60,5 +60,42 @@ ok(E.zoneAt(0) === "farm" && E.zoneAt(E.ZONE_LEN) === "oasis" && E.zoneAt(2 * E.
 ok(E.newRun(3).speed === E.START_SPEED, "starts at the start speed");
 { const f = E.newRun(3); f.dist = 5000; E.step(f, 0.016); ok(f.speed <= E.MAX_SPEED, "speed is capped"); }
 
+// ---- digital items ----
+ok(E.PACKS.every((p) => p.price >= 1 && Number.isInteger(p.price)), "every pack costs a whole Pi, at least 1");
+ok(new Set(E.PACKS.map((p) => p.id)).size === E.PACKS.length, "pack ids are unique");
+ok(E.packById("tk10").tk === 10 && E.packById("nope") === null, "packById");
+{
+  let d = E.freeInv();
+  ok(E.packCheck(d, E.packById("skin_gold")) === "", "a new skin can be bought");
+  d = E.packApply(d, E.packById("skin_gold"));
+  ok(d.skins.includes("gold") && d.skin === "gold", "the bought skin is owned and worn");
+  ok(E.packCheck(d, E.packById("skin_gold")) === "exOwned", "an owned skin is refused before paying");
+  d = E.packApply(d, E.packById("up_shield"));
+  ok(E.packCheck(d, E.packById("up_shield")) === "exOwned", "an owned helper is refused");
+  for (let i = 0; i < 40; i++) d = E.packApply(d, E.packById("tk10"));
+  ok(d.tk === E.TK_MAX, "tokens stop at the cap");
+  ok(E.packCheck(d, E.packById("tk10")) === "exMax", "tokens over the cap are refused before paying");
+  const n = E.norm({ tk: -5, skins: ["gold", "x"], ups: ["magnet", "y"], skin: "ruby" });
+  ok(n.tk === 0 && n.skins.length === 1 && n.ups.length === 1 && n.skin === "", "norm cleans bad data (an unowned skin cannot be worn)");
+}
+{ // shield blocks exactly one hit, then lives are lost normally
+  const r = E.newRun(7, { shield: true }); let t = 0; while (!r.over && t < 600) { E.step(r, 1 / 60); t += 1 / 60; }
+  ok(r.hits === E.LIVES && r.shield === false, "a shield absorbs one hit, then the run still ends after " + E.LIVES + " hits");
+  const plain = E.newRun(7); let t2 = 0; while (!plain.over && t2 < 600) { E.step(plain, 1 / 60); t2 += 1 / 60; }
+  ok(r.t > plain.t, "the shielded run lasts longer");
+}
+{ // magnet gathers more crates for the same moves
+  const gather = (m) => { const r = E.newRun(3, { magnet: m }); for (let i = 0; i < 60 * 12; i++) E.step(r, 1 / 60); return r.crates; };
+  ok(gather(true) >= gather(false), "the magnet never gathers fewer crates");
+}
+{ // continue: up to 3 per run
+  const r = E.newRun(11); let t = 0; while (!r.over && t < 600) { E.step(r, 1 / 60); t += 1 / 60; }
+  ok(E.resume(r) && !r.over && r.lives === 1, "a continue gives one more life");
+  while (!r.over) E.step(r, 1 / 60); ok(E.resume(r), "second continue");
+  while (!r.over) E.step(r, 1 / 60); ok(E.resume(r), "third continue");
+  while (!r.over) E.step(r, 1 / 60); ok(!E.resume(r), "no fourth continue in one run");
+  ok(!E.resume(E.newRun(1)), "cannot continue a run that is not over");
+}
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

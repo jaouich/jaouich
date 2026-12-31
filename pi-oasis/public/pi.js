@@ -172,6 +172,12 @@
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Desert Jam – ${pack}`, metadata: { type: "jam", pack } });
   }
+  // Camel Express items (digital: continue tokens, camel looks, run helpers): the price comes from the shared logic, the server checks it again
+  function buyExpress(pack) {
+    const pk = window.ExpressLogic && window.ExpressLogic.packById(pack);
+    if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
+    return pay({ amount: pk.price, memo: `Camel Express – ${pack}`, metadata: { type: "express", pack } });
+  }
   // Desert Race items (digital): the price comes from the shared logic, the server checks it again
   function buyRally(pack) {
     const pk = window.RallyLogic && window.RallyLogic.packById(pack);
@@ -348,6 +354,10 @@
     derbySelect: (i) => api("/api/derby/select", { i }),
     derbyRename: (i, name) => api("/api/derby/rename", { i, name }),
     buyJam,
+    buyExpress,
+    express: () => api("/api/express"),
+    expressEquip: (skin) => api("/api/express/equip", { skin }),
+    expressUse: () => api("/api/express/use"),
     buyRally,
     events: () => api("/api/events"),
     eventsClaim: (id) => api("/api/events/claim", { id }),

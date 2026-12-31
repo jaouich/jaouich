@@ -12,6 +12,44 @@
   const ZONE_LEN = 140;      // each scenery zone lasts this many units
   const ZONES = ["farm", "oasis", "town"];
   const CRATE_POINTS = 10;
+  // ---- digital items (bought with Pi, nothing here is a bet or a prize; they only change looks and how the score is played) ----
+  const TK_MAX = 300;                       // continue tokens one player can hold
+  const SKINS = ["gold", "night", "ruby"];   // camel looks
+  const UPS = ["shield", "magnet"];          // shield: blocks the first hit of a run; magnet: also picks crates on the next rail
+  const PACKS = [
+    { id: "tk10", e: "🎟️", price: 1, tk: 10 },
+    { id: "tk40", e: "🎟️", price: 3, tk: 40 },
+    { id: "skin_gold", e: "🟡", price: 1, skin: "gold" },
+    { id: "skin_night", e: "🌙", price: 1, skin: "night" },
+    { id: "skin_ruby", e: "🔴", price: 2, skin: "ruby" },
+    { id: "up_shield", e: "🛡️", price: 2, up: "shield" },
+    { id: "up_magnet", e: "🧲", price: 3, up: "magnet" },
+  ];
+  const packById = (id) => PACKS.find((p) => p.id === id) || null;
+  const freeInv = () => ({ tk: 0, skins: [], ups: [], skin: "" });
+  function norm(d) {
+    d = d && typeof d === "object" ? d : {};
+    const o = freeInv();
+    o.tk = Math.min(TK_MAX, Math.max(0, Math.floor(Number(d.tk) || 0)));
+    o.skins = SKINS.filter((k) => Array.isArray(d.skins) && d.skins.includes(k));
+    o.ups = UPS.filter((k) => Array.isArray(d.ups) && d.ups.includes(k));
+    o.skin = o.skins.includes(d.skin) ? d.skin : "";
+    return o;
+  }
+  // Refuses (returns an error code) when the pack would do nothing: owned already, or over the token cap
+  function packCheck(d, pk) {
+    if (!pk) return "badPayment";
+    if (pk.skin && d.skins.includes(pk.skin)) return "exOwned";
+    if (pk.up && d.ups.includes(pk.up)) return "exOwned";
+    if (pk.tk && d.tk + pk.tk > TK_MAX) return "exMax";
+    return "";
+  }
+  function packApply(d, pk) {
+    if (pk.tk) d.tk = Math.min(TK_MAX, d.tk + pk.tk);
+    if (pk.skin && !d.skins.includes(pk.skin)) { d.skins.push(pk.skin); d.skin = pk.skin; }
+    if (pk.up && !d.ups.includes(pk.up)) d.ups.push(pk.up);
+    return norm(d);
+  }
 
   // small deterministic hash -> [0,1)
   function rnd(seed, i, k) {
@@ -46,8 +84,9 @@
     return row;
   }
 
-  function newRun(seed) {
-    return { seed: seed | 0, dist: 0, lane: 1, t: 0, speed: START_SPEED, lives: LIVES, crates: 0, hits: 0, score: 0, grace: 0, nextRow: 0, over: false, events: [] };
+  function newRun(seed, opt) {
+    opt = opt || {};
+    return { shield: !!opt.shield, magnet: !!opt.magnet, conts: 0, seed: seed | 0, dist: 0, lane: 1, t: 0, speed: START_SPEED, lives: LIVES, crates: 0, hits: 0, score: 0, grace: 0, nextRow: 0, over: false, events: [] };
   }
   function move(s, dir) { // dir -1 left, +1 right
     if (s.over) return s;
@@ -68,16 +107,23 @@
       s.nextRow++;
       const hit = row.obs.find((o) => o.lane === s.lane);
       if (hit) {
-        if (s.grace <= 0) {
+        if (s.grace <= 0 && s.shield) { s.shield = false; s.grace = HIT_GRACE; s.events.push({ type: "shield" }); }
+        else if (s.grace <= 0) {
           s.lives--; s.hits++; s.grace = HIT_GRACE; s.events.push({ type: "hit", kind: hit.kind });
           if (s.lives <= 0) { s.over = true; s.events.push({ type: "over" }); }
         }
-      } else if (row.crate === s.lane) {
+      } else if (row.crate === s.lane || (s.magnet && row.crate >= 0 && Math.abs(row.crate - s.lane) === 1)) {
         s.crates++; s.events.push({ type: "crate" });
       }
     }
     s.score = Math.floor(s.dist) + s.crates * CRATE_POINTS;
     return s;
+  }
+  // After the last life: one more life (the server has already taken one token). Up to 3 continues per run.
+  function resume(s) {
+    if (!s.over || s.conts >= 3) return false;
+    s.over = false; s.lives = 1; s.grace = HIT_GRACE * 2; s.conts++;
+    return true;
   }
   // replay: moves is a list of [time(seconds), dir]; returns the final state. Same seed + same moves = same result.
   function replay(seed, moves, maxSeconds) {
@@ -89,7 +135,7 @@
     }
     return s;
   }
-  const api = { LANES, GAP, LIVES, ZONES, ZONE_LEN, CRATE_POINTS, HIT_GRACE, START_SPEED, MAX_SPEED, rowAt, zoneAt, zoneNo, newRun, move, step, replay };
+  const api = { TK_MAX, SKINS, UPS, PACKS, packById, freeInv, norm, packCheck, packApply, resume, LANES, GAP, LIVES, ZONES, ZONE_LEN, CRATE_POINTS, HIT_GRACE, START_SPEED, MAX_SPEED, rowAt, zoneAt, zoneNo, newRun, move, step, replay };
   root.ExpressLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

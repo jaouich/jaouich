@@ -2297,3 +2297,11 @@ html body .tabs .dot { border-color: #082b21; }
 .ex-btn { border: 0; border-radius: 14px; padding: 12px 22px; font-size: 1.05rem; font-weight: 900; background: #ffd34d; color: #3a1c00; cursor: pointer; min-width: 160px; }
 .ex-btn.alt { background: rgba(255, 255, 255, .18); color: #fff; }
 .hub-express { background: radial-gradient(120% 140% at 0% 0%, #7ec8f0 0%, #e8a24a 48%, #7a3b1c 100%); box-shadow: 0 5px 0 #4d1b06; }
+.ex-shopv { justify-content: flex-start; overflow-y: auto; padding-top: 14px; }
+.ex-list { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.ex-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(255, 255, 255, .1); border-radius: 12px; padding: 8px 10px; font-weight: 700; font-size: .9rem; text-align: start; }
+.ex-row > span:last-child { display: flex; gap: 6px; align-items: center; }
+.ex-buy { border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 900; background: #ffd34d; color: #3a1c00; cursor: pointer; }
+.ex-buy.alt { background: rgba(255, 255, 255, .22); color: #fff; }
+.ex-buy:disabled { opacity: .4; }
+.ex-buy { direction: ltr; white-space: nowrap; }

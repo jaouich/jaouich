@@ -5,9 +5,10 @@
   const t = (k, v) => window.I18N.t(k, v);
   const X = window.ExpressLogic;
   if (!X || !$("express")) return;
+  const Pi = window.PiBridge, G = window.OasisGame;
   const W = 108, H = 192, PPU = 4, CAMEL_Y = 142, LANE_X = [30, 54, 78];
   const BEST_KEY = "oasis_express_best";
-  let cv, ctx, run = null, raf = 0, last = 0, view = "home", best = 0, hudKey = "", seed = 1;
+  let inv = X.freeInv(), cv, ctx, run = null, raf = 0, last = 0, view = "home", best = 0, hudKey = "", seed = 1;
   try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
 
   // ---------- pixel art ----------
@@ -71,9 +72,10 @@
     "tttddttt",
     "tttddttt",
   ];
-  function spr(rows, x, y, flash) {
+  const SKIN = { gold: { b: "#d9a81e", d: "#7a5a00", c: "#fff2b0" }, night: { b: "#2b2f6b", d: "#14163a", c: "#9aa3ff" }, ruby: { b: "#9c1c30", d: "#4d0a15", c: "#ffb3c0" } };
+  function spr(rows, x, y, flash, over) {
     for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
-      const col = PAL[rows[r][c]]; if (!col) continue;
+      const ch = rows[r][c], col = (over && over[ch]) || PAL[ch]; if (!col) continue;
       ctx.fillStyle = flash ? "#fff" : col; ctx.fillRect(Math.round(x + c), Math.round(y + r), 1, 1);
     }
   }
@@ -137,23 +139,38 @@
     // the camel (blinks while protected after a hit)
     const lane = run ? run.lane : 1;
     const x = run ? (run._x == null ? LANE_X[lane] : run._x) : LANE_X[1];
-    if (!run || run.grace <= 0 || Math.floor(run.grace * 10) % 2 === 0) { spr(CAMEL, x - 5, CAMEL_Y - 10); }
+    if (!run || run.grace <= 0 || Math.floor(run.grace * 10) % 2 === 0) { spr(CAMEL, x - 5, CAMEL_Y - 10, false, SKIN[inv.skin]); if (run && run.shield) { ctx.strokeStyle = "#7fd6ff"; ctx.strokeRect(Math.round(x - 7) + .5, CAMEL_Y - 12 + .5, 14, 14); } }
   }
 
   // ---------- screens ----------
   function hearts() { let s = ""; for (let i = 0; i < X.LIVES; i++) s += i < (run ? run.lives : X.LIVES) ? "❤️" : "🖤"; return s; }
   function hud() {
-    const key = run ? [run.lives, run.crates, run.score, X.zoneAt(run.dist)].join("|") : "";
+    const key = run ? [run.lives, run.crates, run.score, run.shield, X.zoneAt(run.dist)].join("|") : "";
     if (key === hudKey) return; hudKey = key;
     const el = $("exHud"); if (!el || !run) return;
-    el.innerHTML = `<span>${hearts()}</span><span>🌴 ${t("express.zone." + X.zoneAt(run.dist))}</span><span>📦 ${run.crates}</span><span>⭐ ${run.score}</span>`;
+    el.innerHTML = `<span>${hearts()}</span><span>🌴 ${t("express.zone." + X.zoneAt(run.dist))}</span><span>${run.shield ? "🛡️ " : ""}📦 ${run.crates}</span><span>⭐ ${run.score}</span>`;
+  }
+  function packName(pk) {
+    const k = pk.tk ? t("express.p.tk", { n: pk.tk }) : pk.skin ? t("express.p.skin." + pk.skin) : t("express.p.up." + pk.up);
+    return `${pk.e} ${k}`;
+  }
+  function shopHtml() {
+    const rows = X.PACKS.map((pk) => {
+      const own = (pk.skin && inv.skins.includes(pk.skin)) || (pk.up && inv.ups.includes(pk.up));
+      const full = pk.tk && inv.tk + pk.tk > X.TK_MAX;
+      const btn = own ? `<i>✅</i>` : `<button class="ex-buy" data-ex="buy" data-pack="${pk.id}"${full ? " disabled" : ""}>${pk.price} π</button>`;
+      const eq = pk.skin && own ? `<button class="ex-buy alt" data-ex="equip" data-skin="${inv.skin === pk.skin ? "" : pk.skin}">${inv.skin === pk.skin ? t("express.worn") : t("express.wear")}</button>` : "";
+      return `<div class="ex-row"><span>${packName(pk)}</span><span>${eq}${btn}</span></div>`;
+    }).join("");
+    return `<div class="ex-ov ex-shopv"><h2>🛒 ${t("express.shop")}</h2><p class="ex-best">🎟️ ${inv.tk}</p><div class="ex-list">${rows}</div><small>${t("express.shopnote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
   }
   function render() {
     const root = $("express");
     const head = `<header class="jm-head"><button class="jm-back" data-ex="close">‹ ${t("jm.back")}</button><b>🐪 ${t("express.t")}</b><span class="jm-back" style="visibility:hidden">‹</span></header>`;
     let over = "";
-    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><small>${t("express.note")}</small></div>`;
-    else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">⭐ ${run.score}</p><p>📏 ${Math.floor(run.dist)} · 📦 ${run.crates}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p><button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
+    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><button class="ex-btn alt" data-ex="shop">🛒 ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
+    else if (view === "shop") over = shopHtml();
+    else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">⭐ ${run.score}</p><p>📏 ${Math.floor(run.dist)} · 📦 ${run.crates}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">🎟️ ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
     root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W}" height="${H}"></canvas>${over}</div></div>`;
     cv = $("exCv"); ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
     fit(); hudKey = ""; if (run) hud(); draw();
@@ -178,7 +195,7 @@
   }
   function start() {
     seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) | 0;
-    run = X.newRun(seed); run._x = LANE_X[1]; view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    run = X.newRun(seed, { shield: inv.ups.includes("shield"), magnet: inv.ups.includes("magnet") }); run._x = LANE_X[1]; view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function finish() {
     if (run.score > best) { best = run.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
@@ -190,7 +207,31 @@
     const b = e.target.closest("[data-ex]"); if (!b) return;
     if (b.dataset.ex === "close") { cancelAnimationFrame(raf); view = "home"; run = null; $("express").classList.add("hidden"); }
     else if (b.dataset.ex === "start") start();
+    else if (b.dataset.ex === "shop") { view = "shop"; render(); }
+    else if (b.dataset.ex === "home") { view = run && run.over ? "over" : "home"; render(); }
+    else if (b.dataset.ex === "buy") buy(b.dataset.pack);
+    else if (b.dataset.ex === "equip") equip(b.dataset.skin);
+    else if (b.dataset.ex === "cont") cont();
   });
+  async function loadInv() {
+    if (!G || !G.account || !Pi || !Pi.express) return;
+    try { const r = await Pi.express(); if (r && r.ex) inv = X.norm(r.ex); } catch (e) {}
+    if ($("express") && !$("express").classList.contains("hidden") && view !== "play") render();
+  }
+  async function buy(id) {
+    if (!G || !G.account) return G && G.toast(t("express.needPi"));
+    try { await Pi.buyExpress(id); G.toast(t("express.bought")); await loadInv(); } catch (e) { if (e && e.message) G.toast(e.message); }
+  }
+  async function equip(skin) {
+    try { const r = await Pi.expressEquip(skin); if (r && r.ex) inv = X.norm(r.ex); render(); } catch (e) { if (e && e.message) G.toast(e.message); }
+  }
+  async function cont() {
+    if (!run || !run.over || inv.tk < 1) return;
+    try {
+      const r = await Pi.expressUse(); if (r && r.ex) inv = X.norm(r.ex);
+      if (X.resume(run)) { view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+    } catch (e) { if (e && e.message) G.toast(e.message); }
+  }
   $("express").addEventListener("pointerdown", (e) => {
     if (view !== "play") return;
     const box = $("exBox"); if (!box || !box.contains(e.target)) return;
@@ -202,7 +243,7 @@
   });
   $("expressOpen").addEventListener("click", () => {
     try { localStorage.setItem("oasis_seen_express", "1"); } catch (e) {}
-    $("express").classList.remove("hidden"); view = "home"; run = null; render();
+    $("express").classList.remove("hidden"); view = "home"; run = null; render(); loadInv();
   });
   document.addEventListener("langchange", () => { if (!$("express").classList.contains("hidden")) render(); });
   window.addEventListener("resize", fit);

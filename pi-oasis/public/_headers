@@ -4,6 +4,8 @@
 # scripts and styles carry ?v=<hash> (node scripts/stamp.mjs), so a new deploy changes their address: they can stay cached
 /*.js
   Cache-Control: public, max-age=604800
+/sw.js
+  Cache-Control: no-cache
 /*.css
   Cache-Control: public, max-age=604800
 /*.webp

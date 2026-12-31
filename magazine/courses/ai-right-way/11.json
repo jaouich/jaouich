@@ -1,0 +1,76 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 11,
+ "title": "AI for creative projects",
+ "summary": "How to use AI for inspiration while keeping your own voice, respecting others and staying honest and safe.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 11",
+   "sub": "AI for creative projects",
+   "scene": "story",
+   "say": "Lesson eleven. AI can help with creative projects such as stories, posters and music ideas. In this lesson you will learn how to use it for inspiration while keeping your own voice and respecting other people's work."
+  },
+  {
+   "k": "points",
+   "h": "Ideas, not final answers",
+   "scene": "search",
+   "say": "Use AI to brainstorm. Ask for ten ideas, then pick one you like and make it your own. The best creative work still comes from your taste, your experience and your decisions.",
+   "pts": [
+    "Ask for many ideas",
+    "Pick and improve one",
+    "Your taste decides"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Give clear creative prompts",
+   "scene": "tech",
+   "say": "Describe who the work is for, the mood, the length and the style you want. Short examples help too. If the first result is not right, explain what to change and try again.",
+   "pts": [
+    "Audience and mood",
+    "Length and style",
+    "Explain what to change"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Respect other people's work",
+   "scene": "safety",
+   "say": "Do not ask AI to copy a living artist or a protected character, and do not present copied work as yours. Use your own ideas, and check the rules of any site where you share your work.",
+   "pts": [
+    "No copying artists",
+    "No copied characters",
+    "Check site rules"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Be honest about AI help",
+   "scene": "community",
+   "say": "When AI helped you, say so where it matters, such as in school or in a competition. Being open builds trust, and it protects you if someone asks how you made your work.",
+   "pts": [
+    "Say when AI helped",
+    "Follow school and contest rules",
+    "Honesty builds trust"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Keep private things private",
+   "scene": "night",
+   "say": "Do not put personal photos, addresses or other private details into a creative prompt. Use invented names and places instead, so your story stays fun and your data stays safe.",
+   "pts": [
+    "No personal photos",
+    "No addresses",
+    "Use invented names"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "AI is a tool.\nThe story is yours.",
+   "scene": "oasis",
+   "say": "To remember: use AI for ideas, make the work your own, respect other creators, be honest about help, and keep private details private. Thank you for learning with us."
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+1
+00:00:00,200 --> 00:00:01,194
+Lesson eleven.
+
+2
+00:00:01,194 --> 00:00:06,593
+AI can help with creative projects such as stories, posters and music ideas.
+
+3
+00:00:06,593 --> 00:00:15,400
+In this lesson you will learn how to use it for inspiration while keeping your own voice and respecting other people's work.
+
+4
+00:00:15,800 --> 00:00:17,421
+Use AI to brainstorm.
+
+5
+00:00:17,421 --> 00:00:22,284
+Ask for ten ideas, then pick one you like and make it your own.
+
+6
+00:00:22,284 --> 00:00:28,1000
+The best creative work still comes from your taste, your experience and your decisions.
+
+7
+00:00:29,400 --> 00:00:35,355
+Describe who the work is for, the mood, the length and the style you want.
+
+8
+00:00:35,355 --> 00:00:37,286
+Short examples help too.
+
+9
+00:00:37,286 --> 00:00:43,000
+If the first result is not right, explain what to change and try again.
+
+10
+00:00:43,400 --> 00:00:52,086
+Do not ask AI to copy a living artist or a protected character, and do not present copied work as yours.
+
+11
+00:00:52,086 --> 00:00:58,600
+Use your own ideas, and check the rules of any site where you share your work.
+
+12
+00:00:59,000 --> 00:01:05,759
+When AI helped you, say so where it matters, such as in school or in a competition.
+
+13
+00:01:05,759 --> 00:01:12,600
+Being open builds trust, and it protects you if someone asks how you made your work.
+
+14
+00:01:13,000 --> 00:01:19,129
+Do not put personal photos, addresses or other private details into a creative prompt.
+
+15
+00:01:19,129 --> 00:01:25,400
+Use invented names and places instead, so your story stays fun and your data stays safe.
+
+16
+00:01:25,800 --> 00:01:35,545
+To remember: use AI for ideas, make the work your own, respect other creators, be honest about help, and keep private details private.
+
+17
+00:01:35,545 --> 00:01:37,800
+Thank you for learning with us.
+

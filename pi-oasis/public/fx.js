@@ -23,5 +23,20 @@
   const play = (k) => { if (!J || !J.soundOn()) return; try { if (NEW[k]) NEW[k](); else base(k); if (VIB[k] && !quiet() && navigator.vibrate) navigator.vibrate(VIB[k]); } catch (e) {} };
   J.sfx = play; // everything that already calls Joy.sfx now gets vibration too
   document.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("button, .btn, [data-tab], .hub-tile, .hub-big, .seed, .tile"); if (b && !b.disabled && !b.closest("#shop, #tiers, .pass-card, .tabs, #dailyBtn")) play("tap"); }, true);
+  // reward celebration: when a toast announces a win (🎉 level up / prize, 👑 VIP, 🐪 rare camel) a card pops with canvas confetti
+  const toastEl = document.getElementById("toast");
+  if (toastEl && window.MutationObserver) {
+    let last = 0;
+    new MutationObserver(() => {
+      const tx = toastEl.textContent || ""; if (!toastEl.classList.contains("show") || !/^(🎉|👑|🐪|🏆)/.test(tx.trim()) || Date.now() - last < 1500) return; last = Date.now();
+      const card = document.createElement("div"); card.className = "cel-card"; card.setAttribute("role", "status");
+      const big = tx.trim().match(/^\S+/)[0]; card.innerHTML = '<div class="cel-e">' + big + '</div><div class="cel-t"></div>'; card.lastChild.textContent = tx.trim().slice(big.length).trim();
+      document.body.appendChild(card); setTimeout(() => card.classList.add("out"), 2300); setTimeout(() => card.remove(), 2800);
+      if (quiet()) return;
+      const cv = document.createElement("canvas"), W = cv.width = innerWidth, H = cv.height = innerHeight; cv.className = "cel-cv"; document.body.appendChild(cv);
+      const g = cv.getContext("2d"), C = ["#ffd23f", "#34d399", "#60a5fa", "#f472b6", "#fb923c", "#fff"], P = Array.from({ length: 90 }, () => ({ x: W / 2, y: H * .42, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 3, r: 3 + Math.random() * 4, c: C[(Math.random() * C.length) | 0], a: Math.random() * 6, va: (Math.random() - .5) * .4 }));
+      let t0 = performance.now(); const step = (t) => { const e = t - t0; g.clearRect(0, 0, W, H); for (const q of P) { q.vy += .35; q.x += q.vx; q.y += q.vy; q.a += q.va; g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.globalAlpha = Math.max(0, 1 - e / 2400); g.fillStyle = q.c; g.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); g.restore(); } if (e < 2400) requestAnimationFrame(step); else cv.remove(); }; requestAnimationFrame(step);
+    }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
   window.Fx = { play };
 })();

@@ -2423,3 +2423,14 @@ html body .tabs .dot { border-color: #082b21; }
 .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-100%); animation: skShine 1.3s infinite; }
 @keyframes skShine { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .sp-sun, .sp-palm, .sp-bar::after, .skel::after { animation: none; } }
+
+/* reward celebration card */
+.cel-cv { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
+.cel-card { position: fixed; left: 50%; top: 38%; z-index: 9999; transform: translate(-50%, -50%) scale(.6); opacity: 0; min-width: 220px; max-width: 80vw; padding: 18px 22px; border-radius: 22px; text-align: center; color: #3a2600; background: linear-gradient(#fff6cf, #ffd34d); box-shadow: 0 14px 40px rgba(0, 0, 0, .35), 0 0 0 3px #fff8; animation: celIn .45s cubic-bezier(.2, 1.4, .4, 1) forwards; pointer-events: none; }
+.cel-card.out { animation: celOut .45s ease forwards; }
+.cel-e { font-size: 54px; line-height: 1; animation: celBob 1s ease-in-out infinite; }
+.cel-t { font-weight: 800; font-size: 1.05rem; margin-top: 8px; }
+@keyframes celIn { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes celOut { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(-50%, -62%) scale(.9); opacity: 0; } }
+@keyframes celBob { 50% { transform: translateY(-6px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .cel-e { animation: none; } }

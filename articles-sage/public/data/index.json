@@ -1,6 +1,16 @@
 {
  "days": [
   {
+   "date": "2026-12-31",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Sage en réseau : installer et partager un dossier sur plusieurs postes",
+     "cover": "img/2026-12-31-sage-cover.jpg"
+    }
+   ]
+  },
+  {
    "date": "2026-12-30",
    "articles": [
     {

@@ -1,0 +1,27 @@
+// Sound and haptics switch for the whole app: a small speaker button next to the theme button (uses Joy's sound switch).
+(function () {
+  if (!window.Joy) return;
+  const tools = document.querySelector(".hero-tools"); if (!tools || document.getElementById("fxBtn")) return;
+  const t = (k) => { try { return window.I18N.t(k); } catch (e) { return ""; } };
+  const b = document.createElement("button"); b.id = "fxBtn"; b.type = "button"; b.className = "help-btn theme-btn";
+  const paint = () => { const on = window.Joy ? window.Joy.soundOn() : true; b.textContent = on ? "🔊" : "🔇"; b.setAttribute("aria-label", t(on ? "jy.soundOn" : "jy.soundOff")); b.title = b.getAttribute("aria-label"); };
+  b.addEventListener("click", () => { if (!window.Joy) return; window.Joy.toggle(); paint(); window.Joy.sfx("tap"); });
+  document.addEventListener("langchange", paint);
+  tools.insertBefore(b, tools.firstChild); paint();
+  try { if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+  // extra voices and phone vibration on top of Joy's sounds (all off with the sound switch and with "reduce motion")
+  const J = window.Joy, base = J && J.sfx; let ctx = null;
+  const quiet = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const VIB = { tap: 6, coin: [10, 30, 10], royal: [20, 40, 20, 40, 60], win: [15, 40, 15, 40, 40], error: [40, 40, 40], jump: 12, level: [20, 40, 20, 40, 20, 40, 80] };
+  const tone = (f, at, dur, type, vol) => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02); };
+  const NEW = {
+    jump() { tone(330, 0, 0.12, "sine", 0.09); tone(660, 0.05, 0.12, "sine", 0.07); },
+    error() { tone(220, 0, 0.14, "sawtooth", 0.06); tone(165, 0.12, 0.2, "sawtooth", 0.06); },
+    win() { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.3, "triangle", 0.09)); tone(1047, 0.3, 0.5, "sine", 0.08); },
+    level() { [392, 494, 587, 784, 988, 1175].forEach((f, i) => { tone(f, i * 0.08, 0.35, "triangle", 0.08); tone(f * 2, i * 0.08, 0.2, "sine", 0.025); }); },
+  };
+  const play = (k) => { if (!J || !J.soundOn()) return; try { if (NEW[k]) NEW[k](); else base(k); if (VIB[k] && !quiet() && navigator.vibrate) navigator.vibrate(VIB[k]); } catch (e) {} };
+  J.sfx = play; // everything that already calls Joy.sfx now gets vibration too
+  document.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("button, .btn, [data-tab], .hub-tile, .hub-big, .seed, .tile"); if (b && !b.disabled && !b.closest("#shop, #tiers, .pass-card, .tabs, #dailyBtn")) play("tap"); }, true);
+  window.Fx = { play };
+})();

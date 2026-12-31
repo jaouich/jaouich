@@ -73,7 +73,7 @@
     const c = cv.getContext("2d"); c.setTransform(cv.width / 300, 0, 0, cv.height / 300, 0, 0); c.clearRect(0, 0, 300, 300); paintPalm(c, ART.t);
   }
   setInterval(artFrame, 33);
-  // the Oasis home scene (oasis-art.js) follows once the camel kit is there; both are lazy, so first-load size is unchanged
-  (function () { const v = window.__V ? "?v=" + window.__V : "", add = (f, cb) => { const sc = document.createElement("script"); sc.src = f + v; if (cb) sc.onload = cb; document.head.appendChild(sc); }; add("oasis-art.js"); })();
+  // the Oasis scene and the sound switch load after start
+  (function () { const v = window.__V ? "?v=" + window.__V : "", add = (f, cb) => { const sc = document.createElement("script"); sc.src = f + v; if (cb) sc.onload = cb; document.head.appendChild(sc); }; add("oasis-art.js"); setTimeout(() => add("fx.js"), 2600); })();
   window.PalmArt = { kick: artKick, set ti(v) { ART.ti = v; }, get ti() { return ART.ti; } };
 })();

@@ -132,7 +132,7 @@
       X.step(run, X.TICK); ticks++; acc -= X.TICK;
       for (const e of run.events) {
         const px = ART.CX + (laneF - 1) * ART.LS;
-        if (e.type === "crate") ART.fx("crate", px, ART.GY - 70); else if (e.type === "hit") ART.fx("hit", px, ART.GY - 60); else if (e.type === "shield") ART.fx("shield", px, ART.GY);
+        if (e.type === "crate") { ART.fx("crate", px, ART.GY - 70); if (window.Joy) Joy.sfx("coin"); } else if (e.type === "hit") { ART.fx("hit", px, ART.GY - 60); if (window.Joy) Joy.sfx("error"); } else if (e.type === "shield") ART.fx("shield", px, ART.GY);
       }
     }
     if (run.over) acc = 0;
@@ -161,7 +161,7 @@
       if (view === "over") render();
     }
   }
-  function hop() { if (view === "play" && run && !run.over && X.jump(run)) { evs.push([ticks, "j"]); ART.fx("crate", ART.CX + (laneF - 1) * ART.LS, ART.GY - 10); } }
+  function hop() { if (view === "play" && run && !run.over && X.jump(run)) { evs.push([ticks, "j"]); if (window.Joy) Joy.sfx("jump"); ART.fx("crate", ART.CX + (laneF - 1) * ART.LS, ART.GY - 10); } }
   function steer(dir) { if (view === "play" && run && !run.over) { X.move(run, dir); evs.push([ticks, dir < 0 ? "l" : "r"]); } }
 
   $("express").addEventListener("click", (e) => {

@@ -2407,3 +2407,19 @@ html body .tabs .dot { border-color: #082b21; }
 .oa-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; border-radius: inherit; }
 .hero[data-art] .sky, .hero[data-art] .dunes { display: none; }
 .hero-top, .hero-stats, .hero-live { z-index: 1; }
+
+/* opening splash and loading skeleton */
+#splash { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(#3d2a73, #c9506a 55%, #ffb45e); color: #fff; transition: opacity .45s; }
+#splash.out { opacity: 0; pointer-events: none; }
+#splash b { font-size: 1.6rem; letter-spacing: .5px; text-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.sp-sun { position: absolute; top: 22%; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff1b8, #ff9f43 60%, #f76b3c); box-shadow: 0 0 80px 30px rgba(255, 150, 80, .55); animation: spPulse 2.4s ease-in-out infinite; }
+.sp-palm { font-size: 76px; position: relative; transform-origin: 50% 100%; animation: spSway 2s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)); }
+.sp-bar { position: relative; width: 120px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .25); overflow: hidden; margin-top: 8px; }
+.sp-bar::after { content: ""; position: absolute; inset: 0; width: 40%; background: #ffd34d; border-radius: 3px; animation: spLoad 1.2s ease-in-out infinite; }
+@keyframes spPulse { 50% { transform: scale(1.08); } }
+@keyframes spSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes spLoad { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.skel { position: relative; overflow: hidden; background: rgba(120, 100, 70, .14); border-radius: 12px; color: transparent !important; min-height: 18px; }
+.skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-100%); animation: skShine 1.3s infinite; }
+@keyframes skShine { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .sp-sun, .sp-palm, .sp-bar::after, .skel::after { animation: none; } }

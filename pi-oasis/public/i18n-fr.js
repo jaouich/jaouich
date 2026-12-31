@@ -2447,6 +2447,8 @@
       "pg.title": "Pi Oasis s'ouvre dans Pi Browser",
       "pg.text": "Le jeu utilise ton compte et ton portefeuille Pi, il ne fonctionne donc que dans Pi Browser.",
       "pg.open": "📲 Ouvrir dans Pi Browser",
+      "amb.on": "Musique de l'oasis activée 🎵",
+      "amb.off": "Musique de l'oasis coupée",
       "ins.btn": "📲 Installer l'app sur ton téléphone",
       "ins.done": "Installée ✅ Ouvre Pi Oasis depuis ton écran d'accueil : elle s'ouvre dans Pi Browser.",
       "ins.ios": "Sur iPhone : touche Partager, puis « Sur l'écran d'accueil ». Depuis la nouvelle icône, elle s'ouvre dans Pi Browser.",

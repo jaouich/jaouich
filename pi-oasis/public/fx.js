@@ -55,5 +55,36 @@
     let n = 0; const iv = setInterval(() => { mk(); if (document.getElementById("insBtn") || ++n > 40) clearInterval(iv); }, 500);
     new MutationObserver(mk).observe(document.body, { childList: true });
   })();
+  // ambient oasis music: soft desert wind and a slow oud-like melody made in code (off by default, own switch 🎵, stops when the app is hidden)
+  (function () {
+    const tools = document.querySelector(".hero-tools"); if (!tools || document.getElementById("ambBtn")) return;
+    const T = (k) => { try { return window.I18N.t(k); } catch (e) { return ""; } };
+    let on = false, ac = null, master = null, timer = 0, wind = null;
+    const SC = [293.66, 329.63, 349.23, 440, 466.16, 587.33, 659.25]; // D minor-ish pentatonic-like scale
+    const start = () => {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+      master = ac.createGain(); master.gain.value = 0.0001; master.gain.exponentialRampToValueAtTime(0.55, ac.currentTime + 2.5); master.connect(ac.destination);
+      const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = l * 6; }
+      wind = ac.createBufferSource(); wind.buffer = buf; wind.loop = true;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 500; const wg = ac.createGain(); wg.gain.value = 0.16;
+      const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 0.07; lfo.connect(lg); lg.connect(wg.gain); lfo.start();
+      wind.connect(lp); lp.connect(wg); wg.connect(master); wind.start();
+      let i = 3;
+      const note = () => {
+        if (!on) return; const t0 = ac.currentTime + 0.05; i = Math.max(0, Math.min(SC.length - 1, i + ((Math.random() * 5) | 0) - 2));
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = SC[i]; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
+        o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 1.9);
+        if (Math.random() < 0.3) { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = "sine"; o2.frequency.value = SC[i] / 2; g2.gain.setValueAtTime(0.0001, t0); g2.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4); o2.connect(g2); g2.connect(master); o2.start(t0); o2.stop(t0 + 2.5); }
+        timer = setTimeout(note, 1500 + Math.random() * 2600);
+      }; note();
+    };
+    const stop = () => { clearTimeout(timer); if (master) { const m = master, w = wind; m.gain.cancelScheduledValues(ac.currentTime); m.gain.setValueAtTime(m.gain.value, ac.currentTime); m.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.8); setTimeout(() => { try { w.stop(); m.disconnect(); } catch (e) {} }, 900); master = null; } };
+    const b = document.createElement("button"); b.id = "ambBtn"; b.type = "button"; b.className = "help-btn theme-btn";
+    const paint = () => { b.textContent = on ? "🎵" : "🎶"; b.style.opacity = on ? 1 : .6; b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", T(on ? "amb.on" : "amb.off")); b.title = b.getAttribute("aria-label"); };
+    const set = (v) => { if (v === on) return; on = v; try { localStorage.setItem("oasis_amb", v ? "1" : "0"); } catch (e) {} if (on) start(); else stop(); paint(); };
+    b.addEventListener("click", () => set(!on));
+    document.addEventListener("visibilitychange", () => { if (document.hidden && on) { stop(); on = false; paint(); try { localStorage.setItem("oasis_amb", "0"); } catch (e) {} } });
+    tools.insertBefore(b, tools.firstChild); paint();
+  })();
   window.Fx = { play };
 })();

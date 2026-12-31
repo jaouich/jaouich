@@ -2450,6 +2450,8 @@
       "pg.title": "Pi Oasis opens in Pi Browser",
       "pg.text": "The game uses your Pi account and wallet, so it only works inside Pi Browser.",
       "pg.open": "📲 Open in Pi Browser",
+      "amb.on": "Oasis music on 🎵",
+      "amb.off": "Oasis music off",
       "ins.btn": "📲 Install the app on your phone",
       "ins.done": "Installed ✅ Open Pi Oasis from your home screen: it opens in Pi Browser.",
       "ins.ios": "On iPhone: tap Share, then “Add to Home Screen”. From the new icon it opens in Pi Browser.",

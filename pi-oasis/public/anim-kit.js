@@ -144,7 +144,50 @@
     c.strokeStyle = lt; c.lineWidth = 1.4; c.beginPath(); c.moveTo(48, 21 + br); c.quadraticCurveTo(52 + pw, 12, 56 + pw * 1.6, 16); c.stroke();
   }
 
-  const DRAW = { camel: (c, t, a, seed, col) => { const o = { camel: true, coat: col || "#c98a4b", humps: /royal|legend/.test(a) ? 2 : 1, speed: /swift|legend/.test(a) ? 2.6 : 2.1 }; c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, 1, seed, o); c.restore(); }, fighter: (c, t, a, seed) => knight(c, t, a, seed), horse: (c, t, a, seed) => { c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, Number(a) || 1, seed); c.restore(); }, veh: (c, t, a, seed, col) => vehicle(c, t, a, seed, col) };
+  // a proper dromedary / bactrian, side view facing right: pacing gait, knee joints, S-curved neck, droopy lip, tufted tail
+  function camelDraw(c, t, id, seed, col) {
+    const sp = RM ? 0 : 1, two = /royal|legend/.test(id), fast = /swift|legend/.test(id), coat = col || "#c98a4b";
+    const lite = shade(coat, .28), dark = shade(coat, -.35), deep = shade(coat, -.55);
+    const p = t * (fast ? 7.2 : 5.6) * sp + seed, bob = Math.sin(p * 2) * 1.3 * sp, sway = Math.sin(p) * 1.2 * sp;
+    c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); c.lineCap = "round"; c.lineJoin = "round";
+    ground(c, 34);
+    const hip = 52 + bob * .4;
+    const leg = (x, ph, far) => {
+      const a = .5 * Math.sin(ph) * sp, up = Math.max(0, Math.cos(ph)) * 5 * sp, H1 = 17, H2 = 16;
+      const kx = x + Math.sin(a) * H1, ky = hip + Math.cos(a) * H1 * .9, b = a * .3 - .45 * Math.max(0, Math.cos(ph)) * sp, fx = kx + Math.sin(b) * H2, fy = Math.min(85, ky + Math.cos(b) * H2) - up;
+      c.strokeStyle = far ? deep : dark; c.lineWidth = far ? 5.4 : 6.2; c.beginPath(); c.moveTo(x, hip); c.lineTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+      c.strokeStyle = far ? shade(coat, -.3) : coat; c.lineWidth = far ? 3.6 : 4.3; c.beginPath(); c.moveTo(x, hip); c.lineTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+      ell(c, kx, ky, 2.6, 2.6, far ? deep : dark); ell(c, fx + 1.5, fy + 1, 4.2, 2.3, "#2a1d14");
+    };
+    // camels pace: both legs of one side move together
+    leg(31, p + Math.PI, true); leg(60, p + Math.PI, true);
+    // tail with a tuft
+    const tw = Math.sin(p * 1.3 + 1) * 4 * sp;
+    c.strokeStyle = dark; c.lineWidth = 3; c.beginPath(); c.moveTo(25, 48 + bob); c.quadraticCurveTo(19, 56, 18 + tw * .4, 66); c.stroke();
+    ell(c, 18 + tw * .5, 68, 2.6, 5, deep, tw * .05);
+    // body + humps
+    c.save(); c.translate(0, bob);
+    const body = vg(c, 36, 64, lite, dark);
+    for (const hx of two ? [36, 53] : [44]) { c.beginPath(); c.moveTo(hx - 11, 46); c.quadraticCurveTo(hx - 8, 22, hx, 21); c.quadraticCurveTo(hx + 8, 22 + (two ? 2 : 0), hx + 11, 46); c.closePath(); c.fillStyle = vg(c, 20, 46, shade(coat, .12), shade(coat, -.12)); c.fill(); ell(c, hx - 2, 29, 3, 5.5, "rgba(255,238,205,.3)", -.2); c.strokeStyle = deep; c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(hx + k * 2.2, 21.5 + Math.abs(k) * .7); c.lineTo(hx + k * 2.7, 18 + Math.abs(k) + Math.sin(t * 3 + k + seed) * .5 * sp); c.stroke(); } }
+    ell(c, 43, 50, 24, 11.5, body);
+    ell(c, 43, 44, 15, 3.2, "rgba(255,240,215,.22)");
+    // saddle blanket in the breed colour
+    c.fillStyle = two ? "#7a2bd6" : fast ? "#d93a2a" : "#2a8a5a"; c.beginPath(); c.moveTo(two ? 30 : 36, 41); c.lineTo(two ? 60 : 52, 41); c.lineTo(two ? 58 : 50, 56); c.lineTo(two ? 32 : 38, 56); c.closePath(); c.globalAlpha = .88; c.fill(); c.globalAlpha = 1; c.strokeStyle = "#ffd34d"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(two ? 32 : 38, 55); c.lineTo(two ? 58 : 50, 55); c.stroke();
+    c.restore();
+    // long S-curved neck, drawn thick with a lighter front edge
+    const hy = 21 + bob + sway * .5, hx = 78 + sway * .3;
+    c.beginPath(); c.moveTo(56, 42 + bob); c.bezierCurveTo(66, 38 + bob, 62, 24 + bob, 70 + sway * .3, hy + 2); c.lineTo(76 + sway * .3, hy + 8); c.bezierCurveTo(70, 34 + bob, 74, 46 + bob, 64, 58 + bob); c.closePath(); c.fillStyle = vg(c, 18, 58, lite, coat); c.fill();
+    c.strokeStyle = deep; c.lineWidth = 1.1; for (let k = 0; k < 5; k++) { const u = k / 4; c.beginPath(); c.moveTo(60 + u * 11, 42 + bob - u * 14 - (1 - u) * 2); c.lineTo(57 + u * 10, 46 + bob - u * 14); c.stroke(); }
+    // head: long skull, lower lip droops, eye with lid, ears
+    c.save(); c.translate(hx, hy); c.rotate(.28);
+    ell(c, 2, 0, 9.5, 4.6, vg(c, -5, 5, lite, coat)); ell(c, 9.5, 1.5, 5.4, 4, shade(coat, -.12)); ell(c, 11, 4.6, 4, 1.8, dark);
+    ell(c, 14, 0.4, .9, .9, "#1a0f08"); c.restore();
+    ell(c, hx + 1, hy - 1.4, 1.6, 1.6, "#130a05"); ell(c, hx + .6, hy - 1.9, .5, .5, "#fff");
+    const ear = Math.sin(t * 1.3 + seed) > .92 ? -2 : 0; c.fillStyle = dark; c.beginPath(); c.moveTo(hx - 3, hy - 3); c.lineTo(hx - 5, hy - 9 + ear); c.lineTo(hx - 0.5, hy - 5); c.closePath(); c.fill();
+    leg(36, p, false); leg(65, p, false);
+    c.restore();
+  }
+    const DRAW = { camel: (c, t, a, seed, col) => camelDraw(c, t, a, seed, col), fighter: (c, t, a, seed) => knight(c, t, a, seed), horse: (c, t, a, seed) => { c.save(); c.translate(48, 48); c.scale(.92, .92); c.translate(-54, -48); animal(c, t, Number(a) || 1, seed); c.restore(); }, veh: (c, t, a, seed, col) => vehicle(c, t, a, seed, col) };
 
   // ---------- hydration ----------
   const reg = new Set(); let timer = 0, t0 = performance.now();

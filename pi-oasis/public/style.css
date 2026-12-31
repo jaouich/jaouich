@@ -2305,3 +2305,4 @@ html body .tabs .dot { border-color: #082b21; }
 .ex-buy.alt { background: rgba(255, 255, 255, .22); color: #fff; }
 .ex-buy:disabled { opacity: .4; }
 .ex-buy { direction: ltr; white-space: nowrap; }
+.ex-row.me { background: rgba(255, 211, 77, .28); }

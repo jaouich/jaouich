@@ -26,7 +26,7 @@
     { id: "up_magnet", e: "🧲", price: 3, up: "magnet" },
   ];
   const packById = (id) => PACKS.find((p) => p.id === id) || null;
-  const freeInv = () => ({ tk: 0, skins: [], ups: [], skin: "" });
+  const freeInv = () => ({ tk: 0, skins: [], ups: [], skin: "", dc: { day: 0, done: [false, false, false] } });
   function norm(d) {
     d = d && typeof d === "object" ? d : {};
     const o = freeInv();
@@ -34,6 +34,8 @@
     o.skins = SKINS.filter((k) => Array.isArray(d.skins) && d.skins.includes(k));
     o.ups = UPS.filter((k) => Array.isArray(d.ups) && d.ups.includes(k));
     o.skin = o.skins.includes(d.skin) ? d.skin : "";
+    const c = d.dc && typeof d.dc === "object" ? d.dc : {};
+    o.dc = { day: Math.max(0, Math.floor(Number(c.day) || 0)), done: [0, 1, 2].map((i) => !!(Array.isArray(c.done) && c.done[i])) };
     return o;
   }
   // Refuses (returns an error code) when the pack would do nothing: owned already, or over the token cap
@@ -135,7 +137,43 @@
     }
     return s;
   }
-  const api = { TK_MAX, SKINS, UPS, PACKS, packById, freeInv, norm, packCheck, packApply, resume, LANES, GAP, LIVES, ZONES, ZONE_LEN, CRATE_POINTS, HIT_GRACE, START_SPEED, MAX_SPEED, rowAt, zoneAt, zoneNo, newRun, move, step, replay };
+
+  // ---- fixed-step replay: the page and the server run the same ticks, so a finished run can be checked exactly ----
+  const TICK = 1 / 60;
+  // events: [[tick, "l"|"r"|"c"], ...] (steer left/right, or "c" = continue after the last life, which also cost one token)
+  function replayEv(seed, opt, events, maxTicks) {
+    const s = newRun(seed, opt); const ev = (events || []).slice().sort((a, b) => a[0] - b[0]); let k = 0, tick = 0;
+    const lim = maxTicks || 60 * 600;
+    while (tick < lim) {
+      while (k < ev.length && ev[k][0] <= tick) {
+        const e = ev[k++];
+        if (e[1] === "l") move(s, -1); else if (e[1] === "r") move(s, 1);
+      }
+      step(s, TICK); tick++;
+      if (s.over) {
+        // a continue is applied only when the very next event is one (the page records it at the tick the run ended)
+        if (k < ev.length && ev[k][1] === "c" && resume(s)) { k++; continue; }
+        break;
+      }
+    }
+    s.ticks = tick;
+    return s;
+  }
+  // ---- daily challenges: 3 goals per UTC day, the same for everyone; each is reached in a single run ----
+  const DAY_MS = 86400000;
+  const dayOf = (now) => Math.floor(now / DAY_MS);
+  function dailyOf(day) {
+    const r = (k) => rnd(day * 7919 + 13, 5, k);
+    return [
+      { id: "crates", n: 8 + Math.floor(r(1) * 13) },                 // 8..20 crates in one run
+      { id: "dist", n: 150 + 25 * Math.floor(r(2) * 11) },            // 150..400 distance
+      r(3) < 0.5 ? { id: "score", n: 400 + 50 * Math.floor(r(4) * 11) } // 400..900 points
+        : { id: "clean", n: 100 + 20 * Math.floor(r(5) * 6) },         // reach 100..200 with no hit
+    ];
+  }
+  const DAILY_TK = 1; // continue tokens for each goal
+  const goalMet = (g, s) => g.id === "crates" ? s.crates >= g.n : g.id === "dist" ? s.dist >= g.n : g.id === "score" ? s.score >= g.n : (s.dist >= g.n && s.hits === 0);
+  const api = { TICK, DAY_MS, DAILY_TK, dayOf, dailyOf, goalMet, replayEv, TK_MAX, SKINS, UPS, PACKS, packById, freeInv, norm, packCheck, packApply, resume, LANES, GAP, LIVES, ZONES, ZONE_LEN, CRATE_POINTS, HIT_GRACE, START_SPEED, MAX_SPEED, rowAt, zoneAt, zoneNo, newRun, move, step, replay };
   root.ExpressLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

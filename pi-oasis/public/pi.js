@@ -358,6 +358,8 @@
     express: () => api("/api/express"),
     expressEquip: (skin) => api("/api/express/equip", { skin }),
     expressUse: () => api("/api/express/use"),
+    expressStart: () => api("/api/express/start"),
+    expressFinish: (ev) => api("/api/express/finish", { ev }),
     buyRally,
     events: () => api("/api/events"),
     eventsClaim: (id) => api("/api/events/claim", { id }),

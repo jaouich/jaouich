@@ -97,5 +97,51 @@ ok(E.packById("tk10").tk === 10 && E.packById("nope") === null, "packById");
   ok(!E.resume(E.newRun(1)), "cannot continue a run that is not over");
 }
 
+// ---- ranked runs: the server replays the recorded events ----
+{
+  // play a run the way the page does (fixed ticks, steer between ticks), record the events, then replay them
+  function play(seed, opt, withCont) {
+    const r = E.newRun(seed, opt); const ev = []; let tick = 0, conts = 0;
+    while (tick < 60 * 90) {
+      if (tick % 20 === 0) { // steer toward a free rail by looking ahead (a simple bot)
+        let best = r.lane, bv = -1e9;
+        for (let l = 0; l < E.LANES; l++) {
+          let v = 0; for (let k = 0; k < 2; k++) { const row = E.rowAt(seed, r.nextRow + k); if (row.obs.some((o) => o.lane === l)) v -= 10 - k; if (row.crate === l) v += 1; }
+          v -= Math.abs(l - r.lane) * 0.1; if (v > bv) { bv = v; best = l; }
+        }
+        if (best < r.lane) { E.move(r, -1); ev.push([tick, "l"]); } else if (best > r.lane) { E.move(r, 1); ev.push([tick, "r"]); }
+      }
+      E.step(r, E.TICK); tick++;
+      if (r.over) { if (withCont && conts < 2 && E.resume(r)) { ev.push([tick, "c"]); conts++; continue; } break; }
+    }
+    return { r, ev };
+  }
+  let same = true;
+  for (let seed = 1; seed <= 12; seed++) {
+    const opt = { shield: seed % 2 === 0, magnet: seed % 3 === 0 };
+    const { r, ev } = play(seed, opt, seed % 4 === 0);
+    const q = E.replayEv(seed, opt, ev, 60 * 3600);
+    if (q.score !== r.score || q.crates !== r.crates || q.hits !== r.hits || Math.floor(q.dist) !== Math.floor(r.dist)) { same = false; console.log("mismatch seed", seed, q.score, r.score); }
+  }
+  ok(same, "the server replay gives exactly the score the page reached (with shield, magnet and continues)");
+  const a = E.replayEv(5, {}, [], 60 * 3600);
+  ok(a.over && a.ticks > 0, "a run with no steering ends and reports its ticks");
+  const withFake = E.replayEv(5, {}, [[a.ticks, "c"]], 60 * 3600);
+  ok(withFake.conts === 1, "a continue event is honoured only at the end of the run");
+  const lateFake = E.replayEv(5, {}, [[1, "c"]], 60 * 3600);
+  ok(lateFake.conts === 0 && lateFake.score === a.score, "a continue event in the middle of a run does nothing");
+}
+// ---- daily goals ----
+{
+  const d1 = E.dailyOf(20000), d2 = E.dailyOf(20000), d3 = E.dailyOf(20001);
+  ok(JSON.stringify(d1) === JSON.stringify(d2), "daily goals are the same for everyone on the same day");
+  ok(JSON.stringify(d1) !== JSON.stringify(d3), "goals change from one day to the next");
+  let sane = true; for (let day = 20000; day < 20400; day++) { const g = E.dailyOf(day); if (g.length !== 3 || g.some((x) => !(x.n > 0))) sane = false; }
+  ok(sane, "every day has 3 goals with a positive target");
+  ok(E.goalMet({ id: "crates", n: 5 }, { crates: 5, dist: 0, score: 0, hits: 0 }) && !E.goalMet({ id: "clean", n: 100 }, { crates: 0, dist: 200, score: 0, hits: 1 }), "goal checks");
+  ok(E.dayOf(0) === 0 && E.dayOf(E.DAY_MS - 1) === 0 && E.dayOf(E.DAY_MS) === 1, "the day changes at 00:00 UTC");
+  const n = E.norm({ dc: { day: 5, done: [1, 0, 1] } }); ok(n.dc.day === 5 && n.dc.done[0] === true && n.dc.done[1] === false, "norm keeps the daily progress");
+}
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

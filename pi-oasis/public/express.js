@@ -8,7 +8,7 @@
   const Pi = window.PiBridge, G = window.OasisGame;
   const W = 108, H = 192, PPU = 4, CAMEL_Y = 142, LANE_X = [30, 54, 78];
   const BEST_KEY = "oasis_express_best";
-  let inv = X.freeInv(), cv, ctx, run = null, raf = 0, last = 0, view = "home", best = 0, hudKey = "", seed = 1;
+  let busyStart = false, board = null, ranked = false, ticks = 0, acc = 0, evs = [], res = null, inv = X.freeInv(), cv, ctx, run = null, raf = 0, last = 0, view = "home", best = 0, hudKey = "", seed = 1;
   try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
 
   // ---------- pixel art ----------
@@ -150,6 +150,25 @@
     const el = $("exHud"); if (!el || !run) return;
     el.innerHTML = `<span>${hearts()}</span><span>🌴 ${t("express.zone." + X.zoneAt(run.dist))}</span><span>${run.shield ? "🛡️ " : ""}📦 ${run.crates}</span><span>⭐ ${run.score}</span>`;
   }
+  function resHtml() {
+    if (!res) return `<small>${t("express.saving")}</small>`;
+    if (res.err !== undefined) return `<small>${t("express.rankErr")}</small>`;
+    const goal = res.newly ? `<p class="ex-best">🎯 +${res.newly * (board && board.daily ? board.daily.tk : 1)} 🎟️</p>` : "";
+    return `<p>🏆 ${t("express.week")}: ${res.week} · #${res.rank}</p>${goal}`;
+  }
+  const GOAL = { crates: "express.g.crates", dist: "express.g.dist", score: "express.g.score", clean: "express.g.clean" };
+  function dailyHtml() {
+    const dl = board && board.daily;
+    const goals = dl ? dl.goals : X.dailyOf(X.dayOf(Date.now())), tk = dl ? dl.tk : X.DAILY_TK;
+    const rows = goals.map((g) => `<div class="ex-row"><span>${g.done ? "✅" : "🎯"} ${t(GOAL[g.id], { n: g.n })}</span><span>+${tk} 🎟️</span></div>`).join("") + (dl || (G && G.account) ? "" : `<small>${t("express.needPi")}</small>`);
+    return `<div class="ex-ov ex-shopv"><h2>🎯 ${t("express.daily")}</h2><div class="ex-list">${rows}</div><small>${t("express.dailynote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+  }
+  function boardHtml() {
+    if (!board) return `<div class="ex-ov"><h2>🏆 ${t("express.board")}</h2><small>${t(G && G.account ? "express.saving" : "express.needPi")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+    const me = G && G.account && G.account.username;
+    const rows = board.top.map((r, i) => `<div class="ex-row${r.username === me ? " me" : ""}"><span>${i + 1}. ${String(r.username).replace(/[<>&"]/g, "")}</span><span>${r.pts}</span></div>`).join("") || `<small>${t("express.empty")}</small>`;
+    return `<div class="ex-ov ex-shopv"><h2>🏆 ${t("express.board")}</h2><p class="ex-best">${t("express.week")}: ${board.week}${board.rank ? " · #" + board.rank : ""}</p><div class="ex-list">${rows}</div><small>${t("express.boardnote")}</small><button class="ex-btn alt" data-ex="home">${t("jm.back")}</button></div>`;
+  }
   function packName(pk) {
     const k = pk.tk ? t("express.p.tk", { n: pk.tk }) : pk.skin ? t("express.p.skin." + pk.skin) : t("express.p.up." + pk.up);
     return `${pk.e} ${k}`;
@@ -168,9 +187,11 @@
     const root = $("express");
     const head = `<header class="jm-head"><button class="jm-back" data-ex="close">‹ ${t("jm.back")}</button><b>🐪 ${t("express.t")}</b><span class="jm-back" style="visibility:hidden">‹</span></header>`;
     let over = "";
-    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><button class="ex-btn alt" data-ex="shop">🛒 ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
+    if (view === "home") over = `<div class="ex-ov"><h2>🐪 ${t("express.t")}</h2><p>${t("express.how")}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}</p><button class="ex-btn" data-ex="start">▶ ${t("express.play")}</button><button class="ex-btn alt" data-ex="daily">🎯 ${t("express.daily")}</button><button class="ex-btn alt" data-ex="board">🏆 ${t("express.board")}</button><button class="ex-btn alt" data-ex="shop">🛒 ${t("express.shop")}</button><small>${t("express.note")}</small></div>`;
     else if (view === "shop") over = shopHtml();
-    else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">⭐ ${run.score}</p><p>📏 ${Math.floor(run.dist)} · 📦 ${run.crates}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">🎟️ ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
+    else if (view === "daily") over = dailyHtml();
+    else if (view === "board") over = boardHtml();
+    else if (view === "over") over = `<div class="ex-ov"><h2>${t("express.over")}</h2><p class="ex-big">⭐ ${run.score}</p><p>📏 ${Math.floor(run.dist)} · 📦 ${run.crates}</p><p class="ex-best">🏅 ${t("express.best")}: ${best}${run.score >= best && run.score > 0 ? " · " + t("express.new") : ""}</p>${ranked ? resHtml() : `<small>${t("express.unranked")}</small>`}${inv.tk > 0 && run.conts < 3 ? `<button class="ex-btn" data-ex="cont">🎟️ ${t("express.cont")} (${inv.tk})</button>` : ""}<button class="ex-btn" data-ex="start">↻ ${t("express.again")}</button><button class="ex-btn alt" data-ex="close">${t("jm.back")}</button></div>`;
     root.innerHTML = `${head}<div class="ex-hud" id="exHud"></div><div class="ex-stage"><div class="ex-box" id="exBox"><canvas id="exCv" width="${W}" height="${H}"></canvas>${over}</div></div>`;
     cv = $("exCv"); ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
     fit(); hudKey = ""; if (run) hud(); draw();
@@ -185,29 +206,43 @@
   // ---------- loop ----------
   function loop(ts) {
     if (view !== "play" || $("express").classList.contains("hidden")) return;
-    const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
-    X.step(run, dt);
+    const dt = Math.min(0.1, (ts - last) / 1000 || 0); last = ts;
+    acc += dt;
+    while (acc >= X.TICK && !run.over) { X.step(run, X.TICK); ticks++; acc -= X.TICK; }
+    if (run.over) acc = 0;
     // smooth lane change
     const tx = LANE_X[run.lane]; run._x = run._x == null ? tx : run._x + (tx - run._x) * Math.min(1, dt * 18);
     draw(); hud();
     if (run.over) return finish();
     raf = requestAnimationFrame(loop);
   }
-  function start() {
+  async function start() {
+    if (busyStart) return; busyStart = true;
+    ranked = false; res = null; evs = []; ticks = 0; acc = 0;
+    let opt = { shield: inv.ups.includes("shield"), magnet: inv.ups.includes("magnet") };
     seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) | 0;
-    run = X.newRun(seed, { shield: inv.ups.includes("shield"), magnet: inv.ups.includes("magnet") }); run._x = LANE_X[1]; view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    if (G && G.account && Pi && Pi.expressStart) {
+      try { const r = await Pi.expressStart(); seed = r.seed | 0; opt = { shield: !!r.shield, magnet: !!r.magnet }; ranked = true; } catch (e) {}
+    }
+    busyStart = false;
+    run = X.newRun(seed, opt); run._x = LANE_X[1]; view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
-  function finish() {
+  async function finish() {
     if (run.score > best) { best = run.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
-    view = "over"; render();
+    view = "over"; res = null; render();
+    if (ranked) {
+      try { res = await Pi.expressFinish(evs); if (res && res.ex) inv = X.norm(res.ex); } catch (e) { res = { err: (e && e.message) || "" }; }
+      if (view === "over") render();
+    }
   }
-  function steer(dir) { if (view === "play" && run && !run.over) X.move(run, dir); }
+  function steer(dir) { if (view === "play" && run && !run.over) { X.move(run, dir); evs.push([ticks, dir < 0 ? "l" : "r"]); } }
 
   $("express").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ex]"); if (!b) return;
     if (b.dataset.ex === "close") { cancelAnimationFrame(raf); view = "home"; run = null; $("express").classList.add("hidden"); }
     else if (b.dataset.ex === "start") start();
     else if (b.dataset.ex === "shop") { view = "shop"; render(); }
+    else if (b.dataset.ex === "daily" || b.dataset.ex === "board") { view = b.dataset.ex; render(); loadInv(); }
     else if (b.dataset.ex === "home") { view = run && run.over ? "over" : "home"; render(); }
     else if (b.dataset.ex === "buy") buy(b.dataset.pack);
     else if (b.dataset.ex === "equip") equip(b.dataset.skin);
@@ -215,7 +250,7 @@
   });
   async function loadInv() {
     if (!G || !G.account || !Pi || !Pi.express) return;
-    try { const r = await Pi.express(); if (r && r.ex) inv = X.norm(r.ex); } catch (e) {}
+    try { const r = await Pi.express(); if (r && r.ex) inv = X.norm(r.ex); board = r; } catch (e) {}
     if ($("express") && !$("express").classList.contains("hidden") && view !== "play") render();
   }
   async function buy(id) {
@@ -229,7 +264,7 @@
     if (!run || !run.over || inv.tk < 1) return;
     try {
       const r = await Pi.expressUse(); if (r && r.ex) inv = X.norm(r.ex);
-      if (X.resume(run)) { view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+      if (X.resume(run)) { evs.push([ticks, "c"]); view = "play"; render(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
     } catch (e) { if (e && e.message) G.toast(e.message); }
   }
   $("express").addEventListener("pointerdown", (e) => {

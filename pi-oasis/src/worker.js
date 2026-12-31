@@ -275,6 +275,8 @@ const SCHEMA = [
   // Desert Jam: one row per player (stages cleared, stars, helpers, lives), weekly stages cleared for the board
   "CREATE TABLE IF NOT EXISTS jam ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS express ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS express_run ( uid TEXT PRIMARY KEY, seed INTEGER NOT NULL, at INTEGER NOT NULL, shield INTEGER NOT NULL DEFAULT 0, magnet INTEGER NOT NULL DEFAULT 0, used INTEGER NOT NULL DEFAULT 0 )",
+  "CREATE TABLE IF NOT EXISTS express_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   "CREATE TABLE IF NOT EXISTS jam_weeks ( week_id INTEGER NOT NULL, uid TEXT NOT NULL, pts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week_id, uid) )",
   // Desert Race: one row per player (vehicles, stats, stages cleared, Nitro, fuel), weekly stages cleared for the board
   "CREATE TABLE IF NOT EXISTS rally ( uid TEXT PRIMARY KEY, json TEXT NOT NULL, cl INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL )",
@@ -2718,8 +2720,14 @@ const routes = {
   // ---------- Camel Express ----------
   "GET /api/express": async (req, env) => {
     const u = await auth(req, env);
+    const now = Date.now(), wid = L.weekId(now), day = EX.dayOf(now);
     const { d } = await expressLoad(env, u.uid);
-    return { ex: d };
+    if (d.dc.day !== day) d.dc = { day, done: [false, false, false] };
+    const goals = EX.dailyOf(day).map((g, i) => ({ ...g, done: d.dc.done[i] }));
+    const top = await all(env, "SELECT u.username, w.pts FROM express_weeks w JOIN users u ON u.uid = w.uid WHERE w.week_id = ? ORDER BY w.pts DESC, w.updated_at ASC LIMIT 20", wid);
+    const mine = await one(env, "SELECT pts FROM express_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
+    const rank = mine ? 1 + (await one(env, "SELECT COUNT(*) AS n FROM express_weeks WHERE week_id = ? AND pts > ?", wid, mine.pts)).n : 0;
+    return { ex: d, daily: { day, goals, tk: EX.DAILY_TK, ends: (day + 1) * EX.DAY_MS }, top, week: mine ? mine.pts : 0, rank, ends: wid + 7 * DAY };
   },
   // Choose the camel look (only one the player owns, or "" for the plain camel)
   "POST /api/express/equip": async (req, env, body) => {
@@ -2732,15 +2740,68 @@ const routes = {
       try { await expressSave(env, u.uid, EX.norm(d), ver, Date.now()); return { ex: EX.norm(d) }; } catch (e) { if (i === 3) throw e; }
     }
   },
-  // Spend one continue token (the page then gives one more life, up to 3 times per run)
+  // Start a ranked run: the server picks the seed (so nobody can choose a good track) and remembers the helpers in use.
+  "POST /api/express/start": async (req, env) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const { d } = await expressLoad(env, u.uid);
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
+    const shield = d.ups.includes("shield") ? 1 : 0, magnet = d.ups.includes("magnet") ? 1 : 0;
+    await run(env, "INSERT INTO express_run (uid, seed, at, shield, magnet, used) VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT(uid) DO UPDATE SET seed = excluded.seed, at = excluded.at, shield = excluded.shield, magnet = excluded.magnet, used = 0", u.uid, seed, now, shield, magnet);
+    return { seed, shield: !!shield, magnet: !!magnet };
+  },
+  // Spend one continue token during a started run (the page then gives one more life, up to 3 times per run)
   "POST /api/express/use": async (req, env) => {
     const u = await auth(req, env);
+    const r = await one(env, "SELECT used FROM express_run WHERE uid = ?", u.uid);
+    if (!r || r.used >= 3) bad("ex.noTk");
     for (let i = 0; i < 4; i++) {
       const { d, ver } = await expressLoad(env, u.uid);
       if (d.tk < 1) bad("ex.noTk");
       d.tk -= 1;
-      try { await expressSave(env, u.uid, EX.norm(d), ver, Date.now()); return { ex: EX.norm(d) }; } catch (e) { if (i === 3) throw e; }
+      try { await expressSave(env, u.uid, EX.norm(d), ver, Date.now()); } catch (e) { if (i === 3) throw e; continue; }
+      await run(env, "UPDATE express_run SET used = used + 1 WHERE uid = ?", u.uid);
+      return { ex: EX.norm(d) };
     }
+  },
+  // Finish a run: the server replays the recorded steering on the same track. The score is the replay's, never the page's.
+  "POST /api/express/finish": async (req, env, body) => {
+    const u = await auth(req, env);
+    const now = Date.now();
+    const r = await one(env, "SELECT * FROM express_run WHERE uid = ?", u.uid);
+    if (!r) bad("ex.noRun");
+    await run(env, "DELETE FROM express_run WHERE uid = ? AND at = ?", u.uid, r.at);
+    const ev = Array.isArray(body.ev) ? body.ev.slice(0, 4000) : [];
+    const clean = [];
+    for (const e of ev) {
+      if (!Array.isArray(e)) continue;
+      const t = Math.floor(Number(e[0])), k = String(e[1]);
+      if (!Number.isFinite(t) || t < 0 || t > 60 * 3600 || !(k === "l" || k === "r" || k === "c")) continue;
+      clean.push([t, k]);
+    }
+    if (clean.filter((e) => e[1] === "c").length > Math.min(3, r.used)) bad("ex.noRun"); // more continues than tokens spent
+    const maxTicks = Math.min(60 * 3600, Math.floor(((now - r.at) / 1000 + 8) / EX.TICK)); // cannot have played longer than the clock allows
+    const s = EX.replayEv(r.seed | 0, { shield: !!r.shield, magnet: !!r.magnet }, clean, maxTicks);
+    if (!s.over) bad("ex.noRun"); // a finished run must end inside the time that really passed
+    const wid = L.weekId(now), day = EX.dayOf(now);
+    const prev = await one(env, "SELECT pts FROM express_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
+    if (!prev) await run(env, "INSERT OR IGNORE INTO express_weeks (week_id, uid, pts, updated_at) VALUES (?, ?, ?, ?)", wid, u.uid, s.score, now);
+    else if (s.score > prev.pts) await run(env, "UPDATE express_weeks SET pts = ?, updated_at = ? WHERE week_id = ? AND uid = ? AND pts < ?", s.score, now, wid, u.uid, s.score);
+    // daily goals: reached in this run -> done, each pays continue tokens once
+    let newly = 0;
+    for (let i = 0; i < 4; i++) {
+      const { d, ver } = await expressLoad(env, u.uid);
+      if (d.dc.day !== day) d.dc = { day, done: [false, false, false] };
+      const goals = EX.dailyOf(day); newly = 0;
+      goals.forEach((g, j) => { if (!d.dc.done[j] && EX.goalMet(g, s)) { d.dc.done[j] = true; newly++; } });
+      if (!newly) break;
+      d.tk = Math.min(EX.TK_MAX, d.tk + newly * EX.DAILY_TK);
+      try { await expressSave(env, u.uid, EX.norm(d), ver, now); break; } catch (e) { if (i === 3) throw e; }
+    }
+    const best = await one(env, "SELECT pts FROM express_weeks WHERE week_id = ? AND uid = ?", wid, u.uid);
+    const rank = best ? 1 + (await one(env, "SELECT COUNT(*) AS n FROM express_weeks WHERE week_id = ? AND pts > ?", wid, best.pts)).n : 0;
+    const { d } = await expressLoad(env, u.uid);
+    return { score: s.score, dist: Math.floor(s.dist), crates: s.crates, week: best ? best.pts : 0, rank, newly, ex: d };
   },
   "GET /api/jam": async (req, env) => {
     const u = await auth(req, env);

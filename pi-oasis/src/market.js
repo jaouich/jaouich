@@ -148,6 +148,16 @@ export function makeMarketRoutes(d) {
       env.DB.prepare("DELETE FROM osc_candles WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
       env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v2', 1)"),
     ]);
+    // one-time repair: an earlier build of the re-base above also cancelled open orders without giving the escrowed goods back. Exactly those orders
+    // (ids up to 12 at that time, sell side, cancelled with nothing left in escrow) get their unfilled goods back here, audited, once.
+    const fixed = await env.DB.prepare("SELECT 1 FROM osc_cfg WHERE k = 'real_v2_fix'").first();
+    if (!fixed) {
+      const rows = (await env.DB.prepare("SELECT id, uid, good, qty - filled AS rem FROM osc_orders WHERE side = 's' AND status = 'cancel' AND escrow = 0 AND id <= 12 AND qty - filled > 0").all()).results || [];
+      const st = [];
+      for (const r of rows) st.push(...giveGoods(env, r.uid, r.good, r.rem), audit(env, r.uid, "restore", `order ${r.id} ${r.good} x${r.rem} returned`));
+      st.push(env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v2_fix', 1)"));
+      await env.DB.batch(st);
+    }
     booksReady = true;
   }
   async function halted(env) { const r = await one(env, "SELECT v FROM osc_cfg WHERE k = 'halt'"); return !!(r && r.v); }

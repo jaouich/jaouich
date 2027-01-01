@@ -289,3 +289,4 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 
 - Buy OSC with Pi (payment type `osc`): 1 Pi = 100 OSC, 5 Pi = 550, 10 Pi = 1,200 (`OSC_PACKS` in `src/market.js`); credit inside the payment completion batch (idempotent per payment id), audited as `buy`; revenue goes to the normal weekly prize pool. OSC is one-way: never sold back for Pi, not refundable. Reference prices re-based (`real_v2`): dates 18 OSC/lot, coins 4.5 OSC/lot, JRY 10 OSC/lot (= 1,000 points per 100 OSC, in line with the JRY pack and swap). Tests: 56.
 - Re-base (real_v2) only resets reference prices and candles; open orders are left alone (sell orders hold goods in escrow).
+- One-time repair (real_v2_fix): an earlier build of the re-base cancelled 8 open sell orders live without returning goods; their unfilled goods are given back once, audited as 'restore'.

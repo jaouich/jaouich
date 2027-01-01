@@ -20,11 +20,9 @@
       fb: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url),
       tg: "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(text || ""),
       x: "https://twitter.com/intent/tweet?text=" + enc(text || "") + "&url=" + enc(url),
-      ms: "fb-messenger://share/?link=" + enc(url),
+      ms: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url), // Messenger has no web page of its own: the app link is built in appLink()
     };
   }
-  // Open the person's own app straight away (no page inside the browser). Android: an intent link to the app, with the web page only as the fallback if
-  // the app is missing. Other phones: the app's own link, then the web page if nothing opened.
   function appLink(k, url, text) {
     const web = links(url, text)[k], both = text ? text + "\n" + url : url;
     const A = {
@@ -40,9 +38,14 @@
   function openApp(k, url, text) {
     const l = appLink(k, url, text);
     let left = false; const onHide = () => { if (document.hidden) left = true; };
-    document.addEventListener("visibilitychange", onHide);
-    location.href = l.app;
-    if (!l.android) setTimeout(() => { document.removeEventListener("visibilitychange", onHide); if (!left && !document.hidden) location.href = l.web; }, 1600);
+    document.addEventListener("visibilitychange", onHide); window.addEventListener("pagehide", onHide);
+    try { location.href = l.app; } catch (e) {}
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide);
+      if (left || document.hidden) return;
+      if (navigator.share) navigator.share({ text: text || "", url }).catch(() => {});
+      else window.open(l.web, "_blank", "noopener");
+    }, 1400);
   }
   function bar(el, o) {
     o = { ...o, url: withRef(o.url) };
@@ -61,7 +64,7 @@
     const more = el.querySelector(".js-more");
     if (more) more.addEventListener("click", () => { tracked(); navigator.share({ text: o.text || "", url: o.url }).catch(() => {}); });
   }
-  // A picture of "my oasis" to post anywhere (the drawing code is loaded only when someone taps it)
+  // A picture of "my oasis" to post anywhere 
   function card(o) {
     return new Promise((res, rej) => {
       const go = () => window.__shareCard(o, tracked).then(res, rej);

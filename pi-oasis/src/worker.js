@@ -4483,7 +4483,7 @@ const oscSettle = async (env, u, now) => {
   }
 };
 const oscFresh = async (env, u, now) => { const st = await stateFor(env, u, now, tierOf(u, now, await isPartner(env, u.username))); st.kombat = KL.norm(st.kombat, now); return st; };
-Object.assign(routes, makeMarketRoutes({ auth, one, all, run, bad, rateLimited, admin, HttpError, settle: oscSettle, fresh: oscFresh }));
+Object.assign(routes, makeMarketRoutes({ auth, one, all, run, bad, rateLimited, admin, HttpError, settle: oscSettle, fresh: oscFresh, accountOf: async (env, u) => account(env, await one(env, "SELECT * FROM users WHERE uid = ?", u.uid)) }));
 
 // Owner only: the x-admin-token header, or a normal signed-in session of an admin player (ADMIN_USERNAMES) so the owner can use the in-app owner panel
 async function admin(req, env) {

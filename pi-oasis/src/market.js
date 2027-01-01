@@ -7,11 +7,15 @@
 export const GOODS = [
   { id: "dates", base: 1200, lot: 1000, path: "$.dates" },
   { id: "coins", base: 2800, lot: 10000, path: "$.kombat.coins" },
+  { id: "jry", base: 6600, lot: 100, user: true }, // JRY points live in users.jry_pts; 1 lot = 100 points
 ];
+// the game swaps 1 JRY point for 220 Kombat coins or 5.5 dates (KL.JRYP): the market price of JRY may never go below that value, or swapping would be free money
+const SWAP = { coins: 220, dates: 5.5 };
 export const CFG = {
   START: 0, DAILY: 0, LESSON: 500, LESSONS: 3, // no free OSC: it comes only from selling real goods (the grants are tiny on purpose)
   FEE_BP: 100,            // 1% of the seller's proceeds, burned
   BAND: 0.2,              // a price may move at most +-20% from the day's opening price
+  MIN_AGE_JRY: 86400000, // JRY trading needs a 1-day-old account (same rule as gifts)
   MAXQ: 500, MAXOPEN: 20, PER_MIN: 20, PER_DAY: 300,
   BOT_DAY_CAP: 100000,    // the Oasis Bot buys at most 1,000 OSC of goods per player per day
   DAY_BUY: { dates: 200, coins: 50 }, // most lots one player can buy per day from other players
@@ -60,6 +64,13 @@ const anchorBand = (ref) => ({ lo: Math.round(ref * (1 - CFG.BAND)), hi: Math.ro
 // the reference price of a day: the last price when the day starts (kept inside the value anchor)
 const dayRef = (good, book, now) => (book.day >= dayOf(now) ? book.open_px : clamp(book.last, Math.round(BY[good].base * CFG.FLOOR), Math.round(BY[good].base * CFG.CEIL)));
 
+// the band a good may trade in today; JRY is lifted above its swap value (1% margin)
+export function bandFor(good, ref, lasts) {
+  const b = anchorBand(ref);
+  if (good !== "jry") return b;
+  const floor = Math.ceil(1.01 * Math.max((SWAP.coins * BY.jry.lot / BY.coins.lot) * lasts.coins, (SWAP.dates * BY.jry.lot / BY.dates.lot) * lasts.dates));
+  return { lo: Math.max(b.lo, floor), hi: Math.max(b.hi, floor), floor };
+}
 export function botQuotes(good, last, now, band) {
   const base = BY[good].base, lo = Math.max(band.lo, Math.round(base * CFG.FLOOR)), hi = Math.min(band.hi, Math.round(base * CFG.CEIL));
   const mid = clamp(Math.round(0.6 * fairValue(good, now) + 0.4 * last), lo, hi);
@@ -100,10 +111,13 @@ export function matchOrder(taker, resting, botLv, opt) {
 
 const fee = (notional) => Math.floor((notional * CFG.FEE_BP) / 10000);
 // real goods live in the player's game state (json) and are moved with json_set; the guard row aborts the whole batch on a negative or missing balance
+const jl = (env, uid, delta, kind) => env.DB.prepare("INSERT INTO jry_ledger (uid, delta, kind, ref, at) VALUES (?, ?, ?, 'market', ?)").bind(uid, delta, kind, Date.now());
 const takeGoods = (env, uid, good, lots) => { const g = BY[good];
+  if (g.user) return [env.DB.prepare("UPDATE users SET jry_pts = jry_pts - ? WHERE uid = ?").bind(lots * g.lot, uid), env.DB.prepare("INSERT INTO osc_guard (x) SELECT NULL WHERE COALESCE((SELECT jry_pts FROM users WHERE uid = ?), -1) < 0").bind(uid), jl(env, uid, -lots * g.lot, "mk-out")];
   return [env.DB.prepare(`UPDATE state SET json = json_set(json, '${g.path}', COALESCE(json_extract(json, '${g.path}'), 0) - ?), ver = ver + 1 WHERE uid = ?`).bind(lots * g.lot, uid),
     env.DB.prepare(`INSERT INTO osc_guard (x) SELECT NULL WHERE COALESCE((SELECT json_extract(json, '${g.path}') FROM state WHERE uid = ?), -1) < 0`).bind(uid)]; };
 const giveGoods = (env, uid, good, lots) => { const g = BY[good];
+  if (g.user) return [env.DB.prepare("UPDATE users SET jry_pts = COALESCE(jry_pts, 0) + ? WHERE uid = ?").bind(lots * g.lot, uid), jl(env, uid, lots * g.lot, "mk-in")];
   return [env.DB.prepare(`UPDATE state SET json = json_set(json, '${g.path}', COALESCE(json_extract(json, '${g.path}'), 0) + ?), ver = ver + 1 WHERE uid = ?`).bind(lots * g.lot, uid),
     env.DB.prepare(`INSERT INTO osc_guard (x) SELECT NULL WHERE (SELECT json_extract(json, '${g.path}') FROM state WHERE uid = ?) IS NULL`).bind(uid)]; };
 const addOsc = (env, uid, c) => env.DB.prepare("UPDATE osc_players SET osc = osc + ? WHERE uid = ?").bind(c, uid);
@@ -115,7 +129,8 @@ const lock = (env, good, ver) => [
 ];
 
 export function makeMarketRoutes(d) {
-  const { auth, one, all, run, bad, rateLimited, admin, HttpError, settle, fresh } = d;
+  const { auth, one, all, run, bad, rateLimited, admin, HttpError, settle, fresh, accountOf } = d;
+  const lastsOf = (books) => ({ coins: books.find((b) => b.good === "coins").last, dates: books.find((b) => b.good === "dates").last });
   let booksReady = false;
   async function ensureBooks(env, now) {
     if (booksReady) return;
@@ -149,7 +164,7 @@ export function makeMarketRoutes(d) {
     const vm = Object.fromEntries(vols.map((x) => [x.good, x]));
     const goods = GOODS.map((g) => {
       const b = books.find((x) => x.good === g.id), ref = dayRef(g.id, b, now), last = b.last;
-      return { id: g.id, base: g.base, last, ref, vol: (vm[g.id] && vm[g.id].v) || 0, trades: (vm[g.id] && vm[g.id].n) || 0, ...botQuotes(g.id, last, now, anchorBand(ref)) };
+      return { id: g.id, base: g.base, last, ref, vol: (vm[g.id] && vm[g.id].v) || 0, trades: (vm[g.id] && vm[g.id].n) || 0, ...botQuotes(g.id, last, now, bandFor(g.id, ref, lastsOf(books))) };
     });
     const sel = goods.find((g) => g.id === good) || goods[0];
     const open = await all(env, "SELECT side, price, qty - filled AS rem FROM osc_orders WHERE good = ? AND status = 'open' ORDER BY price", sel.id);
@@ -171,15 +186,16 @@ export function makeMarketRoutes(d) {
     if (u) {
       const p = await ensureMe(env, u, now);
       const sr = (await one(env, "SELECT json_extract(json, '$.dates') AS d, json_extract(json, '$.kombat.coins') AS c FROM state WHERE uid = ?", u.uid)) || {};
-      const bal = { dates: Math.floor(sr.d || 0), coins: Math.floor(sr.c || 0) };
+      const jr = (await one(env, "SELECT jry_pts AS j FROM users WHERE uid = ?", u.uid)) || {};
+      const bal = { dates: Math.floor(sr.d || 0), coins: Math.floor(sr.c || 0), jry: Math.floor(jr.j || 0) };
       const orders = await all(env, "SELECT id, good, side, price, qty, filled, at FROM osc_orders WHERE uid = ? AND status = 'open' ORDER BY id DESC LIMIT 30", u.uid);
       const escrow = (await one(env, "SELECT COALESCE(SUM(escrow), 0) AS e FROM osc_orders WHERE uid = ? AND status = 'open' AND side = 'b'", u.uid)).e;
-      const held = { dates: Math.floor(bal.dates / BY.dates.lot), coins: Math.floor(bal.coins / BY.coins.lot) };
+      const held = { dates: Math.floor(bal.dates / BY.dates.lot), coins: Math.floor(bal.coins / BY.coins.lot), jry: Math.floor(bal.jry / BY.jry.lot) };
       const openSell = await all(env, "SELECT good, SUM(qty - filled) AS q FROM osc_orders WHERE uid = ? AND status = 'open' AND side = 's' GROUP BY good", u.uid);
       let pv = p.osc + escrow; for (const g of goods) pv += ((held[g.id] || 0) + ((openSell.find((x) => x.good === g.id) || {}).q || 0)) * g.last;
       me = { osc: p.osc, inv: held, bal, orders, portfolio: pv, canDaily: p.daily < dayOf(now), lessons: p.lessons, username: u.username, botToday: (await one(env, "SELECT cents FROM osc_botuse WHERE uid = ? AND day = ?", u.uid, dayOf(now)) || { cents: 0 }).cents };
     }
-    return { now, halted: await halted(env), goods, sel: sel.id, book: { asks: asksP, bids: bidsP }, candles, tape, me, cfg: { lot: { dates: BY.dates.lot, coins: BY.coins.lot }, dayBuy: CFG.DAY_BUY, fee: CFG.FEE_BP, band: CFG.BAND, maxq: CFG.MAXQ, botCap: CFG.BOT_DAY_CAP, daily: CFG.DAILY, lesson: CFG.LESSON } };
+    return { now, halted: await halted(env), goods, sel: sel.id, book: { asks: asksP, bids: bidsP }, candles, tape, me, cfg: { lot: { dates: BY.dates.lot, coins: BY.coins.lot, jry: BY.jry.lot }, dayBuy: CFG.DAY_BUY, fee: CFG.FEE_BP, band: CFG.BAND, maxq: CFG.MAXQ, botCap: CFG.BOT_DAY_CAP, daily: CFG.DAILY, lesson: CFG.LESSON } };
   };
 
   async function place(env, u, body, now) {
@@ -188,6 +204,7 @@ export function makeMarketRoutes(d) {
     const good = String(body.good || ""), side = body.side === "b" || body.side === "buy" ? "b" : body.side === "s" || body.side === "sell" ? "s" : "", type = body.type === "limit" ? "limit" : "market";
     const qty = Number(body.qty), key = String(body.key || "").replace(/[^\w-]/g, "").slice(0, 40);
     if (!BY[good] || !side || !Number.isInteger(qty) || qty < 1 || qty > CFG.MAXQ || key.length < 6) bad("badAction");
+    if (good === "jry" && now - Number(u.created_at) < CFG.MIN_AGE_JRY) bad("mk.youngJ");
     await ensureBooks(env, now); await ensureMe(env, u, now);
     const dup = await one(env, "SELECT id, qty, filled, status FROM osc_orders WHERE uid = ? AND key = ?", u.uid, key);
     if (dup) return { ok: true, dup: true, id: dup.id, filled: dup.filled, rest: dup.status === "open" ? dup.qty - dup.filled : 0 };
@@ -195,16 +212,18 @@ export function makeMarketRoutes(d) {
     if ((rc.m || 0) >= CFG.PER_MIN || rc.d >= CFG.PER_DAY) bad("mk.fast");
     let limitPx = 0;
     if (type === "limit") { limitPx = Number(body.price); if (!Number.isInteger(limitPx) || limitPx < 1) bad("badAction"); }
-    const gs = await settle(env, u, now); // stores idle income first so the balance checked here is the real one
-    const haveQ = good === "dates" ? gs.dates : gs.kombat.coins;
+    let haveQ;
+    if (good === "jry") haveQ = ((await one(env, "SELECT jry_pts AS j FROM users WHERE uid = ?", u.uid)) || {}).j || 0;
+    else { const gs = await settle(env, u, now); haveQ = good === "dates" ? gs.dates : gs.kombat.coins; } // settle stores idle income first so the balance checked here is the real one
     if (side === "b") {
       const got = await one(env, "SELECT COALESCE(SUM(qty), 0) AS q FROM osc_trades WHERE buyer = ? AND good = ? AND at > ?", u.uid, good, now - DAY);
       const wait = await one(env, "SELECT COALESCE(SUM(qty - filled), 0) AS q FROM osc_orders WHERE uid = ? AND good = ? AND side = 'b' AND status = 'open'", u.uid, good);
-      if (got.q + wait.q + qty > CFG.DAY_BUY[good]) bad("mk.cap");
+      if (CFG.DAY_BUY[good] != null && got.q + wait.q + qty > CFG.DAY_BUY[good]) bad("mk.cap");
     }
     for (let attempt = 0; attempt < 3; attempt++) {
       const book = await one(env, "SELECT * FROM osc_books WHERE good = ?", good);
-      const ref = dayRef(good, book, now), band = anchorBand(ref);
+      const ref = dayRef(good, book, now), band = bandFor(good, ref, lastsOf(await all(env, "SELECT good, last FROM osc_books")));
+      if (type === "limit" && band.floor && limitPx < band.floor) bad("mk.floor");
       if (type === "limit" && (limitPx < band.lo || limitPx > band.hi)) bad("mk.band");
       const edge = type === "limit" ? limitPx : side === "b" ? band.hi : band.lo;
       if (type === "limit") { const n = await one(env, "SELECT COUNT(*) AS n FROM osc_orders WHERE uid = ? AND status = 'open'", u.uid); if (n.n >= CFG.MAXOPEN) bad("mk.many"); }
@@ -257,7 +276,7 @@ export function makeMarketRoutes(d) {
       }
       const avg = filledQty ? Math.round(fills.reduce((s, f) => s + f.price * f.qty, 0) / filledQty) : 0;
       const mine = await one(env, "SELECT id FROM osc_orders WHERE uid = ? AND key = ?", u.uid, key);
-      return { ok: true, id: mine && mine.id, filled: filledQty, avg, rest: rests ? rem : 0, fee: burned, status, state: await fresh(env, u, Date.now()) };
+      return { ok: true, id: mine && mine.id, filled: filledQty, avg, rest: rests ? rem : 0, fee: burned, status, state: await fresh(env, u, Date.now()), ...(good === "jry" ? { account: await accountOf(env, u) } : {}) };
     }
     throw new HttpError(503, "busy");
   }
@@ -275,7 +294,7 @@ export function makeMarketRoutes(d) {
         env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE id = ?").bind(id),
         ...(o.side === "b" ? [addOsc(env, u.uid, o.escrow)] : giveGoods(env, u.uid, o.good, rem)),
         audit(env, u.uid, "cancel", `#${id}`)];
-      try { await env.DB.batch(st); return { ok: true, state: await fresh(env, u, Date.now()) }; } catch (e) { if (attempt < 2) continue; throw new HttpError(503, "busy"); }
+      try { await env.DB.batch(st); return { ok: true, state: await fresh(env, u, Date.now()), ...(o.good === "jry" ? { account: await accountOf(env, u) } : {}) }; } catch (e) { if (attempt < 2) continue; throw new HttpError(503, "busy"); }
     }
   }
 

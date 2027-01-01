@@ -37,9 +37,9 @@ const setBal = (uid, dates, coins) => exec(`UPDATE state SET json = json_set(jso
 const bal = async (uid) => (await sql(`SELECT json_extract(json,'$.dates') AS d, json_extract(json,'$.kombat.coins') AS c, ver FROM state WHERE uid='${uid}'`))[0];
 await setBal(UC, 50000, 200000); await setBal(UD, 1000, 0);
 const s0 = await st(HC);
-ok(s0.goods.length === 2 && s0.me.osc === 0 && s0.me.inv.dates === 50 && s0.me.inv.coins >= 19, "new player: 0 OSC, and the real dates and coins shown as lots");
+ok(s0.goods.length === 3 && s0.me.osc === 0 && s0.me.inv.dates === 50 && s0.me.inv.coins >= 19, "new player: 0 OSC, and the real dates and coins shown as lots");
 const guest = await get("/api/market/state");
-ok(guest.goods.length === 2 && guest.me === null, "guests can read the market");
+ok(guest.goods.length === 3 && guest.me === null, "guests can read the market");
 ok((await ord(HA, { good: "dates", side: "b", qty: 1, price: 1200 })).error === "mk.young", "a brand-new account cannot trade yet");
 const MID = s0.goods.find((g) => g.id === "dates").mid;
 
@@ -108,6 +108,32 @@ await post("/api/market/cancel", { id: (await st(HC)).me.orders[0].id }, HC);
 // lessons: tiny, once each; no daily faucet
 ok((await post("/api/market/daily", {}, HC)).error === "mk.daily", "no daily free OSC");
 ok((await post("/api/market/lesson", { n: 1 }, HC)).ok && (await post("/api/market/lesson", { n: 1 }, HC)).error === "mk.lesson", "each lesson pays once (5 OSC)");
+
+// ---- JRY points ----
+await exec(`UPDATE users SET jry_pts = 1000 WHERE uid='${UC}'`); await exec(`UPDATE users SET jry_pts = 0 WHERE uid='${UD}'`);
+await exec(`UPDATE osc_players SET osc = 100000000 WHERE uid='${UD}'`);
+const sj = await st(HC, "jry"); const jg = sj.goods.find((g) => g.id === "jry");
+const coinLast = (await sql("SELECT last FROM osc_books WHERE good='coins'"))[0].last, dateLast = (await sql("SELECT last FROM osc_books WHERE good='dates'"))[0].last;
+const jfloor = Math.ceil(1.01 * Math.max(2.2 * coinLast, 0.55 * dateLast));
+ok(sj.goods.length === 3 && sj.me.inv.jry === 10 && sj.me.bal.jry === 1000 && sj.cfg.lot.jry === 100, "JRY is listed: 1,000 points = 10 lots");
+ok(jg.bids.every((b) => b.price >= jfloor) && jg.asks.length === 0, "the bot's JRY bids never go below the game's swap value");
+ok((await ord(HC, { good: "jry", side: "s", qty: 1, price: 1000 })).error === "mk.floor", "a JRY price below the swap value is refused");
+const JP = Math.max(jg.mid, jfloor) + 40;
+r = await ord(HC, { good: "jry", side: "s", qty: 3, price: JP });
+ok(r.ok && r.rest === 3 && r.account && r.account.jryPts === 700, "selling 3 lots locks 300 real JRY points and returns the fresh account");
+r = await ord(HD, { good: "jry", side: "b", qty: 3, price: JP });
+const jd = (await sql(`SELECT jry_pts AS j FROM users WHERE uid='${UD}'`))[0].j;
+ok(r.ok && r.filled === 3 && jd === 300, "buyer receives exactly 300 JRY points");
+ok((await sql(`SELECT COUNT(*) AS n FROM jry_ledger WHERE ref='market' AND uid IN ('${UC}','${UD}')`))[0].n === 2, "both moves are in the JRY ledger");
+r = await ord(HC, { good: "jry", side: "s", qty: 2, price: JP + 100 });
+const ub = (await sql(`SELECT jry_pts AS j FROM users WHERE uid='${UC}'`))[0].j;
+await post("/api/market/cancel", { id: r.id }, HC);
+ok(ub === 500 && (await sql(`SELECT jry_pts AS j FROM users WHERE uid='${UC}'`))[0].j === 700, "cancel returns the locked JRY points");
+ok((await ord(HC, { good: "jry", side: "s", qty: 8, price: JP })).error === "mk.goods", "cannot sell more JRY than you hold");
+ok((await sql("SELECT COUNT(*) AS n FROM osc_trades WHERE good='jry' AND seller!='bot' AND buyer!='bot' AND price < " + jfloor))[0].n === 0, "no JRY trade ever happens below the swap value (no swap arbitrage)");
+await exec(`UPDATE users SET created_at = ${Date.now() - 3 * 3600000} WHERE username='alice'`);
+ok((await ord(HA, { good: "jry", side: "b", qty: 1, price: JP })).error === "mk.youngJ", "a 3-hour-old account cannot trade JRY yet");
+ok(Number((await sql("SELECT SUM(jry_pts) AS t FROM users WHERE uid IN ('" + UC + "','" + UD + "')"))[0].t) === 1000, "JRY points are conserved between the two players");
 
 // kill switch
 ok((await post("/api/market/admin", { halt: true }, HC)).error === "forbidden", "normal players cannot use the kill switch");

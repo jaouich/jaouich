@@ -1,0 +1,21 @@
+// Code kind "slots": +N granary slots, one use per code. Fresh harness.
+const B = "http://localhost:3457";
+const post = (p, b, tok) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(b) }).then((r) => r.json());
+const sql = (q) => fetch(B + "/__test/sql", { method: "POST", body: q }).then((r) => r.json());
+let pass = 0, fail = 0; const ok = (c, m, x) => { console.log((c ? "PASS  " : "FAIL  ") + m + (c || x === undefined ? "" : " -> " + JSON.stringify(x))); c ? pass++ : fail++; };
+const login = async (t) => (await post("/api/auth", { accessToken: t }, "")).session;
+const A = await login("tokA"), Bt = await login("tokB");
+const made = await post("/api/admin/codes", { action: "create", kind: "slots", amount: 30, uses: 1, count: 2 }, A);
+ok(made.made && made.made.length === 2, "2 codes made", made);
+const xs = async (name) => Number((await sql(`SELECT COALESCE(json_extract(s.json,'$.xs'),0) AS x FROM state s JOIN users u ON u.uid=s.uid WHERE u.username='${name}'`))[0]?.x || 0);
+await post("/api/me", {}, Bt); const b0 = await xs("bob");
+const r = await post("/api/code/redeem", { code: made.made[0] }, Bt);
+ok(!r.error && r.kind === "slots" && r.amount === 30, "redeem ok", r);
+ok((await xs("bob")) === b0 + 30, "+30 slots", await xs("bob"));
+const r2 = await post("/api/code/redeem", { code: made.made[0] }, A);
+ok(r2.error, "single-use: second person refused", r2);
+const r3 = await post("/api/code/redeem", { code: made.made[0] }, Bt);
+ok(r3.error, "same person cannot reuse");
+const bad = await post("/api/admin/codes", { action: "create", kind: "slots", amount: 500, uses: 1, count: 1 }, A);
+ok(bad.error, "amount above 200 refused");
+console.log(`== ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

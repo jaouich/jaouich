@@ -1042,7 +1042,7 @@
   });
 
   // ---------- 🎟️ Gift codes ----------
-  const codeIco = { dates: "🌴", coins: "🪙", jry: "JRY", spins: "🎡" , vipclub: "👑"};
+  const codeIco = { dates: "🌴", coins: "🪙", jry: "JRY", spins: "🎡" , vipclub: "👑", slots: "🏺" };
   let caMade = [];
   $("codeGo").addEventListener("click", async () => {
     if (!account) return toast(t("t.loginFirst"));

@@ -2659,9 +2659,9 @@ const routes = {
     if (!isAdmin(env, u)) throw new HttpError(403, "forbidden");
     const now = Date.now(), made = [];
     if (body.action === "create") {
-      const kind = ["dates", "coins", "jry", "spins", "vipclub"].includes(body.kind) ? body.kind : "dates";
+      const kind = ["dates", "coins", "jry", "spins", "vipclub", "slots"].includes(body.kind) ? body.kind : "dates";
       const amount = Math.floor(Number(body.amount)), uses = Math.floor(Number(body.uses)) || 1, count = Math.min(200, Math.max(1, Math.floor(Number(body.count)) || 1));
-      const lim = { dates: 1e6, coins: 1e8, jry: 1e5, spins: 100, vipclub: 365 }[kind];
+      const lim = { dates: 1e6, coins: 1e8, jry: 1e5, spins: 100, vipclub: 365, slots: 200 }[kind];
       if (!(amount > 0 && amount <= lim) || !(uses >= 1 && uses <= 1e6)) bad("badAction");
       const days = Number(body.days) || 0, exp = days > 0 ? now + days * 86400000 : null;
       const custom = String(body.code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);
@@ -5785,6 +5785,10 @@ async function giveReward(env, uid, kind, n, now, src) {
   if (kind === "dates" || kind === "coins") return creditPoints(env, uid, kind, n, now, src);
   if (kind === "jry") return run(env, "UPDATE users SET jry_pts = COALESCE(jry_pts, 0) + ? WHERE uid = ?", n, uid);
   if (kind === "vipclub") return addVipcDays(env, uid, n, now);
+  if (kind === "slots") { // extra granary slots, same cap as bought ones
+    if (!(await one(env, "SELECT 1 AS x FROM state WHERE uid = ?", uid))) await saveState(env, uid, L.fresh(now), now);
+    return run(env, "UPDATE state SET ver = ver + 1, json = json_set(json, '$.xs', MIN(?, COALESCE(CAST(json_extract(json, '$.xs') AS INTEGER), 0) + ?)) WHERE uid = ?", L.STAKEPI.MAX, n, uid);
+  }
   if (kind === "spins") return run(env, "UPDATE users SET wheel_spins = COALESCE(wheel_spins, 0) + ? WHERE uid = ?", n, uid);
 }
 // Change a player's garage (own / sale) with the usual compare-and-set retry; returns what the function returns

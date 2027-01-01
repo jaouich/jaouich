@@ -411,6 +411,20 @@ const ALTERS = [
 // one cheap read per Worker start instead of ~110 statements (D1 bills the rows each statement reads).
 SCHEMA.push(...MARKET_SCHEMA); // Oasis Market tables (src/market.js)
 const SCHEMA_V = (() => { let h = 5381; for (const c of SCHEMA.join("|") + ALTERS.join("|")) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return String(h); })();
+// One-time: players who had bought stake slots before the daily stake allowance keep unlimited daily stakes (state.sg = 1). Runs once; a later buyer is not marked.
+let stakeMigDone = false;
+async function stakeMig(env) {
+  if (stakeMigDone) return;
+  if (!(await one(env, "SELECT 1 AS x FROM osc_cfg WHERE k = 'stake_sg_v1'"))) {
+    try {
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO osc_cfg (k, v) VALUES ('stake_sg_v1', 1)"),
+        env.DB.prepare("UPDATE state SET ver = ver + 1, json = json_set(json, '$.sg', 1) WHERE CAST(COALESCE(json_extract(json, '$.xs'), 0) AS INTEGER) > 0"),
+      ]);
+    } catch (e) { /* another request did it at the same moment */ }
+  }
+  stakeMigDone = true;
+}
 const ensureSchema = (env) =>
   (schemaReady ||= (async () => {
     try { const r = await env.DB.prepare("SELECT v FROM schema_meta LIMIT 1").first(); if (r && r.v === SCHEMA_V) return; } catch (e) { /* first run: the table does not exist yet */ }
@@ -421,7 +435,7 @@ const ensureSchema = (env) =>
       env.DB.prepare("DELETE FROM schema_meta"),
       env.DB.prepare("INSERT INTO schema_meta (v) VALUES (?)").bind(SCHEMA_V),
     ]);
-  })().catch((e) => { schemaReady = null; throw e; }));
+  })().then(() => stakeMig(env)).catch((e) => { schemaReady = null; throw e; }));
 
 const one = (env, sql, ...p) => env.DB.prepare(sql).bind(...p).first();
 const all = async (env, sql, ...p) => (await env.DB.prepare(sql).bind(...p).all()).results;

@@ -58,5 +58,22 @@ let last = null;
 for (let i = 0; i < 8; i++) last = await post("/api/action", { action: { type: "stake", opt: L.STAKES[0].id, amount: 10 } }, A);
 const sdNow = (await st()).sd;
 ok(!last.error && sdNow.used === 8 && sdNow.bank === 317, "8 stakes: 5 free + 3 from the bank", sdNow);
+// --- grandfathered buyers (state.sg): slots bought before the allowance keep unlimited daily stakes ---
+{
+  let g = L.fresh(now); g.dates = 1e6; g.xs = 20; g.sg = 1;
+  let e2 = null; try { for (let i = 0; i < 12; i++) g = stake(g, now).s; } catch (e) { e2 = e; }
+  ok(!e2 && g.stakes.length === 12 && g.sd.used === 0, "sg: 12 stakes in one day, allowance untouched", e2 && e2.code);
+  let n2 = L.fresh(now); n2.dates = 1e6; n2.xs = 20; // bought slots but NOT grandfathered
+  e2 = null; try { for (let i = 0; i < 12; i++) n2 = stake(n2, now).s; } catch (e) { e2 = e; }
+  ok(e2 && e2.code === "stakeDayLimit" && n2.stakes.length === 5, "no sg: still 5 a day", e2 && e2.code);
+  ok(L.normalize(Object.assign(L.fresh(now), { sg: 1 }), now).sg === 1 && L.normalize(L.fresh(now), now).sg === 0, "normalize keeps sg, default 0");
+}
+await sql(`UPDATE state SET json = json_set(json, '$.sg', 1) WHERE uid='${uid}'`);
+r = await pay("s20", 1);
+ok((await st()).sg === 1, "sg survives a stakes pack payment (the sd rewrite)", (await st()).sg);
+await post("/api/action", { action: { type: "stake", opt: L.STAKES[0].id, amount: 10 } }, A);
+ok((await st()).sg === 1, "sg survives a saved action");
+const mig = await sql("SELECT COUNT(*) AS c FROM osc_cfg WHERE k='stake_sg_v1'");
+ok(Number(mig[0].c) === 1, "migration marker written once", mig);
 console.log(`== ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

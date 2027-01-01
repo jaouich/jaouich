@@ -304,6 +304,7 @@
     }
     s.xs = Math.min(STAKEPI.MAX, Math.max(0, Math.floor(Number(s.xs) || 0)));
     s.as = Math.max(0, Math.floor(Number(s.as) || 0));
+    s.sg = s.sg ? 1 : 0; // set once by the server for players who bought stake slots before the daily allowance existed: they keep unlimited daily stakes
     { const o = s.sd || {}; s.sd = { day: Math.floor(Number(o.day) || 0), used: Math.max(0, Math.floor(Number(o.used) || 0)), bank: Math.min(STAKEDAY.BANK_MAX, Math.max(0, Math.floor(Number(o.bank) || 0))) }; }
     s.sc = Math.min(STAKECAP.MAX_STEPS, Math.max(0, Math.floor(Number(s.sc) || 0)));
     s.palm.pb = Math.min(PALMPI.HIT_MAX, Math.max(0, Math.floor(Number(s.palm.pb) || 0))); s.palm.ec = Math.min(PALMPI.EC_MAX, Math.max(0, Math.floor(Number(s.palm.ec) || 0)));
@@ -637,9 +638,11 @@
         if (!ctx.owner && amt > STAKECAP.cap(s)) fail("stakeCap", { n: STAKECAP.cap(s) });
         if (amt > s.dates) fail("notEnough");
         if (s.stakes.length >= perks.slots + (s.xs || 0)) fail(tier ? "slotsFull" : "slotsFullFree");
-        const sdT = STAKEDAY.today(s, now);
-        if (sdT.used >= STAKEDAY.FREE && sdT.bank < 1) fail("stakeDayLimit", { n: STAKEDAY.FREE });
-        s.sd = { day: Math.floor(now / 86400000), used: sdT.used + 1, bank: sdT.used >= STAKEDAY.FREE ? sdT.bank - 1 : sdT.bank };
+        if (!s.sg) { // players who bought slots before the allowance (s.sg) are only limited by their slots, as before
+          const sdT = STAKEDAY.today(s, now);
+          if (sdT.used >= STAKEDAY.FREE && sdT.bank < 1) fail("stakeDayLimit", { n: STAKEDAY.FREE });
+          s.sd = { day: Math.floor(now / 86400000), used: sdT.used + 1, bank: sdT.used >= STAKEDAY.FREE ? sdT.bank - 1 : sdT.bank };
+        }
         const base = Math.floor(amt * o.rate);
         const profit = Math.floor(amt * o.rate * (1 + perks.boost));
         s.dates -= amt;

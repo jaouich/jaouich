@@ -278,7 +278,7 @@
       "evc.u.s": "s",
       "sd.t": "Stakes du jour",
       "sd.d": "Gratuits aujourd'hui : {f} sur {m}. Ensuite tu utilises tes stakes achetés.",
-      "sd.none": "Plus de stake gratuit aujourd'hui. Achète-en plus ci-dessous, ou reviens demain (00:00 UTC).",
+      "sd.unl": "Illimité pour toi : tu as acheté des emplacements avant le quota quotidien, ils restent comme avant.", "sd.none": "Plus de stake gratuit aujourd'hui. Achète-en plus ci-dessous, ou reviens demain (00:00 UTC).",
       "sd.bank": "Stakes achetés : {n}",
       "sd.buy": "{n} stakes · {p} Pi",
       "sd.confirm": "Payer {p} Pi pour {n} stakes en plus ?",

@@ -281,7 +281,7 @@
       "evc.u.s": "s",
       "sd.t": "Daily stakes",
       "sd.d": "Free today: {f} of {m}. After that you use bought stakes.",
-      "sd.none": "No free stakes left today. Buy more below, or come back tomorrow (00:00 UTC).",
+      "sd.unl": "Unlimited for you: you bought stake slots before the daily allowance, so you keep them as they were.", "sd.none": "No free stakes left today. Buy more below, or come back tomorrow (00:00 UTC).",
       "sd.bank": "Bought stakes: {n}",
       "sd.buy": "{n} stakes · {p} Pi",
       "sd.confirm": "Pay {p} Pi for {n} extra stakes?",

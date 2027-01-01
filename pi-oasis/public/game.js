@@ -220,7 +220,8 @@
   }
   // Daily stakes: 5 free every UTC day, more bought with Pi (a bank used up once)
   function stakesCard() {
-    const SD = L.STAKEDAY, td = SD.today(S, Date.now()), free = Math.max(0, SD.FREE - td.used), none = free + td.bank < 1;
+    const SD = L.STAKEDAY, td = SD.today(S, Date.now()), free = Math.max(0, SD.FREE - td.used), none = !S.sg && free + td.bank < 1;
+    if (S.sg) return `<div class="card slot-buy"><div><b>🎯 ${t("sd.t")}</b><small>${t("sd.unl")}</small></div></div>`;
     return `<div class="card slot-buy${none ? " slot-full" : ""}">
       <div><b>🎯 ${t("sd.t")}</b><small>${t(none ? "sd.none" : "sd.d", { f: free, m: SD.FREE })}</small><small>${t("sd.bank", { n: Num.fmt(td.bank) })}</small>
       <div class="sd-packs">${SD.PACKS.map((p) => `<button class="btn small gold" data-stakes="${p.id}">${t("sd.buy", { n: p.n, p: p.price })}</button>`).join("")}</div>

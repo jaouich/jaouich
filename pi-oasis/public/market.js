@@ -1,0 +1,139 @@
+// 📈 Oasis Market (lazy screen): a player-to-player trading SIMULATION. Oasis Coin (OSC) and every good here exist only inside this market:
+// nothing is bought with, paid out in, or converted to Pi. The server does all matching and bookkeeping; this file only shows it.
+(function () {
+  const root = document.getElementById("tab-market"), tabBtn = document.getElementById("marketTab"), Pi = window.PiBridge;
+  if (!root || !tabBtn || !Pi || !Pi.api) return;
+  const T = {
+    en: { sub: "Farm. Build. Play. Trade.", osc: "OSC balance", port: "Portfolio", daily: "Claim +25 OSC", goods: "Goods", buy: "BUY", sell: "SELL", market: "Market", limit: "Limit", qty: "Quantity", price: "Limit price (OSC)", est: "≈", fee: "1% fee on sales is burned", asks: "Sellers", bids: "Buyers", bot: "Oasis Bot", tape: "Latest trades", hold: "My goods", orders: "My open orders", cancel: "Cancel", empty: "Nothing yet", vol: "Vol 24h", learn: "Learn to trade", got: "Got it (+10 OSC)", done: "Done ✓", foot: "OSC is an in-game unit.", signin: "Sign in with Pi to trade. You can watch the market as a guest.", halted: "The market is paused for a moment.", filled: "Filled {n} at {p} OSC", rests: "{n} waiting in the order book", nofill: "No seller or buyer at that price yet", cancelled: "Order cancelled", dailyok: "+25 OSC added", lessonok: "+10 OSC, nice!", first: "🎉 Your first trade! Welcome to the market", now: "now", offline: "Offline",
+      err: { "mk.halted": "The market is paused for a moment.", "mk.young": "New accounts can trade after 30 minutes.", "mk.band": "That price is too far from today's price (±20%).", "mk.funds": "Not enough OSC.", "mk.goods": "You do not own enough of this good.", "mk.fast": "Too many orders, slow down a little.", "mk.many": "You have too many open orders.", "mk.noOrder": "Order not found.", "mk.daily": "Already claimed today.", "mk.lesson": "Already done.", busy: "Busy, try again.", session: "Sign in with Pi first." },
+      les: [["What is a trend?", "When prices make higher highs and higher lows, the trend is up (green). Lower highs and lower lows: down (red). A trend is a habit, not a promise."], ["What is risk?", "Prices can fall as well as rise. Never put all your OSC in one good: you may hold a good that keeps falling."], ["Why diversify?", "Hold 3 or more different goods. When one falls, another may rise, so one bad move hurts less."]],
+      g: { dates: "Dates", wheat: "Wheat", olives: "Olives", feed: "Camel Feed", saddle: "Saddle", brick: "Brick", jry: "JRY" } },
+    ar: { sub: "ازرع. ابنِ. العب. تاجر.", osc: "رصيد OSC", port: "المحفظة", daily: "احصل على +25 OSC", goods: "السلع", buy: "شراء", sell: "بيع", market: "سوق", limit: "محدد", qty: "الكمية", price: "السعر المحدد (OSC)", est: "≈", fee: "رسوم 1% على المبيعات تُحرق", asks: "البائعون", bids: "المشترون", bot: "روبوت الواحة", tape: "آخر الصفقات", hold: "سلعي", orders: "أوامري المفتوحة", cancel: "إلغاء", empty: "لا شيء بعد", vol: "حجم 24 ساعة", learn: "تعلّم التداول", got: "فهمت (+10 OSC)", done: "تم ✓", foot: "OSC وحدة داخل اللعبة فقط.", signin: "سجّل الدخول بحساب Pi للتداول. يمكنك مشاهدة السوق كزائر.", halted: "السوق متوقف لحظات.", filled: "تم تنفيذ {n} بسعر {p} OSC", rests: "{n} في انتظار الطرف الآخر", nofill: "لا يوجد بائع أو مشترٍ بهذا السعر حاليا", cancelled: "تم إلغاء الأمر", dailyok: "أُضيف +25 OSC", lessonok: "+10 OSC، أحسنت!", first: "🎉 أول صفقة لك! مرحبا بك في السوق", now: "الآن", offline: "لا يوجد اتصال",
+      err: { "mk.halted": "السوق متوقف لحظات.", "mk.young": "يمكن للحسابات الجديدة التداول بعد 30 دقيقة.", "mk.band": "هذا السعر بعيد جدا عن سعر اليوم (±20%).", "mk.funds": "رصيد OSC غير كاف.", "mk.goods": "لا تملك كمية كافية من هذه السلعة.", "mk.fast": "أوامر كثيرة، تمهّل قليلا.", "mk.many": "لديك أوامر مفتوحة كثيرة.", "mk.noOrder": "الأمر غير موجود.", "mk.daily": "تم استلامها اليوم.", "mk.lesson": "تم هذا الدرس من قبل.", busy: "الخادم مشغول، حاول مرة أخرى.", session: "سجّل الدخول بحساب Pi أولا." },
+      les: [["ما هو الاتجاه؟", "عندما تصنع الأسعار قمما أعلى وقيعانا أعلى يكون الاتجاه صاعدا (أخضر)، وعندما تنخفض القمم والقيعان يكون هابطا (أحمر). الاتجاه عادة وليس وعدا."], ["ما هي المخاطرة؟", "الأسعار قد تنخفض كما ترتفع. لا تضع كل رصيدك في سلعة واحدة، فقد تملك سلعة تواصل الهبوط."], ["لماذا التنويع؟", "احتفظ بثلاث سلع مختلفة أو أكثر. عندما تهبط إحداها قد ترتفع أخرى، فيقل أثر الحركة السيئة."]],
+      g: { dates: "التمر", wheat: "القمح", olives: "الزيتون", feed: "علف الجمال", saddle: "سرج", brick: "الطوب", jry: "JRY" } },
+    fr: { sub: "Cultive. Construis. Joue. Échange.", osc: "Solde OSC", port: "Portefeuille", daily: "Récupérer +25 OSC", goods: "Biens", buy: "ACHETER", sell: "VENDRE", market: "Marché", limit: "Limite", qty: "Quantité", price: "Prix limite (OSC)", est: "≈", fee: "1 % de frais sur les ventes, brûlés", asks: "Vendeurs", bids: "Acheteurs", bot: "Bot de l'Oasis", tape: "Dernières ventes", hold: "Mes biens", orders: "Mes ordres ouverts", cancel: "Annuler", empty: "Rien pour l'instant", vol: "Vol 24 h", learn: "Apprendre à trader", got: "Compris (+10 OSC)", done: "Fait ✓", foot: "L'OSC est une unité du jeu.", signin: "Connecte-toi avec Pi pour trader. Tu peux regarder le marché en visiteur.", halted: "Le marché est en pause un instant.", filled: "Exécuté : {n} à {p} OSC", rests: "{n} en attente dans le carnet", nofill: "Aucun vendeur ou acheteur à ce prix pour l'instant", cancelled: "Ordre annulé", dailyok: "+25 OSC ajoutés", lessonok: "+10 OSC, bravo !", first: "🎉 Ton premier échange ! Bienvenue sur le marché", now: "à l'instant", offline: "Hors ligne",
+      err: { "mk.halted": "Le marché est en pause un instant.", "mk.young": "Les nouveaux comptes peuvent trader après 30 minutes.", "mk.band": "Ce prix est trop éloigné du prix du jour (±20 %).", "mk.funds": "Pas assez d'OSC.", "mk.goods": "Tu n'as pas assez de ce bien.", "mk.fast": "Trop d'ordres, doucement.", "mk.many": "Tu as trop d'ordres ouverts.", "mk.noOrder": "Ordre introuvable.", "mk.daily": "Déjà récupéré aujourd'hui.", "mk.lesson": "Déjà fait.", busy: "Occupé, réessaie.", session: "Connecte-toi d'abord avec Pi." },
+      les: [["C'est quoi une tendance ?", "Quand les prix font des sommets et des creux de plus en plus hauts, la tendance est haussière (vert). Sommets et creux plus bas : baissière (rouge). Une tendance est une habitude, pas une promesse."], ["C'est quoi le risque ?", "Les prix peuvent baisser comme monter. Ne mets jamais tous tes OSC dans un seul bien : il peut continuer à baisser."], ["Pourquoi diversifier ?", "Détiens 3 biens différents ou plus. Quand l'un baisse, un autre peut monter : un mauvais mouvement fait moins mal."]],
+      g: { dates: "Dattes", wheat: "Blé", olives: "Olives", feed: "Fourrage", saddle: "Selle", brick: "Brique", jry: "JRY" } },
+  };
+  const E = { dates: "🌴", wheat: "🌾", olives: "🫒", feed: "🐪", saddle: "🐎", brick: "🧱", jry: "💎" };
+  const L = () => T[(window.I18N && window.I18N.lang) || "en"] || T.en;
+  const nm = (id) => E[id] + " " + L().g[id];
+  const f2 = (c) => (c / 100).toFixed(2);
+  const $ = (id) => document.getElementById(id);
+  let S = null, sel = "dates", side = "b", type = "market", active = false, timer = 0, busy = false, prev = {}, lessonsOpen = false;
+  const signedIn = () => !!Pi.loggedIn;
+  const toast = (m) => { try { window.OasisGame.toast(m); } catch (e) {} };
+
+  function skeleton() {
+    const t = L();
+    root.innerHTML = `<div class="mk">
+      <div class="mk-hero"><img src="market-hero.webp" alt="" width="640" height="282"><div class="mk-ic">📈</div><h2>Oasis Market</h2><p>${t.sub}</p><div class="mk-tick"><div id="mkTick"></div></div></div>
+      <div class="mk-card mk-bal"><div><small>${t.osc}</small><b id="mkOsc">-</b></div><div><small>${t.port}</small><b id="mkPort">-</b></div><button class="btn small gold" id="mkDaily" type="button">${t.daily}</button></div>
+      <p class="mk-note hidden" id="mkNote"></p>
+      <div class="mk-card"><h3>${t.goods}</h3><div id="mkGoods" class="mk-goods"></div></div>
+      <div class="mk-card"><div class="mk-row"><h3 id="mkName"></h3><b id="mkPrice" class="mk-px"></b></div><canvas id="mkChart" height="190"></canvas>
+        <div class="mk-book"><div><b class="dn">${t.asks}</b><div id="mkAsks"></div></div><div><b class="up">${t.bids}</b><div id="mkBids"></div></div></div>
+        <div class="mk-tape" id="mkTape"></div>
+        <div class="mk-seg" id="mkType"><button data-t="market" class="on" type="button">${t.market}</button><button data-t="limit" type="button">${t.limit}</button></div>
+        <label>${t.qty}</label><div class="mk-qty"><button type="button" data-q="-1">−</button><input id="mkQty" type="number" inputmode="numeric" min="1" max="500" value="5"><button type="button" data-q="1">+</button></div>
+        <div id="mkLimitBox" class="hidden"><label>${t.price}</label><input id="mkLimit" type="number" inputmode="decimal" step="0.01"></div>
+        <div class="mk-est" id="mkEst"></div>
+        <div class="mk-btns"><button class="mk-buy" id="mkBuy" type="button">${t.buy}</button><button class="mk-sell" id="mkSell" type="button">${t.sell}</button></div></div>
+      <div class="mk-card"><h3>${t.hold}</h3><div id="mkHold" class="mk-hold"></div><h3>${t.orders}</h3><div id="mkOrders"></div></div>
+      <div class="mk-card"><h3>${t.learn}</h3><div id="mkLearn"></div></div>
+      <div class="mk-foot">${t.foot}</div></div>`;
+    $("mkGoods").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { sel = b.dataset.g; load(); } });
+    $("mkType").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.t; [...$("mkType").children].forEach((x) => x.classList.toggle("on", x === b)); $("mkLimitBox").classList.toggle("hidden", type !== "limit"); est(); });
+    root.querySelector(".mk-qty").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) { $("mkQty").value = Math.max(1, Math.min(500, (+$("mkQty").value || 1) + (+b.dataset.q) * (+$("mkQty").value >= 20 ? 5 : 1))); est(); } });
+    $("mkQty").addEventListener("input", est); $("mkLimit").addEventListener("input", est);
+    $("mkBuy").addEventListener("click", () => order("b")); $("mkSell").addEventListener("click", () => order("s"));
+    $("mkDaily").addEventListener("click", () => act("/api/market/daily", {}, "dailyok"));
+    $("mkOrders").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) act("/api/market/cancel", { id: +b.dataset.c }, "cancelled"); });
+    $("mkLearn").addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (b) act("/api/market/lesson", { n: +b.dataset.l }, "lessonok"); });
+    window.addEventListener("resize", () => S && chart());
+  }
+
+  const errText = (e) => { const t = L(); return (e && e.code && t.err[e.code]) || (e && e.message) || t.err.busy; };
+  async function act(path, body, okKey) {
+    if (busy) return; busy = true;
+    try { await Pi.api(path, body); toast(L()[okKey]); if (window.Joy) Joy.sfx("coin"); } catch (e) { toast(errText(e)); }
+    busy = false; load();
+  }
+  async function order(s) {
+    const t = L();
+    if (!signedIn()) return toast(t.err.session);
+    if (busy) return;
+    const qty = Math.floor(+$("mkQty").value), body = { key: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), good: sel, side: s, type, qty };
+    if (type === "limit") body.price = Math.round(+$("mkLimit").value * 100);
+    busy = true;
+    try {
+      const r = await Pi.api("/api/market/order", body);
+      if (r.filled) {
+        let first = false; try { first = !localStorage.getItem("mk_first"); localStorage.setItem("mk_first", "1"); } catch (e) {}
+        toast(first ? t.first : t.filled.replace("{n}", r.filled).replace("{p}", f2(r.avg)) + (r.rest ? " · " + t.rests.replace("{n}", r.rest) : ""));
+        if (window.Joy) Joy.sfx("coin"); if (navigator.vibrate && !document.documentElement.classList.contains("rm")) navigator.vibrate(20);
+      } else toast(r.rest ? t.rests.replace("{n}", r.rest) : t.nofill);
+    } catch (e) { toast(errText(e)); }
+    busy = false; load();
+  }
+
+  const cur = () => (S ? S.goods.find((g) => g.id === sel) : null);
+  function est() {
+    const g = cur(), q = Math.max(0, Math.floor(+$("mkQty").value) || 0); if (!g || !$("mkEst")) return;
+    const px = type === "limit" ? Math.round(+$("mkLimit").value * 100) || g.mid : g.mid;
+    $("mkEst").textContent = `${L().est} ${f2(px * q)} OSC · ${L().fee}`;
+  }
+  function render() {
+    const t = L(), g = cur(); if (!g) return;
+    const me = S.me;
+    $("mkOsc").textContent = me ? f2(me.osc) : "-"; $("mkPort").textContent = me ? f2(me.portfolio) : "-";
+    const dl = $("mkDaily"); dl.classList.toggle("hidden", !(me && me.canDaily && !S.halted));
+    const note = $("mkNote"); const msg = !signedIn() ? t.signin : S.halted ? t.halted : ""; note.textContent = msg; note.classList.toggle("hidden", !msg);
+    $("mkGoods").innerHTML = S.goods.map((x) => { const ch = ((x.last / x.ref) - 1) * 100;
+      return `<button type="button" class="mk-good${x.id === sel ? " on" : ""}" data-g="${x.id}"><span>${nm(x.id)}<small>${t.vol} ${x.vol}</small></span><span class="mk-p" data-p="${x.id}"><b>${f2(x.last)}</b><i class="${ch >= 0 ? "up" : "dn"}">${ch >= 0 ? "▲ +" : "▼ "}${ch.toFixed(2)}%</i></span></button>`; }).join("");
+    S.goods.forEach((x) => { const o = prev[x.id]; if (o != null && o !== x.last) { const el = root.querySelector(`[data-p="${x.id}"]`); if (el) { el.classList.add(x.last > o ? "fl-up" : "fl-dn"); setTimeout(() => el.classList.remove("fl-up", "fl-dn"), 900); } } prev[x.id] = x.last; });
+    $("mkTick").innerHTML = [...S.goods, ...S.goods].map((x) => { const ch = ((x.last / x.ref) - 1) * 100; return `<span>${E[x.id]} ${f2(x.last)} <i class="${ch >= 0 ? "up" : "dn"}">${ch >= 0 ? "▲" : "▼"}${Math.abs(ch).toFixed(1)}%</i></span>`; }).join("");
+    $("mkName").textContent = nm(sel); $("mkPrice").textContent = f2(g.last) + " OSC";
+    const lv = (a, bot) => a.map((x) => `<div><span>${f2(x.price)}</span><em>× ${x.qty}</em></div>`).join("") + bot;
+    const botA = g.asks.map((x) => `<div class="bot"><span>${f2(x.price)}</span><em>🤖 × ${x.qty}</em></div>`).join(""), botB = g.bids.map((x) => `<div class="bot"><span>${f2(x.price)}</span><em>🤖 × ${x.qty}</em></div>`).join("");
+    $("mkAsks").innerHTML = lv(S.book.asks, "") + botA; $("mkBids").innerHTML = lv(S.book.bids, "") + botB;
+    $("mkTape").innerHTML = S.tape.length ? `<small>${t.tape}</small> ` + S.tape.slice(0, 6).map((x) => `<span>${x.qty}× ${f2(x.price)}${x.bb || x.sb ? " 🤖" : ""}</span>`).join("") : "";
+    if (!$("mkLimit").value) $("mkLimit").value = f2(g.mid);
+    $("mkHold").innerHTML = me ? (Object.entries(me.inv).map(([k, q]) => `<span>${nm(k)}: <b>${q}</b></span>`).join("") || t.empty) : t.empty;
+    $("mkOrders").innerHTML = me && me.orders.length ? me.orders.map((o) => `<div class="mk-ord"><span>${o.side === "b" ? t.buy : t.sell} ${o.qty - o.filled}/${o.qty} ${nm(o.good)} @ ${f2(o.price)}</span><button type="button" data-c="${o.id}">${t.cancel}</button></div>`).join("") : t.empty;
+    const lm = me ? me.lessons : 0;
+    $("mkLearn").innerHTML = t.les.map((l, i) => `<div class="mk-les"><b>${l[0]}</b><p>${l[1]}</p>${(lm >> i) & 1 ? `<small>${t.done}</small>` : signedIn() ? `<button class="btn small" type="button" data-l="${i}">${t.got}</button>` : ""}</div>`).join("");
+    est(); chart();
+  }
+
+  function chart() {
+    const cv = $("mkChart"); if (!cv || !S) return;
+    const w = cv.clientWidth || 380, h = 190, dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = w * dpr; cv.height = h * dpr; const x = cv.getContext("2d"); x.scale(dpr, dpr); x.clearRect(0, 0, w, h);
+    const cs = S.candles; if (!cs.length) return;
+    let mn = Math.min(...cs.map((c) => c.l)), mx = Math.max(...cs.map((c) => c.h)); const pad = (mx - mn) * 0.12 || mx * 0.01; mn -= pad; mx += pad;
+    const Y = (v) => 8 + (1 - (v - mn) / (mx - mn)) * (h - 22), cw = (w - 46) / cs.length;
+    x.strokeStyle = "rgba(255,255,255,.08)"; x.fillStyle = "rgba(255,255,255,.45)"; x.font = "10px system-ui"; x.lineWidth = 1;
+    for (let i = 0; i < 4; i++) { const v = mn + ((mx - mn) * i) / 3, y = Y(v); x.beginPath(); x.moveTo(0, y); x.lineTo(w - 40, y); x.stroke(); x.fillText(f2(v), w - 38, y + 3); }
+    cs.forEach((c, i) => {
+      const up = c.c >= c.o, cx = i * cw + cw / 2; x.globalAlpha = c.sim ? 0.55 : 1; x.strokeStyle = x.fillStyle = up ? "#2ee66b" : "#ff5a5a";
+      x.beginPath(); x.moveTo(cx, Y(c.h)); x.lineTo(cx, Y(c.l)); x.stroke();
+      const top = Y(Math.max(c.o, c.c)), bh = Math.max(1.5, Math.abs(Y(c.o) - Y(c.c))); x.fillRect(cx - cw * 0.3, top, cw * 0.6, bh);
+    });
+    x.globalAlpha = 1; const ly = Y(cs[cs.length - 1].c); x.setLineDash([4, 3]); x.strokeStyle = "#ffe27a"; x.beginPath(); x.moveTo(0, ly); x.lineTo(w - 40, ly); x.stroke(); x.setLineDash([]);
+    x.fillStyle = "#ffe27a"; x.fillRect(w - 42, ly - 8, 42, 16); x.fillStyle = "#07131f"; x.font = "bold 10px system-ui"; x.fillText(f2(cs[cs.length - 1].c), w - 39, ly + 3);
+  }
+
+  async function load() {
+    try { S = await Pi.api("/api/market/state?good=" + sel); if (!root.querySelector(".mk")) skeleton(); render(); }
+    catch (e) { if (!S) root.innerHTML = `<div class="mk"><p class="mk-note">${L().offline}</p></div>`; }
+  }
+  function poll() { clearTimeout(timer); if (active && !document.hidden) load(); timer = setTimeout(poll, 6000); }
+  function sync() { const on = root.classList.contains("active"); if (on && !active) { active = true; if (!root.querySelector(".mk")) skeleton(); poll(); } else if (!on && active) { active = false; clearTimeout(timer); } }
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("visibilitychange", () => { if (active && !document.hidden) poll(); });
+  document.addEventListener("langchange", () => { if (root.querySelector(".mk")) { skeleton(); if (S) render(); } });
+  skeleton(); sync();
+})();

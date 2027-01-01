@@ -211,5 +211,11 @@
     // coming back to the app: check once (at most once a minute) so a waiting message shows at once
     document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastAt > 60000 && window.OasisGame && window.OasisGame.account) PB.chatRooms().catch(() => {}); });
   })();
+  // Oasis Market tab label in the player's language (kept here, not in the first-load language files)
+  (function () {
+    const N = { en: "Market", ar: "السوق", fr: "Marché" };
+    const set = () => { const el = document.querySelector("#marketTab span"); if (el) el.textContent = N[(window.I18N && window.I18N.lang) || "en"] || N.en; };
+    set(); document.addEventListener("langchange", set);
+  })();
   window.Fx = { play };
 })();

@@ -4,7 +4,7 @@
   const V = window.__V ? "?v=" + window.__V : "";
   // button id -> script files (in order)
   const MAP = {
-    ownerOpen: ["owner"], garageOpen: ["garage"], boardOpen: ["board"], supportOpen: ["support"], competeOpen: ["compete"], refRaceOpen: ["compete"],
+    ownerOpen: ["owner"], marketTab: ["market"], garageOpen: ["garage"], boardOpen: ["board"], supportOpen: ["support"], competeOpen: ["compete"], refRaceOpen: ["compete"],
     castleOpen: ["castle-logic", "castle"], robotsOpen: ["robots-logic", "joy", "robots", "economy"], guideOpen: ["joy", "guide"], derbyOpen: ["anim-kit", "derby"], jamOpen: ["jam-logic", "jam"], expressOpen: ["express-logic", "express-art", "express"], ofarmOpen: ["ofarm-logic", "express-art", "ofarm"], rallyOpen: ["rally-logic", "anim-kit", "rally"], evOpen: ["events"], magOpen: ["mag"], mergeOpen: ["anim-kit", "merge"], courtOpen: ["court"], vipcOpen: ["vipc"], payOpen: ["pay"],
   };
   // "NEW" pills on the hub buttons disappear once the player has opened that screen

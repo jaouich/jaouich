@@ -15,6 +15,7 @@ import "../public/rally-logic.js";
 import "../public/arena-logic.js";
 import "../public/robots-logic.js";
 import { processPayouts } from "./payouts.js";
+import { MARKET_SCHEMA, makeMarketRoutes } from "./market.js";
 import { publicKeyOf, decodeStrKey, assetXdr, opChangeTrust, opPayment, opSetHomeDomain, opCreateAccount, newSeed, submitOp, toStroops, HORIZON } from "./stellar.js";
 
 const KL = globalThis.KombatLogic;
@@ -408,6 +409,7 @@ const ALTERS = [
 ];
 // A short fingerprint of the whole schema. When the database already holds it, nothing is re-run:
 // one cheap read per Worker start instead of ~110 statements (D1 bills the rows each statement reads).
+SCHEMA.push(...MARKET_SCHEMA); // Oasis Market tables (src/market.js)
 const SCHEMA_V = (() => { let h = 5381; for (const c of SCHEMA.join("|") + ALTERS.join("|")) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return String(h); })();
 const ensureSchema = (env) =>
   (schemaReady ||= (async () => {
@@ -4467,6 +4469,9 @@ const routes = {
     return await runPayouts(env);
   },
 };
+
+// Oasis Market (player-to-player trading simulation): routes live in src/market.js
+Object.assign(routes, makeMarketRoutes({ auth, one, all, run, bad, rateLimited, admin, HttpError }));
 
 // Owner only: the x-admin-token header, or a normal signed-in session of an admin player (ADMIN_USERNAMES) so the owner can use the in-app owner panel
 async function admin(req, env) {

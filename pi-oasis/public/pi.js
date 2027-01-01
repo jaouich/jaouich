@@ -86,7 +86,7 @@
     return res;
   }
 
-  // Buys a membership period (bronze 120 / silver 60 / gold 30 days) ("bronze" | "silver" | "gold"). The server checks the price.
+  // Buys a membership period (bronze 120 / silver 60 / gold 30 days)
   function buyVip(tierId) {
     const tier = window.OasisLogic.TIERS.find((x) => x.id === tierId && x.price);
     if (!tier) return Promise.reject(new Error(I18N.t("e.payment")));
@@ -166,25 +166,25 @@
     if (!price) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: price, memo: `Camel Derby – ${o.kind === "feed" ? o.pack : o.breed}`, metadata: { type: "derby", ...o } });
   }
-  // Desert Jam helpers (digital items): the price comes from the shared logic, the server checks it again
+  // Desert Jam items (digital): the server checks the price again
   function buyJam(pack) {
     const pk = window.JamLogic && window.JamLogic.packById(pack);
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Desert Jam – ${pack}`, metadata: { type: "jam", pack } });
   }
-  // Pi Oasis - Farm. Build. Play. items (digital): the price comes from the shared logic, the server checks it again
+  // Pi Oasis - Farm. Build. Play. items (digital): the server checks the price again
   function buyOfarm(pack) {
     const pk = window.OFarmLogic && window.OFarmLogic.packById(pack);
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Pi Oasis Farm – ${pk.name}`, metadata: { type: "ofarm", pack } });
   }
-  // Camel Express items (digital: continue tokens, camel looks, run helpers): the price comes from the shared logic, the server checks it again
+  // Camel Express items (digital): the server checks the price again
   function buyExpress(pack) {
     const pk = window.ExpressLogic && window.ExpressLogic.packById(pack);
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: pk.price, memo: `Camel Express – ${pack}`, metadata: { type: "express", pack } });
   }
-  // Desert Race items (digital): the price comes from the shared logic, the server checks it again
+  // Desert Race items (digital): the server checks the price again
   function buyRally(pack) {
     const pk = window.RallyLogic && window.RallyLogic.packById(pack);
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
@@ -212,7 +212,7 @@
     if (!SP.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
     return pay({ amount: SP.cost(n), memo: `Pi Oasis – ${n} granary slots`, metadata: { type: "slots", n } });
   }
-  // Extra daily stakes: 1 Pi = 20, 5 Pi = 100, 10 Pi = 200 (the server checks the amount again)
+  // Extra daily stakes: 1 Pi = 20, 5 Pi = 100, 10 Pi = 200
   function buyStakes(packId) {
     const pk = window.OasisLogic.STAKEDAY.pack(packId);
     if (!pk) return Promise.reject(new Error(I18N.t("e.payment")));
@@ -223,7 +223,7 @@
     const AS = window.OasisLogic.ASSIST;
     return pay({ amount: AS.PRICE, memo: "Pi Oasis – Jerry Assistant 30 days", metadata: { type: "assist" } });
   }
-  // Stake cap pass: 5 Pi per step (+1 billion dates per deposit), the server checks the amount again
+  // Stake cap pass: 5 Pi per step
   function buyStakeCap(n) {
     const SC = window.OasisLogic.STAKECAP;
     if (!SC.ok(n)) return Promise.reject(new Error(I18N.t("e.payment")));
@@ -346,7 +346,7 @@
   }
 
   window.PiBridge = {
-    maybeInterstitial,
+    api, maybeInterstitial,
     get user() { return user; },
     get loggedIn() { return !!session; },
     get piAvailable() { return piReady; },

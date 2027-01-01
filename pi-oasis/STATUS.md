@@ -285,3 +285,4 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 - Kill switch: `POST /api/market/admin {halt:true}` (x-admin-token). Tests: `tests/oscmarket.mjs` (47).
 
 - Prices are free: any limit price per lot (0.01 to 100,000 OSC), no daily band (pure supply and demand). Only JRY keeps its swap-value floor. Market orders can slide at most 20% from the last price (protects the taker). The tab has a live analysis card (trend, spread, order-book pressure, volume) and a how-to guide in en/ar/fr.
+- Owner button: admins see a 'Owner control' card at the top of the Market tab to pause/resume the market (same kill switch, no API needed).

@@ -142,9 +142,8 @@ export function makeMarketRoutes(d) {
       env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE status = 'open' AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v1')"),
       env.DB.prepare("UPDATE osc_players SET osc = 0 WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v1')"),
       env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v1', 1)"),
-      // one-time re-base of the reference prices to line up with the Pi packs: books reset to the new bases, open orders cancelled with their OSC returned, old candles dropped
-      env.DB.prepare("UPDATE osc_players SET osc = osc + COALESCE((SELECT SUM(escrow) FROM osc_orders WHERE uid = osc_players.uid AND status = 'open' AND side = 'b'), 0) WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
-      env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE status = 'open' AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
+      // one-time re-base of the reference prices to line up with the Pi packs: books reset to the new bases and old candles dropped.
+      // Open orders are NOT touched: sell orders hold real goods in escrow, they stay until their owner cancels them.
       ...GOODS.map((g) => env.DB.prepare("UPDATE osc_books SET last = ?, open_px = ?, day = ? WHERE good = ? AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')").bind(g.base, g.base, dayOf(now), g.id)),
       env.DB.prepare("DELETE FROM osc_candles WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
       env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v2', 1)"),

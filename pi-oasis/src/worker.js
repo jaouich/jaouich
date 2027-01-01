@@ -427,7 +427,7 @@ const one = (env, sql, ...p) => env.DB.prepare(sql).bind(...p).first();
 const all = async (env, sql, ...p) => (await env.DB.prepare(sql).bind(...p).all()).results;
 const run = (env, sql, ...p) => env.DB.prepare(sql).bind(...p).run();
 
-const REF = { WELCOME_DATES: 2000, WELCOME_SPINS: 1, INVITER_DATES: 3000, INVITER_JRY: 5, DAILY_MAX: 5 }; // in-game rewards for invited players and for who invited them (once the friend has played on 2 different days)
+const REF = { WELCOME_DATES: 2000, WELCOME_SPINS: 1, INVITER_DATES: 3000, INVITER_JRY: 5, INVITER_OSC: 1000, OSC_MAX_FRIENDS: 30, DAILY_MAX: 5 }; // in-game rewards for invited players and for who invited them (once the friend has played on 2 different days)
 const INVITER_DAYS = 7; // a new player can add who invited them during their first week
 
 // ---------- Memberships ----------
@@ -660,7 +660,15 @@ async function refMilestone(env, u, now) {
   if (!ins.meta.changes || !ok) return;
   await giveReward(env, inv.uid, "dates", REF.INVITER_DATES, now, "invite");
   await giveReward(env, inv.uid, "jry", REF.INVITER_JRY, now, "invite");
-  await notify(env, [{ uid: inv.uid, kind: "refplay", ref: u.uid, vars: { u: u.username, d: Num.fmt(REF.INVITER_DATES), j: REF.INVITER_JRY } }]).catch(() => {});
+  // Oasis Market coin: 10 OSC per friend who really plays, for the first OSC_MAX_FRIENDS friends of each inviter (the friend-activity and same-network checks above apply)
+  const nPaid = (await one(env, "SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter = ? AND paid = 1", inv.uid)).n;
+  const osc = nPaid <= REF.OSC_MAX_FRIENDS ? REF.INVITER_OSC : 0;
+  if (osc) await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO osc_players (uid, osc, daily, lessons, created_at) VALUES (?, 0, 0, 0, ?)").bind(inv.uid, now),
+    env.DB.prepare("UPDATE osc_players SET osc = osc + ? WHERE uid = ?").bind(osc, inv.uid),
+    env.DB.prepare("INSERT INTO osc_audit (at, uid, act, info) VALUES (?, ?, 'invite', ?)").bind(now, inv.uid, "friend " + u.uid + " +" + osc / 100 + " OSC"),
+  ]).catch(() => {});
+  await notify(env, [{ uid: inv.uid, kind: "refplay", ref: u.uid, vars: { u: u.username, d: Num.fmt(REF.INVITER_DATES), j: REF.INVITER_JRY, o: osc / 100 } }]).catch(() => {});
 }
 async function stateFor(env, u, now, tier) {
   const st = await loadState(env, u.uid, now);
@@ -4929,7 +4937,7 @@ const MK = L.MARKET;
 const NOTE = {
   assist: { go: "guide", en: ["🤖 Jerry Assistant worked for you", "While you were away: +{d} dates and {n} chores done."], ar: ["🤖 المساعد جيري اشتغل لك", "أثناء غيابك: +{d} تمرة و{n} مهام أُنجزت."], fr: ["🤖 L'assistant Jerry a travaillé pour vous", "Pendant votre absence : +{d} dattes et {n} tâches faites."] },
   mangaNew: { go: "mag", en: ["🎨 New manga chapter", "{s}: {t}. Read it now in Pi Oasis."], ar: ["🎨 فصل مانغا جديد", "{s}: {t}. اقرأه الآن في واحة باي."], fr: ["🎨 Nouveau chapitre de manga", "{s} : {t}. Lis-le maintenant dans Pi Oasis."] },
-  refplay: { go: "farm", en: ["🤝 {u} is playing!", "Your friend came back to Pi Oasis: +{d} dates and +{j} JRY points for you."], ar: ["🤝 ‎{u} يلعب الآن!", "عاد صديقك إلى واحة باي: لك +{d} تمرة و+{j} نقطة JRY."], fr: ["🤝 {u} joue !", "Ton ami est revenu sur Pi Oasis : +{d} dattes et +{j} points JRY pour toi."] },
+  refplay: { go: "farm", en: ["🤝 {u} is playing!", "Your friend came back to Pi Oasis: +{d} dates and +{j} JRY points for you. Market bonus: +{o} OSC."], ar: ["🤝 ‎{u} يلعب الآن!", "عاد صديقك إلى واحة باي: لك +{d} تمرة و+{j} نقطة JRY. ومكافأة السوق: +{o} OSC."], fr: ["🤝 {u} joue !", "Ton ami est revenu sur Pi Oasis : +{d} dattes et +{j} points JRY pour toi. Bonus marché : +{o} OSC."] },
   chatdm: { go: "chat", en: ["💬 {u} sent you a message", "Open the chat to reply."], ar: ["💬 رسالة من ‎{u}", "افتح الدردشة لتردّ."], fr: ["💬 Message de {u}", "Ouvrez le chat pour répondre."] },
   gift: { go: "box", en: ["🎁 You received a gift", "{u} sent you a gift. Open your box to see it."], ar: ["🎁 وصلتك هدية", "أرسل لك ‎{u} هدية. افتح صندوقك لتراها."], fr: ["🎁 Vous avez reçu un cadeau", "{u} vous a envoyé un cadeau. Ouvrez votre boîte."] },
   nftswap: { go: "kombat", en: ["🔁 Your card was swapped", "Someone accepted your swap offer. Open your collection to see the new card."], ar: ["🔁 تمت مبادلة بطاقتك", "قَبِل أحدهم عرض المبادلة. افتح مجموعتك لترى البطاقة الجديدة."], fr: ["🔁 Votre carte a été échangée", "Quelqu'un a accepté votre offre d'échange. Ouvrez votre collection."] },

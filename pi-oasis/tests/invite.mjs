@@ -30,6 +30,8 @@ await get("/api/me", b.session);
 ok((await dates(uA)) - a0 === 3000 && (await jry(uA)) - j0 === 5, "the inviter gets 3,000 dates and 5 JRY points once the friend played on 2 days", [await dates(uA) - a0, await jry(uA) - j0]);
 await get("/api/me", b.session); await get("/api/me", b.session);
 ok((await dates(uA)) - a0 === 3000, "paid only once per invited player");
+ok(Number((await sql(`SELECT osc FROM osc_players WHERE uid='${uA}'`))[0]?.osc) === 1000, "the inviter also gets 10 OSC (market coin), once");
+ok((await sql(`SELECT COUNT(*) AS n FROM osc_audit WHERE uid='${uA}' AND act='invite'`))[0].n === 1, "the OSC bonus is audited");
 ok((await sql(`SELECT COUNT(*) AS n FROM ref_rewards WHERE inviter='${uA}' AND paid=1`))[0].n === 1, "one reward row");
 // same network: no reward
 const c = await post("/api/auth", { accessToken: "tokC", ref: "alice" });

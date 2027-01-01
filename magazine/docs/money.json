@@ -1,0 +1,180 @@
+{
+ "id": "money",
+ "n": 6,
+ "title": {
+  "en": "The Story of Money",
+  "ar": "قصة المال"
+ },
+ "summary": {
+  "en": "How people moved from barter to coins, paper notes and digital payments, with honest notes where sources give different dates.",
+  "ar": "كيف انتقل الناس من المقايضة إلى العملات والأوراق النقدية والدفع الرقمي، مع توضيح صريح حيث تختلف المصادر في التواريخ."
+ },
+ "sources": [
+  "PBS NOVA: The History of Money",
+  "Bank of England: How has money changed over time?",
+  "National Geographic: money and human origins",
+  "Wise: From Bartering to Digital Payments: A Brief History of Money"
+ ],
+ "slides": [
+  {
+   "k": "title",
+   "scene": "night",
+   "en": {
+    "h": "Episode 6",
+    "sub": "The Story of Money",
+    "say": "Welcome back to Jerry Documentaries. In this episode we follow money, from swapping goods to coins, paper and digital payments, and we say clearly where sources give different dates."
+   },
+   "ar": {
+    "h": "الحلقة 6",
+    "sub": "قصة المال",
+    "say": "أهلًا بكم من جديد في وثائقيات جيري. في هذه الحلقة نتتبع المال، من تبادل السلع إلى العملات المعدنية والورق والدفع الرقمي، ونقول بوضوح أين تختلف المصادر في التواريخ."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "story",
+   "en": {
+    "h": "Before money: barter",
+    "pts": [
+     "Swap goods or services",
+     "Needs must match",
+     "Very old practice"
+    ],
+    "say": "Before money, people used barter, which means exchanging goods or services for mutual benefit. Barter is very old, but it only works when each person happens to want what the other has to offer."
+   },
+   "ar": {
+    "h": "قبل المال: المقايضة",
+    "pts": [
+     "تبادل سلع أو خدمات",
+     "يجب أن تتطابق الحاجات",
+     "ممارسة قديمة جدًا"
+    ],
+    "say": "قبل المال استعمل الناس المقايضة، أي تبادل السلع أو الخدمات لمنفعة الطرفين. والمقايضة قديمة جدًا، لكنها لا تنجح إلا إذا أراد كل شخص ما يملكه الآخر."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "oasis",
+   "en": {
+    "h": "Things used as money",
+    "pts": [
+     "Cattle: the oldest form",
+     "Cowrie shells",
+     "Widely used for long"
+    ],
+    "say": "Over time, people began using common items as money. According to PBS NOVA, cattle are generally regarded as the first and oldest form of money, and the cowrie shell is described as one of the most widely and longest used currencies."
+   },
+   "ar": {
+    "h": "أشياء استُعملت كمال",
+    "pts": [
+     "الماشية: أقدم شكل",
+     "أصداف الكوري",
+     "استُعملت على نطاق واسع"
+    ],
+    "say": "مع الوقت بدأ الناس يستعملون أشياء مألوفة كمال. وبحسب برنامج نوفا على قناة بي بي إس، تُعدّ الماشية عمومًا أول وأقدم شكل للمال، ويوصف صدف الكوري بأنه من أوسع العملات انتشارًا وأطولها استعمالًا."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "desert",
+   "en": {
+    "h": "A shared measure of value",
+    "say": "What made these things work as money was that people agreed to accept them. Money is a shared promise: a tool that lets us compare values, trade with strangers and save something for later."
+   },
+   "ar": {
+    "h": "مقياس مشترك للقيمة",
+    "say": "ما جعل هذه الأشياء تعمل كمال هو اتفاق الناس على قبولها. فالمال وعد مشترك وأداة تتيح لنا مقارنة القيم والتعامل مع الغرباء وادّخار شيء للمستقبل."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "night",
+   "en": {
+    "h": "The first coins",
+    "pts": [
+     "Lydia, today's Turkey",
+     "Precious-metal coins",
+     "Date: sources differ"
+    ],
+    "say": "Lydia, in present-day Turkey, is usually credited with the first precious-metal coins. The Bank of England dates this to around seven hundred BC, while National Geographic says about two thousand seven hundred years ago."
+   },
+   "ar": {
+    "h": "أولى العملات المعدنية",
+    "pts": [
+     "ليديا في تركيا اليوم",
+     "عملات من معدن نفيس",
+     "التاريخ: المصادر تختلف"
+    ],
+    "say": "تنسب المصادر عادةً إلى ليديا، في تركيا الحالية، أولى العملات من المعادن النفيسة. ويؤرخ بنك إنجلترا ذلك بنحو سبعمئة سنة قبل الميلاد، بينما تقول ناشيونال جيوغرافيك قبل نحو ألفين وسبعمئة سنة."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "tech",
+   "en": {
+    "h": "Paper money from China",
+    "pts": [
+     "China is usually credited",
+     "Dates differ by source",
+     "From 806 to the 11th century"
+    ],
+    "say": "China is generally credited with the first paper money. Sources give different dates, from the year eight hundred six for the first known banknotes to the eleventh century under the Song dynasty, so the exact start is still debated."
+   },
+   "ar": {
+    "h": "النقود الورقية من الصين",
+    "pts": [
+     "تُنسب عادةً إلى الصين",
+     "التواريخ تختلف بحسب المصدر",
+     "من سنة 806 إلى القرن 11"
+    ],
+    "say": "تنسب المصادر عادةً إلى الصين أولى النقود الورقية. وتعطي تواريخ مختلفة، من سنة ثمانمئة وست لأولى الأوراق المعروفة إلى القرن الحادي عشر في عهد أسرة سونغ، ولذلك يبقى تحديد البداية موضع نقاش."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "community",
+   "en": {
+    "h": "Europe came later",
+    "say": "Paper money reached Europe much later. One source says the first form of paper money in Europe appeared in Sweden in sixteen sixty-one. As with many dates in this story, it is best to check more than one source."
+   },
+   "ar": {
+    "h": "أوروبا جاءت لاحقًا",
+    "say": "وصلت النقود الورقية إلى أوروبا بعد ذلك بزمن طويل. يذكر أحد المصادر أن أول شكل للنقود الورقية في أوروبا ظهر في السويد سنة ألف وستمئة وواحد وستين. وكما في تواريخ كثيرة في هذه القصة، من الأفضل الاطلاع على أكثر من مصدر."
+   }
+  },
+  {
+   "k": "points",
+   "scene": "safety",
+   "en": {
+    "h": "From barter to digital",
+    "pts": [
+     "Coins and paper notes",
+     "Bank and card payments",
+     "Digital payments today"
+    ],
+    "say": "Step by step, money moved from barter to coins, paper notes and, more recently, digital payments. Wise describes this journey from bartering to digital payments, and the idea stays the same: a shared way to exchange value."
+   },
+   "ar": {
+    "h": "من المقايضة إلى الرقمي",
+    "pts": [
+     "عملات وأوراق نقدية",
+     "مدفوعات بنكية وبطاقات",
+     "مدفوعات رقمية اليوم"
+    ],
+    "say": "خطوة بعد خطوة انتقل المال من المقايضة إلى العملات المعدنية والأوراق النقدية ثم إلى المدفوعات الرقمية حديثًا. وتصف شركة وايز هذه الرحلة من المقايضة إلى الدفع الرقمي، والفكرة تبقى واحدة: وسيلة مشتركة لتبادل القيمة."
+   }
+  },
+  {
+   "k": "statement",
+   "scene": "night",
+   "en": {
+    "h": "Thanks for watching.\nNext: more stories on Jerry Documentaries",
+    "say": "Thank you for watching. Follow Jerry Development for more documentaries, and remember that good history says clearly what is known and what is still uncertain."
+   },
+   "ar": {
+    "h": "شكرًا لمشاهدتكم.\nالقادم: المزيد من القصص في وثائقيات جيري",
+    "say": "شكرًا لمشاهدتكم. تابعوا Jerry Development لمزيد من الوثائقيات، وتذكروا أن التاريخ الجيد يقول بوضوح ما هو معروف وما لا يزال غير مؤكد."
+   }
+  }
+ ]
+}

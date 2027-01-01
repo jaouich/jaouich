@@ -1,0 +1,76 @@
+{
+ "course": "Work Online the Smart Way",
+ "n": 11,
+ "title": "Feedback and revisions: stay calm and improve",
+ "summary": "How to receive a client's feedback, ask good questions, handle revision requests politely and keep improving.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 11",
+   "sub": "Feedback and revisions",
+   "scene": "tech",
+   "say": "Lesson eleven. Sooner or later every client will ask you to change something. In this lesson you will learn to receive feedback calmly and turn it into better work and better relationships."
+  },
+  {
+   "k": "points",
+   "h": "Feedback is information",
+   "scene": "story",
+   "say": "Feedback is not an attack. It tells you what the client really needs. Read it slowly, thank them for it, and remember that good feedback helps you deliver something they are happy with.",
+   "pts": [
+    "Read it slowly",
+    "Say thank you",
+    "It is about the work"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Ask before you change",
+   "scene": "search",
+   "say": "If a comment is unclear, ask a short, polite question. For example, which part should be changed, and what would a good result look like? Clear answers save both of you a lot of time.",
+   "pts": [
+    "Which part?",
+    "What is the goal?",
+    "Confirm in writing"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Agree on revisions early",
+   "scene": "community",
+   "say": "Before you start, agree how many rounds of changes are included. If a request is much bigger than the original plan, explain kindly and offer a fair new quote instead of silently doing extra work.",
+   "pts": [
+    "Set the number of rounds",
+    "Big changes, new quote",
+    "Keep it polite"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Respond with a plan",
+   "scene": "oasis",
+   "say": "When you get a list of changes, reply with a short plan: what you will change and when you will send it. This shows you listened and helps the client trust your process.",
+   "pts": [
+    "List the changes",
+    "Give a date",
+    "Deliver as promised"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "When you disagree",
+   "scene": "safety",
+   "say": "If you think a change will make the work worse, explain your reason calmly and offer an option. The client decides in the end, so stay respectful and keep a written record of what you agreed.",
+   "pts": [
+    "Explain your reason",
+    "Offer an option",
+    "Keep a record"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Calm feedback,\nbetter work",
+   "scene": "night",
+   "say": "To remember: listen, ask, agree on limits, reply with a plan, and stay respectful. Handling feedback well makes you easier to work with. Thank you for learning with us."
+  }
+ ]
+}

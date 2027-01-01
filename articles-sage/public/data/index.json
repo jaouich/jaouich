@@ -1,6 +1,16 @@
 {
  "days": [
   {
+   "date": "2027-01-01",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Paramétrer les taux de TVA marocains dans Sage : le guide pratique",
+     "cover": "img/2027-01-01-sage-cover.jpg"
+    }
+   ]
+  },
+  {
    "date": "2026-12-31",
    "articles": [
     {

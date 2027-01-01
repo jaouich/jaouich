@@ -1,0 +1,51 @@
+{
+ "date": "2027-01-01",
+ "articles": [
+  {
+   "product": "sage",
+   "topic_id": "sage-036",
+   "title": "Paramétrer les taux de TVA marocains dans Sage : le guide pratique",
+   "kicker": "Sage 100 Comptabilité",
+   "image_title": "La TVA marocaine dans Sage",
+   "image_points": [
+    "Taux 10 % et 20 % à jour",
+    "Comptes 4455 et 3455 reliés",
+    "Contrôle avant chaque déclaration"
+   ],
+   "slug": "parametrer-taux-tva-maroc-sage",
+   "meta_title": "Paramétrer les taux de TVA marocains dans Sage",
+   "meta_description": "Taux de TVA à 10 % et 20 % : mettez à jour vos taux, comptes et articles dans Sage pour des factures justes et une déclaration TVA sans erreur.",
+   "keyword": "taux de TVA Sage Maroc",
+   "keywords": [
+    "TVA Maroc 2027",
+    "Sage 100 Comptabilité",
+    "réforme TVA 10 % 20 %",
+    "déclaration TVA DGI",
+    "codes taxes Sage"
+   ],
+   "excerpt": "Avec la réforme de la TVA, beaucoup de dossiers Sage contiennent des taux dépassés. Voici comment mettre à jour vos taux, vos comptes et vos articles pour des factures et des déclarations justes.",
+   "html": "<p>Une facture de vente sortie avec un mauvais taux de TVA, et c'est toute la chaîne qui se dérègle : écritures fausses, déclaration à corriger, client mécontent et échanges inutiles avec la comptabilité. Au Maroc, le sujet est d'autant plus sensible que les taux de TVA ont bougé ces dernières années avec la réforme engagée par la loi de finances 2024.</p>\n<p>Dans cet article, vous verrez comment organiser les taux de TVA dans Sage, comment les relier à vos comptes et à vos articles, et quels contrôles faire pour que vos factures et votre déclaration restent justes en ce début d'année.</p>\n<h2>Où en sont les taux de TVA au Maroc ?</h2>\n<p>La réforme de la TVA a été mise en œuvre progressivement sur la période 2024-2026. Son objectif est de simplifier le système autour de deux taux principaux, <strong>10 %</strong> et <strong>20 %</strong>, en plus des opérations exonérées, à la place des cinq niveaux qui existaient auparavant. Les taux intermédiaires de 7 % et 14 % ont été appelés à disparaître pour la plupart des produits.</p>\n<p>Concrètement, certains produits et services ont changé de taux par paliers, année après année : l'électricité ou le transport aérien domestique ont convergé vers 20 %, tandis que d'autres, comme le transport urbain ou le sucre raffiné, ont rejoint 10 %. Si votre dossier Sage a été créé il y a plusieurs années, il contient très probablement des taux qui ne correspondent plus à vos ventes et achats actuels.</p>\n<blockquote><strong>Bon à savoir :</strong> avant de modifier quoi que ce soit, vérifiez le taux applicable à chacun de vos produits dans les textes officiels (Code général des impôts, loi de finances de l'année, notes circulaires de la DGI) ou auprès de votre expert-comptable. Sage applique les taux que vous paramétrez : il ne décide pas à votre place.</blockquote>\n<h2>Comment Sage organise les taux de TVA</h2>\n<p>Dans Sage 100 Comptabilité, les taux de taxes se trouvent dans le menu <strong>Structure</strong>. Chaque taux est une fiche qui précise notamment :</p>\n<ul>\n<li>le <strong>sens</strong> de la taxe : TVA collectée (ventes) ou TVA déductible (achats) ;</li>\n<li>le <strong>type</strong> de TVA : sur les débits ou sur les encaissements ;</li>\n<li>le <strong>taux</strong> applicable ;</li>\n<li>le <strong>compte de taxe</strong> où la TVA est enregistrée.</li>\n</ul>\n<p>Avec le plan comptable marocain (CGNC), la TVA facturée est suivie dans le compte 4455 et la TVA récupérable dans le compte 3455, avec ses subdivisions (sur immobilisations, sur charges). Vous pouvez créer des sous-comptes par taux pour faciliter les contrôles et la préparation de la déclaration.</p>\n<p>La gestion commerciale s'appuie ensuite sur ces taux : les familles et les articles reçoivent un code taxe, et les factures reprennent automatiquement le bon taux lors de la saisie.</p>\n<h2>Les étapes pour paramétrer vos taux proprement</h2>\n<ol>\n<li><strong>Faites l'inventaire</strong> des taux présents dans votre dossier et repérez ceux qui ne sont plus utilisés (par exemple d'anciens taux à 7 % ou 14 %).</li>\n<li><strong>Listez vos opérations réelles</strong> : quels produits vendez-vous, quels achats faites-vous, à quel taux chacun est-il soumis aujourd'hui ?</li>\n<li><strong>Créez ou mettez à jour les fiches de taux</strong> nécessaires, en distinguant bien collectée et déductible, débits et encaissements.</li>\n<li><strong>Associez chaque taux au bon compte</strong> 4455 ou 3455 (ou à leurs sous-comptes).</li>\n<li><strong>Mettez à jour les articles et les familles</strong> dans la gestion commerciale pour qu'ils pointent vers le bon code taxe.</li>\n<li><strong>Testez</strong> avec une facture de vente et une facture d'achat fictives, puis contrôlez les écritures générées.</li>\n</ol>\n<p>Évitez de modifier le taux d'une fiche déjà utilisée sur des écritures anciennes : il est plus sûr de créer une nouvelle fiche et de ne plus utiliser l'ancienne, afin de garder un historique cohérent.</p>\n<h2>Les erreurs fréquentes à éviter</h2>\n<ul>\n<li><strong>Un seul code pour les ventes et les achats</strong> : la TVA collectée et la TVA déductible doivent rester séparées.</li>\n<li><strong>Oublier le régime d'encaissement</strong> : pour les prestations de services, la TVA suit souvent les encaissements ; un mauvais type fausse la déclaration.</li>\n<li><strong>Des articles sans code taxe</strong> ou avec un code par défaut qui ne correspond pas au produit.</li>\n<li><strong>Changer les taux en cours de mois</strong> sans noter la date, ce qui complique les rapprochements.</li>\n<li><strong>Ne pas prévenir l'équipe</strong> : les commerciaux et la facturation doivent savoir qu'un taux a changé.</li>\n</ul>\n<h2>Contrôler avant la déclaration de TVA</h2>\n<p>Une fois le paramétrage terminé, prenez l'habitude de contrôler chaque période avant de déposer votre déclaration sur le portail de la DGI. Éditez la liste des écritures par taux, vérifiez que le total de la TVA collectée correspond à votre chiffre d'affaires taxable, et que la TVA déductible est bien justifiée par des factures fournisseurs conformes, avec l'ICE du fournisseur.</p>\n<p>Comparez aussi les soldes des comptes 4455 et 3455 avec les montants de la déclaration précédente. Un écart inhabituel signale souvent un article mal codé ou une facture saisie avec un ancien taux.</p>\n<h2>Questions fréquentes</h2>\n<h3>Faut-il supprimer les anciens taux de 7 % ou 14 % ?</h3>\n<p>Non, il vaut mieux les garder s'ils ont déjà servi, pour conserver l'historique. Vous pouvez simplement cesser de les utiliser et retirer ce code des articles concernés.</p>\n<h3>Sage met-il à jour les taux automatiquement ?</h3>\n<p>Non. Les taux sont des données de votre dossier : c'est à vous, ou à votre intégrateur, de les adapter quand la loi change.</p>\n<h3>Comment savoir quel taux s'applique à un produit ?</h3>\n<p>Référez-vous au Code général des impôts, à la loi de finances en vigueur et aux publications de la DGI. En cas de doute, demandez confirmation à votre expert-comptable avant de paramétrer.</p>\n<h2>Conclusion</h2>\n<p>Des taux de TVA bien paramétrés dans Sage, ce sont des factures justes, une comptabilité propre et une déclaration plus rapide à préparer. Prenez une heure en ce début d'année pour revoir vos fiches de taux, vos comptes et vos articles : c'est un petit effort qui évite beaucoup de corrections.</p>\n<p>Besoin d'aide avec Sage ? Magiscom Tech, intégrateur Sage au Technopark de Casablanca, vous accompagne : installation, paramétrage, formation et support. Contact : 06 63 33 37 26 · info@magiscom.ma · integrateursage.ma</p>",
+   "linkedin": "Vos taux de TVA dans Sage sont-ils encore à jour ?\n\nLa réforme de la TVA engagée en 2024 a simplifié le système marocain autour de deux taux principaux, 10 % et 20 %. Beaucoup de dossiers Sage créés il y a quelques années contiennent encore d'anciens taux.\n\nCe que nous conseillons en ce début d'année :\n• Faire l'inventaire des taux présents dans le dossier\n• Séparer TVA collectée et TVA déductible, débits et encaissements\n• Relier chaque taux au bon compte (4455, 3455)\n• Mettre à jour le code taxe des articles, puis tester une facture\n\nRésultat : des factures justes et une déclaration plus simple à préparer.\n\nAvez-vous déjà vérifié vos taux de TVA cette année ?\n\n#Sage #Maroc #TVA #Comptabilité #PME #Casablanca",
+   "facebook": "Nouvelle année, bon moment pour vérifier vos taux de TVA dans Sage ! Avec la réforme de la TVA (taux de 10 % et 20 %), beaucoup de dossiers contiennent encore d'anciens taux. Notre guide explique comment mettre à jour vos taux, vos comptes et vos articles, étape par étape. Besoin d'aide ? Magiscom Tech vous accompagne : 06 63 33 37 26.",
+   "alt_cover": "Visuel Magiscom Tech : paramétrer les taux de TVA marocains dans Sage",
+   "sources": [
+    {
+     "title": "Sage Maroc – Loi de finances 2024 : ce qui change avec la TVA",
+     "url": "https://www.sage.com/fr-ma/blog/loi-de-finances-2024-ce-qui-change-avec-la-tva/"
+    },
+    {
+     "title": "Hespress FR – Réforme de la TVA : une mise en œuvre progressive sur la période 2024-2026",
+     "url": "https://fr.hespress.com/329403-reforme-de-la-tva-une-mise-en-oeuvre-progressive-sur-la-periode-2024-2026.html"
+    },
+    {
+     "title": "Elephorm – Paramétrage des codes de taxes et des taux de TVA (Sage 100)",
+     "url": "https://www.elephorm.com/formation/apprendre-sage-ligne-100/parametrage-des-codes-de-taxes-et-des-taux-de-tva"
+    }
+   ],
+   "images": {
+    "cover": "img/2027-01-01-sage-cover.jpg",
+    "square": "img/2027-01-01-sage-square.jpg"
+   }
+  }
+ ]
+}

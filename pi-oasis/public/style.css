@@ -2515,3 +2515,4 @@ html.rm .mk-tick > div, html.rm .mk-ic { animation: none; }
 .mk-baz { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mk-baz button { display: flex; align-items: center; gap: 8px; background: #122c47; color: #fff; border: 0; border-radius: 12px; padding: 12px 10px; font: inherit; font-weight: 700; font-size: .82rem; text-align: start; cursor: pointer; }
 .mk-baz i { font-style: normal; font-size: 1.4rem; }
+.mk-lot{display:block;opacity:.75;font-size:.76rem;margin:0 0 6px}

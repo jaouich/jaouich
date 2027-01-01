@@ -4471,7 +4471,19 @@ const routes = {
 };
 
 // Oasis Market (player-to-player trading simulation): routes live in src/market.js
-Object.assign(routes, makeMarketRoutes({ auth, one, all, run, bad, rateLimited, admin, HttpError }));
+// the Oasis Market moves real dates and Kombat coins: settle stores idle income first, fresh returns the new game state
+const oscSettle = async (env, u, now) => {
+  for (let i = 0; ; i++) {
+    try {
+      const st = await stateFor(env, u, now, tierOf(u, now, await isPartner(env, u.username)));
+      st.kombat = KL.norm(st.kombat, now);
+      await saveState(env, u.uid, st, now);
+      return st;
+    } catch (e) { if (e instanceof StateConflict && i < 4) continue; throw e; }
+  }
+};
+const oscFresh = async (env, u, now) => { const st = await stateFor(env, u, now, tierOf(u, now, await isPartner(env, u.username))); st.kombat = KL.norm(st.kombat, now); return st; };
+Object.assign(routes, makeMarketRoutes({ auth, one, all, run, bad, rateLimited, admin, HttpError, settle: oscSettle, fresh: oscFresh }));
 
 // Owner only: the x-admin-token header, or a normal signed-in session of an admin player (ADMIN_USERNAMES) so the owner can use the in-app owner panel
 async function admin(req, env) {

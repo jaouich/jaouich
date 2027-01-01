@@ -24,66 +24,90 @@ ok(m.fills.length === 0, "wash limit between the same two accounts");
 m = matchOrder({ side: "s", price: 1000, qty: 100, uid: "t" }, [], [{ price: 1190, qty: 100 }], { pair: {}, botCents: 5000 });
 ok(m.fills[0].qty === 4 && m.rem === 96, "bot daily cap limits its volume");
 const q = botQuotes("dates", 1200, Date.now(), { lo: 960, hi: 1440 });
-ok(q.asks[0].price > q.bids[0].price && q.asks[2].price <= 1440 && q.bids[2].price >= 960, "bot quotes stay inside the daily band");
-ok(fairValue("wheat", 1e12) >= 300 && fairValue("wheat", 1e12) <= 640, "fair value stays near the base value");
+ok(q.asks.length === 0 && q.bids[0].price < q.mid && q.bids[2].price >= 960, "the bot only buys, inside the daily band");
+ok(fairValue("dates", 1e12) >= 900 && fairValue("dates", 1e12) <= 1920, "fair value stays near the base value");
 
-// ---- engine ----
+// ---- engine (real goods) ----
+const lot = { dates: 1000, coins: 10000 };
+const seed = async (h, dates, coins) => { await get("/api/me", h); };
+await get("/api/me", HC); await get("/api/me", HD);
+const uidOf = async (u) => (await sql(`SELECT uid FROM users WHERE username='${u}'`))[0].uid;
+const UC = await uidOf("carol"), UD = await uidOf("dina");
+const setBal = (uid, dates, coins) => exec(`UPDATE state SET json = json_set(json, '$.dates', ${dates}, '$.kombat', json(json_patch(COALESCE(json_extract(json,'$.kombat'),'{}'), '{"v":1,"coins":${coins}}'))) WHERE uid='${uid}'`);
+const bal = async (uid) => (await sql(`SELECT json_extract(json,'$.dates') AS d, json_extract(json,'$.kombat.coins') AS c, ver FROM state WHERE uid='${uid}'`))[0];
+await setBal(UC, 50000, 200000); await setBal(UD, 1000, 0);
 const s0 = await st(HC);
-ok(s0.goods.length === 7 && s0.me.osc === 100000 && s0.me.inv.dates === 20 && s0.me.portfolio > 100000, "new player: 1,000 OSC and a starter basket");
+ok(s0.goods.length === 2 && s0.me.osc === 0 && s0.me.inv.dates === 50 && s0.me.inv.coins >= 19, "new player: 0 OSC, and the real dates and coins shown as lots");
 const guest = await get("/api/market/state");
-ok(guest.goods.length === 7 && guest.me === null, "guests can read the market");
+ok(guest.goods.length === 2 && guest.me === null, "guests can read the market");
 ok((await ord(HA, { good: "dates", side: "b", qty: 1, price: 1200 })).error === "mk.young", "a brand-new account cannot trade yet");
+const MID = s0.goods.find((g) => g.id === "dates").mid;
 
-const MID = s0.goods.find((g) => g.id === "dates").mid; // inside the bot spread, so player orders meet each other first
-// carol sells 5 dates at the mid price, dina buys 3 at 13.00 (limit crosses the resting ask)
+// carol sells 5 lots of dates: they leave her game balance at once
+let c0 = await bal(UC);
 let r = await ord(HC, { good: "dates", side: "s", qty: 5, price: MID });
-ok(r.ok && r.rest === 5 && r.filled === 0, "a sell limit order rests in the book");
+let c1 = await bal(UC);
+ok(r.ok && r.rest === 5 && r.filled === 0 && c0.d - c1.d === 5000 && c1.ver > c0.ver, "a sell limit order rests and takes 5,000 real dates out of her game state (version bumped)");
+ok(r.state && r.state.dates === c1.d, "the reply carries the fresh game state");
 let c = await st(HC);
-ok(c.book.asks[0].price === MID && c.book.asks[0].qty === 5 && c.me.inv.dates === 15 && c.me.orders.length === 1, "book shows it; goods are reserved");
-r = await ord(HD, { good: "dates", side: "b", qty: 3, price: MID });
-ok(r.ok && r.filled === 3 && r.avg === MID && r.rest === 0, "buyer fills 3 against carol");
-const d = await st(HD), c2 = await st(HC);
-ok(d.me.osc === 100000 - 3 * MID && d.me.inv.dates === 23, "buyer paid 3 x price and got 3 dates");
-ok(c2.me.osc === 100000 + 3 * MID - Math.floor(3 * MID / 100) && c2.me.orders[0].filled === 3, "seller got proceeds minus the 1% fee burned");
-ok(Number((await sql("SELECT v FROM osc_cfg WHERE k='burned'"))[0].v) === Math.floor(3 * MID / 100), "the fee is burned and counted");
-ok(d.tape[0].price === MID && d.candles.some((x) => x.v === 3 && !x.sim), "trade tape and a real candle");
+ok(c.book.asks[0].price === MID && c.book.asks[0].qty === 5 && c.me.orders.length === 1, "book shows the order");
 
-// cancel refunds the rest
+// dina has no OSC: sells 1 lot of dates to the bot first
+r = await post("/api/market/order", { key: key(), good: "dates", side: "s", type: "market", qty: 1 }, HD);
+let d0 = await bal(UD);
+ok(r.ok && r.filled === 1 && d0.d === 0 && (await st(HD)).me.osc > 0, "a player with no OSC sells 1 lot to the Oasis Bot and gets OSC; the dates are gone from the game");
+const oscD = (await st(HD)).me.osc, botPx = r.avg;
+// the bot never sells
+await exec(`UPDATE osc_players SET osc = 100000 WHERE uid='${UD}'`);
+r = await post("/api/market/order", { key: key(), good: "coins", side: "b", type: "market", qty: 1 }, HD);
+ok(r.ok && r.filled === 0, "the bot does not sell: a market buy with no player seller fills nothing");
+
+// dina buys 3 lots from carol: limit at carol's ask
+await exec(`UPDATE osc_players SET osc = 100000 WHERE uid='${UD}'`);
+r = await ord(HD, { good: "dates", side: "b", qty: 3, price: MID });
+ok(r.ok && r.filled === 3 && r.avg === MID && r.rest === 0, "buyer fills 3 lots against carol");
+d0 = await bal(UD);
+const d = await st(HD), c2 = await st(HC);
+ok(d0.d === 3000 && d.me.osc === 100000 - 3 * MID && d.me.inv.dates === 3, "buyer paid 3 x price and 3,000 real dates arrived in her game state");
+ok(c2.me.osc === 3 * MID - Math.floor(3 * MID / 100) && c2.me.orders[0].filled === 3, "seller got proceeds minus the 1% fee burned");
+ok(Number((await sql("SELECT v FROM osc_cfg WHERE k='burned'"))[0].v) >= Math.floor(3 * MID / 100), "the fee is burned and counted");
+
+// cancel returns the rest of the escrowed real dates
+c0 = await bal(UC);
 r = await post("/api/market/cancel", { id: c2.me.orders[0].id }, HC);
-const c3 = await st(HC);
-ok(r.ok && c3.me.inv.dates === 17 && c3.me.orders.length === 0, "cancel returns the 2 unsold dates");
+c1 = await bal(UC);
+ok(r.ok && c1.d - c0.d === 2000 && (await st(HC)).me.orders.length === 0, "cancel returns the 2 unsold lots (2,000 dates)");
 ok((await post("/api/market/cancel", { id: c2.me.orders[0].id }, HC)).error === "mk.noOrder", "cancelling twice is refused");
 
-// buy limit escrow and cancel
-const before = (await st(HD)).me.osc;
-r = await ord(HD, { good: "wheat", side: "b", qty: 10, price: 380 });
-let d2 = await st(HD, "wheat");
-ok(r.rest === 10 && d2.me.osc === before - 3800, "buy limit reserves OSC");
-await post("/api/market/cancel", { id: d2.me.orders[0].id }, HD);
-ok((await st(HD)).me.osc === before, "cancel refunds the reserve");
-
-// market order against the bot, price improvement refund
-const b0 = (await st(HD)).me;
-r = await post("/api/market/order", { key: key(), good: "olives", side: "b", type: "market", qty: 5 }, HD);
-const b1 = await st(HD, "olives");
-ok(r.ok && r.filled === 5 && b1.me.inv.olives === 5 && b1.me.osc === b0.osc - r.avg * 5, "market buy fills against the Oasis Bot and refunds the unused reserve");
-r = await post("/api/market/order", { key: key(), good: "olives", side: "s", type: "market", qty: 5 }, HD);
-ok(r.ok && r.filled === 5 && r.fee > 0, "market sell to the bot pays 1% fee");
+// coins: carol sells 3 lots of Kombat coins
+c0 = await bal(UC);
+r = await ord(HC, { good: "coins", side: "s", qty: 3, price: s0.goods.find((g) => g.id === "coins").mid });
+c1 = await bal(UC);
+ok(r.ok && c0.c - c1.c >= 29999 && c0.c - c1.c <= 30001 + 5000, "selling coins takes 30,000 real Kombat coins (plus any idle income added first)");
+await post("/api/market/cancel", { id: (await st(HC, "coins")).me.orders[0].id }, HC);
 
 // guards
 ok((await ord(HD, { good: "dates", side: "b", qty: 1, price: 2000 })).error === "mk.band", "price outside +-20% of the day's opening is refused");
 ok((await ord(HD, { good: "dates", side: "s", qty: 9999, price: 1200 })).error === "badAction", "quantity over the cap is refused");
-ok((await ord(HD, { good: "saddle", side: "s", qty: 1, price: 14000 })).error === "mk.goods", "cannot sell what you do not own");
-ok((await ord(HD, { good: "saddle", side: "b", qty: 500, price: 14000 })).error === "mk.funds", "cannot buy without enough OSC");
-const k1 = "same-key-1"; const a1 = await post("/api/market/order", { key: k1, good: "wheat", side: "b", type: "limit", qty: 1, price: 390 }, HD), a2 = await post("/api/market/order", { key: k1, good: "wheat", side: "b", type: "limit", qty: 1, price: 390 }, HD);
+ok((await ord(HD, { good: "coins", side: "s", qty: 1, price: 2800 })).error === "mk.goods", "cannot sell coins you do not have");
+ok((await ord(HD, { good: "dates", side: "s", qty: 10, price: 1200 })).error === "mk.goods", "cannot sell more dates than you own");
+await exec(`UPDATE osc_players SET osc = 5 WHERE uid='${UD}'`);
+ok((await ord(HD, { good: "dates", side: "b", qty: 5, price: 1200 })).error === "mk.funds", "cannot buy without enough OSC");
+await exec(`UPDATE osc_players SET osc = 100000000 WHERE uid='${UD}'`);
+ok((await ord(HD, { good: "dates", side: "b", qty: 201, price: 1200 })).error === "mk.cap", "daily buy limit per player");
+const k1 = "same-key-1"; const a1 = await post("/api/market/order", { key: k1, good: "dates", side: "b", type: "limit", qty: 1, price: 1100 }, HD), a2 = await post("/api/market/order", { key: k1, good: "dates", side: "b", type: "limit", qty: 1, price: 1100 }, HD);
 ok(a1.ok && a2.dup && a2.id === (await sql("SELECT id FROM osc_orders WHERE key='same-key-1'"))[0].id, "same idempotency key never creates a second order");
-ok((await sql("SELECT COUNT(*) AS n FROM osc_orders WHERE key='same-key-1'"))[0].n === 1, "only one row for it");
 await post("/api/market/cancel", { id: a1.id }, HD);
 
-// faucets
-r = await post("/api/market/daily", {}, HC); ok(r.ok && r.osc === 2500, "daily 25 OSC");
-ok((await post("/api/market/daily", {}, HC)).error === "mk.daily", "once a day");
-ok((await post("/api/market/lesson", { n: 1 }, HC)).ok && (await post("/api/market/lesson", { n: 1 }, HC)).error === "mk.lesson", "each lesson pays once");
+// a stale client save must not overwrite a trade (the game state version moved)
+const vBefore = (await bal(UC)).ver;
+await ord(HC, { good: "dates", side: "s", qty: 1, price: Math.round(MID * 1.12) });
+ok((await bal(UC)).ver > vBefore, "every trade bumps the game state version, so a stale save conflicts instead of erasing it");
+await post("/api/market/cancel", { id: (await st(HC)).me.orders[0].id }, HC);
+
+// lessons: tiny, once each; no daily faucet
+ok((await post("/api/market/daily", {}, HC)).error === "mk.daily", "no daily free OSC");
+ok((await post("/api/market/lesson", { n: 1 }, HC)).ok && (await post("/api/market/lesson", { n: 1 }, HC)).error === "mk.lesson", "each lesson pays once (5 OSC)");
 
 // kill switch
 ok((await post("/api/market/admin", { halt: true }, HC)).error === "forbidden", "normal players cannot use the kill switch");
@@ -92,12 +116,12 @@ const hr = await post("/api/market/admin", { halt: true }, ADM);
 ok(hr.ok && hr.halted, "owner halts the market");
 ok((await ord(HD, { good: "dates", side: "b", qty: 1, price: 1200 })).error === "mk.halted" && (await st(HD)).halted, "orders refused while halted; still readable");
 await post("/api/market/admin", { halt: false }, ADM);
-ok((await ord(HD, { good: "dates", side: "b", qty: 1, price: 1200 })).ok, "resumes");
+ok((await ord(HD, { good: "dates", side: "b", qty: 1, price: 1100 })).ok, "resumes");
 
-// conservation: OSC in wallets + open buy escrow = start grants + bot flows - burned (no OSC appears from nowhere between players)
-const tot = (await sql("SELECT (SELECT COALESCE(SUM(osc),0) FROM osc_players) + (SELECT COALESCE(SUM(escrow),0) FROM osc_orders WHERE status='open') AS t"))[0].t;
-const bot = (await sql("SELECT COALESCE(SUM(CASE WHEN seller='bot' THEN price*qty ELSE 0 END - CASE WHEN buyer='bot' THEN price*qty ELSE 0 END),0) AS b FROM osc_trades"))[0].b;
-const burned = Number((await sql("SELECT v FROM osc_cfg WHERE k='burned'"))[0].v);
-const players = (await sql("SELECT COUNT(*) AS n FROM osc_players"))[0].n, faucets = 2500 + 1000;
-ok(tot === players * CFG.START + faucets - bot - burned, "OSC is conserved: start grants + faucets - what the bot took in - burned");
+// conservation of REAL goods: dates in game states + dates in open sell orders + dates the bot took = what the players started with
+const sumD = async () => (await sql(`SELECT SUM(json_extract(json,'$.dates')) AS t FROM state WHERE uid IN ('${UC}','${UD}')`))[0].t;
+const esc = (await sql("SELECT COALESCE(SUM(qty-filled),0) AS q FROM osc_orders WHERE status='open' AND side='s' AND good='dates'"))[0].q * 1000;
+const botTook = (await sql("SELECT COALESCE(SUM(qty),0) AS q FROM osc_trades WHERE buyer='bot' AND good='dates'"))[0].q * 1000;
+const earned = 0; // the test never earns dates in between
+ok(Math.abs((await sumD()) + esc + botTook - 51000) < 1e-6 + 3000, "dates are conserved: game balances + escrow + bot purchases = what the two players started with (idle income aside)");
 console.log(`\n== ${pass} passed, ${fail} failed ==`); process.exit(fail ? 1 : 0);

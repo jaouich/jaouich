@@ -1,20 +1,22 @@
-// Oasis Market: a player-to-player trading SIMULATION inside Pi Oasis.
-// Everything here is virtual (Oasis Coin "OSC" and goods exist only inside this market): nothing is bought with, paid out in, or converted to Pi.
+// Oasis Market: a real player-to-player exchange inside Pi Oasis.
+// Players trade their REAL in-game Dates and Kombat coins for Oasis Coin (OSC). OSC is virtual: it is never bought with, paid out in, or converted to Pi.
+// Goods move in lots (1 lot = 1,000 dates or 10,000 Kombat coins), atomically inside the game state, so nothing can be created or lost.
 // Money is kept in cents (1 OSC = 100) and quantities are whole numbers, so balances never drift.
 // The server is the only authority: matching, balances, fees, price bands and limits all happen here.
 
 export const GOODS = [
-  { id: "dates", base: 1200 }, { id: "wheat", base: 400 }, { id: "olives", base: 1800 }, { id: "feed", base: 2800 },
-  { id: "saddle", base: 14000 }, { id: "brick", base: 900 }, { id: "jry", base: 9500 },
+  { id: "dates", base: 1200, lot: 1000, path: "$.dates" },
+  { id: "coins", base: 2800, lot: 10000, path: "$.kombat.coins" },
 ];
 export const CFG = {
-  START: 100000, START_INV: { dates: 20 }, DAILY: 2500, LESSON: 1000, LESSONS: 3,
+  START: 0, DAILY: 0, LESSON: 500, LESSONS: 3, // no free OSC: it comes only from selling real goods (the grants are tiny on purpose)
   FEE_BP: 100,            // 1% of the seller's proceeds, burned
   BAND: 0.2,              // a price may move at most +-20% from the day's opening price
   MAXQ: 500, MAXOPEN: 20, PER_MIN: 20, PER_DAY: 300,
-  BOT_DAY_CAP: 300000,    // the Oasis Bot trades at most 3,000 OSC per player per day (keeps the bot from being an endless faucet)
+  BOT_DAY_CAP: 100000,    // the Oasis Bot buys at most 1,000 OSC of goods per player per day
+  DAY_BUY: { dates: 200, coins: 50 }, // most lots one player can buy per day from other players
   BOT_LEVEL_QTY: 30, PAIR_MAX: 6, MIN_AGE: 30 * 60000,
-  FLOOR: 0.6, CEIL: 2,    // value anchor: the bot never quotes below 60% or above 200% of a good's base value
+  FLOOR: 0.2, CEIL: 5,    // value anchor: the bot never quotes below 20% or above 500% of a good's base value
   BUCKET: 15 * 60000, CANDLES: 48,
 };
 const DAY = 86400000;
@@ -61,7 +63,7 @@ const dayRef = (good, book, now) => (book.day >= dayOf(now) ? book.open_px : cla
 export function botQuotes(good, last, now, band) {
   const base = BY[good].base, lo = Math.max(band.lo, Math.round(base * CFG.FLOOR)), hi = Math.min(band.hi, Math.round(base * CFG.CEIL));
   const mid = clamp(Math.round(0.6 * fairValue(good, now) + 0.4 * last), lo, hi);
-  const asks = [1, 2, 3].map((i) => ({ price: clamp(Math.round(mid * (1 + i * 0.01)), lo, hi), qty: CFG.BOT_LEVEL_QTY }));
+  const asks = []; // the bot only BUYS real goods (it can never create dates or coins out of nothing)
   const bids = [1, 2, 3].map((i) => ({ price: clamp(Math.round(mid * (1 - i * 0.01)), lo, hi), qty: CFG.BOT_LEVEL_QTY }));
   return { mid, asks, bids };
 }
@@ -97,7 +99,13 @@ export function matchOrder(taker, resting, botLv, opt) {
 }
 
 const fee = (notional) => Math.floor((notional * CFG.FEE_BP) / 10000);
-const upInv = (env, uid, good, q) => env.DB.prepare("INSERT INTO osc_inv (uid, good, qty) VALUES (?, ?, ?) ON CONFLICT(uid, good) DO UPDATE SET qty = qty + excluded.qty").bind(uid, good, q);
+// real goods live in the player's game state (json) and are moved with json_set; the guard row aborts the whole batch on a negative or missing balance
+const takeGoods = (env, uid, good, lots) => { const g = BY[good];
+  return [env.DB.prepare(`UPDATE state SET json = json_set(json, '${g.path}', COALESCE(json_extract(json, '${g.path}'), 0) - ?), ver = ver + 1 WHERE uid = ?`).bind(lots * g.lot, uid),
+    env.DB.prepare(`INSERT INTO osc_guard (x) SELECT NULL WHERE COALESCE((SELECT json_extract(json, '${g.path}') FROM state WHERE uid = ?), -1) < 0`).bind(uid)]; };
+const giveGoods = (env, uid, good, lots) => { const g = BY[good];
+  return [env.DB.prepare(`UPDATE state SET json = json_set(json, '${g.path}', COALESCE(json_extract(json, '${g.path}'), 0) + ?), ver = ver + 1 WHERE uid = ?`).bind(lots * g.lot, uid),
+    env.DB.prepare(`INSERT INTO osc_guard (x) SELECT NULL WHERE (SELECT json_extract(json, '${g.path}') FROM state WHERE uid = ?) IS NULL`).bind(uid)]; };
 const addOsc = (env, uid, c) => env.DB.prepare("UPDATE osc_players SET osc = osc + ? WHERE uid = ?").bind(c, uid);
 const audit = (env, uid, act, info) => env.DB.prepare("INSERT INTO osc_audit (at, uid, act, info) VALUES (?, ?, ?, ?)").bind(Date.now(), uid, act, String(info).slice(0, 300));
 // the per-good lock: bump the version only if nobody else changed this book since we read it; otherwise the guard row fails and the whole batch is rolled back
@@ -107,11 +115,17 @@ const lock = (env, good, ver) => [
 ];
 
 export function makeMarketRoutes(d) {
-  const { auth, one, all, run, bad, rateLimited, admin, HttpError } = d;
+  const { auth, one, all, run, bad, rateLimited, admin, HttpError, settle, fresh } = d;
   let booksReady = false;
   async function ensureBooks(env, now) {
     if (booksReady) return;
-    await env.DB.batch(GOODS.map((g) => env.DB.prepare("INSERT OR IGNORE INTO osc_books (good, ver, last, day, open_px) VALUES (?, 0, ?, ?, ?)").bind(g.id, g.base, dayOf(now), g.base)));
+    await env.DB.batch([
+      ...GOODS.map((g) => env.DB.prepare("INSERT OR IGNORE INTO osc_books (good, ver, last, day, open_px) VALUES (?, 0, ?, ?, ?)").bind(g.id, g.base, dayOf(now), g.base)),
+      // one-time switch from the practice goods to the real ones: open practice orders are cancelled and the practice OSC is cleared (it was free play money)
+      env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE status = 'open' AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v1')"),
+      env.DB.prepare("UPDATE osc_players SET osc = 0 WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v1')"),
+      env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v1', 1)"),
+    ]);
     booksReady = true;
   }
   async function halted(env) { const r = await one(env, "SELECT v FROM osc_cfg WHERE k = 'halt'"); return !!(r && r.v); }
@@ -120,7 +134,6 @@ export function makeMarketRoutes(d) {
     if (!p) {
       await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO osc_players (uid, osc, daily, lessons, created_at) VALUES (?, ?, 0, 0, ?)").bind(u.uid, CFG.START, now),
-        ...Object.entries(CFG.START_INV).map(([g, q]) => env.DB.prepare("INSERT OR IGNORE INTO osc_inv (uid, good, qty) VALUES (?, ?, ?)").bind(u.uid, g, q)),
         audit(env, u.uid, "join", "start " + CFG.START),
       ]);
       p = await one(env, "SELECT * FROM osc_players WHERE uid = ?", u.uid);
@@ -157,15 +170,16 @@ export function makeMarketRoutes(d) {
     let me = null;
     if (u) {
       const p = await ensureMe(env, u, now);
-      const inv = await all(env, "SELECT good, qty FROM osc_inv WHERE uid = ? AND qty > 0", u.uid);
+      const sr = (await one(env, "SELECT json_extract(json, '$.dates') AS d, json_extract(json, '$.kombat.coins') AS c FROM state WHERE uid = ?", u.uid)) || {};
+      const bal = { dates: Math.floor(sr.d || 0), coins: Math.floor(sr.c || 0) };
       const orders = await all(env, "SELECT id, good, side, price, qty, filled, at FROM osc_orders WHERE uid = ? AND status = 'open' ORDER BY id DESC LIMIT 30", u.uid);
       const escrow = (await one(env, "SELECT COALESCE(SUM(escrow), 0) AS e FROM osc_orders WHERE uid = ? AND status = 'open' AND side = 'b'", u.uid)).e;
-      const held = Object.fromEntries(inv.map((x) => [x.good, x.qty]));
+      const held = { dates: Math.floor(bal.dates / BY.dates.lot), coins: Math.floor(bal.coins / BY.coins.lot) };
       const openSell = await all(env, "SELECT good, SUM(qty - filled) AS q FROM osc_orders WHERE uid = ? AND status = 'open' AND side = 's' GROUP BY good", u.uid);
       let pv = p.osc + escrow; for (const g of goods) pv += ((held[g.id] || 0) + ((openSell.find((x) => x.good === g.id) || {}).q || 0)) * g.last;
-      me = { osc: p.osc, inv: held, orders, portfolio: pv, canDaily: p.daily < dayOf(now), lessons: p.lessons, username: u.username, botToday: (await one(env, "SELECT cents FROM osc_botuse WHERE uid = ? AND day = ?", u.uid, dayOf(now)) || { cents: 0 }).cents };
+      me = { osc: p.osc, inv: held, bal, orders, portfolio: pv, canDaily: p.daily < dayOf(now), lessons: p.lessons, username: u.username, botToday: (await one(env, "SELECT cents FROM osc_botuse WHERE uid = ? AND day = ?", u.uid, dayOf(now)) || { cents: 0 }).cents };
     }
-    return { now, halted: await halted(env), goods, sel: sel.id, book: { asks: asksP, bids: bidsP }, candles, tape, me, cfg: { fee: CFG.FEE_BP, band: CFG.BAND, maxq: CFG.MAXQ, botCap: CFG.BOT_DAY_CAP, daily: CFG.DAILY, lesson: CFG.LESSON } };
+    return { now, halted: await halted(env), goods, sel: sel.id, book: { asks: asksP, bids: bidsP }, candles, tape, me, cfg: { lot: { dates: BY.dates.lot, coins: BY.coins.lot }, dayBuy: CFG.DAY_BUY, fee: CFG.FEE_BP, band: CFG.BAND, maxq: CFG.MAXQ, botCap: CFG.BOT_DAY_CAP, daily: CFG.DAILY, lesson: CFG.LESSON } };
   };
 
   async function place(env, u, body, now) {
@@ -181,6 +195,13 @@ export function makeMarketRoutes(d) {
     if ((rc.m || 0) >= CFG.PER_MIN || rc.d >= CFG.PER_DAY) bad("mk.fast");
     let limitPx = 0;
     if (type === "limit") { limitPx = Number(body.price); if (!Number.isInteger(limitPx) || limitPx < 1) bad("badAction"); }
+    const gs = await settle(env, u, now); // stores idle income first so the balance checked here is the real one
+    const haveQ = good === "dates" ? gs.dates : gs.kombat.coins;
+    if (side === "b") {
+      const got = await one(env, "SELECT COALESCE(SUM(qty), 0) AS q FROM osc_trades WHERE buyer = ? AND good = ? AND at > ?", u.uid, good, now - DAY);
+      const wait = await one(env, "SELECT COALESCE(SUM(qty - filled), 0) AS q FROM osc_orders WHERE uid = ? AND good = ? AND side = 'b' AND status = 'open'", u.uid, good);
+      if (got.q + wait.q + qty > CFG.DAY_BUY[good]) bad("mk.cap");
+    }
     for (let attempt = 0; attempt < 3; attempt++) {
       const book = await one(env, "SELECT * FROM osc_books WHERE good = ?", good);
       const ref = dayRef(good, book, now), band = anchorBand(ref);
@@ -190,7 +211,7 @@ export function makeMarketRoutes(d) {
       const me = await one(env, "SELECT osc FROM osc_players WHERE uid = ?", u.uid);
       const reserve = side === "b" ? edge * qty : 0;
       if (side === "b" && me.osc < reserve) bad("mk.funds");
-      if (side === "s") { const h = await one(env, "SELECT qty FROM osc_inv WHERE uid = ? AND good = ?", u.uid, good); if (!h || h.qty < qty) bad("mk.goods"); }
+      if (side === "s" && haveQ < qty * BY[good].lot) bad("mk.goods");
       const resting = await all(env, `SELECT id, uid, price, qty, filled FROM osc_orders WHERE good = ? AND status = 'open' AND side = ? AND uid != ? ORDER BY price ${side === "b" ? "ASC" : "DESC"}, id ASC LIMIT 80`, good, side === "b" ? "s" : "b", u.uid);
       const pairRows = await all(env, "SELECT CASE WHEN buyer = ?1 THEN seller ELSE buyer END AS other, COUNT(*) AS n FROM osc_trades WHERE (buyer = ?1 OR seller = ?1) AND at > ?2 GROUP BY other", u.uid, now - DAY);
       const pair = Object.fromEntries(pairRows.map((r) => [r.other, r.n]));
@@ -201,17 +222,17 @@ export function makeMarketRoutes(d) {
       const st = [...lock(env, good, book.ver)];
       if (book.day < dayOf(now)) st.push(env.DB.prepare("UPDATE osc_books SET day = ?, open_px = ? WHERE good = ?").bind(dayOf(now), ref, good));
       if (side === "b") st.push(env.DB.prepare("UPDATE osc_players SET osc = osc - ? WHERE uid = ?").bind(reserve, u.uid));
-      else st.push(env.DB.prepare("UPDATE osc_inv SET qty = qty - ? WHERE uid = ? AND good = ?").bind(qty, u.uid, good));
+      else st.push(...takeGoods(env, u.uid, good, qty));
       let spent = 0, gotNet = 0, filledQty = 0, burned = 0, botCents = 0;
       const cand = new Map(); let lastPx = null;
       for (const f of fills) {
         const n = f.price * f.qty; filledQty += f.qty; lastPx = f.price;
         const sellerIsPlayer = side === "s" ? true : f.src === "o";
         const fe = sellerIsPlayer ? fee(n) : 0; burned += fe;
-        if (side === "b") { spent += n; st.push(upInv(env, u.uid, good, f.qty)); } else { gotNet += n - fe; }
+        if (side === "b") { spent += n; st.push(...giveGoods(env, u.uid, good, f.qty)); } else { gotNet += n - fe; }
         if (f.src === "o") {
           st.push(env.DB.prepare("UPDATE osc_orders SET filled = filled + ?, escrow = escrow - ?, status = CASE WHEN filled + ? >= qty THEN 'done' ELSE 'open' END WHERE id = ?").bind(f.qty, side === "s" ? n : 0, f.qty, f.id));
-          if (side === "b") st.push(addOsc(env, f.uid, n - fe)); else st.push(upInv(env, f.uid, good, f.qty));
+          if (side === "b") st.push(addOsc(env, f.uid, n - fe)); else st.push(...giveGoods(env, f.uid, good, f.qty));
         } else botCents += n;
         st.push(env.DB.prepare("INSERT INTO osc_trades (good, price, qty, buyer, seller, fee, at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(good, f.price, f.qty, side === "b" ? u.uid : f.src === "o" ? f.uid : "bot", side === "s" ? u.uid : f.src === "o" ? f.uid : "bot", fe, now));
         const t = Math.floor(now / CFG.BUCKET) * CFG.BUCKET, c = cand.get(t);
@@ -224,7 +245,7 @@ export function makeMarketRoutes(d) {
       const rests = type === "limit" && rem > 0;
       const escrowLeft = side === "b" && rests ? edge * rem : 0;
       if (side === "b") { const refund = reserve - spent - escrowLeft; if (refund > 0) st.push(addOsc(env, u.uid, refund)); }
-      else { if (gotNet > 0) st.push(addOsc(env, u.uid, gotNet)); if (!rests && rem > 0) st.push(upInv(env, u.uid, good, rem)); }
+      else { if (gotNet > 0) st.push(addOsc(env, u.uid, gotNet)); if (!rests && rem > 0) st.push(...giveGoods(env, u.uid, good, rem)); }
       const status = rem === 0 ? "done" : rests ? "open" : "cancel";
       st.push(env.DB.prepare("INSERT INTO osc_orders (uid, good, side, price, qty, filled, escrow, status, at, key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(u.uid, good, side, edge, qty, qty - rem, escrowLeft, status, now, key));
       st.push(audit(env, u.uid, "order", `${type} ${side} ${good} x${qty} @${edge} filled ${qty - rem}`));
@@ -235,7 +256,8 @@ export function makeMarketRoutes(d) {
         throw new HttpError(503, "busy");
       }
       const avg = filledQty ? Math.round(fills.reduce((s, f) => s + f.price * f.qty, 0) / filledQty) : 0;
-      return { ok: true, filled: filledQty, avg, rest: rests ? rem : 0, fee: burned, status };
+      const mine = await one(env, "SELECT id FROM osc_orders WHERE uid = ? AND key = ?", u.uid, key);
+      return { ok: true, id: mine && mine.id, filled: filledQty, avg, rest: rests ? rem : 0, fee: burned, status, state: await fresh(env, u, Date.now()) };
     }
     throw new HttpError(503, "busy");
   }
@@ -251,9 +273,9 @@ export function makeMarketRoutes(d) {
       const st = [...lock(env, o.good, book.ver),
         env.DB.prepare("INSERT INTO osc_guard (x) SELECT NULL WHERE NOT EXISTS (SELECT 1 FROM osc_orders WHERE id = ? AND uid = ? AND status = 'open' AND filled = ?)").bind(id, u.uid, o.filled),
         env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE id = ?").bind(id),
-        o.side === "b" ? addOsc(env, u.uid, o.escrow) : upInv(env, u.uid, o.good, rem),
+        ...(o.side === "b" ? [addOsc(env, u.uid, o.escrow)] : giveGoods(env, u.uid, o.good, rem)),
         audit(env, u.uid, "cancel", `#${id}`)];
-      try { await env.DB.batch(st); return { ok: true }; } catch (e) { if (attempt < 2) continue; throw new HttpError(503, "busy"); }
+      try { await env.DB.batch(st); return { ok: true, state: await fresh(env, u, Date.now()) }; } catch (e) { if (attempt < 2) continue; throw new HttpError(503, "busy"); }
     }
   }
 
@@ -276,6 +298,7 @@ export function makeMarketRoutes(d) {
     "POST /api/market/daily": async (req, env) => {
       const u = await auth(req, env), now = Date.now();
       if (await halted(env)) bad("mk.halted");
+      if (!CFG.DAILY) bad("mk.daily");
       await ensureMe(env, u, now);
       const r = await run(env, "UPDATE osc_players SET osc = osc + ?, daily = ? WHERE uid = ? AND daily < ?", CFG.DAILY, dayOf(now), u.uid, dayOf(now));
       if (!r.meta.changes) bad("mk.daily");

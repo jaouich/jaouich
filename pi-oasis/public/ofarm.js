@@ -36,6 +36,27 @@
 
   const now = () => Date.now();
   const MOTES = Array.from({ length: 22 }, (_, i) => ({ x: (i * 97) % 360, y: 120 + (i * 53) % 420, r: .8 + (i % 3) * .5, v: .3 + (i % 4) * .15, p: i * 1.7 }));
+  // living scene: birds glide across the sky, butterflies drift near the plots, leaves fall from the palms (skipped when the phone asks for less motion)
+  const RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const BIRDS = Array.from({ length: 4 }, (_, i) => ({ y: 70 + i * 34 + hash(i * 13) * 20, v: 14 + i * 5, p: i * 2.3, x0: hash(i * 17) * W, s: .8 + hash(i * 19) * .5 }));
+  const BFLY = Array.from({ length: 5 }, (_, i) => ({ x: 40 + hash(i * 23) * 280, y: 400 + hash(i * 29) * 190, p: i * 1.9, c: ["#ffd34d", "#ff8fb1", "#8fd3ff", "#ffffff", "#ffb347"][i] }));
+  const LEAVES = Array.from({ length: 7 }, (_, i) => ({ x: hash(i * 31) * W, y0: hash(i * 37) * 300, v: 9 + hash(i * 41) * 9, p: i * 1.3 }));
+  function drawLife(c, t, nk) {
+    if (RM) return;
+    const day = 1 - nk;
+    if (day > .05) for (const b of BIRDS) { // a small bird: two wing strokes that flap
+      const x = ((b.x0 + t * b.v) % (W + 60)) - 30, y = b.y + Math.sin(t * .7 + b.p) * 6, f = Math.sin(t * 7 + b.p) * 3.2 * b.s;
+      c.save(); c.globalAlpha = .75 * day; c.strokeStyle = "#2b1d12"; c.lineWidth = 1.4; c.lineCap = "round"; c.beginPath(); c.moveTo(x - 5 * b.s, y - f); c.quadraticCurveTo(x - 2 * b.s, y - 2.5 * b.s, x, y); c.quadraticCurveTo(x + 2 * b.s, y - 2.5 * b.s, x + 5 * b.s, y - f); c.stroke(); c.restore();
+    }
+    if (day > .3) for (const f of BFLY) { // butterflies wander in slow loops
+      const x = f.x + Math.sin(t * .5 + f.p) * 34 + Math.sin(t * 1.3 + f.p) * 8, y = f.y + Math.cos(t * .7 + f.p) * 22, w = Math.abs(Math.sin(t * 9 + f.p)) * 3 + .6;
+      c.save(); c.globalAlpha = .9 * day; c.fillStyle = f.c; c.beginPath(); c.ellipse(x - 1.6, y, w, 2.4, -.4, 0, 6.2832); c.ellipse(x + 1.6, y, w, 2.4, .4, 0, 6.2832); c.fill(); c.fillStyle = "#3a2410"; c.fillRect(x - .4, y - 2, .8, 4); c.restore();
+    }
+    for (const l of LEAVES) { // leaves falling and turning
+      const y = (l.y0 + t * l.v) % (H * .8), x = (l.x + Math.sin(t * .8 + l.p) * 20) % W;
+      c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.5 + l.p) * 1.2); c.globalAlpha = .55 * (1 - y / (H * .8)) + .1; c.fillStyle = "#4f9b3a"; c.beginPath(); c.ellipse(0, 0, 3.2, 1.3, 0, 0, 6.2832); c.fill(); c.restore();
+    }
+  }
   const isNight = () => nightK > .5;
   function save(immediate) {
     st.at = now();
@@ -74,6 +95,22 @@
     const [x, y] = PLOTS[i]; fl(x, y - 8, "+" + gain, "#ffe066"); addXp(L.XP_HARVEST, x, y);
     for (let k = 0; k < 16; k++) parts.push({ x, y: y - 6, vx: (Math.random() - .5) * 90, vy: -50 - Math.random() * 70, g: 260, life: .7, max: .7, r: 1.6 + Math.random() * 1.6, c: k % 2 ? "#ffd34d" : "#fff1a8" });
     say("HARVESTED +" + gain + " COINS"); save(); refresh();
+  }
+  // every ripe plot at once
+  function ripeList() { const out = [], pc = plotCount(); for (let i = 0; i < pc; i++) { const t0 = st.plots[i]; if (t0 && (now() - t0) / L.GROW_MS >= 1) out.push(i); } return out; }
+  function collectAll() { for (const i of ripeList()) harvest(i); }
+  // players board: this week's top 3 and my place, from the same data as the Ranking tab (refreshed every minute while the farm is open)
+  let rankD = null, rankAt = 0;
+  async function loadRank() {
+    if (!Pi || !Pi.leaderboard || Date.now() - rankAt < 55000) return; rankAt = Date.now();
+    try { rankD = await Pi.leaderboard(); } catch (e) { rankAt = 0; } drawRank();
+  }
+  function drawRank() {
+    const el = $("ofRank"); if (!el) return;
+    const top = (rankD && rankD.top) || []; if (!top.length) { el.classList.add("hidden"); return; }
+    const me = G && G.account ? top.findIndex((x) => x.username === G.account.username) : -1, esc = (x) => String(x).replace(/[&<>"]/g, "");
+    el.innerHTML = "<span>🏆</span>" + top.slice(0, 3).map((x, i) => `<b>${["🥇", "🥈", "🥉"][i]} ${esc(x.username)} <i>${x.score}</i></b>`).join("") + (me >= 3 ? `<em>YOU #${me + 1}</em>` : me < 0 && G && G.account ? `<em>TOP 100?</em>` : "");
+    el.classList.remove("hidden");
   }
   function deliver(n) {
     const gain = L.deliverCoins(buys) * n;
@@ -223,6 +260,7 @@
       c.restore();
     }
     for (const m of MOTES) { const x = (m.x + t * m.v * 6) % (W + 20) - 10, y = m.y + Math.sin(t * .9 + m.p) * 8; c.fillStyle = "rgba(255,244,210," + (.18 + .22 * Math.abs(Math.sin(t * 1.4 + m.p))) * (1 - .6 * nk) + ")"; c.beginPath(); c.arc(x, y, m.r, 0, 6.2832); c.fill(); }
+    drawLife(c, t, nk);
     { const vg = c.createRadialGradient(W / 2, H * .5, H * .3, W / 2, H * .5, H * .75); vg.addColorStop(0, "rgba(40,20,0,0)"); vg.addColorStop(1, "rgba(40,20,0,.28)"); c.fillStyle = vg; c.fillRect(0, 0, W, H); }
     // particles
     parts = parts.filter((p) => (p.life -= dt) > 0 && !(p.spray && p.y > FOUNT.base));
@@ -270,11 +308,13 @@
     root.innerHTML = `<header class="jm-head"><button class="jm-back" data-of="exit">‹ Oasis</button><b>PI <span>OASIS</span> · FARM</b><span class="jm-back" style="visibility:hidden">‹</span></header>
       <div class="of-stage"><div class="of-box" id="ofBox"><img class="of-bg" id="ofBg" src="ofarm-oasis.webp" alt="" draggable="false"><canvas id="ofCv"></canvas>
         <div class="of-hud"><div class="of-pill"><i class="of-coin"></i><b id="ofCoins">0</b></div><div class="of-lv"><span>LEVEL <b id="ofLv">1</b></span><div class="of-bar"><i id="ofXp"></i></div><small id="ofXpT"></small></div><button class="of-btn" id="ofDn" data-of="dn">NIGHT</button></div>
+        <button class="of-rank hidden" id="ofRank" data-of="rank" type="button"></button>
         <div class="of-title">PI OASIS<small>FARM. BUILD. PLAY.</small></div>
-        <div class="of-side"><button class="of-btn" data-of="quests">QUESTS</button><button class="of-btn gold" data-of="shop">PI SHOP</button></div>
+        <div class="of-side"><button class="of-btn gold hidden" id="ofAll" data-of="all">COLLECT ALL</button><button class="of-btn" data-of="quests">QUESTS</button><button class="of-btn gold" data-of="shop">PI SHOP</button></div>
         <div class="of-msg" id="ofMsg">GROW YOUR OASIS</div>
         <div class="of-grown" id="ofGrown"><b>GROWN!</b><span id="ofGrownT"></span></div>
         <div class="of-modal hidden" id="ofModal"></div></div></div>`;
+    drawRank();
     cv = $("ofCv"); ctx = cv.getContext("2d"); bg = $("ofBg"); fit(); lastFilter = ""; refresh();
   }
   function fit() {
@@ -290,11 +330,13 @@
   }
 
   // ---------- loop ----------
+  let chk = 0;
   function loop(ts) {
     if ($("ofarm").classList.contains("hidden")) { raf = 0; return; }
     const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts; tClock += dt;
     nightK = lerp(nightK, nightTarget, 1 - Math.exp(-dt * 1.3)); if (Math.abs(nightK - nightTarget) < .003) nightK = nightTarget;
     applyFilter(); camelStep(dt);
+    if (tClock - chk > .6) { chk = tClock; const ab = $("ofAll"); if (ab) { const n = ripeList().length; ab.classList.toggle("hidden", n < 2); if (n >= 2) ab.textContent = "COLLECT ALL (" + n + ")"; } loadRank(); }
     if (banner > 0) { banner -= dt; const el = $("ofGrown"); if (el) { el.style.opacity = String(clamp(Math.min(banner, 3 - banner) * 3, 0, 1)); el.style.transform = `translate(-50%,-50%) scale(${(1 + .08 * Math.sin(tClock * 6)).toFixed(3)})`; if (!el.dataset.on) { el.dataset.on = 1; $("ofGrownT").textContent = bannerTxt[1]; el.firstChild.textContent = bannerTxt[0]; } if (banner <= 0) { el.style.opacity = "0"; delete el.dataset.on; } } }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) { const m = $("ofMsg"); if (m) m.classList.remove("on"); } }
     draw(dt);
@@ -344,6 +386,8 @@
     else if (a === "close") { modal = ""; renderModal(); }
     else if (a === "buy") buy(b.dataset.pack);
     else if (a === "claim") claim(b.dataset.m);
+    else if (a === "all") collectAll();
+    else if (a === "rank") { close(); const tb = document.querySelector('[data-tab="rank"]'); if (tb) tb.click(); }
   });
   $("ofarm").addEventListener("pointerdown", (e) => {
     if (e.target.id !== "ofCv" || modal) return;

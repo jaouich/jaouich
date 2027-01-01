@@ -4937,6 +4937,7 @@ const MK = L.MARKET;
 const NOTE = {
   assist: { go: "guide", en: ["🤖 Jerry Assistant worked for you", "While you were away: +{d} dates and {n} chores done."], ar: ["🤖 المساعد جيري اشتغل لك", "أثناء غيابك: +{d} تمرة و{n} مهام أُنجزت."], fr: ["🤖 L'assistant Jerry a travaillé pour vous", "Pendant votre absence : +{d} dattes et {n} tâches faites."] },
   mangaNew: { go: "mag", en: ["🎨 New manga chapter", "{s}: {t}. Read it now in Pi Oasis."], ar: ["🎨 فصل مانغا جديد", "{s}: {t}. اقرأه الآن في واحة باي."], fr: ["🎨 Nouveau chapitre de manga", "{s} : {t}. Lis-le maintenant dans Pi Oasis."] },
+  oscweek: { go: "market", en: ["🏆 Weekly ranking prize: place {p}", "You finished #{p} last week and won +{o} OSC in the Oasis Market."], ar: ["🏆 جائزة الترتيب الأسبوعي: المركز {p}", "أنهيت الأسبوع الماضي في المركز {p} وربحت +{o} OSC في سوق الواحة."], fr: ["🏆 Prix du classement hebdomadaire : place {p}", "Tu as fini n°{p} la semaine dernière et gagnes +{o} OSC au Marché de l'Oasis."] },
   refplay: { go: "farm", en: ["🤝 {u} is playing!", "Your friend came back to Pi Oasis: +{d} dates and +{j} JRY points for you. Market bonus: +{o} OSC."], ar: ["🤝 ‎{u} يلعب الآن!", "عاد صديقك إلى واحة باي: لك +{d} تمرة و+{j} نقطة JRY. ومكافأة السوق: +{o} OSC."], fr: ["🤝 {u} joue !", "Ton ami est revenu sur Pi Oasis : +{d} dattes et +{j} points JRY pour toi. Bonus marché : +{o} OSC."] },
   chatdm: { go: "chat", en: ["💬 {u} sent you a message", "Open the chat to reply."], ar: ["💬 رسالة من ‎{u}", "افتح الدردشة لتردّ."], fr: ["💬 Message de {u}", "Ouvrez le chat pour répondre."] },
   gift: { go: "box", en: ["🎁 You received a gift", "{u} sent you a gift. Open your box to see it."], ar: ["🎁 وصلتك هدية", "أرسل لك ‎{u} هدية. افتح صندوقك لتراها."], fr: ["🎁 Vous avez reçu un cadeau", "{u} vous a envoyé un cadeau. Ouvrez votre boîte."] },
@@ -5293,6 +5294,32 @@ async function grantBoardWeek(env) {
   }
   await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "bweek", ref: last, vars: { p: i + 1, d: Num.fmt(L.MG.weekPrize(i + 1).dates) } })));
   return top.length;
+}
+// Weekly OSC (Oasis Market coin) prizes for the top 10 of the main weekly ranking and of every game ranking: 50/30/20 then 5 OSC.
+// Paid once per board and week: the paid marker is in the same batch as the credits, so a failed run pays nothing and a repeated or parallel run pays nothing twice.
+const OSC_WEEK = [50, 30, 20, 5, 5, 5, 5, 5, 5, 5];
+const OSC_BOARDS = [["week", "week_scores", "score"], ["kombat", "kombat_weeks", "earned"], ["derby", "derby_weeks", "pts"], ["merge", "merge_weeks", "pts"], ["castle", "castle_weeks", "pts"],
+  ["board", "board_weeks", "pts"], ["express", "express_weeks", "pts"], ["jam", "jam_weeks", "pts"], ["rally", "rally_weeks", "pts"], ["arena", "arena_week", "pts"]];
+async function grantOscWeek(env) {
+  await ensureSchema(env);
+  const now = Date.now(), last = L.weekId(now - 7 * DAY);
+  let paid = 0;
+  for (const [id, table, col] of OSC_BOARDS) {
+    const key = `wk:${id}:${last}`;
+    if (await one(env, "SELECT 1 AS x FROM osc_cfg WHERE k = ?", key)) continue;
+    const top = await all(env, `SELECT uid FROM ${table} WHERE week_id = ? AND ${col} > 0 ORDER BY ${col} DESC, updated_at ASC LIMIT ${OSC_WEEK.length}`, last);
+    const st = [env.DB.prepare("INSERT INTO osc_cfg (k, v) VALUES (?, 1)").bind(key)];
+    top.forEach((r, i) => {
+      const c = OSC_WEEK[i] * 100;
+      st.push(env.DB.prepare("INSERT OR IGNORE INTO osc_players (uid, osc, daily, lessons, created_at) VALUES (?, 0, 0, 0, ?)").bind(r.uid, now),
+        env.DB.prepare("UPDATE osc_players SET osc = osc + ? WHERE uid = ?").bind(c, r.uid),
+        env.DB.prepare("INSERT INTO osc_audit (at, uid, act, info) VALUES (?, ?, 'prize', ?)").bind(now, r.uid, `${id} week ${last} place ${i + 1} +${OSC_WEEK[i]} OSC`));
+    });
+    try { await env.DB.batch(st); } catch (e) { continue; } // someone else paid this board at the same moment
+    paid += top.length;
+    await notify(env, top.map((r, i) => ({ uid: r.uid, kind: "oscweek", ref: last + ":" + id, vars: { p: i + 1, o: OSC_WEEK[i], g: id } }))).catch(() => {});
+  }
+  return paid;
 }
 // Marks a Fireside strike for a player: 2 strikes stop instant payment for BAR_DAYS days
 async function fsStrike(env, uid, now) {
@@ -6333,6 +6360,7 @@ export default {
         .then(() => grantBoardWeek(env))
         .then(() => grantSeasonPrizes(env))
         .then(() => grantArenaWeek(env))
+        .then(() => grantOscWeek(env))
         .then(() => arenaSweep(env))
         .then(() => robotSweep(env, Date.now()))
         .then(() => catalogNotify(env))

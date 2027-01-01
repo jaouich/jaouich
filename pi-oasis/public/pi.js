@@ -447,7 +447,7 @@
     supporters: () => api("/api/supporters"),
     buyJry,
     buyCoins,
-    buyJryPts,
+    buyJryPts, pay,
     buySpins, buyPalm, buySlots, buyStakes, buyStakeCap, buyAssist,
     setPayOpen: (v) => { payOpen = v !== false; },
     buyMk,

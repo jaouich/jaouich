@@ -2521,3 +2521,7 @@ html.rm .mk-tick > div, html.rm .mk-ic { animation: none; }
 .mk-guide summary h3 { display: inline; }
 .mk-guide ol { margin: 8px 0 0; padding-inline-start: 20px; font-size: .86rem; line-height: 1.5; }
 .mk-guide li { margin-bottom: 6px; }
+.mk-packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+.mk-packs button { background: linear-gradient(#ffe27a, #f0b429); color: #1b1300; border: 0; border-radius: 12px; padding: 10px 4px; font: inherit; font-weight: 700; cursor: pointer; }
+.mk-packs b { display: block; font-size: 1.15rem; }
+.mk-packs small { display: block; opacity: .75; }

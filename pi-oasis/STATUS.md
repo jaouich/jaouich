@@ -286,3 +286,5 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 
 - Prices are free: any limit price per lot (0.01 to 100,000 OSC), no daily band (pure supply and demand). Only JRY keeps its swap-value floor. Market orders can slide at most 20% from the last price (protects the taker). The tab has a live analysis card (trend, spread, order-book pressure, volume) and a how-to guide in en/ar/fr.
 - Owner button: admins see a 'Owner control' card at the top of the Market tab to pause/resume the market (same kill switch, no API needed).
+
+- Buy OSC with Pi (payment type `osc`): 1 Pi = 100 OSC, 5 Pi = 550, 10 Pi = 1,200 (`OSC_PACKS` in `src/market.js`); credit inside the payment completion batch (idempotent per payment id), audited as `buy`; revenue goes to the normal weekly prize pool. OSC is one-way: never sold back for Pi, not refundable. Reference prices re-based (`real_v2`): dates 18 OSC/lot, coins 4.5 OSC/lot, JRY 10 OSC/lot (= 1,000 points per 100 OSC, in line with the JRY pack and swap). Tests: 56.

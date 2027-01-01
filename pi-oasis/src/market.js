@@ -5,10 +5,14 @@
 // The server is the only authority: matching, balances, fees, price bands and limits all happen here.
 
 export const GOODS = [
-  { id: "dates", base: 1200, lot: 1000, path: "$.dates" },
-  { id: "coins", base: 2800, lot: 10000, path: "$.kombat.coins" },
-  { id: "jry", base: 6600, lot: 100, user: true }, // JRY points live in users.jry_pts; 1 lot = 100 points
+  { id: "dates", base: 1800, lot: 1000, path: "$.dates" },
+  { id: "coins", base: 450, lot: 10000, path: "$.kombat.coins" },
+  { id: "jry", base: 1000, lot: 100, user: true }, // JRY points live in users.jry_pts; 1 lot = 100 points
 ];
+// Starting reference prices, lined up with the Pi packs: 1 Pi = 100 OSC = 1,000 JRY points (so 1 lot of 100 points = 10 OSC),
+// and the game swap values (1 point = 220 Kombat coins = 5.5 dates) give 1 coins lot = 4.5 OSC and 1 dates lot = 18.2 OSC. Prices stay free afterwards.
+// Packs of OSC bought with Pi (price in Pi, osc in whole OSC). OSC is one-way: it is never sold back for Pi.
+export const OSC_PACKS = [{ id: "o1", price: 1, osc: 100 }, { id: "o5", price: 5, osc: 550 }, { id: "o10", price: 10, osc: 1200 }];
 // the game swaps 1 JRY point for 220 Kombat coins or 5.5 dates (KL.JRYP): the market price of JRY may never go below that value, or swapping would be free money
 const SWAP = { coins: 220, dates: 5.5 };
 export const CFG = {
@@ -138,6 +142,12 @@ export function makeMarketRoutes(d) {
       env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE status = 'open' AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v1')"),
       env.DB.prepare("UPDATE osc_players SET osc = 0 WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v1')"),
       env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v1', 1)"),
+      // one-time re-base of the reference prices to line up with the Pi packs: books reset to the new bases, open orders cancelled with their OSC returned, old candles dropped
+      env.DB.prepare("UPDATE osc_players SET osc = osc + COALESCE((SELECT SUM(escrow) FROM osc_orders WHERE uid = osc_players.uid AND status = 'open' AND side = 'b'), 0) WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
+      env.DB.prepare("UPDATE osc_orders SET status = 'cancel', escrow = 0 WHERE status = 'open' AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
+      ...GOODS.map((g) => env.DB.prepare("UPDATE osc_books SET last = ?, open_px = ?, day = ? WHERE good = ? AND NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')").bind(g.base, g.base, dayOf(now), g.id)),
+      env.DB.prepare("DELETE FROM osc_candles WHERE NOT EXISTS (SELECT 1 FROM osc_cfg WHERE k = 'real_v2')"),
+      env.DB.prepare("INSERT OR IGNORE INTO osc_cfg (k, v) VALUES ('real_v2', 1)"),
     ]);
     booksReady = true;
   }

@@ -136,6 +136,31 @@ await exec(`UPDATE users SET created_at = ${Date.now() - 3 * 3600000} WHERE user
 ok((await ord(HA, { good: "jry", side: "b", qty: 1, price: JP })).error === "mk.youngJ", "a 3-hour-old account cannot trade JRY yet");
 ok(Number((await sql("SELECT SUM(jry_pts) AS t FROM users WHERE uid IN ('" + UC + "','" + UD + "')"))[0].t) === 1000, "JRY points are conserved between the two players");
 
+// ---- buying OSC with Pi ----
+const payT = (o) => fetch(B + "/__test/pay", { method: "POST", body: JSON.stringify(o) });
+const oscOf = async (u) => Number((await sql(`SELECT osc FROM osc_players WHERE uid='${u}'`))[0].osc);
+const o0 = await oscOf(UD);
+await payT({ id: "op1", uid: UD, amount: 1, type: "osc", pack: "o1", txid: "ot1" });
+ok((await post("/api/payments/approve", { paymentId: "op1" }, HD)).ok, "1 Pi pack approved");
+await post("/api/payments/complete", { paymentId: "op1", txid: "ot1" }, HD);
+ok((await oscOf(UD)) - o0 === 10000, "1 Pi = 100 OSC");
+await post("/api/payments/complete", { paymentId: "op1", txid: "ot1" }, HD);
+ok((await oscOf(UD)) - o0 === 10000, "completing twice never adds twice");
+await payT({ id: "op2", uid: UD, amount: 10, type: "osc", pack: "o10", txid: "ot2" });
+await post("/api/payments/approve", { paymentId: "op2" }, HD); await post("/api/payments/complete", { paymentId: "op2", txid: "ot2" }, HD);
+ok((await oscOf(UD)) - o0 === 10000 + 120000, "10 Pi pack = 1,200 OSC (bonus)");
+await payT({ id: "op3", uid: UD, amount: 0.1, type: "osc", pack: "o5", txid: "ot3" });
+ok((await fetch(B + "/api/payments/approve", { method: "POST", headers: { "Content-Type": "application/json", ...HD }, body: JSON.stringify({ paymentId: "op3" }) })).status === 400, "wrong price is refused");
+ok((await oscOf(UD)) - o0 === 130000 && (await sql("SELECT COUNT(*) AS n FROM osc_audit WHERE act='buy'"))[0].n === 2, "the bought OSC is audited and only valid payments credit");
+// a buyer with no market row yet gets one
+const UA = await uidOf("alice"); await exec(`DELETE FROM osc_players WHERE uid='${UA}'`);
+await payT({ id: "op4", uid: UA, amount: 5, type: "osc", pack: "o5", txid: "ot4" });
+await post("/api/payments/approve", { paymentId: "op4" }, HA); await post("/api/payments/complete", { paymentId: "op4", txid: "ot4" }, HA);
+ok((await oscOf(UA)) === 55000, "a player who never opened the market gets a row with the bought OSC");
+// the JRY floor now lines up with the pack price (1,000 points = 1 Pi = 100 OSC)
+const fl = (await st(HC, "jry")).goods.find((g) => g.id === "jry");
+ok(fl.bids[0].price >= 1000 && fl.bids[0].price < 1300, "JRY market value is about 10 OSC per 100 points, in line with the 1 Pi = 1,000 points pack");
+
 // kill switch
 ok((await post("/api/market/admin", { halt: true }, HC)).error === "forbidden", "normal players cannot use the kill switch");
 const ADM = { "x-admin-token": "adm" };

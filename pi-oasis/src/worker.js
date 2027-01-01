@@ -15,7 +15,7 @@ import "../public/rally-logic.js";
 import "../public/arena-logic.js";
 import "../public/robots-logic.js";
 import { processPayouts } from "./payouts.js";
-import { MARKET_SCHEMA, makeMarketRoutes } from "./market.js";
+import { MARKET_SCHEMA, makeMarketRoutes, OSC_PACKS } from "./market.js";
 import { publicKeyOf, decodeStrKey, assetXdr, opChangeTrust, opPayment, opSetHomeDomain, opCreateAccount, newSeed, submitOp, toStroops, HORIZON } from "./stellar.js";
 
 const KL = globalThis.KombatLogic;
@@ -4601,6 +4601,11 @@ function checkPaymentInner(p, uid) {
     if (!pack || Number(p.amount) !== pack.price) bad("badPayment");
     return { price: pack.price, jryPts: pack };
   }
+  if (p.metadata?.type === "osc") {
+    const pack = OSC_PACKS.find((x) => x.id === p.metadata.pack);
+    if (!pack || Number(p.amount) !== pack.price) bad("badPayment");
+    return { price: pack.price, oscPack: pack };
+  }
   if (p.metadata?.type === "derby") {
     const m = p.metadata;
     const fp = m.kind === "feed" && DL.FEED_PACKS.find((x) => x.id === m.pack);
@@ -4803,6 +4808,12 @@ async function grantItem(env, u, item, id, now, internal) {
     if (item.jryPts) {
       stmts.push(env.DB.prepare("UPDATE users SET jry_pts = COALESCE(jry_pts, 0) + ?, jry_bought = COALESCE(jry_bought, 0) + ? WHERE uid = ?").bind(item.jryPts.jry, item.jryPts.jry, u.uid));
       stmts.push(env.DB.prepare("INSERT INTO jry_ledger (uid, delta, kind, ref, at) VALUES (?, ?, 'bought', ?, ?)").bind(u.uid, item.jryPts.jry, id, now));
+    }
+    if (item.oscPack) {
+      // Oasis Market coin: OSC is kept in cents; the row is created if the player never opened the market
+      stmts.push(env.DB.prepare("INSERT OR IGNORE INTO osc_players (uid, osc, daily, lessons, created_at) VALUES (?, 0, 0, 0, ?)").bind(u.uid, now));
+      stmts.push(env.DB.prepare("UPDATE osc_players SET osc = osc + ? WHERE uid = ?").bind(item.oscPack.osc * 100, u.uid));
+      stmts.push(env.DB.prepare("INSERT INTO osc_audit (at, uid, act, info) VALUES (?, ?, 'buy', ?)").bind(now, u.uid, item.oscPack.id + " " + id));
     }
     if (item.coins) stmts.push(env.DB.prepare("INSERT INTO nft_credits (uid, amount, at, src) VALUES (?, ?, ?, 'shop')").bind(u.uid, item.coins.coins, now));
     if (item.partner) stmts.push(env.DB.prepare("INSERT OR IGNORE INTO partners (username, granted_by, granted_at) VALUES (?, 'paid', ?)").bind(u.username, now));

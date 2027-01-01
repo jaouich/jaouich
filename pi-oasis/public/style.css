@@ -2511,3 +2511,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: .001ms !imp
 @keyframes mkPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.08); } }
 html.rm .mk-tick > div, html.rm .mk-ic { animation: none; }
 .mk h3, .mk-row h3 { background: none !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+.mk-bazd { margin: 0 0 8px; opacity: .75; font-size: .82rem; }
+.mk-baz { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mk-baz button { display: flex; align-items: center; gap: 8px; background: #122c47; color: #fff; border: 0; border-radius: 12px; padding: 12px 10px; font: inherit; font-weight: 700; font-size: .82rem; text-align: start; cursor: pointer; }
+.mk-baz i { font-style: normal; font-size: 1.4rem; }

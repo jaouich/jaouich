@@ -2,8 +2,8 @@
 // JShare.bar(el, { url, text, labels }) fills el with the buttons.
 (function () {
   const enc = encodeURIComponent;
-  const ICONS = { wa: "🟢", fb: "🔵", tg: "✈️", x: "✖️", ms: "💬", copy: "🔗", more: "📤" };
   const NAMES = { wa: "WhatsApp", fb: "Facebook", tg: "Telegram", x: "X", ms: "Messenger" };
+  const ICONS = { wa: '<b class="js-ic"></b>', fb: '<b class="js-ic"></b>', tg: '<b class="js-ic"></b>', x: '<b class="js-ic"></b>', ms: '<b class="js-ic"></b>', copy: "🔗", more: "📤" }; // the app logos are drawn in style.css
   // Every link to this app carries the sharer's ?ref so each share is attributed (one place for all surfaces)
   function withRef(url) {
     try {
@@ -23,15 +23,36 @@
       ms: "fb-messenger://share/?link=" + enc(url),
     };
   }
+  // Open the person's own app straight away (no page inside the browser). Android: an intent link to the app, with the web page only as the fallback if
+  // the app is missing. Other phones: the app's own link, then the web page if nothing opened.
+  function appLink(k, url, text) {
+    const web = links(url, text)[k], both = text ? text + "\n" + url : url;
+    const A = {
+      wa: ["whatsapp", "send?text=" + enc(both), "com.whatsapp"],
+      fb: ["fb", "facewebmodal/f?href=" + enc(web), "com.facebook.katana"],
+      tg: ["tg", "msg_url?url=" + enc(url) + "&text=" + enc(text || ""), "org.telegram.messenger"],
+      x: ["twitter", "post?message=" + enc(both), "com.twitter.android"],
+      ms: ["fb-messenger", "share/?link=" + enc(url), "com.facebook.orca"],
+    }[k];
+    const android = /Android/i.test(navigator.userAgent);
+    return { web, app: android ? `intent://${A[1]}#Intent;scheme=${A[0]};package=${A[2]};S.browser_fallback_url=${enc(web)};end` : `${A[0]}://${A[1]}`, android };
+  }
+  function openApp(k, url, text) {
+    const l = appLink(k, url, text);
+    let left = false; const onHide = () => { if (document.hidden) left = true; };
+    document.addEventListener("visibilitychange", onHide);
+    location.href = l.app;
+    if (!l.android) setTimeout(() => { document.removeEventListener("visibilitychange", onHide); if (!left && !document.hidden) location.href = l.web; }, 1600);
+  }
   function bar(el, o) {
     o = { ...o, url: withRef(o.url) };
     const L = links(o.url, o.text), lab = o.labels || {};
     const keys = ["wa", "fb", "tg", "x", "ms"];
     el.classList.add("jshare");
-    el.innerHTML = keys.map((k) => `<a class="js-b js-${k}" href="${L[k]}" target="_blank" rel="noopener"><i>${ICONS[k]}</i><span>${NAMES[k]}</span></a>`).join("")
+    el.innerHTML = keys.map((k) => `<a class="js-b js-${k}" data-k="${k}" href="${L[k]}" target="_blank" rel="noopener"><i>${ICONS[k]}</i><span>${NAMES[k]}</span></a>`).join("")
       + `<button class="js-b js-copy" type="button"><i>${ICONS.copy}</i><span>${lab.copy || "Copy"}</span></button>`
       + (navigator.share ? `<button class="js-b js-more" type="button"><i>${ICONS.more}</i><span>${lab.more || "More"}</span></button>` : "");
-    el.querySelectorAll("a.js-b").forEach((a) => a.addEventListener("click", tracked));
+    el.querySelectorAll("a.js-b").forEach((a) => a.addEventListener("click", (e) => { tracked(); e.preventDefault(); openApp(a.dataset.k, o.url, o.text); }));
     el.querySelector(".js-copy").addEventListener("click", (e) => {
       tracked();
       const done = () => { const s = e.currentTarget.querySelector("span"); s.textContent = lab.copied || "✓"; setTimeout(() => (s.textContent = lab.copy || "Copy"), 1500); };
@@ -40,27 +61,13 @@
     const more = el.querySelector(".js-more");
     if (more) more.addEventListener("click", () => { tracked(); navigator.share({ text: o.text || "", url: o.url }).catch(() => {}); });
   }
-  // A picture of "my oasis" to post anywhere: name, dates and the invite link. Nothing here promises a prize or income.
-  async function card(o) {
-    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-    const g = c.getContext("2d"), rtl = !!o.rtl; if (rtl) g.direction = "rtl";
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0b3d2e"); bg.addColorStop(1, "#0b1a2e"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    const rg = g.createRadialGradient(W / 2, 520, 40, W / 2, 520, 620); rg.addColorStop(0, "rgba(245,197,66,.35)"); rg.addColorStop(1, "rgba(245,197,66,0)"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
-    g.textAlign = "center"; g.fillStyle = "#fff";
-    g.font = "bold 150px system-ui, sans-serif"; g.fillText("🌴", W / 2, 260);
-    g.font = "bold 70px system-ui, sans-serif"; g.fillText("Pi Oasis", W / 2, 370);
-    g.fillStyle = "#f5c542"; g.font = "bold 84px system-ui, sans-serif"; g.fillText(o.name, W / 2, 560, 960);
-    g.fillStyle = "#fff"; g.font = "bold 150px system-ui, sans-serif"; g.fillText(o.dates, W / 2, 780, 960);
-    g.font = "52px system-ui, sans-serif"; g.fillStyle = "#e6e6e6"; g.fillText(o.datesLabel, W / 2, 860);
-    if (o.tier) { g.fillStyle = "#f5c542"; g.font = "bold 56px system-ui, sans-serif"; g.fillText(o.tier, W / 2, 970, 960); }
-    g.fillStyle = "#cfd8dc"; g.font = "40px system-ui, sans-serif"; g.fillText(o.line, W / 2, 1120, 960);
-    g.fillStyle = "#f5c542"; g.font = "bold 40px system-ui, sans-serif"; g.fillText(o.link, W / 2, 1220, 1000);
-    g.fillStyle = "#8aa"; g.font = "30px system-ui, sans-serif"; g.fillText(o.foot, W / 2, 1290, 1000);
-    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-    const file = new File([blob], "pi-oasis.png", { type: "image/png" });
-    tracked();
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { return await navigator.share({ files: [file], text: o.text, url: o.url }); } catch (e) { if (e && e.name === "AbortError") return; } }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pi-oasis.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  // A picture of "my oasis" to post anywhere (the drawing code is loaded only when someone taps it)
+  function card(o) {
+    return new Promise((res, rej) => {
+      const go = () => window.__shareCard(o, tracked).then(res, rej);
+      if (window.__shareCard) return go();
+      const sc = document.createElement("script"); sc.src = "sharecard.js" + (window.__V ? "?v=" + window.__V : ""); sc.onload = go; sc.onerror = () => rej(new Error("load")); document.head.appendChild(sc);
+    });
   }
   window.JShare = { bar, links, withRef, card };
 })();

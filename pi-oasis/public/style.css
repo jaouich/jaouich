@@ -2516,3 +2516,8 @@ html.rm .mk-tick > div, html.rm .mk-ic { animation: none; }
 .mk-baz button { display: flex; align-items: center; gap: 8px; background: #122c47; color: #fff; border: 0; border-radius: 12px; padding: 12px 10px; font: inherit; font-weight: 700; font-size: .82rem; text-align: start; cursor: pointer; }
 .mk-baz i { font-style: normal; font-size: 1.4rem; }
 .mk-lot{display:block;opacity:.75;font-size:.76rem;margin:0 0 6px}
+.mk-an p { margin: 0 0 6px; font-size: .86rem; line-height: 1.45; }
+.mk-guide summary { cursor: pointer; list-style: none; }
+.mk-guide summary h3 { display: inline; }
+.mk-guide ol { margin: 8px 0 0; padding-inline-start: 20px; font-size: .86rem; line-height: 1.5; }
+.mk-guide li { margin-bottom: 6px; }

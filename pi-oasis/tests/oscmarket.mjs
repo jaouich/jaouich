@@ -87,7 +87,8 @@ ok(r.ok && c0.c - c1.c >= 29999 && c0.c - c1.c <= 30001 + 5000, "selling coins t
 await post("/api/market/cancel", { id: (await st(HC, "coins")).me.orders[0].id }, HC);
 
 // guards
-ok((await ord(HD, { good: "dates", side: "b", qty: 1, price: 2000 })).error === "mk.band", "price outside +-20% of the day's opening is refused");
+r = await ord(HD, { good: "dates", side: "s", qty: 1, price: 99999 }); ok(r.ok && r.rest === 1, "a seller can ask any price (no band): 999.99 OSC"); await post("/api/market/cancel", { id: r.id }, HD);
+r = await ord(HD, { good: "dates", side: "b", qty: 1, price: 1 }); ok(r.ok && r.rest === 1, "a buyer can bid any price (0.01 OSC)"); await post("/api/market/cancel", { id: r.id }, HD);
 ok((await ord(HD, { good: "dates", side: "s", qty: 9999, price: 1200 })).error === "badAction", "quantity over the cap is refused");
 ok((await ord(HD, { good: "coins", side: "s", qty: 1, price: 2800 })).error === "mk.goods", "cannot sell coins you do not have");
 ok((await ord(HD, { good: "dates", side: "s", qty: 10, price: 1200 })).error === "mk.goods", "cannot sell more dates than you own");

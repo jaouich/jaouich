@@ -14,7 +14,6 @@ const SWAP = { coins: 220, dates: 5.5 };
 export const CFG = {
   START: 0, DAILY: 0, LESSON: 500, LESSONS: 3, // no free OSC: it comes only from selling real goods (the grants are tiny on purpose)
   FEE_BP: 100,            // 1% of the seller's proceeds, burned
-  BAND: 0.2,              // a price may move at most +-20% from the day's opening price
   MIN_AGE_JRY: 86400000, // JRY trading needs a 1-day-old account (same rule as gifts)
   MAXQ: 500, MAXOPEN: 20, PER_MIN: 20, PER_DAY: 300,
   BOT_DAY_CAP: 100000,    // the Oasis Bot buys at most 1,000 OSC of goods per player per day
@@ -60,13 +59,12 @@ export function fairValue(good, t) {
   return Math.round(g.base * clamp(Math.exp(walk + wave), 0.75, 1.6));
 }
 export const dayOf = (t) => Math.floor(t / DAY);
-const anchorBand = (ref) => ({ lo: Math.round(ref * (1 - CFG.BAND)), hi: Math.round(ref * (1 + CFG.BAND)) });
 // the reference price of a day: the last price when the day starts (kept inside the value anchor)
 const dayRef = (good, book, now) => (book.day >= dayOf(now) ? book.open_px : clamp(book.last, Math.round(BY[good].base * CFG.FLOOR), Math.round(BY[good].base * CFG.CEIL)));
 
-// the band a good may trade in today; JRY is lifted above its swap value (1% margin)
+// Players set any price they want (pure supply and demand). The only floor is JRY's game swap value (1% margin): below it swapping would be free money.
 export function bandFor(good, ref, lasts) {
-  const b = anchorBand(ref);
+  const b = { lo: 1, hi: 1e9 };
   if (good !== "jry") return b;
   const floor = Math.ceil(1.01 * Math.max((SWAP.coins * BY.jry.lot / BY.coins.lot) * lasts.coins, (SWAP.dates * BY.jry.lot / BY.dates.lot) * lasts.dates));
   return { lo: Math.max(b.lo, floor), hi: Math.max(b.hi, floor), floor };
@@ -195,7 +193,7 @@ export function makeMarketRoutes(d) {
       let pv = p.osc + escrow; for (const g of goods) pv += ((held[g.id] || 0) + ((openSell.find((x) => x.good === g.id) || {}).q || 0)) * g.last;
       me = { osc: p.osc, inv: held, bal, orders, portfolio: pv, canDaily: p.daily < dayOf(now), lessons: p.lessons, username: u.username, botToday: (await one(env, "SELECT cents FROM osc_botuse WHERE uid = ? AND day = ?", u.uid, dayOf(now)) || { cents: 0 }).cents };
     }
-    return { now, halted: await halted(env), goods, sel: sel.id, book: { asks: asksP, bids: bidsP }, candles, tape, me, cfg: { lot: { dates: BY.dates.lot, coins: BY.coins.lot, jry: BY.jry.lot }, dayBuy: CFG.DAY_BUY, fee: CFG.FEE_BP, band: CFG.BAND, maxq: CFG.MAXQ, botCap: CFG.BOT_DAY_CAP, daily: CFG.DAILY, lesson: CFG.LESSON } };
+    return { now, halted: await halted(env), goods, sel: sel.id, book: { asks: asksP, bids: bidsP }, candles, tape, me, cfg: { lot: { dates: BY.dates.lot, coins: BY.coins.lot, jry: BY.jry.lot }, dayBuy: CFG.DAY_BUY, fee: CFG.FEE_BP, maxq: CFG.MAXQ, botCap: CFG.BOT_DAY_CAP, daily: CFG.DAILY, lesson: CFG.LESSON } };
   };
 
   async function place(env, u, body, now) {
@@ -224,8 +222,9 @@ export function makeMarketRoutes(d) {
       const book = await one(env, "SELECT * FROM osc_books WHERE good = ?", good);
       const ref = dayRef(good, book, now), band = bandFor(good, ref, lastsOf(await all(env, "SELECT good, last FROM osc_books")));
       if (type === "limit" && band.floor && limitPx < band.floor) bad("mk.floor");
-      if (type === "limit" && (limitPx < band.lo || limitPx > band.hi)) bad("mk.band");
-      const edge = type === "limit" ? limitPx : side === "b" ? band.hi : band.lo;
+      if (type === "limit" && limitPx > 1e7) bad("badAction");
+      // a market order is protected against a huge slide: it can cross at most 20% from the last price (this protects the one placing it, it is not a limit on sellers)
+      const edge = type === "limit" ? limitPx : side === "b" ? Math.ceil(book.last * 1.2) : Math.max(band.lo, Math.floor(book.last * 0.8));
       if (type === "limit") { const n = await one(env, "SELECT COUNT(*) AS n FROM osc_orders WHERE uid = ? AND status = 'open'", u.uid); if (n.n >= CFG.MAXOPEN) bad("mk.many"); }
       const me = await one(env, "SELECT osc FROM osc_players WHERE uid = ?", u.uid);
       const reserve = side === "b" ? edge * qty : 0;

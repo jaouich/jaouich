@@ -1,6 +1,16 @@
 {
  "days": [
   {
+   "date": "2027-01-02",
+   "articles": [
+    {
+     "product": "sage",
+     "title": "Gérer les retenues à la source dans Sage : le guide pratique",
+     "cover": "img/2027-01-02-sage-cover.jpg"
+    }
+   ]
+  },
+  {
    "date": "2027-01-01",
    "articles": [
     {

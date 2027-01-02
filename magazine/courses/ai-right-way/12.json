@@ -1,0 +1,76 @@
+{
+ "course": "Use AI the Right Way",
+ "n": 12,
+ "title": "Learn a language with AI",
+ "summary": "How to practise a new language with AI: short daily conversations, corrections, vocabulary cards and honest checks with real sources.",
+ "slides": [
+  {
+   "k": "title",
+   "h": "Lesson 12",
+   "sub": "Learn a language with AI",
+   "scene": "story",
+   "say": "Lesson twelve. AI can be a patient practice partner when you learn a new language. In this lesson you will see how to practise a little every day, get corrections and still check what you learn."
+  },
+  {
+   "k": "points",
+   "h": "Practise in small daily steps",
+   "scene": "search",
+   "say": "Ten minutes every day works better than two hours once a week. Ask the AI to chat with you in simple sentences about your day, and answer out loud or in writing.",
+   "pts": [
+    "Ten minutes a day",
+    "Simple topics",
+    "Speak or write"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Ask for gentle corrections",
+   "scene": "tech",
+   "say": "Tell the AI your level and ask it to correct your mistakes and explain each one briefly. Then write the sentence again correctly. Repeating it yourself is what helps you remember.",
+   "pts": [
+    "Say your level",
+    "Short explanations",
+    "Rewrite the sentence"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Build your own word list",
+   "scene": "search",
+   "say": "Ask for ten useful words about a topic you care about, with an example sentence for each. Choose the ones you need, write them in a notebook and review them the next day.",
+   "pts": [
+    "Words you really need",
+    "Example sentences",
+    "Review tomorrow"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Check what you learn",
+   "scene": "safety",
+   "say": "AI can make mistakes, especially with idioms, rare words and cultural details. When something looks strange, compare it with a good dictionary, a teacher or a trusted course.",
+   "pts": [
+    "Use a dictionary",
+    "Ask a teacher",
+    "Doubt strange answers"
+   ]
+  },
+  {
+   "k": "points",
+   "h": "Keep private things private",
+   "scene": "night",
+   "say": "Practise with invented names and stories instead of real addresses, phone numbers or passwords. A language lesson never needs your private details, so keep them to yourself.",
+   "pts": [
+    "Invented names",
+    "No phone numbers",
+    "No passwords"
+   ]
+  },
+  {
+   "k": "statement",
+   "h": "Small steps.\nEvery day.",
+   "scene": "oasis",
+   "say": "To remember: practise a little every day, ask for corrections, build your own word list, check doubtful answers and keep private details private. Thank you for learning with us."
+  }
+ ]
+}

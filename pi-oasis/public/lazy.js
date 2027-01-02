@@ -10,7 +10,6 @@
   // "NEW" pills on the hub buttons disappear once the player has opened that screen
   try { document.querySelectorAll(".hub-new[data-new]").forEach((x) => { if (localStorage.getItem("oasis_seen_" + x.dataset.new)) x.remove(); }); } catch (e) {}
   const done = {}, busy = {};
-  addEventListener("load", () => setTimeout(() => one("notice").catch(() => {}), 3000)); // entry notice, after the first paint
   function one(name) {
     if (done[name]) return Promise.resolve();
     return (busy[name] ||= new Promise((res, rej) => {

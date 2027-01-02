@@ -2545,3 +2545,9 @@ html.rm .mk-tick > div, html.rm .mk-ic { animation: none; }
 .of-btn { font-size: .88em; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); } .of-btn.gold { animation: ofPulse 1.4s ease-in-out infinite; }
 @keyframes ofPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .of-btn.gold { animation: none; } }
+
+/* Entry notice about the planned distribution (public/notice.js) */
+.air-notice { display: flex; align-items: flex-start; gap: .6em; margin: 10px 0; padding: 10px 12px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #0f6b4a, #b8860b); box-shadow: 0 4px 0 #22105a; font-size: .86rem; line-height: 1.45; }
+.air-notice > i { font-style: normal; font-size: 1.4em; }
+.air-notice > span { flex: 1; min-width: 0; } .air-notice b { display: block; font-weight: 800; } .air-notice small { display: block; font-size: .95em; font-weight: 600; opacity: .95; }
+.air-notice button { border: 0; background: rgba(0, 0, 0, .3); color: #fff; width: 2em; height: 2em; border-radius: 50%; font-size: 1em; font-weight: 800; cursor: pointer; flex: none; }

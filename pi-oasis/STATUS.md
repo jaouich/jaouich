@@ -296,3 +296,4 @@ Measured before: 44 requests, 883 KB JS raw (about 300 KB gzipped), throttled (s
 - Pi Oasis Farm screen: players board strip (top 3 this week + my place, from /api/leaderboard, opens the Ranking tab), COLLECT ALL button when 2+ plots are ripe, birds/butterflies/falling leaves (off with reduced motion), clearer pills and buttons.
 - Stake allowance grandfathering: players who had bought stake slots (state.xs > 0) before the daily allowance keep unlimited daily stakes (state.sg = 1, set once by stakeMig, marker osc_cfg stake_sg_v1). Later buyers use the allowance + packs. tests/stakeday.mjs.
 - Redeem codes: new kind 'slots' (+N granary slots, max 200 per code). tests/codeslots.mjs.
+- Entry notice (public/notice.js, lazy): dismissible banner saying dates, points and coins are counted in the planned distribution after Pi Network launches our coin; no guarantee. 3 languages, closed with X, remembered (oasis_notice_air1).
